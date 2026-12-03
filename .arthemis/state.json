@@ -11,7 +11,7 @@
     "roadmap_projet": null
   },
   "route": "full",
-  "phase": "COUNCIL_APPROCHE",
+  "phase": "UX_DESIGN",
   "phase_status": "en_cours",
   "cycle": {
     "numero": 1,
@@ -142,7 +142,7 @@
     }
   },
   "maj": {
-    "le": "2026-12-03T21:29:03Z",
+    "le": "2026-12-03T21:36:34Z",
     "commit": null
   }
 }

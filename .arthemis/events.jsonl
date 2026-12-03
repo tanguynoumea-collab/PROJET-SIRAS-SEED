@@ -3,3 +3,5 @@
 {"ts":"2026-12-03T20:55:00Z","type":"rapport","ref":".arthemis/reports/cadrage-1.md","commit":"bfb5905","note":"note de cadrage, en attente de validation"}
 {"ts":"2026-12-03T21:29:03Z","type":"checkpoint","ref":"cadrage","commit":"bfb5905","note":"cadrage valide par Tanguy"}
 {"ts":"2026-12-03T21:29:03Z","type":"transition","ref":"CADRAGE->COUNCIL_APPROCHE","commit":null,"note":""}
+{"ts":"2026-12-03T21:36:34Z","type":"rapport","ref":".arthemis/reports/llm-council-1.md","commit":"ff16d51","note":"architecture retenue"}
+{"ts":"2026-12-03T21:36:34Z","type":"transition","ref":"COUNCIL_APPROCHE->UX_DESIGN","commit":null,"note":"mode CREATION"}
