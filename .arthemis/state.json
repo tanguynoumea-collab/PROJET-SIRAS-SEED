@@ -11,8 +11,8 @@
     "roadmap_projet": null
   },
   "route": "full",
-  "phase": "CADRAGE",
-  "phase_status": "attente_humaine",
+  "phase": "COUNCIL_APPROCHE",
+  "phase_status": "en_cours",
   "cycle": {
     "numero": 1,
     "demarre_le": "2026-12-03T20:55:00Z",
@@ -46,10 +46,10 @@
   },
   "checkpoints": {
     "cadrage": {
-      "valide": false,
-      "le": null,
-      "commit": null,
-      "preuve": null,
+      "valide": true,
+      "le": "2026-12-03T21:29:03Z",
+      "commit": "bfb5905",
+      "preuve": ".arthemis/reports/cadrage-1.md",
       "differe": false
     },
     "plan_design": {
@@ -142,7 +142,7 @@
     }
   },
   "maj": {
-    "le": "2026-12-03T20:55:00Z",
+    "le": "2026-12-03T21:29:03Z",
     "commit": null
   }
 }

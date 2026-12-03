@@ -1,3 +1,5 @@
 {"ts":"2026-12-03T20:00:37+01:00","type":"cycle_ouvert","ref":"init","commit":null,"note":"projet initialise, profil web_saas"}
 {"ts":"2026-12-03T20:55:00Z","type":"transition","ref":"ROADMAP->CADRAGE","commit":null,"note":"cycle 1 ouvert, roadmap 4 phases approuvee"}
 {"ts":"2026-12-03T20:55:00Z","type":"rapport","ref":".arthemis/reports/cadrage-1.md","commit":"bfb5905","note":"note de cadrage, en attente de validation"}
+{"ts":"2026-12-03T21:29:03Z","type":"checkpoint","ref":"cadrage","commit":"bfb5905","note":"cadrage valide par Tanguy"}
+{"ts":"2026-12-03T21:29:03Z","type":"transition","ref":"CADRAGE->COUNCIL_APPROCHE","commit":null,"note":""}
