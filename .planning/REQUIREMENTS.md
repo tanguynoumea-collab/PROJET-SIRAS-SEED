@@ -103,13 +103,42 @@
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| (rempli par la roadmap) | | |
+| PLAT-01 | Phase 1 | Pending |
+| PLAT-04 | Phase 1 | Pending |
+| XLSX-01 | Phase 1 | Pending |
+| XLSX-02 | Phase 1 | Pending |
+| XLSX-03 | Phase 1 | Pending |
+| XLSX-04 | Phase 1 | Pending |
+| XLSX-05 | Phase 1 | Pending |
+| BASE-01 | Phase 1 | Pending |
+| BASE-02 | Phase 1 | Pending |
+| METIER-01 | Phase 1 | Pending |
+| METIER-02 | Phase 1 | Pending |
+| METIER-03 | Phase 1 | Pending |
+| PLAT-02 | Phase 2 | Pending |
+| PLAT-03 | Phase 2 | Pending |
+| PLAT-05 | Phase 2 | Pending |
+| STOCK-01 | Phase 2 | Pending |
+| STOCK-02 | Phase 2 | Pending |
+| EXPORT-01 | Phase 2 | Pending |
+| RECEP-01 | Phase 3 | Pending |
+| RECEP-02 | Phase 3 | Pending |
+| RECEP-03 | Phase 3 | Pending |
+| RECEP-04 | Phase 3 | Pending |
+| RECEP-05 | Phase 3 | Pending |
+| RECEP-06 | Phase 3 | Pending |
+| RECEP-07 | Phase 3 | Pending |
+| SORT-01 | Phase 4 | Pending |
+| SORT-02 | Phase 4 | Pending |
+| LIVR-01 | Phase 4 | Pending |
+| LIVR-02 | Phase 4 | Pending |
+| LIVR-03 | Phase 4 | Pending |
 
 **Coverage:**
 - v1 requirements: 30 total
-- Mapped to phases: 0
-- Unmapped: 30
+- Mapped to phases: 30
+- Unmapped: 0
 
 ---
 *Requirements defined: 2026-12-03*
-*Last updated: 2026-12-03 after initial definition*
+*Last updated: 2026-12-03 after roadmap creation*

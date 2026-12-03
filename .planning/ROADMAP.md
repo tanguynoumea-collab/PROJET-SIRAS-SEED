@@ -1,0 +1,78 @@
+# Roadmap : SIRAS Graines
+
+## Vue d'ensemble
+
+Quatre phases, dans l'ordre de la valeur centrale : une fiche papier photographiée devient un lot juste dans la base Excel. La plateforme et le noyau xlsx sont prouvés d'abord (spike de publication réel, écriture chirurgicale testée sur le vrai classeur). Vient ensuite la base vivante (persistance, amorçage, consultation), puis la réception par photo, puis les sorties et la livraison.
+
+Granularité : coarse. Le périmètre v1 compte 30 exigences. La phase 2 du projet (questions en français, tableau de bord, alertes) est en v2 et hors de cette feuille de route.
+
+## Phases
+
+- [ ] **Phase 1: Plateforme et noyau classeur** - Spike de publication réel, noyau xlsx prouvé sur le vrai classeur, base préparée et règles métier
+- [ ] **Phase 2: Base vivante et consultation** - Persistance sûre du classeur, amorçage sans import, recherche, fiche de lot et export
+- [ ] **Phase 3: Réception par photo** - De la photo d'une fiche au lot validé écrit dans TabStock
+- [ ] **Phase 4: Sorties et livraison** - Saisie des sorties, puis dépôt GitHub privé, republication et guide pour Danielle
+
+## Phase Details
+
+### Phase 1: Plateforme et noyau classeur
+**Goal**: Les fondations sont prouvées dans les conditions réelles : l'app s'ouvre sur claude.ai en disant ce que la plateforme permet, le noyau xlsx lit et écrit le vrai classeur sans rien abîmer, et la base préparée est livrée avec ses règles métier.
+**Depends on**: Nothing (first phase)
+**Requirements**: PLAT-01, PLAT-04, XLSX-01, XLSX-02, XLSX-03, XLSX-04, XLSX-05, BASE-01, BASE-02, METIER-01, METIER-02, METIER-03
+**Ordre interne imposé**: le spike de publication réel passe en premier, avant tout écran : capacités claude.ai, upload `text/plain` en base64, pointeur `db`, publication multi-fichiers. Le noyau xlsx est ensuite testé hors plateforme sur le vrai classeur.
+**Success Criteria** (what must be TRUE):
+  1. Publiée sur claude.ai, l'app affiche pour chaque capacité (lecture par Claude, stockage, base, téléchargement) si elle est disponible ou non, avec un message en français quand l'une manque ; en développement local, l'adaptateur factice reproduit les refus réels, et en production l'absence de claude.ai affiche « ouvrez l'app dans Claude » sans jamais activer le factice.
+  2. Le noyau lit le vrai classeur par nom d'en-tête (listes, 2 801 lots, 181 sorties), écrit une ligne dans la première ligne vide préformatée de `TabStock` ou de `TabSorties`, laisse toutes les autres parties du fichier identiques octet pour octet, refuse une cellule non vide ou une colonne à formule, prévient quand les lignes préformatées sont épuisées, et relit ce qu'il a écrit.
+  3. Un classeur produit par le noyau s'ouvre dans Excel sans réparation, avec formules recalculées, tableaux, couleurs et listes déroulantes intacts.
+  4. La base préparée est livrée avec tout l'historique, dans la même structure et avec au moins 1 000 lignes préformatées libres ; un rapport liste doublons, numéros hors format, années incohérentes, espèces hors liste et masses triées à 0, sans rien corriger en silence.
+  5. Pour un lot, l'app propose un numéro `AASSII` cohérent aux changements d'année (rang = maximum de la semaine + 1), calcule elle-même le stock restant et le nombre de graines disponibles, et affiche « stock inconnu » pour une masse triée à 0 ou inconnue, jamais un stock nul.
+**Plans**: TBD
+**UI hint**: yes
+
+### Phase 2: Base vivante et consultation
+**Goal**: Danielle ouvre l'app et y retrouve sa base, qui s'amorce seule, ne peut jamais être perdue, se consulte et se télécharge.
+**Depends on**: Phase 1
+**Requirements**: PLAT-02, PLAT-03, PLAT-05, STOCK-01, STOCK-02, EXPORT-01
+**Success Criteria** (what must be TRUE):
+  1. Au premier lancement, l'app s'amorce seule avec la base préparée livrée dans le build, sans aucun import par Danielle, et la retrouve à chaque ouverture suivante.
+  2. Un enregistrement du classeur (upload, pointeur, ménage, 3 versions gardées) ne laisse jamais l'app sans classeur valide, même interrompu en cours de route.
+  3. Danielle recherche un lot par numéro, espèce (nom ou code), site, client ou année, puis ouvre sa fiche : données de réception, stock restant, historique des sorties, contrôles qualité, photo d'origine si elle existe.
+  4. Danielle télécharge d'un clic le classeur Excel à jour.
+  5. En secours de sinistre, un bouton discret des réglages restaure la base depuis un Excel exporté par l'app elle-même (empreinte vérifiée) et refuse tout autre fichier.
+**Plans**: TBD
+**UI hint**: yes
+
+### Phase 3: Réception par photo
+**Goal**: Danielle photographie ses fiches de réception, Claude les lit, elle valide ou corrige, et chaque fiche validée devient un lot juste dans TabStock.
+**Depends on**: Phase 2 (et Phase 1 : le noyau xlsx est prouvé avant toute lecture de photo)
+**Requirements**: RECEP-01, RECEP-02, RECEP-03, RECEP-04, RECEP-05, RECEP-06, RECEP-07
+**Note de calibrage**: les vraies fiches sont absentes (lien expiré, redemandées). La lecture se construit d'abord sur la fiche CANVA1 et l'adaptateur factice, puis se cale sur les vraies fiches dès leur réception ; le coût d'une fiche en quota Pro est à mesurer.
+**Success Criteria** (what must be TRUE):
+  1. Danielle ajoute une ou plusieurs photos (appareil photo ou fichiers) et, sur son clic, Claude lit chaque fiche l'une après l'autre ; la file peut être arrêtée et reprise, et chaque champ porte transcription brute, valeur interprétée et confiance (sûr, à vérifier, illisible), un champ illisible restant vide.
+  2. L'app contrôle chaque fiche lue : code espèce vers nom latin avec candidats, format et cohérence du numéro de lot avec la date, doublon, rapprochement du site et du client, conversion kg vers g, masse triée inférieure ou égale à la masse brute, dates plausibles.
+  3. Sur l'écran de validation, Danielle voit la photo (avec zoom) à côté des champs, les champs douteux ou en erreur sont en évidence, et rien n'est enregistré sans sa validation.
+  4. Une fiche validée apparaît comme une nouvelle ligne de `TabStock` avec sa photo d'origine compressée rattachée au lot ; les fiches en cours (à valider, validées, rejetées) retrouvent leur statut après fermeture de l'app.
+  5. Quota épuisé ou photo inutilisable : Danielle saisit la fiche à la main, avec les mêmes contrôles.
+**Plans**: TBD
+**UI hint**: yes
+
+### Phase 4: Sorties et livraison
+**Goal**: Danielle enregistre ses sorties, et peut réinstaller, mettre à jour et utiliser l'app seule grâce au dépôt privé et au guide.
+**Depends on**: Phase 3
+**Requirements**: SORT-01, SORT-02, LIVR-01, LIVR-02, LIVR-03
+**Success Criteria** (what must be TRUE):
+  1. Danielle saisit une sortie (lot, date, poids en g, destination de la liste, remarque) ; l'app distingue « stock insuffisant » de « stock inconnu », et une sortie validée devient une ligne de `TabSorties` visible dans l'historique du lot.
+  2. En demandant à Claude Code de construire et publier le dépôt GitHub privé sur son compte, Danielle obtient l'app installée dont elle est propriétaire.
+  3. Une mise à jour se republie sur la même URL d'artifact sans perdre la base ni les photos.
+  4. Un guide en français, à étapes courtes, couvre l'installation et l'usage quotidien, et Danielle peut le suivre sans aide.
+**Plans**: TBD
+**UI hint**: yes
+
+## Progress
+
+| Phase | Plans Complete | Status | Completed |
+|-------|----------------|--------|-----------|
+| 1. Plateforme et noyau classeur | 0/TBD | Not started | - |
+| 2. Base vivante et consultation | 0/TBD | Not started | - |
+| 3. Réception par photo | 0/TBD | Not started | - |
+| 4. Sorties et livraison | 0/TBD | Not started | - |
