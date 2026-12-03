@@ -1,0 +1,10 @@
+node_modules/
+dist/
+coverage/
+*.log
+.env
+.env.*
+!.env.example
+# Données de Danielle : hors dépôt tant que le dépôt privé n'est pas confirmé
+donnees/source/
+donnees/prepare/

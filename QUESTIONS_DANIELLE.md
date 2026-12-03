@@ -1,0 +1,53 @@
+# Questions à poser à Danielle
+
+Mises à jour le 3 décembre 2026.
+
+**Décisions déjà prises :**
+- La fiche papier garde sa structure.
+- Le fichier Excel reste la base de données.
+- Tout se fait dans une Claude App : un seul canal.
+- Nous préparons la base Excel pour elle, à partir de ses données. Elle ne fait pas d'import elle-même.
+- Elle récupère l'app depuis un dépôt GitHub et la réinstalle telle quelle.
+- Elle est la seule utilisatrice. Le travail à plusieurs se verra plus tard.
+
+## Réponses de Tanguy, à prendre comme hypothèses
+
+| N° | Question | Hypothèse retenue |
+|---|---|---|
+| 1 | Fiches réelles | Le zip WeTransfer est introuvable sur le PC : on les redemande à Danielle |
+| 2 | Fiche de référence | La version CANVA1 en projet |
+| 3 | Qui remplit la fiche | Les collecteurs, à faire confirmer par Danielle |
+| 4 | Compte Claude | Abonnement Pro (20 $ par mois) |
+| 5 | GitHub | Tanguy lui créera un compte plus tard |
+| 6 | Classeur complet | Oui, celui du 15 octobre 2026 ; il pourra être modifié après coup |
+| 7 | Autres fichiers à reprendre | Non |
+| 8 | Historique | On reprend tout, depuis 2016 |
+
+## Questions encore ouvertes, envoyées à Danielle
+
+- 1 : renvoyer les fiches réelles.
+- 3 : confirmer que ce sont les collecteurs qui remplissent la fiche.
+- 9 à 20 : ci-dessous.
+
+## B. Ses données, pour préparer la base
+
+9. **Masse triée = 0 pour 2 031 lots**, avec la masse d'origine notée dans les Remarques. Est-ce le stock relevé lors d'un inventaire ? Peut-on séparer « masse triée reçue » et « stock restant » ?
+10. **Numéros de lot à trancher :**
+    - 21 doublons ;
+    - 26 hors format (`bis`, `C`, `O`, `?`) ;
+    - 30 dont l'année ne correspond pas à la date de réception.
+
+    Fait-on la liste et c'est elle qui décide ?
+11. **Clients combinés** (« NMC/Routine », « routine » en minuscule) : quelle règle appliquer ?
+12. **Plusieurs comptages ou tests de germination pour un même lot :** faut-il garder tout l'historique ?
+13. **Masse brute, nombre de sacs et lieu de stockage** figurent sur la fiche mais pas dans l'Excel. Faut-il ajouter des colonnes, les mettre dans les Remarques, ou les laisser de côté ?
+14. **Espèces hors liste** (`sp.`, `cf.`, « À VÉRIFIER », 19 valeurs) : faut-il les ajouter à la liste des espèces ?
+
+## C. Suggestions sur la fiche (à valider, rien n'est imposé)
+
+15. **Unité de masse :** avec les cases kg / g, une erreur multiplie ou divise la valeur par 1 000. Peut-on écrire toujours en grammes ?
+16. **Date de collecte :** l'ajouter à côté de la date de réception ?
+17. **Nom de l'équipe ou du collecteur :** dans l'Excel, la colonne Collecteur ne contient que Interne ou Externe. Le nom est-il utile ?
+18. **Nombre de semenciers** (pieds récoltés) et **état de maturité** : est-ce utile ? 52 lots ont été éliminés parce que les graines étaient immatures.
+19. **Une case par chiffre** pour les masses, les dates et le code espèce, pour fiabiliser la lecture ?
+20. **Qualité et sorties sur la fiche :** les blocs « Données qualité » et « Étiquettes pépinière / vente » sont remplis des semaines plus tard. Faut-il les garder sur la fiche, ou les saisir directement dans l'app ?
