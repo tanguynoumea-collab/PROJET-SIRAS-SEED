@@ -1,0 +1,115 @@
+# Requirements: SIRAS Graines
+
+**Defined:** 2026-12-03
+**Core Value:** Une fiche papier photographiée devient un lot juste dans la base Excel, sans ressaisie et sans quitter Claude.
+
+## v1 Requirements
+
+### Plateforme (PLAT)
+
+- [ ] **PLAT-01**: La propriétaire de l'app ouvre l'app sur claude.ai et voit si chaque capacité nécessaire (lecture par Claude, stockage, base, téléchargement) est disponible ou non, avec un message en français si l'une manque.
+- [ ] **PLAT-02**: Le classeur est rangé dans l'app (asset texte base64, empreinte SHA-256), et le pointeur de la version courante vit dans `db` ; un enregistrement ne peut jamais laisser l'app sans classeur valide (upload → pointeur → ménage, 3 versions gardées).
+- [ ] **PLAT-03**: Au premier lancement, l'app s'amorce seule avec la base préparée livrée dans le build, sans aucun import par Danielle.
+- [ ] **PLAT-05**: En secours de sinistre, un bouton discret des réglages restaure la base depuis un Excel exporté par l'app elle-même (empreinte vérifiée), et refuse tout autre fichier.
+- [ ] **PLAT-04**: Hors claude.ai, l'app fonctionne en développement sur un adaptateur factice qui reproduit les refus réels de la plateforme ; en production, l'absence de claude.ai affiche « ouvrez l'app dans Claude » et n'active jamais le factice.
+
+### Classeur Excel (XLSX)
+
+- [ ] **XLSX-01**: L'app lit le classeur par nom d'en-tête : listes (espèces et codes, sites, clients, collecteurs, destinations), lots de `TabStock`, sorties de `TabSorties`.
+- [ ] **XLSX-02**: L'app écrit une ligne dans la première ligne vide préformatée de `TabStock` ou de `TabSorties`, uniquement dans les cellules de saisie. Toutes les autres parties du fichier restent identiques octet pour octet, et `fullCalcOnLoad` est forcé.
+- [ ] **XLSX-03**: L'app refuse d'écrire dans une cellule non vide ou une colonne à formule, et prévient clairement quand les lignes préformatées sont épuisées.
+- [ ] **XLSX-04**: Après chaque écriture, l'app relit les lignes écrites et vérifie l'intégrité du classeur avant de l'enregistrer.
+- [ ] **XLSX-05**: Le classeur produit s'ouvre dans Excel sans réparation, avec ses formules recalculées, ses tableaux, ses couleurs et ses listes déroulantes intacts (recette humaine).
+
+### Base préparée (BASE)
+
+- [ ] **BASE-01**: Nous livrons une base Excel préparée à partir du classeur du 15 octobre 2026, avec tout l'historique, dans la même structure et avec au moins 1 000 lignes préformatées libres dans `TabStock`.
+- [ ] **BASE-02**: Les anomalies de la base (doublons, numéros hors format, années incohérentes, espèces hors liste, masse triée à 0) sont listées dans un rapport pour Danielle, sans être corrigées silencieusement.
+
+### Règles métier (METIER)
+
+- [ ] **METIER-01**: L'app propose le numéro de lot d'une nouvelle réception au format `AASSII`, selon une règle cohérente aux changements d'année, et au rang = rang maximal de la semaine + 1.
+- [ ] **METIER-02**: L'app calcule elle-même le stock restant de chaque lot (masse triée moins sorties) et le nombre de graines disponibles, sans dépendre des valeurs en cache du classeur.
+- [ ] **METIER-03**: Un lot dont la masse triée est inconnue ou à 0 avec une masse d'origine en remarque est affiché « stock inconnu », jamais comme un stock nul ni comme un stock disponible.
+
+### Réception par photo (RECEP)
+
+- [ ] **RECEP-01**: Danielle ajoute une ou plusieurs photos de fiches de réception (appareil photo ou fichiers).
+- [ ] **RECEP-02**: Sur son clic, Claude lit chaque fiche (bandeaux recadrés, un appel par fiche, file séquentielle avec arrêt et reprise) et rend pour chaque champ : la transcription brute, la valeur interprétée et une confiance (sûr, à vérifier, illisible). Un champ illisible reste vide, jamais deviné.
+- [ ] **RECEP-03**: L'app contrôle chaque fiche lue :
+  - code espèce → nom latin de la liste, avec des candidats proposés ;
+  - format du numéro de lot et cohérence avec la date ;
+  - doublon avec un lot existant ;
+  - site et client rapprochés des listes ;
+  - conversion kg → g faite dans le code ;
+  - masse triée ≤ masse brute ;
+  - dates plausibles.
+- [ ] **RECEP-04**: Danielle valide ou corrige chaque fiche sur un écran qui montre la photo (avec zoom) à côté des champs. Les champs douteux ou en erreur sont mis en évidence, et rien n'est enregistré sans sa validation.
+- [ ] **RECEP-05**: Les fiches en cours (à valider, validées, rejetées) et leur statut survivent à la fermeture de l'app.
+- [ ] **RECEP-06**: Une fiche validée devient une ligne de `TabStock`, et la photo d'origine compressée reste rattachée au lot.
+- [ ] **RECEP-07**: Danielle peut saisir une fiche à la main, sans lecture par Claude, avec les mêmes contrôles (en cas de quota épuisé ou de photo inutilisable).
+
+### Sorties (SORT)
+
+- [ ] **SORT-01**: Danielle saisit une sortie (lot, date, poids en g, destination de la liste, remarque), avec un contrôle du stock disponible qui distingue « stock insuffisant » de « stock inconnu ».
+- [ ] **SORT-02**: Une sortie validée devient une ligne de `TabSorties`.
+
+### Consultation (STOCK)
+
+- [ ] **STOCK-01**: Danielle recherche un lot par numéro, espèce (nom ou code), site, client ou année.
+- [ ] **STOCK-02**: Danielle ouvre la fiche d'un lot : données de réception, stock restant, historique des sorties, contrôles qualité, photo de la fiche d'origine si elle existe.
+
+### Export (EXPORT)
+
+- [ ] **EXPORT-01**: Danielle télécharge à tout moment le classeur Excel à jour, d'un clic.
+
+### Livraison (LIVR)
+
+- [ ] **LIVR-01**: Le dépôt GitHub privé contient tout ce qu'il faut pour que Danielle réinstalle l'app telle quelle en demandant à Claude Code de la construire et de la publier sur son compte. Elle devient ainsi propriétaire.
+- [ ] **LIVR-02**: Une mise à jour de l'app se republie sur la même URL d'artifact, sans perdre la base ni les photos.
+- [ ] **LIVR-03**: Un guide en français, à étapes courtes, explique l'installation et l'usage quotidien.
+
+## v2 Requirements
+
+### Exploitation (phase 2 du projet)
+
+- **EXPL-01**: Danielle pose des questions en français sur ses données ; Claude répond à partir du classeur via des outils en lecture seule, et les chiffres sont calculés dans le code.
+- **EXPL-02**: Tableau de bord : stock par espèce en masse et en nombre de plants possibles (quand graines/g et germination sont renseignés).
+- **EXPL-03**: Alertes : lots jamais comptés, test de germination ancien (seuils par espèce fournis par Danielle), espèces sous un seuil.
+- **EXPL-04**: Aide à la préparation d'une commande : quels lots prélever pour N plants d'une espèce.
+
+### Améliorations
+
+- **AMEL-01**: Dictionnaire d'alias appris à partir des corrections de Danielle.
+- **AMEL-02**: Historique de plusieurs comptages et tests de germination par lot (selon la question 12).
+- **AMEL-03**: Colonnes masse brute, nombre de sacs et lieu de stockage (selon la question 13).
+- **AMEL-04**: Extension automatique des tableaux au-delà des lignes préformatées.
+- **AMEL-05**: Étiquettes imprimables de lots.
+
+## Out of Scope
+
+| Feature | Reason |
+|---------|--------|
+| Multi-utilisateur | Danielle est seule ; à revoir avec elle |
+| Import d'Excel par Danielle | Nous faisons la reprise des données pour elle |
+| Base de données autre qu'Excel | Décision de Tanguy : Excel reste la base |
+| Refonte de la fiche papier | Structure conservée ; suggestions posées en questions |
+| Formulaire mobile pour les collecteurs | La saisie terrain reste sur papier |
+| Auto-enregistrement sans validation | Les erreurs de lecture manuscrite seraient écrites dans la base |
+| Correction automatique des anomalies historiques | Danielle tranche ; on signale |
+| Serveur ou hébergement hors claude.ai | Un seul canal : tout passe par Claude |
+
+## Traceability
+
+| Requirement | Phase | Status |
+|-------------|-------|--------|
+| (rempli par la roadmap) | | |
+
+**Coverage:**
+- v1 requirements: 30 total
+- Mapped to phases: 0
+- Unmapped: 30
+
+---
+*Requirements defined: 2026-12-03*
+*Last updated: 2026-12-03 after initial definition*
