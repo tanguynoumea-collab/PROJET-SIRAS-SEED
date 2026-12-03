@@ -1,0 +1,83 @@
+{
+  "schema_version": 2,
+  "projet": "PROJET SIRAS",
+  "profil": {
+    "type": "web_saas",
+    "gate": [],
+    "dir_audits": "audits/",
+    "fichiers_version": [
+      "package.json"
+    ],
+    "roadmap_projet": null
+  },
+  "route": "full",
+  "phase": "IDLE",
+  "phase_status": "en_cours",
+  "cycle": null,
+  "gsd": {
+    "planning_dir": ".planning",
+    "milestone": null,
+    "phases": [],
+    "quick_ids": [],
+    "config_attendue": {
+      "commit_docs": true,
+      "ui_phase": false,
+      "branching_strategy": "none",
+      "auto_advance": false
+    }
+  },
+  "iterations": {
+    "cadrage_tours": 0,
+    "design_review": 0,
+    "audit_council": 0,
+    "max": 3
+  },
+  "checkpoints": {
+    "cadrage": {
+      "valide": false,
+      "le": null,
+      "commit": null,
+      "preuve": null,
+      "differe": false
+    },
+    "plan_design": {
+      "valide": false,
+      "le": null,
+      "commit": null,
+      "preuve": null,
+      "differe": false
+    },
+    "triage": {
+      "valide": false,
+      "le": null,
+      "commit": null,
+      "preuve": null,
+      "differe": false
+    },
+    "go_publication": {
+      "valide": false,
+      "le": null,
+      "commit": null,
+      "preuve": null,
+      "differe": false
+    },
+    "roadmap": {
+      "valide": false,
+      "le": null,
+      "commit": null,
+      "preuve": null,
+      "differe": false
+    }
+  },
+  "items_ouverts": [],
+  "livraisons": [],
+  "dod": null,
+  "phases_sautees": [],
+  "horizon": null,
+  "pending_bloquant": null,
+  "extension": {},
+  "maj": {
+    "le": "2026-12-03T20:00:37+01:00",
+    "commit": null
+  }
+}
