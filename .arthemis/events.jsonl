@@ -5,3 +5,4 @@
 {"ts":"2026-12-03T21:29:03Z","type":"transition","ref":"CADRAGE->COUNCIL_APPROCHE","commit":null,"note":""}
 {"ts":"2026-12-03T21:36:34Z","type":"rapport","ref":".arthemis/reports/llm-council-1.md","commit":"ff16d51","note":"architecture retenue"}
 {"ts":"2026-12-03T21:36:34Z","type":"transition","ref":"COUNCIL_APPROCHE->UX_DESIGN","commit":null,"note":"mode CREATION"}
+{"ts":"2026-12-03T21:41:28Z","type":"rapport","ref":"docs/design/DESIGN_PLAN.md","commit":"538a13e","note":"plan de design v0.1 + maquette, en attente de validation"}

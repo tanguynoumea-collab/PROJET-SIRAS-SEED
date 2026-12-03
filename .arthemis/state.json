@@ -12,7 +12,7 @@
   },
   "route": "full",
   "phase": "UX_DESIGN",
-  "phase_status": "en_cours",
+  "phase_status": "attente_humaine",
   "cycle": {
     "numero": 1,
     "demarre_le": "2026-12-03T20:55:00Z",
@@ -142,7 +142,7 @@
     }
   },
   "maj": {
-    "le": "2026-12-03T21:36:34Z",
+    "le": "2026-12-03T21:41:28Z",
     "commit": null
   }
 }
