@@ -4,7 +4,7 @@ milestone: v1.0
 milestone_name: milestone
 status: verifying
 stopped_at: Completed 01-11-PLAN.md
-last_updated: "2026-12-04T15:32:43.755Z"
+last_updated: "2026-12-04T15:52:06.380Z"
 last_activity: 2026-12-04
 progress:
   total_phases: 4
@@ -86,6 +86,7 @@ Recent decisions affecting current work:
 - [Phase 1]: S9 : si le terminal (CLAUDE_CONFIG_DIR) ne propose pas l outil Artifact, basculer sur l app desktop onglet Code connectee au second compte
 - [Phase 1]: Tanguy 04/12 : depot GitHub cree des maintenant (avance sur LIVR-01), PUBLIC par choix : tanguynoumea-collab/PROJET-SIRAS-SEED ; les donnees de Danielle n y entrent jamais tant qu il est public
 - [Phase 1]: Tanguy 04/12 : projet renomme SIRAS SEED (noms affiches et dossier local PROJET SIRAS SEED) ; S9 rejoue sur l autre PC par clone du depot
+- [Phase 1]: Tanguy 04/12 : le dossier local garde son nom PROJET SIRAS ; seuls les noms affiches et le depot GitHub s appellent SIRAS SEED (annule la mention du renommage du dossier)
 
 ### Pending Todos
 
