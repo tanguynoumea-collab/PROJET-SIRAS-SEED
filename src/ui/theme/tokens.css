@@ -1,0 +1,79 @@
+/* Tokens du plan de design v0.2 (charte verte SIRAS). Seul fichier autorisé à contenir des couleurs littérales. */
+/* prettier-ignore */
+:root,
+:root[data-theme='clair'] {
+  --surface: #F2F5EF;
+  --carte: #FCFDFB;
+  --rail: #0F4F27;
+  --texte-rail: #E6F0E2;
+  --kraft: #E9DCC3;
+  --texte: #1B2A20;
+  --texte-doux: #55625A;
+  --accent: #12622F;
+  --accent-vif: #7AB51D;
+  --sur-accent: #FFFFFF;
+  --bordure: #D6DED3;
+  --ok: #2A6B5B;
+  --a-verifier: #8A5300;
+  --erreur: #A8382C;
+  --fond-verif: #FBF0DA;
+  --fond-erreur: #F8E1DD;
+}
+
+/* prettier-ignore */
+:root[data-theme='sombre'] {
+  --surface: #111813;
+  --carte: #1A231C;
+  --rail: #0C130E;
+  --texte-rail: #E6F0E2;
+  --kraft: #3A3327;
+  --texte: #E6EDE6;
+  --texte-doux: #A3B0A6;
+  --accent: #8BC34A;
+  --accent-vif: #8BC34A;
+  --sur-accent: #111813;
+  --bordure: #2E3A31;
+  --ok: #6FC3A0;
+  --a-verifier: #E3B04B;
+  --erreur: #F2837A;
+  --fond-verif: #2E2A1C;
+  --fond-erreur: #3A2321;
+}
+
+/* prettier-ignore */
+@media (prefers-color-scheme: dark) {
+  :root[data-theme='systeme'] {
+    --surface: #111813;
+    --carte: #1A231C;
+    --rail: #0C130E;
+    --texte-rail: #E6F0E2;
+    --kraft: #3A3327;
+    --texte: #E6EDE6;
+    --texte-doux: #A3B0A6;
+    --accent: #8BC34A;
+    --accent-vif: #8BC34A;
+    --sur-accent: #111813;
+    --bordure: #2E3A31;
+    --ok: #6FC3A0;
+    --a-verifier: #E3B04B;
+    --erreur: #F2837A;
+    --fond-verif: #2E2A1C;
+    --fond-erreur: #3A2321;
+  }
+}
+
+:root {
+  --esp-1: 4px;
+  --esp-2: 8px;
+  --esp-3: 12px;
+  --esp-4: 16px;
+  --esp-5: 24px;
+  --esp-6: 32px;
+  --esp-7: 48px;
+  --rayon-champ: 6px;
+  --rayon-carte: 10px;
+  --rayon-etiquette: 2px;
+  --police-titre: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+  --police-corps: system-ui, 'Segoe UI', Roboto, sans-serif;
+  --police-donnees: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+}

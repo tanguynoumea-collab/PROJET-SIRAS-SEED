@@ -1,0 +1,72 @@
+import { ArrowUpRight, Download, Inbox, MoreHorizontal, Package, Settings } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
+import { useEcran, useUiStore } from '../../store/uiStore';
+import type { Ecran } from '../../store/uiStore';
+
+interface Entree {
+  ecran: Ecran;
+  libelle: string;
+  Icone: LucideIcon;
+}
+
+const ENTREES: readonly Entree[] = [
+  { ecran: 'reception', libelle: 'Réception', Icone: Inbox },
+  { ecran: 'sorties', libelle: 'Sorties', Icone: ArrowUpRight },
+  { ecran: 'stock', libelle: 'Stock', Icone: Package },
+  { ecran: 'export', libelle: "Exporter l'Excel", Icone: Download },
+  { ecran: 'reglages', libelle: 'Réglages', Icone: Settings },
+];
+
+const ONGLETS: readonly Entree[] = [
+  ENTREES[0] as Entree,
+  ENTREES[1] as Entree,
+  ENTREES[2] as Entree,
+  { ecran: 'reglages', libelle: 'Plus', Icone: MoreHorizontal },
+];
+
+export function Rail() {
+  const ecran = useEcran();
+  const aller = useUiStore((s) => s.aller);
+  return (
+    <>
+      <nav className="rail" aria-label="Navigation principale">
+        <div className="marque">
+          <div className="marque-feuille" aria-hidden="true" />
+          <div className="marque-texte">
+            <span className="marque-nom">SIRAS</span>
+            <span className="marque-sous">Graines</span>
+          </div>
+        </div>
+        {ENTREES.map(({ ecran: cible, libelle, Icone }) => (
+          <button
+            key={cible}
+            type="button"
+            className="nav"
+            title={libelle}
+            aria-label={libelle}
+            aria-current={ecran === cible ? 'page' : undefined}
+            onClick={() => aller(cible)}
+          >
+            <Icone size={20} strokeWidth={1.75} aria-hidden="true" />
+            <span className="libelle">{libelle}</span>
+          </button>
+        ))}
+        <div className="rail-pied">Base : arrive en phase 2</div>
+      </nav>
+      <nav className="onglets" aria-label="Navigation mobile">
+        {ONGLETS.map(({ ecran: cible, libelle, Icone }) => (
+          <button
+            key={libelle}
+            type="button"
+            className="nav"
+            aria-current={ecran === cible ? 'page' : undefined}
+            onClick={() => aller(cible)}
+          >
+            <Icone size={20} strokeWidth={1.75} aria-hidden="true" />
+            <span>{libelle}</span>
+          </button>
+        ))}
+      </nav>
+    </>
+  );
+}

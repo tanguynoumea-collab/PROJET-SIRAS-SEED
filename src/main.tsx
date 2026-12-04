@@ -1,7 +1,10 @@
 import { createRoot } from 'react-dom/client';
+import './ui/theme/tokens.css';
+import './ui/theme/base.css';
+import { Shell } from './ui/shell/Shell';
 
-// Page minimale : le shell arrive au plan 01-06.
+// Le branchement de la plateforme arrive à la tâche suivante.
 const racine = document.getElementById('racine');
 if (racine) {
-  createRoot(racine).render(<p>SIRAS Graines</p>);
+  createRoot(racine).render(<Shell />);
 }
