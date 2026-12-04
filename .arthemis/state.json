@@ -18,7 +18,7 @@
   },
   "route": "full",
   "phase": "IMPLEMENTATION",
-  "phase_status": "en_cours",
+  "phase_status": "attente_humaine",
   "cycle": {
     "numero": 1,
     "demarre_le": "2026-12-03T20:55:00Z",
@@ -147,7 +147,25 @@
     "kind": "human-action",
     "raison": "S9 reinstallation sur le second compte Claude de Tanguy"
   },
-  "pending_bloquant": null,
+  "pending_bloquant": {
+    "plan": "01-11",
+    "task": 2,
+    "kind": "human-action",
+    "resume_signal": "URL artifact du second compte, JSON spike/resultats, frictions, duree, ou impossible",
+    "completed_tasks": [
+      {
+        "task": 1,
+        "nom": "Brouillon de PUBLICATION.md",
+        "commit": "5df401c",
+        "fichiers": [
+          "docs/PUBLICATION_BROUILLON.md"
+        ]
+      }
+    ],
+    "current_task": "S9 reinstallation sur le second compte",
+    "checkpoint_details": "Tanguy rejoue la publication du spike depuis son second compte Claude",
+    "reponse": null
+  },
   "extension": {
     "web_saas": {
       "contexte_saas": {
@@ -203,7 +221,7 @@
     }
   },
   "maj": {
-    "le": "2026-12-04T13:12:53Z",
+    "le": "2026-12-04T13:14:31Z",
     "commit": null
   }
 }
