@@ -45,6 +45,8 @@ Mises à jour le 3 décembre 2026.
 
 21. **Colonne « Pépinière / Ventes » (R) du Stock :** sa formule utilise `TEXT(…;"0.00")`, qui affiche `#VALEUR!` dans un Excel réglé en français (constaté le 04/12 sur le PC de Tanguy). Voit-elle bien des valeurs dans cette colonne sur son Excel ? Si non, on corrige la formule dans la base préparée.
 
+22. **Numéros de lot portés par plusieurs lots :** 21 numéros sont portés par plusieurs lots (18 par deux lots, 3 par trois), et l'un d'eux a des sorties. L'app ne peut pas savoir à quel lot rattacher ces sorties. En attendant, la fiche affiche un avertissement et le stock restant « à vérifier ». Faut-il renuméroter certains de ces lots, et lequel a reçu les sorties ?
+
 ## C. Suggestions sur la fiche (à valider, rien n'est imposé)
 
 15. **Unité de masse :** avec les cases kg / g, une erreur multiplie ou divise la valeur par 1 000. Peut-on écrire toujours en grammes ?
