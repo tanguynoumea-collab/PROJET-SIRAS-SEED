@@ -57,7 +57,7 @@ Plans:
 **Plans**: 9 plans (5 vagues ; 1 plan bloquant en fin de phase)
 
 Plans:
-- [ ] 02-01-PLAN.md — Domaine base : base64, SHA-256, annexe, fullCalc promu, signature des exports et preuve COM (vague 1)
+- [x] 02-01-PLAN.md — Domaine base : base64, SHA-256, annexe, fullCalc promu, signature des exports et preuve COM (vague 1)
 - [ ] 02-02-PLAN.md — Domaine consultation : normalisation, index, recherche, fiche du lot, question des doublons (vague 1)
 - [ ] 02-03-PLAN.md — Plateforme : lireAssetTexte, factice à pannes injectées, bail borné, contrat C8 à C10 (vague 1)
 - [ ] 02-04-PLAN.md — Dépôt : enregistrement atomique prouvé par panne, chargement avec repli, amorçage unique, restauration, photo (vague 2)
