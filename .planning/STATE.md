@@ -4,7 +4,7 @@ milestone: v1.0
 milestone_name: milestone
 status: executing
 stopped_at: Completed 01-10-PLAN.md
-last_updated: "2026-12-04T13:30:56.851Z"
+last_updated: "2026-12-04T13:48:08.231Z"
 last_activity: 2026-12-04
 progress:
   total_phases: 4
@@ -83,6 +83,8 @@ Recent decisions affecting current work:
 - [Phase 01]: Lecture des fiches : page entière par défaut, bandeaux en repli (S7 13/13 les deux)
 - [Phase 1]: Tanguy 04/12 : enchainement automatique ; arret seulement pour un geste sur un compte ou une recette humaine
 - [Phase 1]: S9 : si le terminal (CLAUDE_CONFIG_DIR) ne propose pas l outil Artifact, basculer sur l app desktop onglet Code connectee au second compte
+- [Phase 1]: Tanguy 04/12 : depot GitHub cree des maintenant (avance sur LIVR-01), PUBLIC par choix : tanguynoumea-collab/PROJET-SIRAS-SEED ; les donnees de Danielle n y entrent jamais tant qu il est public
+- [Phase 1]: Tanguy 04/12 : projet renomme SIRAS SEED (noms affiches et dossier local PROJET SIRAS SEED) ; S9 rejoue sur l autre PC par clone du depot
 
 ### Pending Todos
 
