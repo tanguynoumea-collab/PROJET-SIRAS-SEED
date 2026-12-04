@@ -32,8 +32,13 @@ if (!existsSync(dist)) {
 const erreurs = [];
 for (const fichier of lister(dist)) {
   const nom = fichier.slice(dist.length + 1).replaceAll('\\', '/');
+  if (nom.endsWith('.xlsx'))
+    erreurs.push(`${nom} : classeur interdit (la base de Danielle ne voyage pas dans dist/)`);
+  if (nom.startsWith('base/')) erreurs.push(`${nom} : dossier base/ interdit dans dist/`);
   if (fichier.endsWith('.map')) erreurs.push(`${nom} : sourcemap interdite (confidentialité)`);
   const contenu = readFileSync(fichier, 'utf8');
+  if (/[A-Za-z0-9+/]{100000,}/.test(contenu))
+    erreurs.push(`${nom} : suite base64 de 100 000 caractères ou plus (base embarquée ?)`);
   for (const motif of MOTIFS_FACTICE) {
     if (contenu.includes(motif)) erreurs.push(`${nom} : contient le factice (motif « ${motif} »)`);
   }

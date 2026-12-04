@@ -94,4 +94,15 @@ describe('publication/A_PUBLIER.json', () => {
       for (const motif of MOTIFS_FACTICE) expect(contenu).not.toContain(motif);
     }
   });
+
+  it('aucune donnée de Danielle dans publication/', () => {
+    for (const f of lister(join(racine, 'publication'))) {
+      const chemin = relative(racine, f).split(sep).join('/');
+      expect(chemin.endsWith('.xlsx')).toBe(false);
+      expect(chemin).not.toContain('/base/');
+      // Faux positif connu : la graine factice du spike S9 (1 Mio de remplissage synthétique, sans donnée réelle).
+      if (/^publication\/spike_v1\/assets\/seed-factice-[^/]+\.js$/.test(chemin)) continue;
+      expect(/[A-Za-z0-9+/]{100000,}/.test(readFileSync(f, 'utf8'))).toBe(false);
+    }
+  });
 });

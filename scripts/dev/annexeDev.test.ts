@@ -1,7 +1,11 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { decoderAnnexe } from '../../src/domaine/base/annexe';
-import { lireSignature, signerClasseur, validerExportSiras } from '../../src/domaine/base/signature';
+import {
+  lireSignature,
+  signerClasseur,
+  validerExportSiras,
+} from '../../src/domaine/base/signature';
 import { ouvrirClasseur } from '../../src/domaine/xlsx/zip';
 import { annexeDev, construireAnnexeDev } from './annexeDev';
 

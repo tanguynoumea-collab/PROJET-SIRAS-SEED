@@ -13,3 +13,9 @@ donnees/prepare/
 spike/dist-*/
 spike/src/seed/
 spike/resultats/*.tmp
+
+# Base de Danielle transmise à part (D-01) : jamais dans le dépôt
+SIRAS_ANNEXE/
+SIRAS_base_*.xlsx
+**/base/SIRAS_base.json
+SIRAS_ADRESSE.txt
