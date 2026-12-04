@@ -8,9 +8,9 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && node scripts/verifier-dist.mjs",
     "typecheck": "tsc --noEmit -p tsconfig.json",
-    "lint": "eslint . && prettier --check .",
+    "lint": "eslint . && prettier --check . && node scripts/verifier-tokens.mjs",
     "format": "prettier --write .",
     "test": "vitest run",
     "spike:build": "node scripts/spike/build.mjs"
