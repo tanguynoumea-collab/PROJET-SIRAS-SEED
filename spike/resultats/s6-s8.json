@@ -8,6 +8,42 @@
     "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Claude/7.37095.0 Chrome/156.0.8078.100 Electron/45.3.3 Safari/537.36 MSIX",
     "version": 2
   },
+  "S7": {
+    "horodatage": "2026-12-04T13:01:48.280Z",
+    "mesures": {
+      "dernierMode": "page",
+      "latenceMs": 4997
+    },
+    "statut": "PASS",
+    "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Claude/1.261123.51",
+    "version": 2
+  },
+  "S7-bandeaux": {
+    "horodatage": "2026-12-04T13:01:18.146Z",
+    "mesures": {
+      "latenceMs": 10453,
+      "mode": "bandeaux",
+      "nbImages": 4,
+      "reponse": "{\"champs\":{\"espece\":{\"brut\":\"ASI\",\"confiance\":\"sur\"},\"numero_lot\":{\"brut\":\"26 49 03\",\"confiance\":\"a_verifier\"},\"date_reception\":{\"brut\":\"04/12/2026\",\"confiance\":\"sur\"},\"client\":{\"brut\":\"Routine\",\"confiance\":\"sur\"},\"commune\":{\"brut\":\"Koné\",\"confiance\":\"sur\"},\"site\":{\"brut\":\"Tiéta\",\"confiance\":\"sur\"},\"collecteur\":{\"brut\":\"Équipe Nord\",\"confiance\":\"sur\"},\"masse_brute\":{\"brut\":\"2,1\",\"confiance\":\"sur\"},\"masse_brute_unite\":{\"brut\":\"kg\",\"confiance\":\"sur\"},\"nombre_sacs\":{\"brut\":\"2\",\"confiance\":\"sur\"},\"masse_triee\":{\"brut\":\"850\",\"confiance\":\"sur\"},\"masse_triee_unite\":{\"brut\":\"g\",\"confiance\":\"sur\"},\"remarques\":{\"brut\":\"graines bien mûres\",\"confiance\":\"sur\"},\"date_comptage\":{\"brut\":null,\"confiance\":\"illisible\"},\"resultat_comptage\":{\"brut\":null,\"confiance\":\"illisible\"},\"date_germination\":{\"brut\":null,\"confiance\":\"illisible\"},\"resultat_germination\":{\"brut\":null,\"confiance\":\"illisible\"},\"lieu_stockage\":{\"brut\":null,\"confiance\":\"illisible\"}}}",
+      "tailleImages": [290756, 299359, 274109, 276654]
+    },
+    "statut": "PASS",
+    "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Claude/1.261123.51",
+    "version": 2
+  },
+  "S7-page": {
+    "horodatage": "2026-12-04T13:01:47.676Z",
+    "mesures": {
+      "latenceMs": 4997,
+      "mode": "page",
+      "nbImages": 1,
+      "reponse": "{\"champs\":{\"espece\":{\"brut\":\"ASI\",\"confiance\":\"sur\"},\"numero_lot\":{\"brut\":\"26 49 03\",\"confiance\":\"a_verifier\"},\"date_reception\":{\"brut\":\"04/12/2026\",\"confiance\":\"sur\"},\"client\":{\"brut\":\"Routine\",\"confiance\":\"sur\"},\"commune\":{\"brut\":\"Koné\",\"confiance\":\"sur\"},\"site\":{\"brut\":\"Tiéta\",\"confiance\":\"sur\"},\"collecteur\":{\"brut\":\"Équipe Nord\",\"confiance\":\"sur\"},\"masse_brute\":{\"brut\":\"2,1\",\"confiance\":\"sur\"},\"masse_brute_unite\":{\"brut\":\"kg\",\"confiance\":\"sur\"},\"nombre_sacs\":{\"brut\":\"2\",\"confiance\":\"sur\"},\"masse_triee\":{\"brut\":\"850\",\"confiance\":\"sur\"},\"masse_triee_unite\":{\"brut\":\"g\",\"confiance\":\"sur\"},\"remarques\":{\"brut\":\"graines bien mûres\",\"confiance\":\"sur\"},\"date_comptage\":{\"brut\":null,\"confiance\":\"illisible\"},\"resultat_comptage\":{\"brut\":null,\"confiance\":\"illisible\"},\"date_germination\":{\"brut\":null,\"confiance\":\"illisible\"},\"resultat_germination\":{\"brut\":null,\"confiance\":\"illisible\"},\"lieu_stockage\":{\"brut\":null,\"confiance\":\"illisible\"}}}",
+      "tailleImages": [2253796]
+    },
+    "statut": "PASS",
+    "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Claude/1.261123.51",
+    "version": 2
+  },
   "S8": {
     "horodatage": "2026-12-04T12:47:33.850Z",
     "mesures": {
@@ -21,5 +57,10 @@
     "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Claude/1.261123.51",
     "version": 2
   },
-  "note": "Releve du 2026-12-04 par l orchestrateur. S7 absent : photo prise sans fiche remplie, a refaire (fiche CANVA1 remplie ou vraies fiches de Danielle)."
+  "comparaison_s7": {
+    "verite": "spike/resultats/s7-verite.json",
+    "S7-page": "13/13, 1 image, 5,0 s",
+    "S7-bandeaux": "13/13, 4 images, 10,5 s",
+    "reserve": "fiche factice en police manuscrite photographiee sur ecran : plus facile qu une vraie ecriture ; a confirmer sur les vraies fiches de Danielle"
+  }
 }
