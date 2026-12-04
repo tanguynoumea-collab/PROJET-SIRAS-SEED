@@ -1,0 +1,80 @@
+# Definition of Done : PROJET SIRAS, cycle 1 (milestone GSD v1.0, version cible 0.1.0)
+
+> Une DoD par cycle : `.arthemis/dod/cycle-<N>.md`, instanciée à l'entrée en IMPLEMENTATION, gelée à la clôture.
+> Chemin inscrit dans `state.json` (`dod`). Commit seul, scope `arthemis` : `docs(arthemis): DoD cycle <N> instanciée`.
+> Seul critère de sortie de l'IMPLEMENTATION et porte bloquante avant tout tag (CLOTURE_MILESTONE). « Ça a l'air bon » n'en fait pas partie.
+> Toute modification après instanciation est une décision datée : ligne dans `.arthemis/events.jsonl`, commit `docs(arthemis)`.
+
+## Marqueurs (les seuls admis)
+
+- `- [ ]` : à faire. Une seule case `- [ ]` restante bloque la CLOTURE_MILESTONE.
+- `- [x] … (preuve: <sha|chemin|REQ>)` : fait. Sans preuve, la case compte « cochée sans preuve » et bloque autant qu'une case vide.
+- `- [~] renoncé le <AAAA-MM-JJ> : <motif>` : renoncé. Renoncé n'est jamais fait. Compté à part, cité au go publication.
+
+Preuves admises : un sha de commit, un chemin de rapport sous `.arthemis/reports/` ou `profil.dir_audits`, un ID d'exigence coché dans `.planning/REQUIREMENTS.md`.
+
+## Socle commun [tous profils]
+
+- [ ] Toutes les phases de `gsd.phases[]` ont un SUMMARY par PLAN, VERIFICATION `passed` ou `human_needed` soldé, aucun UAT pending (preuve : liste collée des `NN-SUMMARY.md` et des statuts de `NN-VERIFICATION.md`)
+- [ ] Aucun `*-UAT.md` ni `*-HUMAN-UAT.md` du cycle en `status: testing`, `partial` ou `diagnosed` ; aucun `result: pending` ni `result: [pending]` (preuve : grep collé)
+- [ ] Aucune VERIFICATION en `gaps_found` sans phase de gaps exécutée (`/gsd:plan-phase N --gaps` puis `/gsd:execute-phase N --gaps-only`) (preuve : sha du SUMMARY de gaps)
+- [ ] Gate du profil vert : chaque commande de `profil.gate[]` exécutée, code de sortie 0, journal dans `.arthemis/reports/gate-<cycle>-<phase>.log` (preuve : chemin du journal)
+- [ ] Tests 100 % verts ; aucun test retiré ou marqué ignoré sans décision datée dans `events.jsonl` (preuve : extrait du journal de gate)
+- [ ] Aucune valeur visuelle en dur introduite : couleur, taille, espacement hors tokens du plan de design (preuve : garde ou grep collé) [si `cycle.impact_ui`]
+- [ ] Les nouvelles chaînes visibles respectent le vocabulaire du plan de design : mêmes mots pour mêmes actions (preuve : chemin du rapport de DESIGN_REVIEW) [si `cycle.impact_ui`]
+- [ ] Aucun secret introduit dans le code ou dans le dépôt (preuve : grep collé)
+- [ ] Chaque finding critique du cycle est corrigé ET re-vérifié : aucun item `finding` en `corrige_non_certifie` dans `items_ouverts[]` (preuve : extrait de `state.json`)
+- [ ] `.planning/REQUIREMENTS.md` : chaque exigence du milestone est `[x]` ou `Dropped` avec ligne Out of Scope datée ; aucune `Pending` (preuve : table Traceability collée)
+
+## Socle web_saas [web_saas]
+
+- [ ] Les 8 portes du GATE sont vertes ou explicitement NON COUVERTES avec motif, chaque porte non couverte ayant son item `porte_non_couverte` dans `items_ouverts[]` (preuve : `.arthemis/reports/gate-<cycle>-<phase>.log`) :
+  1 installation figée · 2 types · 3 lint · 4 tests · 5 build de production · 6 E2E · 7 migrations · 8 budgets
+- [ ] Tout nouvel écran porteur de données a ses états non nominaux : vide, chargement, erreur, « aucun résultat » s'il est filtrable (preuve : rapport de DESIGN_REVIEW)
+- [ ] Aucun serveur : l'app ne parle qu'aux capacités claude.ai ; toute capacité absente donne un état « indisponible », jamais permissif (preuve : tests du factice)
+- [~] renoncé le 2026-12-04 : mono-tenant (cadrage-1.md)
+- [ ] Tout nouvel appel réseau sortant a un timeout (preuve : grep collé)
+- [ ] Toute nouvelle variable d'environnement est dans `.env.example` ; aucun secret ne franchit la frontière serveur → client (preuve : diff collé)
+- [~] renoncé le 2026-12-04 : aucune migration de schéma (impact_donnees.migration = false)
+- [ ] Plan de retour arrière écrit dans `exploitation.plan_retour_arriere` : annulation du code, compatibilité du code d'avant avec la base d'après, sort des données écrites entre déploiement et annulation, signal de déclenchement (preuve : extrait de `state.json`)
+- [ ] Écriture xlsx : parties hors feuille identiques après écriture, patch inverse identique, recette humaine Excel sans réparation (preuve : tests + .arthemis/reports/recette-excel-1.md)
+- [ ] Persistance : une panne injectée à chaque étape de la sauvegarde laisse un classeur valide ; amorçage refusé sur erreur db (preuve : tests)
+
+## Par exigence du milestone [tous profils]
+
+- [ ] **PLAT-01** : La propriétaire de l'app ouvre l'app sur claude.ai et voit si chaque capacité nécessaire (lecture par Claude, stockage, base, téléchargement) est disponible ou  (preuve: )
+- [ ] **PLAT-02** : Le classeur est rangé dans l'app (asset texte base64, empreinte SHA-256), et le pointeur de la version courante vit dans `db` ; un enregistrement ne peut jamais (preuve: )
+- [ ] **PLAT-03** : Au premier lancement, l'app s'amorce seule avec la base préparée livrée dans le build, sans aucun import par Danielle. (preuve: )
+- [ ] **PLAT-05** : En secours de sinistre, un bouton discret des réglages restaure la base depuis un Excel exporté par l'app elle-même (empreinte vérifiée), et refuse tout autre f (preuve: )
+- [ ] **PLAT-04** : Hors claude.ai, l'app fonctionne en développement sur un adaptateur factice qui reproduit les refus réels de la plateforme ; en production, l'absence de claude. (preuve: )
+- [ ] **XLSX-01** : L'app lit le classeur par nom d'en-tête : listes (espèces et codes, sites, clients, collecteurs, destinations), lots de `TabStock`, sorties de `TabSorties`. (preuve: )
+- [ ] **XLSX-02** : L'app écrit une ligne dans la première ligne vide préformatée de `TabStock` ou de `TabSorties`, uniquement dans les cellules de saisie. Toutes les autres partie (preuve: )
+- [ ] **XLSX-03** : L'app refuse d'écrire dans une cellule non vide ou une colonne à formule, et prévient clairement quand les lignes préformatées sont épuisées. (preuve: )
+- [ ] **XLSX-04** : Après chaque écriture, l'app relit les lignes écrites et vérifie l'intégrité du classeur avant de l'enregistrer. (preuve: )
+- [ ] **XLSX-05** : Le classeur produit s'ouvre dans Excel sans réparation, avec ses formules recalculées, ses tableaux, ses couleurs et ses listes déroulantes intacts (recette hum (preuve: )
+- [ ] **BASE-01** : Nous livrons une base Excel préparée à partir du classeur du 15 octobre 2026, avec tout l'historique, dans la même structure et avec au moins 1 000 lignes préfo (preuve: )
+- [ ] **BASE-02** : Les anomalies de la base (doublons, numéros hors format, années incohérentes, espèces hors liste, masse triée à 0) sont listées dans un rapport pour Danielle, s (preuve: )
+- [ ] **METIER-01** : L'app propose le numéro de lot d'une nouvelle réception au format `AASSII`, selon une règle cohérente aux changements d'année, et au rang = rang maximal de la s (preuve: )
+- [ ] **METIER-02** : L'app calcule elle-même le stock restant de chaque lot (masse triée moins sorties) et le nombre de graines disponibles, sans dépendre des valeurs en cache du cl (preuve: )
+- [ ] **METIER-03** : Un lot dont la masse triée est inconnue ou à 0 avec une masse d'origine en remarque est affiché « stock inconnu », jamais comme un stock nul ni comme un stock d (preuve: )
+- [ ] **RECEP-01** : Danielle ajoute une ou plusieurs photos de fiches de réception (appareil photo ou fichiers). (preuve: )
+- [ ] **RECEP-02** : Sur son clic, Claude lit chaque fiche (bandeaux recadrés, un appel par fiche, file séquentielle avec arrêt et reprise) et rend pour chaque champ : la transcript (preuve: )
+- [ ] **RECEP-03** : L'app contrôle chaque fiche lue : (preuve: )
+- [ ] **RECEP-04** : Danielle valide ou corrige chaque fiche sur un écran qui montre la photo (avec zoom) à côté des champs. Les champs douteux ou en erreur sont mis en évidence, et (preuve: )
+- [ ] **RECEP-05** : Les fiches en cours (à valider, validées, rejetées) et leur statut survivent à la fermeture de l'app. (preuve: )
+- [ ] **RECEP-06** : Une fiche validée devient une ligne de `TabStock`, et la photo d'origine compressée reste rattachée au lot. (preuve: )
+- [ ] **RECEP-07** : Danielle peut saisir une fiche à la main, sans lecture par Claude, avec les mêmes contrôles (en cas de quota épuisé ou de photo inutilisable). (preuve: )
+- [ ] **SORT-01** : Danielle saisit une sortie (lot, date, poids en g, destination de la liste, remarque), avec un contrôle du stock disponible qui distingue « stock insuffisant »  (preuve: )
+- [ ] **SORT-02** : Une sortie validée devient une ligne de `TabSorties`. (preuve: )
+- [ ] **STOCK-01** : Danielle recherche un lot par numéro, espèce (nom ou code), site, client ou année. (preuve: )
+- [ ] **STOCK-02** : Danielle ouvre la fiche d'un lot : données de réception, stock restant, historique des sorties, contrôles qualité, photo de la fiche d'origine si elle existe. (preuve: )
+- [ ] **EXPORT-01** : Danielle télécharge à tout moment le classeur Excel à jour, d'un clic. (preuve: )
+- [ ] **LIVR-01** : Le dépôt GitHub privé contient tout ce qu'il faut pour que Danielle réinstalle l'app telle quelle en demandant à Claude Code de la construire et de la publier s (preuve: )
+- [ ] **LIVR-02** : Une mise à jour de l'app se republie sur la même URL d'artifact, sans perdre la base ni les photos. (preuve: )
+- [ ] **LIVR-03** : Un guide en français, à étapes courtes, explique l'installation et l'usage quotidien. (preuve: )
+- [ ] **SOC-01** : gate du profil vert (preuve: )
+- [ ] **PUB-02** : go publication daté et commité dans `checkpoints.go_publication` (preuve: )
+
+## Clôture
+
+À la CLOTURE_MILESTONE, ARTHEMIS relit ce fichier ligne par ligne. Comptes annoncés au go publication : faites avec preuve / cochées sans preuve / renoncées / restantes. Fichier gelé ensuite : plus aucune écriture, le cycle suivant instancie `cycle-<N+1>.md`.

@@ -3,7 +3,13 @@
   "projet": "PROJET SIRAS",
   "profil": {
     "type": "web_saas",
-    "gate": [],
+    "gate": [
+      "npm ci",
+      "npm run typecheck",
+      "npm run lint",
+      "npm test",
+      "npm run build"
+    ],
     "dir_audits": "audits/",
     "fichiers_version": [
       "package.json"
@@ -12,7 +18,7 @@
   },
   "route": "full",
   "phase": "IMPLEMENTATION",
-  "phase_status": "attente_humaine",
+  "phase_status": "en_cours",
   "cycle": {
     "numero": 1,
     "demarre_le": "2026-12-03T20:55:00Z",
@@ -83,7 +89,7 @@
   },
   "items_ouverts": [],
   "livraisons": [],
-  "dod": null,
+  "dod": ".arthemis/dod/cycle-1.md",
   "phases_sautees": [],
   "horizon": null,
   "pending_bloquant": null,
@@ -142,7 +148,7 @@
     }
   },
   "maj": {
-    "le": "2026-12-04T07:46:46Z",
+    "le": "2026-12-04T07:48:43Z",
     "commit": null
   }
 }
