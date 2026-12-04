@@ -3,6 +3,8 @@ import { useNombreManquantes } from '../../store/capacitesStore';
 import { useEcran } from '../../store/uiStore';
 import { EmplacementAVenir, TITRES } from './EmplacementAVenir';
 import { Rail } from './Rail';
+import { Diagnostic } from '../diagnostic/Diagnostic';
+import { EtatApp } from '../reglages/EtatApp';
 
 function Pastille() {
   const manquantes = useNombreManquantes();
@@ -34,7 +36,13 @@ export function Shell() {
         </header>
         <main className="zone">
           <h2 style={{ marginBottom: 'var(--esp-4)' }}>{TITRES[ecran]}</h2>
-          <EmplacementAVenir ecran={ecran} />
+          {ecran === 'reglages' ? (
+            <EtatApp />
+          ) : ecran === 'diagnostic' ? (
+            <Diagnostic />
+          ) : (
+            <EmplacementAVenir ecran={ecran} />
+          )}
         </main>
       </div>
     </div>
