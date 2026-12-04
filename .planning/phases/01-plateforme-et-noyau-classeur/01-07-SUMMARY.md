@@ -31,7 +31,7 @@ requirements-completed: [BASE-02]
 
 # Phase 1 Plan 07 : Rapport d'anomalies de la base Summary
 
-Détection pure et testée des anomalies de la base (10 catégories) et CLI qui écrit `anomalies.csv` (BOM, séparateur `;`) et `RAPPORT_ANOMALIES.md` à partir du classeur du 15 octobre 2026, sans rien corriger ni toucher à la source (SHA-256 vérifié).
+Détection pure et testée des anomalies de la base (11 catégories) et CLI qui écrit `anomalies.csv` (BOM, séparateur `;`) et `RAPPORT_ANOMALIES.md` à partir du classeur du 15 octobre 2026, sans rien corriger ni toucher à la source (SHA-256 vérifié).
 
 ## Comptes par catégorie (vrai classeur, 2 801 lots)
 
@@ -46,8 +46,9 @@ Détection pure et testée des anomalies de la base (10 catégories) et CLI qui 
 | Masse triée à 0 | 2 031 (conforme à la mesure attendue) |
 | Masse triée non renseignée | 25 |
 | Double mention (épuisement et masse d'origine, pour 01-D2) | 145 |
-| Client combiné | 0 |
-| Total | 2 329 |
+| Client combiné (séparateur « / » avec ou sans espaces) | 100 |
+| Client en casse différente (« routine ») | 1 |
+| Total | 2 430 |
 
 ## Commits
 
@@ -63,7 +64,7 @@ Détection pure et testée des anomalies de la base (10 catégories) et CLI qui 
 
 ## Deviations from Plan
 
-Aucune. Remarque : la catégorie `clients_combines` ne trouve aucun cas et `espece_vide` aucun non plus sur ce classeur.
+**[Rule 1 - Bug] Clients combinés non détectés** : la première version ne cherchait que « / » avec espaces et comptait 0. Corrigé (séparateur « / » sans espace), 100 cas (NMC/Routine 34, Routine/SLN 26, SMT/Routine 19, SMGM/Routine 12, SMCB/Routine 7, Routine/SMGM 2). Ajout d'une 11e catégorie `client_casse` (variante de casse par rapport à la forme la plus fréquente, 1 cas : « routine »). Tests unitaires et test réel (≥ 60) ajoutés. Commit : 513b291. `espece_vide` ne trouve aucun cas.
 
 ## Items manuels
 
