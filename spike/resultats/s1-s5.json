@@ -1,0 +1,134 @@
+{
+  "maj": "2026-12-04T09:29:35.956Z",
+  "tests": {
+    "S1": {
+      "horodatage": "2026-12-04T09:28:08.083Z",
+      "mesures": {
+        "assets": true,
+        "db": true,
+        "downloads": true,
+        "images": {
+          "maxCount": 4,
+          "maxInputBytes": 20000000,
+          "mediaTypes": [
+            "image/jpeg",
+            "image/png",
+            "image/webp",
+            "image/gif"
+          ]
+        },
+        "maxPromptBytes": 262144,
+        "modelTiers": [
+          "default",
+          "complex",
+          "quick",
+          "inherit"
+        ],
+        "sample": true,
+        "usage": {
+          "bytes": 0,
+          "files": 0,
+          "maxBytes": 1073741824,
+          "maxFiles": 5000
+        }
+      },
+      "statut": "PASS",
+      "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Claude/7.37095.0 Chrome/156.0.8078.100 Electron/45.3.3 Safari/537.36 MSIX",
+      "version": 1
+    },
+    "S2": {
+      "horodatage": "2026-12-04T09:28:09.182Z",
+      "mesures": {
+        "dureeMs": 602,
+        "taille": 1048576
+      },
+      "statut": "PASS",
+      "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Claude/7.37095.0 Chrome/156.0.8078.100 Electron/45.3.3 Safari/537.36 MSIX",
+      "version": 1
+    },
+    "S3": {
+      "horodatage": "2026-12-04T09:28:11.166Z",
+      "mesures": {
+        "contentType": "text/plain",
+        "identique": true,
+        "relectureMs": 375,
+        "sizeBytes": 1048576,
+        "uploadMs": 734,
+        "usage": {
+          "bytes": 1048576,
+          "files": 1,
+          "maxBytes": 1073741824,
+          "maxFiles": 5000
+        },
+        "xlsxCode": "unsupported_type"
+      },
+      "statut": "PASS",
+      "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Claude/7.37095.0 Chrome/156.0.8078.100 Electron/45.3.3 Safari/537.36 MSIX",
+      "version": 1
+    },
+    "S3b": {
+      "horodatage": "2026-12-04T09:28:12.705Z",
+      "mesures": {
+        "identique": true,
+        "sizeBytes": 1048586
+      },
+      "statut": "PASS",
+      "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Claude/7.37095.0 Chrome/156.0.8078.100 Electron/45.3.3 Safari/537.36 MSIX",
+      "version": 1
+    },
+    "S3c": {
+      "horodatage": "2026-12-04T09:28:17.872Z",
+      "mesures": {
+        "ecritureMs": 2682,
+        "identique": true,
+        "lectureMs": 1427,
+        "morceaux": 6
+      },
+      "statut": "PASS",
+      "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Claude/7.37095.0 Chrome/156.0.8078.100 Electron/45.3.3 Safari/537.36 MSIX",
+      "version": 1
+    },
+    "S4a": {
+      "horodatage": "2026-12-04T09:29:34.967Z",
+      "mesures": {
+        "chargements": 2,
+        "identique": true,
+        "via": "/_blob/"
+      },
+      "statut": "PASS",
+      "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Claude/7.37095.0 Chrome/156.0.8078.100 Electron/45.3.3 Safari/537.36 MSIX",
+      "version": 2
+    },
+    "S4b": {
+      "horodatage": "2026-12-04T09:28:20.413Z",
+      "mesures": {
+        "a": {
+          "acquired": true,
+          "expiresAt": "2026-12-04T09:30:20.125120702Z",
+          "holder": "onglet-A-pz6y3t",
+          "version": 0
+        },
+        "b": {
+          "acquired": false,
+          "expiresAt": "2026-12-04T09:30:20.12512Z",
+          "version": 0
+        }
+      },
+      "statut": "PASS",
+      "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Claude/7.37095.0 Chrome/156.0.8078.100 Electron/45.3.3 Safari/537.36 MSIX",
+      "version": 1
+    },
+    "S5": {
+      "horodatage": "2026-12-04T09:29:35.770Z",
+      "mesures": {
+        "assetPresent": true,
+        "identique": true,
+        "pointeurExiste": true,
+        "version": 1
+      },
+      "statut": "PASS",
+      "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Claude/7.37095.0 Chrome/156.0.8078.100 Electron/45.3.3 Safari/537.36 MSIX",
+      "version": 2
+    }
+  }
+}

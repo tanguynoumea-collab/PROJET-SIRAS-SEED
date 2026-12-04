@@ -1,0 +1,41 @@
+{
+  "maj": "2026-12-04T09:32:40.834Z",
+  "mode": "reel",
+  "resultats": [
+    {
+      "id": "C1",
+      "statut": "PASS",
+      "titre": "Un classeur xlsx est refusé (unsupported_type)"
+    },
+    {
+      "id": "C2",
+      "statut": "PASS",
+      "titre": "Un texte rangé se relit à l’identique"
+    },
+    {
+      "id": "C3",
+      "statut": "PASS",
+      "titre": "La suppression est idempotente"
+    },
+    {
+      "id": "C4",
+      "statut": "PASS",
+      "titre": "Un chemin db à nombre impair de segments lève TypeError"
+    },
+    {
+      "id": "C5",
+      "statut": "PASS",
+      "titre": "Un document db fait l’aller-retour"
+    },
+    {
+      "id": "C6",
+      "statut": "PASS",
+      "titre": "Un bail déjà pris est refusé à un second détenteur"
+    },
+    {
+      "id": "C7",
+      "statut": "PASS",
+      "titre": "sample.limits() annonce une taille de requête"
+    }
+  ]
+}
