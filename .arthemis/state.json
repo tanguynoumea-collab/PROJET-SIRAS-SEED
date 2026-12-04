@@ -167,7 +167,13 @@
   "livraisons": [],
   "dod": ".arthemis/dod/cycle-1.md",
   "phases_sautees": [],
-  "horizon": null,
+  "horizon": {
+    "phase": "2",
+    "wave_bloquante": 5,
+    "plan": "02-09",
+    "kind": "human-action",
+    "raison": "B1+B3 recette reelle de la base vivante dans claude.ai sur le compte de Tanguy"
+  },
   "pending_bloquant": null,
   "extension": {
     "web_saas": {
@@ -224,7 +230,7 @@
     }
   },
   "maj": {
-    "le": "2026-12-04T16:00:00Z",
+    "le": "2026-12-04T17:30:00Z",
     "commit": null
   }
 }

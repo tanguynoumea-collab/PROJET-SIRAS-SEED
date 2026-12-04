@@ -18,3 +18,4 @@
 {"ts":"2026-12-04T14:10:00Z","type":"reprise","ref":"quick-261204-kkf","commit":"3286f74","note":"depot GitHub public branche, projet renomme SIRAS SEED, README d installation par clone, S9 sur l autre PC"}
 {"ts":"2026-12-04T15:40:00Z","type":"fermeture","ref":"action-01-11-s9","commit":"24f1bc4","note":"S9 PASS sur autre PC et autre compte, installation en un lien, 01-11 solde"}
 {"ts":"2026-12-04T16:00:00Z","type":"rapport","ref":".planning/phases/01-plateforme-et-noyau-classeur/01-VERIFICATION.md","commit":"04709de","note":"phase 1 verifiee passed 5/5, 12/12 exigences ; A1 et A2 ouverts pour la phase 2"}
+{"ts":"2026-12-04T17:30:00Z","type":"transition","ref":".planning/phases/02-base-vivante-et-consultation","commit":null,"note":"phase 2 planifiee : 9 plans, 5 vagues, plan checker passed iteration 2, horizon 02-09"}
