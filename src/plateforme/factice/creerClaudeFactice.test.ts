@@ -69,10 +69,10 @@ describe('db', () => {
     let t = 1000;
     const { objet } = await capacite({ maintenant: () => t }, 'db');
     const ref = objet.doc('a/b');
-    expect((await ref.acquire({ holder: 'A', ttlMs: 100 })).acquired).toBe(true);
-    expect((await ref.acquire({ holder: 'B', ttlMs: 100 })).acquired).toBe(false);
-    t += 101;
-    expect((await ref.acquire({ holder: 'B', ttlMs: 100 })).acquired).toBe(true);
+    expect((await ref.acquire({ holder: 'A', ttlMs: 1_000 })).acquired).toBe(true);
+    expect((await ref.acquire({ holder: 'B', ttlMs: 1_000 })).acquired).toBe(false);
+    t += 1_001;
+    expect((await ref.acquire({ holder: 'B', ttlMs: 1_000 })).acquired).toBe(true);
   });
 });
 
@@ -129,5 +129,73 @@ describe('optionsDepuisUrl', () => {
     });
     expect(optionsDepuisUrl('?erreur=rate_limited').erreurs).toEqual({ sample: 'rate_limited' });
     expect(optionsDepuisUrl('?erreur=not_granted').capacites?.db).toBe('not_granted');
+  });
+});
+
+describe('pannes, journal, inspection', () => {
+  it('journalise chaque appel dans l ordre et les compte', async () => {
+    const { f, objet } = await capacite(undefined, 'db');
+    await objet.doc('base/verrou').acquire({ holder: 'A' });
+    await objet.doc('base/pointeur').get();
+    await f.lireTexte('/_blob/zz').catch(() => undefined);
+    expect(f.journal()).toEqual(['db.acquire base/verrou', 'db.get base/pointeur', 'lireTexte zz']);
+    expect(f.compterAppels()).toBe(3);
+  });
+
+  it('tombe en panne au n-ième appel, une seule fois, sans effet', async () => {
+    const { f, objet } = await capacite({ pannes: { auAppel: 2 } }, 'db');
+    const ref = objet.doc('base/pointeur');
+    await ref.set({ v: 1 });
+    await expect(ref.set({ v: 2 })).rejects.toMatchObject({ code: 'unavailable' });
+    expect((await ref.get()).data()).toEqual({ v: 1 });
+    await ref.set({ v: 3 });
+    expect(f.inspecter().docs['base/pointeur']).toEqual({ v: 3 });
+  });
+
+  it('panne après effet : le document est écrit puis l appel rejette', async () => {
+    const { f, objet } = await capacite(
+      {
+        pannes: {
+          sur: (op) => (op === 'db.set' ? { code: 'unavailable', apresEffet: true } : null),
+        },
+      },
+      'db',
+    );
+    await expect(objet.doc('base/pointeur').set({ v: 9 })).rejects.toMatchObject({
+      code: 'unavailable',
+    });
+    expect(f.inspecter().docs['base/pointeur']).toEqual({ v: 9 });
+  });
+
+  it('borne ttlMs et renouvelle le bail du même holder', async () => {
+    let t = 0;
+    const { objet } = await capacite({ maintenant: () => t }, 'db');
+    const ref = objet.doc('base/verrou');
+    const a = await ref.acquire({ holder: 'A', ttlMs: 500 });
+    expect(a).toMatchObject({ acquired: true, expiresAt: new Date(1_000).toISOString() });
+    const b = await ref.acquire({ holder: 'A', ttlMs: 10_000_000 });
+    expect(b).toMatchObject({ acquired: true, expiresAt: new Date(600_000).toISOString() });
+    expect(await ref.acquire({ holder: 'B' })).toMatchObject({ acquired: false, holder: 'A' });
+    t = 700_000;
+    expect(await ref.acquire({ holder: 'B' })).toMatchObject({ acquired: true });
+    const c = await ref.acquire({ holder: 'B' });
+    expect(c).toMatchObject({ expiresAt: new Date(730_000).toISOString() });
+  });
+
+  it('fromCache et refus de téléchargement', async () => {
+    const { objet } = await capacite({ fromCache: () => true }, 'db');
+    expect((await objet.doc('a/b').get()).metadata.fromCache).toBe(true);
+    const { f, objet: dl } = await capacite({ refusTelechargement: 'declined' }, 'downloads');
+    await expect(dl.save({ filename: 'x.xlsx', data: new Blob(['x']) })).rejects.toMatchObject({
+      code: 'declined',
+    });
+    expect(f.journal()).toContain('downloads.save x.xlsx');
+  });
+
+  it('inspecter renvoie des copies', async () => {
+    const { f, objet } = await capacite(undefined, 'db');
+    await objet.doc('a/b').set({ v: 1 });
+    (f.inspecter().docs['a/b'] as { v: number }).v = 5;
+    expect(f.inspecter().docs['a/b']).toEqual({ v: 1 });
   });
 });

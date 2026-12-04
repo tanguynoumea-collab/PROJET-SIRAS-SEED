@@ -157,6 +157,59 @@ export const casContrat: readonly CasContrat[] = [
       verifier(limites.maxPromptBytes > 0, 'maxPromptBytes doit être positif.');
     },
   },
+  {
+    id: 'C8',
+    titre: 'Le bail borne ttlMs à 1 000 ms minimum',
+    async executer(claude) {
+      const db = await exiger(claude, 'db');
+      const ref = db.doc('diagnostic/contrat-c8');
+      try {
+        const a = await ref.acquire({ holder: 'c8', ttlMs: 500 });
+        verifier(a.acquired === true, 'Le bail aurait dû être accordé.');
+        if (a.acquired && a.expiresAt) {
+          const reste = new Date(a.expiresAt).getTime() - Date.now();
+          verifier(reste >= 900, `Échéance trop proche : ${reste} ms.`);
+        }
+      } finally {
+        await ref.delete();
+      }
+    },
+  },
+  {
+    id: 'C9',
+    titre: "Supprimer un asset n'en touche pas un autre",
+    async executer(claude, outils) {
+      const assets = await exiger(claude, 'assets');
+      const a = await assets.upload(new Blob(['A'], { type: 'text/plain' }));
+      let b: { id: string } | null = null;
+      try {
+        b = await assets.upload(new Blob(['B'], { type: 'text/plain' }));
+        await assets.delete(a.id);
+        verifier((await outils.lireTexte('/_blob/' + b.id)) === 'B', "L'autre asset a été touché.");
+      } finally {
+        await assets.delete(a.id);
+        if (b) await assets.delete(b.id);
+      }
+    },
+  },
+  {
+    id: 'C10',
+    titre: 'Le même holder renouvelle son bail',
+    async executer(claude) {
+      const db = await exiger(claude, 'db');
+      const ref = db.doc('diagnostic/contrat-c10');
+      try {
+        const a = await ref.acquire({ holder: 'c10', ttlMs: 60_000 });
+        verifier(a.acquired === true, 'Premier bail refusé.');
+        const b = await ref.acquire({ holder: 'c10', ttlMs: 60_000 });
+        verifier(b.acquired === true, 'Le renouvellement par le même holder a été refusé.');
+        const c = await ref.acquire({ holder: 'c10-autre', ttlMs: 1_000 });
+        verifier(c.acquired === false, 'Un autre holder ne devrait pas obtenir le bail.');
+      } finally {
+        await ref.delete();
+      }
+    },
+  },
 ];
 
 export async function executerSuite(

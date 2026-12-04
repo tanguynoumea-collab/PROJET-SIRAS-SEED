@@ -6,7 +6,43 @@ export const MARQUEUR_FACTICE = 'SIRAS_FACTICE_7f3a';
 
 export type ModeCapaciteFactice = 'ok' | 'null' | 'not_granted' | 'unavailable' | 'sans-images';
 
+export type OperationFactice =
+  | 'assets.upload'
+  | 'assets.delete'
+  | 'assets.list'
+  | 'db.get'
+  | 'db.set'
+  | 'db.update'
+  | 'db.delete'
+  | 'db.acquire'
+  | 'downloads.save'
+  | 'lireTexte';
+
+export interface PanneFactice {
+  code: string;
+  message?: string;
+  apresEffet?: boolean;
+}
+
+export interface EtatFactice {
+  assets: { id: string; contentType: string; taille: number }[];
+  docs: Record<string, unknown>;
+}
+
+export type ClaudeFactice = Claude & {
+  lireTexte(url: string): Promise<string>;
+  journal(): readonly string[];
+  inspecter(): EtatFactice;
+  compterAppels(): number;
+};
+
 export interface OptionsFactice {
+  pannes?: {
+    auAppel?: number;
+    sur?: (op: OperationFactice, n: number, chemin?: string) => PanneFactice | null;
+  };
+  fromCache?: (chemin: string) => boolean;
+  refusTelechargement?: 'declined' | 'host_unavailable' | 'rate_limited' | 'unavailable';
   capacites?: Partial<Record<NomCapacite, ModeCapaciteFactice>>;
   erreurs?: { sample?: 'rate_limited' | 'invalid_json' };
   maintenant?: () => number;
@@ -76,14 +112,39 @@ interface Bail {
 
 type Donnees = Record<string, unknown>;
 
-export function creerClaudeFactice(
-  options: OptionsFactice = {},
-): Claude & { lireTexte(url: string): Promise<string> } {
+export function creerClaudeFactice(options: OptionsFactice = {}): ClaudeFactice {
   const maintenant = options.maintenant ?? Date.now;
   const assets = new Map<string, AssetStocke>();
   const docs = new Map<string, Donnees>();
   const baux = new Map<string, Bail>();
   const ecouteurs = new Map<string, Set<(snap: DocumentSnapshot) => void>>();
+
+  const lignes: string[] = [];
+  let appels = 0;
+  let panneAuAppelFaite = false;
+
+  // Chaque appel plateforme : compté, journalisé, éventuellement en panne (avant ou après son effet).
+  async function passer<R>(
+    op: OperationFactice,
+    cible: string | undefined,
+    effet: () => R | Promise<R>,
+  ): Promise<R> {
+    appels += 1;
+    const n = appels;
+    lignes.push(`${op}${cible ? ' ' + cible : ''}`);
+    let panne: PanneFactice | null = null;
+    if (options.pannes?.auAppel === n && !panneAuAppelFaite) {
+      panneAuAppelFaite = true;
+      panne = { code: 'unavailable' };
+    } else if (options.pannes?.sur) {
+      panne = options.pannes.sur(op, n, cible);
+    }
+    if (panne) {
+      if (panne.apresEffet) await effet();
+      throw erreur(panne.code, panne.message ?? 'panne injectée');
+    }
+    return effet();
+  }
 
   const mode = (nom: NomCapacite): ModeCapaciteFactice => options.capacites?.[nom] ?? 'ok';
 
@@ -98,10 +159,16 @@ export function creerClaudeFactice(
     }
   }
 
-  function enAsync<A extends unknown[], R>(nom: NomCapacite, fn: (...a: A) => R | Promise<R>) {
+  function enAsync<A extends unknown[], R>(
+    nom: NomCapacite,
+    fn: (...a: A) => R | Promise<R>,
+    op?: OperationFactice,
+    cible?: (...a: A) => string | undefined,
+  ) {
     return async (...a: A): Promise<R> => {
       garde(nom);
-      return fn(...a);
+      if (!op) return fn(...a);
+      return passer(op, cible?.(...a), () => fn(...a));
     };
   }
 
@@ -111,53 +178,71 @@ export function creerClaudeFactice(
   }
 
   const assetsApi = {
-    upload: enAsync('assets', async (blob: Blob, opts?: Claude.assets.UploadOptions) => {
-      const type = (opts?.type ?? blob.type).split(';')[0]?.trim() ?? '';
-      if (!TYPES_ASSETS.has(type)) {
-        throw erreur('unsupported_type', `Type de fichier non accepté : « ${type || 'inconnu'} ».`);
-      }
-      if (blob.size < 1) throw erreur('invalid_request', 'Le fichier est vide.');
-      if (blob.size > L.assetMaxOctets) {
-        throw erreur('too_large', 'Le fichier dépasse 20 Mio.');
-      }
-      if (assets.size >= L.assetsMaxFiles) {
-        throw erreur('quota_or_state', 'Nombre maximal de fichiers atteint.');
-      }
-      let total = blob.size;
-      for (const a of assets.values()) total += a.blob.size;
-      if (total > L.assetsMaxBytes) {
-        throw erreur('quota_or_state', "L'espace de rangement est plein.");
-      }
-      const id = idHex();
-      assets.set(id, { blob, contentType: type, createdAt: new Date(maintenant()).toISOString() });
-      return { id, url: `/_blob/${id}`, sizeBytes: blob.size, contentType: type };
-    }),
-    list: enAsync('assets', async () => {
-      let bytes = 0;
-      const liste: Claude.assets.Asset[] = [];
-      for (const [id, a] of assets) {
-        bytes += a.blob.size;
-        liste.push({
-          id,
-          url: `/_blob/${id}`,
-          contentType: a.contentType,
-          sizeBytes: a.blob.size,
-          createdAt: a.createdAt,
+    upload: enAsync(
+      'assets',
+      async (blob: Blob, opts?: Claude.assets.UploadOptions) => {
+        const type = (opts?.type ?? blob.type).split(';')[0]?.trim() ?? '';
+        if (!TYPES_ASSETS.has(type)) {
+          throw erreur(
+            'unsupported_type',
+            `Type de fichier non accepté : « ${type || 'inconnu'} ».`,
+          );
+        }
+        if (blob.size < 1) throw erreur('invalid_request', 'Le fichier est vide.');
+        if (blob.size > L.assetMaxOctets) {
+          throw erreur('too_large', 'Le fichier dépasse 20 Mio.');
+        }
+        if (assets.size >= L.assetsMaxFiles) {
+          throw erreur('quota_or_state', 'Nombre maximal de fichiers atteint.');
+        }
+        let total = blob.size;
+        for (const a of assets.values()) total += a.blob.size;
+        if (total > L.assetsMaxBytes) {
+          throw erreur('quota_or_state', "L'espace de rangement est plein.");
+        }
+        const id = idHex();
+        assets.set(id, {
+          blob,
+          contentType: type,
+          createdAt: new Date(maintenant()).toISOString(),
         });
-      }
-      return {
-        assets: liste,
-        usage: {
-          files: liste.length,
-          bytes,
-          maxFiles: L.assetsMaxFiles,
-          maxBytes: L.assetsMaxBytes,
-        },
-      };
-    }),
-    delete: enAsync('assets', async (ref: string) => ({
-      deleted: assets.delete(idDepuisRef(ref)),
-    })),
+        return { id, url: `/_blob/${id}`, sizeBytes: blob.size, contentType: type };
+      },
+      'assets.upload',
+    ),
+    list: enAsync(
+      'assets',
+      async () => {
+        let bytes = 0;
+        const liste: Claude.assets.Asset[] = [];
+        for (const [id, a] of assets) {
+          bytes += a.blob.size;
+          liste.push({
+            id,
+            url: `/_blob/${id}`,
+            contentType: a.contentType,
+            sizeBytes: a.blob.size,
+            createdAt: a.createdAt,
+          });
+        }
+        return {
+          assets: liste,
+          usage: {
+            files: liste.length,
+            bytes,
+            maxFiles: L.assetsMaxFiles,
+            maxBytes: L.assetsMaxBytes,
+          },
+        };
+      },
+      'assets.list',
+    ),
+    delete: enAsync(
+      'assets',
+      async (ref: string) => ({ deleted: assets.delete(idDepuisRef(ref)) }),
+      'assets.delete',
+      (ref) => idDepuisRef(ref),
+    ),
   } satisfies Claude.Assets;
 
   // ---- db ----
@@ -178,7 +263,7 @@ export function creerClaudeFactice(
       id: chemin.split('/').pop() ?? chemin,
       exists: donnees !== undefined,
       data: () => (donnees === undefined ? undefined : structuredClone(donnees)),
-      metadata: { fromCache: false, hasPendingWrites: false },
+      metadata: { fromCache: options.fromCache?.(chemin) ?? false, hasPendingWrites: false },
     };
   }
 
@@ -198,38 +283,63 @@ export function creerClaudeFactice(
     return {
       id: chemin.split('/').pop() ?? chemin,
       path: chemin,
-      get: enAsync('db', () => instantane(chemin)),
-      set: enAsync('db', (d: Donnees) => ecrire(chemin, d)),
-      update: enAsync('db', (d: Donnees) => {
-        if (!docs.has(chemin))
-          throw erreur('invalid_argument', 'Le document à modifier est absent.');
-        ecrire(chemin, { ...docs.get(chemin), ...d });
-      }),
-      delete: enAsync('db', () => {
-        docs.delete(chemin);
-        baux.delete(chemin);
-        notifier(chemin);
-      }),
-      acquire: enAsync('db', (opt: AcquireOptions) => {
-        const t = maintenant();
-        const actuel = baux.get(chemin);
-        if (actuel && actuel.expiresAt > t && actuel.holder !== opt.holder) {
-          return { acquired: false, holder: actuel.holder };
-        }
-        const bail = {
-          holder: opt.holder,
-          expiresAt: t + (opt.ttlMs ?? 30_000),
-          version: (actuel?.version ?? 0) + 1,
-        };
-        baux.set(chemin, bail);
-        if (opt.data) ecrire(chemin, opt.data);
-        return {
-          acquired: true,
-          version: bail.version,
-          expiresAt: new Date(bail.expiresAt).toISOString(),
-          holder: bail.holder,
-        };
-      }),
+      get: enAsync(
+        'db',
+        () => instantane(chemin),
+        'db.get',
+        () => chemin,
+      ),
+      set: enAsync(
+        'db',
+        (d: Donnees) => ecrire(chemin, d),
+        'db.set',
+        () => chemin,
+      ),
+      update: enAsync(
+        'db',
+        (d: Donnees) => {
+          if (!docs.has(chemin))
+            throw erreur('invalid_argument', 'Le document à modifier est absent.');
+          ecrire(chemin, { ...docs.get(chemin), ...d });
+        },
+        'db.update',
+        () => chemin,
+      ),
+      delete: enAsync(
+        'db',
+        () => {
+          docs.delete(chemin);
+          baux.delete(chemin);
+          notifier(chemin);
+        },
+        'db.delete',
+        () => chemin,
+      ),
+      acquire: enAsync(
+        'db',
+        (opt: AcquireOptions) => {
+          const t = maintenant();
+          const actuel = baux.get(chemin);
+          if (actuel && actuel.expiresAt > t && actuel.holder !== opt.holder) {
+            return { acquired: false, holder: actuel.holder };
+          }
+          const bail = {
+            holder: opt.holder,
+            expiresAt: t + Math.min(600_000, Math.max(1_000, opt.ttlMs ?? 30_000)),
+            version: (actuel?.version ?? 0) + 1,
+          };
+          baux.set(chemin, bail);
+          if (opt.data) ecrire(chemin, opt.data);
+          return {
+            acquired: true,
+            version: bail.version,
+            expiresAt: new Date(bail.expiresAt).toISOString(),
+            holder: bail.holder,
+          };
+        },
+        'db.acquire',
+        () => chemin,
+      ),
       onSnapshot(next) {
         let ensemble = ecouteurs.get(chemin);
         if (!ensemble) ensemble = ecouteurs.set(chemin, new Set()).get(chemin)!;
@@ -250,19 +360,24 @@ export function creerClaudeFactice(
   function collection(chemin: string): CollectionReference {
     verifierChemin(chemin, false);
     const prefixe = `${chemin}/`;
-    const get = enAsync('db', async () => {
-      const chemins = [...docs.keys()].filter(
-        (c) => c.startsWith(prefixe) && !c.slice(prefixe.length).includes('/'),
-      );
-      const liste = chemins.map(instantane);
-      return {
-        docs: liste,
-        size: liste.length,
-        empty: liste.length === 0,
-        docChanges: () => [],
-        metadata: { fromCache: false, hasPendingWrites: false },
-      } satisfies QuerySnapshot;
-    });
+    const get = enAsync(
+      'db',
+      async () => {
+        const chemins = [...docs.keys()].filter(
+          (c) => c.startsWith(prefixe) && !c.slice(prefixe.length).includes('/'),
+        );
+        const liste = chemins.map(instantane);
+        return {
+          docs: liste,
+          size: liste.length,
+          empty: liste.length === 0,
+          docChanges: () => [],
+          metadata: { fromCache: false, hasPendingWrites: false },
+        } satisfies QuerySnapshot;
+      },
+      'db.get',
+      () => chemin,
+    );
     const col: CollectionReference = {
       path: chemin,
       doc: (id) => reference(`${prefixe}${id ?? idHex()}`),
@@ -346,13 +461,21 @@ export function creerClaudeFactice(
 
   // ---- downloads ----
   const downloadsApi = {
-    save: enAsync('downloads', async (req: Claude.downloads.SaveRequest) => {
-      const extension = req.filename.split('.').pop()?.toLowerCase() ?? '';
-      if (!req.filename.includes('.') || !EXTENSIONS_TELECHARGEMENT.has(extension)) {
-        throw erreur('rejected_extension', `Extension refusée : « ${req.filename} ».`);
-      }
-      return { status: 'saved' as const };
-    }),
+    save: enAsync(
+      'downloads',
+      async (req: Claude.downloads.SaveRequest) => {
+        if (options.refusTelechargement) {
+          throw erreur(options.refusTelechargement, 'Téléchargement refusé.');
+        }
+        const extension = req.filename.split('.').pop()?.toLowerCase() ?? '';
+        if (!req.filename.includes('.') || !EXTENSIONS_TELECHARGEMENT.has(extension)) {
+          throw erreur('rejected_extension', `Extension refusée : « ${req.filename} ».`);
+        }
+        return { status: 'saved' as const };
+      },
+      'downloads.save',
+      (req) => req.filename,
+    ),
   };
 
   const capacites: Record<NomCapacite, unknown> = {
@@ -368,14 +491,25 @@ export function creerClaudeFactice(
       if (!(cle in capacites)) return null;
       return mode(cle) === 'null' ? null : capacites[cle];
     },
-    lireTexte: async (url: string): Promise<string> => {
-      const stocke = assets.get(idDepuisRef(url));
-      if (!stocke) throw erreur('not_found', `Fichier introuvable : « ${url} ».`);
-      return stocke.blob.text();
-    },
+    lireTexte: (url: string): Promise<string> =>
+      passer('lireTexte', idDepuisRef(url), async () => {
+        const stocke = assets.get(idDepuisRef(url));
+        if (!stocke) throw erreur('not_found', `Fichier introuvable : « ${url} ».`);
+        return stocke.blob.text();
+      }),
+    journal: (): readonly string[] => [...lignes],
+    compterAppels: (): number => appels,
+    inspecter: (): EtatFactice => ({
+      assets: [...assets].map(([id, a]) => ({
+        id,
+        contentType: a.contentType,
+        taille: a.blob.size,
+      })),
+      docs: structuredClone(Object.fromEntries(docs)),
+    }),
     toString: () => MARQUEUR_FACTICE,
   };
-  return claude as unknown as Claude & { lireTexte(url: string): Promise<string> };
+  return claude as unknown as ClaudeFactice;
 }
 
 export function optionsDepuisUrl(recherche: string): OptionsFactice {
