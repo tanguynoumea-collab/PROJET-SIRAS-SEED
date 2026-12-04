@@ -1,0 +1,411 @@
+import type { NomCapacite } from '../types';
+import { LIMITES_FACTICE as L } from './limites';
+
+// Ce marqueur permet de détecter une fuite du factice dans dist/ (grep au plan 01-06 / 01-13).
+export const MARQUEUR_FACTICE = 'SIRAS_FACTICE_7f3a';
+
+export type ModeCapaciteFactice = 'ok' | 'null' | 'not_granted' | 'unavailable' | 'sans-images';
+
+export interface OptionsFactice {
+  capacites?: Partial<Record<NomCapacite, ModeCapaciteFactice>>;
+  erreurs?: { sample?: 'rate_limited' | 'invalid_json' };
+  maintenant?: () => number;
+  reponsesSample?: (prompt: unknown) => unknown;
+}
+
+const TYPES_ASSETS = new Set([
+  'image/png',
+  'image/jpeg',
+  'image/gif',
+  'image/webp',
+  'image/svg+xml',
+  'video/mp4',
+  'video/webm',
+  'application/pdf',
+  'font/woff2',
+  'font/woff',
+  'font/ttf',
+  'font/otf',
+  'text/csv',
+  'text/markdown',
+  'application/json',
+  'text/plain',
+  'text/css',
+  'text/javascript',
+]);
+
+const EXTENSIONS_TELECHARGEMENT = new Set([
+  'xlsx',
+  'csv',
+  'txt',
+  'json',
+  'md',
+  'pdf',
+  'png',
+  'jpg',
+  'jpeg',
+  'svg',
+  'zip',
+]);
+
+function erreur(code: string, message: string): Error & { code: string } {
+  return Object.assign(new Error(message), { code });
+}
+
+function idHex(): string {
+  const octets = new Uint8Array(16);
+  crypto.getRandomValues(octets);
+  return Array.from(octets, (o) => o.toString(16).padStart(2, '0')).join('');
+}
+
+function octetsTexte(valeur: unknown): number {
+  return new TextEncoder().encode(JSON.stringify(valeur)).length;
+}
+
+interface AssetStocke {
+  blob: Blob;
+  contentType: string;
+  createdAt: string;
+}
+
+interface Bail {
+  holder: string;
+  expiresAt: number;
+  version: number;
+}
+
+type Donnees = Record<string, unknown>;
+
+export function creerClaudeFactice(
+  options: OptionsFactice = {},
+): Claude & { lireTexte(url: string): Promise<string> } {
+  const maintenant = options.maintenant ?? Date.now;
+  const assets = new Map<string, AssetStocke>();
+  const docs = new Map<string, Donnees>();
+  const baux = new Map<string, Bail>();
+  const ecouteurs = new Map<string, Set<(snap: DocumentSnapshot) => void>>();
+
+  const mode = (nom: NomCapacite): ModeCapaciteFactice => options.capacites?.[nom] ?? 'ok';
+
+  // Refus au premier appel, comme la plateforme (jamais au use()).
+  function garde(nom: NomCapacite): void {
+    const m = mode(nom);
+    if (m === 'not_granted') {
+      throw erreur('not_granted', `La capacité « ${nom} » n'a pas été autorisée.`);
+    }
+    if (m === 'unavailable') {
+      throw erreur('unavailable', `La capacité « ${nom} » est indisponible.`);
+    }
+  }
+
+  function enAsync<A extends unknown[], R>(nom: NomCapacite, fn: (...a: A) => R | Promise<R>) {
+    return async (...a: A): Promise<R> => {
+      garde(nom);
+      return fn(...a);
+    };
+  }
+
+  // ---- assets ----
+  function idDepuisRef(ref: string): string {
+    return ref.startsWith('/_blob/') ? ref.slice('/_blob/'.length) : ref;
+  }
+
+  const assetsApi = {
+    upload: enAsync('assets', async (blob: Blob, opts?: Claude.assets.UploadOptions) => {
+      const type = (opts?.type ?? blob.type).split(';')[0]?.trim() ?? '';
+      if (!TYPES_ASSETS.has(type)) {
+        throw erreur('unsupported_type', `Type de fichier non accepté : « ${type || 'inconnu'} ».`);
+      }
+      if (blob.size < 1) throw erreur('invalid_request', 'Le fichier est vide.');
+      if (blob.size > L.assetMaxOctets) {
+        throw erreur('too_large', 'Le fichier dépasse 20 Mio.');
+      }
+      if (assets.size >= L.assetsMaxFiles) {
+        throw erreur('quota_or_state', 'Nombre maximal de fichiers atteint.');
+      }
+      let total = blob.size;
+      for (const a of assets.values()) total += a.blob.size;
+      if (total > L.assetsMaxBytes) {
+        throw erreur('quota_or_state', "L'espace de rangement est plein.");
+      }
+      const id = idHex();
+      assets.set(id, { blob, contentType: type, createdAt: new Date(maintenant()).toISOString() });
+      return { id, url: `/_blob/${id}`, sizeBytes: blob.size, contentType: type };
+    }),
+    list: enAsync('assets', async () => {
+      let bytes = 0;
+      const liste: Claude.assets.Asset[] = [];
+      for (const [id, a] of assets) {
+        bytes += a.blob.size;
+        liste.push({
+          id,
+          url: `/_blob/${id}`,
+          contentType: a.contentType,
+          sizeBytes: a.blob.size,
+          createdAt: a.createdAt,
+        });
+      }
+      return {
+        assets: liste,
+        usage: {
+          files: liste.length,
+          bytes,
+          maxFiles: L.assetsMaxFiles,
+          maxBytes: L.assetsMaxBytes,
+        },
+      };
+    }),
+    delete: enAsync('assets', async (ref: string) => ({
+      deleted: assets.delete(idDepuisRef(ref)),
+    })),
+  } satisfies Claude.Assets;
+
+  // ---- db ----
+  function verifierChemin(chemin: string, pair: boolean): void {
+    const segments = chemin.split('/').filter((s) => s.length > 0);
+    if (segments.length === 0 || (segments.length % 2 === 0) !== pair) {
+      throw new TypeError(
+        pair
+          ? `Un document exige un nombre pair de segments : « ${chemin} ».`
+          : `Une collection exige un nombre impair de segments : « ${chemin} ».`,
+      );
+    }
+  }
+
+  function instantane(chemin: string): DocumentSnapshot {
+    const donnees = docs.get(chemin);
+    return {
+      id: chemin.split('/').pop() ?? chemin,
+      exists: donnees !== undefined,
+      data: () => (donnees === undefined ? undefined : structuredClone(donnees)),
+      metadata: { fromCache: false, hasPendingWrites: false },
+    };
+  }
+
+  function notifier(chemin: string): void {
+    for (const rappel of ecouteurs.get(chemin) ?? []) rappel(instantane(chemin));
+  }
+
+  function ecrire(chemin: string, donnees: Donnees): void {
+    if (octetsTexte(donnees) > L.dbDocMaxOctets) {
+      throw erreur('invalid_argument', 'Le document dépasse 256 Kio.');
+    }
+    docs.set(chemin, structuredClone(donnees));
+    notifier(chemin);
+  }
+
+  function reference(chemin: string): DocumentReference {
+    return {
+      id: chemin.split('/').pop() ?? chemin,
+      path: chemin,
+      get: enAsync('db', () => instantane(chemin)),
+      set: enAsync('db', (d: Donnees) => ecrire(chemin, d)),
+      update: enAsync('db', (d: Donnees) => {
+        if (!docs.has(chemin))
+          throw erreur('invalid_argument', 'Le document à modifier est absent.');
+        ecrire(chemin, { ...docs.get(chemin), ...d });
+      }),
+      delete: enAsync('db', () => {
+        docs.delete(chemin);
+        baux.delete(chemin);
+        notifier(chemin);
+      }),
+      acquire: enAsync('db', (opt: AcquireOptions) => {
+        const t = maintenant();
+        const actuel = baux.get(chemin);
+        if (actuel && actuel.expiresAt > t && actuel.holder !== opt.holder) {
+          return { acquired: false, holder: actuel.holder };
+        }
+        const bail = {
+          holder: opt.holder,
+          expiresAt: t + (opt.ttlMs ?? 30_000),
+          version: (actuel?.version ?? 0) + 1,
+        };
+        baux.set(chemin, bail);
+        if (opt.data) ecrire(chemin, opt.data);
+        return {
+          acquired: true,
+          version: bail.version,
+          expiresAt: new Date(bail.expiresAt).toISOString(),
+          holder: bail.holder,
+        };
+      }),
+      onSnapshot(next) {
+        let ensemble = ecouteurs.get(chemin);
+        if (!ensemble) ensemble = ecouteurs.set(chemin, new Set()).get(chemin)!;
+        ensemble.add(next);
+        queueMicrotask(() => {
+          if (ensemble.has(next)) next(instantane(chemin));
+        });
+        return () => ensemble.delete(next);
+      },
+      collection: (sous) => collection(`${chemin}/${sous}`),
+    };
+  }
+
+  function nonPris(): never {
+    throw new Error('Requête non prise en charge par le factice.');
+  }
+
+  function collection(chemin: string): CollectionReference {
+    verifierChemin(chemin, false);
+    const prefixe = `${chemin}/`;
+    const get = enAsync('db', async () => {
+      const chemins = [...docs.keys()].filter(
+        (c) => c.startsWith(prefixe) && !c.slice(prefixe.length).includes('/'),
+      );
+      const liste = chemins.map(instantane);
+      return {
+        docs: liste,
+        size: liste.length,
+        empty: liste.length === 0,
+        docChanges: () => [],
+        metadata: { fromCache: false, hasPendingWrites: false },
+      } satisfies QuerySnapshot;
+    });
+    const col: CollectionReference = {
+      path: chemin,
+      doc: (id) => reference(`${prefixe}${id ?? idHex()}`),
+      add: enAsync('db', async (d: Donnees) => {
+        const ref = reference(`${prefixe}${idHex()}`);
+        ecrire(ref.path, d);
+        return ref;
+      }),
+      where: nonPris,
+      orderBy: nonPris,
+      limit: nonPris,
+      get,
+      onSnapshot: nonPris,
+    };
+    return col;
+  }
+
+  const dbApi: DB = {
+    doc(chemin: string) {
+      verifierChemin(chemin, true);
+      return reference(chemin);
+    },
+    collection,
+  };
+
+  // ---- sample ----
+  const sansImages = mode('sample') === 'sans-images';
+
+  async function appelSample(input: Claude.sample.SampleInput, opts?: Claude.sample.SampleOptions) {
+    garde('sample');
+    if (options.erreurs?.sample === 'rate_limited') {
+      throw erreur('rate_limited', 'Trop de demandes : réessayez dans un instant.');
+    }
+    if (octetsTexte(input) > L.sampleMaxPromptBytes) {
+      throw erreur('prompt_too_large', 'La demande dépasse la taille maximale.');
+    }
+    if (opts?.images !== undefined) {
+      if (sansImages) {
+        throw erreur('images_unavailable', "La lecture d'images n'est pas disponible.");
+      }
+      const nombre = opts.images instanceof Blob ? 1 : opts.images.length;
+      if (nombre > L.imagesMaxCount) {
+        throw erreur('image_rejected', `Trop d'images (maximum ${L.imagesMaxCount}).`);
+      }
+    }
+    if (options.erreurs?.sample === 'invalid_json') {
+      throw erreur('invalid_json', "La réponse n'est pas un JSON valide.");
+    }
+  }
+
+  const sampleBase = async (
+    input: Claude.sample.SampleInput,
+    opts?: Claude.sample.SampleOptions,
+  ) => {
+    await appelSample(input, opts);
+    const reponse = options.reponsesSample ? options.reponsesSample(input) : {};
+    return {
+      text: typeof reponse === 'string' ? reponse : JSON.stringify(reponse),
+      truncated: false,
+      modelTierApplied: 'default' as const,
+    };
+  };
+  const sampleApi = Object.assign(sampleBase, {
+    json: async (input: Claude.sample.SampleInput, opts?: Claude.sample.SampleOptions) => {
+      await appelSample(input, opts);
+      return (options.reponsesSample ? options.reponsesSample(input) : {}) as unknown;
+    },
+    limits: enAsync('sample', async (): Promise<Claude.sample.SampleLimits> => ({
+      maxPromptBytes: L.sampleMaxPromptBytes,
+      ...(sansImages
+        ? {}
+        : {
+            images: {
+              maxCount: L.imagesMaxCount,
+              maxInputBytes: L.imagesMaxInputBytes,
+              mediaTypes: ['image/jpeg', 'image/png', 'image/webp', 'image/gif'],
+            },
+          }),
+    })),
+  });
+
+  // ---- downloads ----
+  const downloadsApi = {
+    save: enAsync('downloads', async (req: Claude.downloads.SaveRequest) => {
+      const extension = req.filename.split('.').pop()?.toLowerCase() ?? '';
+      if (!req.filename.includes('.') || !EXTENSIONS_TELECHARGEMENT.has(extension)) {
+        throw erreur('rejected_extension', `Extension refusée : « ${req.filename} ».`);
+      }
+      return { status: 'saved' as const };
+    }),
+  };
+
+  const capacites: Record<NomCapacite, unknown> = {
+    sample: sampleApi,
+    assets: assetsApi,
+    db: dbApi,
+    downloads: downloadsApi,
+  };
+
+  const claude = {
+    use: async (nom: string) => {
+      const cle = nom as NomCapacite;
+      if (!(cle in capacites)) return null;
+      return mode(cle) === 'null' ? null : capacites[cle];
+    },
+    lireTexte: async (url: string): Promise<string> => {
+      const stocke = assets.get(idDepuisRef(url));
+      if (!stocke) throw erreur('not_found', `Fichier introuvable : « ${url} ».`);
+      return stocke.blob.text();
+    },
+    toString: () => MARQUEUR_FACTICE,
+  };
+  return claude as unknown as Claude & { lireTexte(url: string): Promise<string> };
+}
+
+export function optionsDepuisUrl(recherche: string): OptionsFactice {
+  const params = new URLSearchParams(recherche);
+  const options: OptionsFactice = {};
+  const capacites: Partial<Record<NomCapacite, ModeCapaciteFactice>> = {};
+  const cap = params.get('cap');
+  if (cap === 'aucune') {
+    for (const nom of ['sample', 'assets', 'db', 'downloads'] as const) capacites[nom] = 'null';
+  } else if (cap) {
+    for (const jeton of cap.split(',').map((j) => j.trim())) {
+      if (jeton === 'sans-sample') capacites.sample = 'null';
+      else if (jeton === 'sans-assets') capacites.assets = 'null';
+      else if (jeton === 'sans-db') capacites.db = 'null';
+      else if (jeton === 'sans-downloads') capacites.downloads = 'null';
+      else if (jeton === 'sans-images' && capacites.sample !== 'null') {
+        capacites.sample = 'sans-images';
+      }
+    }
+    // « sans-sample » prime sur « sans-images », quel que soit l'ordre.
+    if (cap.split(',').some((j) => j.trim() === 'sans-sample')) capacites.sample = 'null';
+  }
+  const err = params.get('erreur');
+  if (err === 'not_granted') {
+    for (const nom of ['sample', 'assets', 'db', 'downloads'] as const) {
+      capacites[nom] = 'not_granted';
+    }
+  } else if (err === 'rate_limited' || err === 'invalid_json') {
+    options.erreurs = { sample: err };
+  }
+  if (Object.keys(capacites).length > 0) options.capacites = capacites;
+  return options;
+}
