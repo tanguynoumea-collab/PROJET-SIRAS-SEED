@@ -2,31 +2,13 @@
 // Usage : npx tsx scripts/base/poser-fullcalc.ts "<fichier.xlsx>"
 // Idempotent : si l'attribut vaut déjà "1", le fichier n'est pas réécrit.
 import { readFileSync, writeFileSync } from 'node:fs';
+import { poserFullCalc } from '../../src/domaine/xlsx/fullCalc';
 import { comparerParties } from '../../src/domaine/xlsx/integrite';
 import { lireTexte, ouvrirClasseur, regenererClasseur } from '../../src/domaine/xlsx/zip';
 
 const CHEMIN_WORKBOOK = 'xl/workbook.xml';
 
-export function poserFullCalc(xml: string): string {
-  const balise = /<calcPr\b[^>]*?\/?>/.exec(xml);
-  if (balise === null) {
-    // Aucune balise calcPr : on l'insère avant la fin du classeur, à l'endroit prévu par le schéma.
-    const inseree = '<calcPr fullCalcOnLoad="1"/>';
-    const apres = /<\/definedNames>|<\/sheets>/.exec(xml);
-    if (apres === null) throw new Error('workbook.xml : ni <sheets> ni <definedNames> trouvés.');
-    const position = apres.index + apres[0].length;
-    return xml.slice(0, position) + inseree + xml.slice(position);
-  }
-  const ancienne = balise[0];
-  let nouvelle: string;
-  if (/\bfullCalcOnLoad="/.test(ancienne)) {
-    nouvelle = ancienne.replace(/\bfullCalcOnLoad="[^"]*"/, 'fullCalcOnLoad="1"');
-  } else {
-    nouvelle = ancienne.replace(/<calcPr\b/, '<calcPr fullCalcOnLoad="1"');
-  }
-  if (nouvelle === ancienne) return xml;
-  return xml.slice(0, balise.index) + nouvelle + xml.slice(balise.index + ancienne.length);
-}
+export { poserFullCalc };
 
 async function principal(): Promise<void> {
   const fichier = process.argv[2];
