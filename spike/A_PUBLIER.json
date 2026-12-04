@@ -1,0 +1,51 @@
+{
+  "genereLe": "2026-12-04T09:10:51.418Z",
+  "spike_v1": {
+    "file_path": "C:\\Users\\Tanguy\\Documents\\PROGRAMMES\\DEV\\PROJET SIRAS\\spike\\dist-v1\\index.html",
+    "files": [
+      "C:\\Users\\Tanguy\\Documents\\PROGRAMMES\\DEV\\PROJET SIRAS\\spike\\dist-v1\\assets\\index-CSL_4jrN.js",
+      "C:\\Users\\Tanguy\\Documents\\PROGRAMMES\\DEV\\PROJET SIRAS\\spike\\dist-v1\\assets\\seed-factice-DHsTPn7t.js"
+    ],
+    "capabilities": {
+      "sample": {
+        "images": true
+      },
+      "assets": {},
+      "db": {},
+      "downloads": {}
+    },
+    "consigne": "Première publication du spike : nouvel artifact privé."
+  },
+  "spike_v2": {
+    "file_path": "C:\\Users\\Tanguy\\Documents\\PROGRAMMES\\DEV\\PROJET SIRAS\\spike\\dist-v2\\index.html",
+    "files": [
+      "C:\\Users\\Tanguy\\Documents\\PROGRAMMES\\DEV\\PROJET SIRAS\\spike\\dist-v2\\assets\\index-BNky7NpQ.js",
+      "C:\\Users\\Tanguy\\Documents\\PROGRAMMES\\DEV\\PROJET SIRAS\\spike\\dist-v2\\assets\\seed-factice-DHsTPn7t.js"
+    ],
+    "capabilities": {
+      "sample": {
+        "images": true
+      },
+      "assets": {},
+      "db": {},
+      "downloads": {}
+    },
+    "consigne": "Mise à jour du MÊME artifact que spike_v1 (même URL), pour S5."
+  },
+  "app": {
+    "file_path": "C:\\Users\\Tanguy\\Documents\\PROGRAMMES\\DEV\\PROJET SIRAS\\dist\\index.html",
+    "files": [
+      "C:\\Users\\Tanguy\\Documents\\PROGRAMMES\\DEV\\PROJET SIRAS\\dist\\assets\\index-CdhNLDYL.css",
+      "C:\\Users\\Tanguy\\Documents\\PROGRAMMES\\DEV\\PROJET SIRAS\\dist\\assets\\index-Cuvf4yre.js"
+    ],
+    "capabilities": {
+      "sample": {
+        "images": true
+      },
+      "assets": {},
+      "db": {},
+      "downloads": {}
+    },
+    "consigne": "Nouvel artifact privé : l'app SIRAS Graines (shell et état des capacités)."
+  }
+}
