@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <title>Fiche factice S7</title>
+    <style>
+      /* Reproduction de la fiche CANVA1, remplie à la main (données fictives, test S7). */
+      :root {
+        --bleu: #2a6fa8;
+        --cadre: #111;
+        --case: #eaf4fb;
+        --encre: #1b2f8a;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #cfcfcf;
+        display: flex;
+        justify-content: center;
+        padding: 20px;
+        font-family: 'Segoe UI', Arial, sans-serif;
+      }
+      .page {
+        width: 760px;
+        background: #fff;
+        padding: 26px 30px;
+        position: relative;
+        box-shadow: 0 4px 18px rgba(0, 0, 0, 0.25);
+      }
+      .onglet {
+        position: absolute;
+        right: 0;
+        top: 0;
+        width: 58px;
+        height: 110px;
+        background: #7ed957;
+        border-bottom-left-radius: 14px;
+      }
+      .grille {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+      }
+      .bloc {
+        border: 3px solid var(--cadre);
+        border-radius: 16px;
+        padding: 10px 14px;
+      }
+      h2 {
+        font:
+          800 15px Arial,
+          sans-serif;
+        letter-spacing: 0.06em;
+        margin: 0 0 6px;
+      }
+      label {
+        display: block;
+        color: var(--bleu);
+        font-size: 14px;
+        margin: 8px 0 3px;
+      }
+      .champ {
+        background: var(--case);
+        border: 1px solid #333;
+        border-radius: 14px;
+        min-height: 32px;
+        padding: 2px 12px;
+        position: relative;
+      }
+      .deux {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+      }
+      .main {
+        font-family: 'Ink Free', 'Segoe Print', 'Bradley Hand', cursive;
+        color: var(--encre);
+        font-size: 21px;
+        line-height: 28px;
+        display: inline-block;
+      }
+      .unite {
+        position: absolute;
+        right: 10px;
+        top: 4px;
+        font: 700 15px Arial;
+        color: #111;
+      }
+      .unite span {
+        display: inline-block;
+        width: 14px;
+        height: 14px;
+        border: 1.5px solid #111;
+        margin: 0 3px 0 8px;
+        vertical-align: -2px;
+        position: relative;
+      }
+      .coche::after {
+        content: '✗';
+        position: absolute;
+        left: -1px;
+        top: -9px;
+        font:
+          22px 'Ink Free',
+          'Segoe Print',
+          cursive;
+        color: var(--encre);
+      }
+      .pre {
+        font: 700 18px Arial;
+        color: #111;
+      }
+      .remarques {
+        min-height: 150px;
+        border-radius: 14px;
+      }
+      .client {
+        display: flex;
+        gap: 40px;
+        align-items: center;
+        font: 800 15px Arial;
+      }
+      .client span {
+        font: 400 16px 'Segoe UI';
+        color: var(--bleu);
+      }
+      .etiq {
+        margin-top: 16px;
+        border: 3px solid var(--cadre);
+        border-radius: 16px;
+        padding: 10px 14px;
+      }
+      .etiq table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 12px;
+      }
+      .etiq td {
+        border: 1px solid #333;
+        padding: 2px 6px;
+        width: 50%;
+      }
+      .etiq td.t {
+        background: #8fd14f;
+        font-weight: 700;
+        text-align: center;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <div class="onglet"></div>
+      <div class="grille">
+        <div style="display: flex; flex-direction: column; gap: 16px">
+          <div class="bloc">
+            <h2>IDENTIFICATION</h2>
+            <label>Espèce</label>
+            <div class="champ"><span class="main" style="transform: rotate(-2deg)">ASI</span></div>
+            <label>Numéro de lot</label>
+            <div class="champ"><span class="pre">26</span> <span class="main">49 03</span></div>
+            <label>Date de réception (JJ/MM/AAAA)</label>
+            <div class="champ">
+              <span class="main" style="transform: rotate(1deg)">04 / 12 / 2026</span>
+            </div>
+          </div>
+          <div class="bloc">
+            <h2>REMARQUES</h2>
+            <div class="champ remarques">
+              <span class="main" style="transform: rotate(-1.5deg); margin-top: 8px"
+                >graines bien mûres</span
+              >
+            </div>
+          </div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 16px">
+          <div class="bloc client">CLIENT : <span>Routine</span></div>
+          <div class="bloc">
+            <h2>DONNÉES DE COLLECTE</h2>
+            <label>Commune et site de collecte</label>
+            <div class="deux">
+              <div class="champ"><span class="main">Koné</span></div>
+              <div class="champ">
+                <span class="main" style="transform: rotate(-2deg)">Tiéta</span>
+              </div>
+            </div>
+            <label>Collecteur</label>
+            <div class="champ"><span class="main">Équipe Nord</span></div>
+            <label>Masse brute</label>
+            <div class="champ">
+              <span class="main">2,1</span
+              ><span class="unite"><span class="coche"></span>kg<span></span>g</span>
+            </div>
+            <label>Nombre de sacs</label>
+            <div class="champ"><span class="main">2</span></div>
+            <label>Masse triée</label>
+            <div class="champ">
+              <span class="main" style="transform: rotate(1.5deg)">850</span
+              ><span class="unite"><span></span>kg<span class="coche"></span>g</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="bloc" style="margin-top: 16px">
+        <h2>DONNÉES QUALITE</h2>
+        <div class="grille">
+          <div>
+            <label>Date et résultat du comptage</label>
+            <div class="deux">
+              <div class="champ"></div>
+              <div class="champ"></div>
+            </div>
+            <label>Lieu de stockage</label>
+            <div class="champ"></div>
+          </div>
+          <div>
+            <label>Date et résultat du test germination</label>
+            <div class="deux">
+              <div class="champ"></div>
+              <div class="champ"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="etiq">
+        <h2>ETIQUETTES PEPINIERE / VENTE</h2>
+        <table>
+          <tr>
+            <td class="t">Lot __ __ __</td>
+            <td class="t">Lot __ __ __</td>
+          </tr>
+          <tr>
+            <td>Date : __/__/__</td>
+            <td>Date : __/__/__</td>
+          </tr>
+          <tr>
+            <td>Poids fourni : ______ (kg ou g)</td>
+            <td>Poids fourni : ______ (kg ou g)</td>
+          </tr>
+          <tr>
+            <td>Chantier :</td>
+            <td>Chantier :</td>
+          </tr>
+        </table>
+      </div>
+    </div>
+  </body>
+</html>
