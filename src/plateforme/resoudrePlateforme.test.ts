@@ -135,3 +135,59 @@ describe('resoudrePlateforme', () => {
     expect(resoudrePlateforme()).toBe(resoudrePlateforme());
   });
 });
+
+describe('lireAssetTexte', () => {
+  const reponse = (corps: string, statut: number, type: string) =>
+    ({
+      ok: statut >= 200 && statut < 300,
+      headers: { get: () => type },
+      text: async () => corps,
+    }) as unknown as Response;
+  const envReel = (fetchImpl: typeof fetch) => ({
+    dev: false,
+    claude: fauxClaude(),
+    chargerFactice: () => Promise.reject(new Error('non')),
+    fetchImpl,
+  });
+
+  it('réel : lit /_blob/<id>', async () => {
+    const f = vi.fn(async (url: string) =>
+      reponse(url === '/_blob/x1' ? 'abc' : '', 200, 'text/plain'),
+    );
+    const p = await resoudreAvec(envReel(f as unknown as typeof fetch));
+    expect(await p.lireAssetTexte?.('x1')).toBe('abc');
+    expect(f.mock.calls[0]?.[0]).toBe('/_blob/x1');
+  });
+
+  it('réel : 404 et page HTML sont « introuvable »', async () => {
+    for (const r of [
+      reponse('', 404, 'text/plain'),
+      reponse('<html>', 200, 'text/html; charset=utf-8'),
+    ]) {
+      const p = await resoudreAvec(envReel((async () => r) as unknown as typeof fetch));
+      await expect(p.lireAssetTexte?.('x')).rejects.toMatchObject({ code: 'introuvable' });
+    }
+  });
+
+  it('factice : relit un asset téléversé', async () => {
+    const { creerClaudeFactice } = await import('./factice/creerClaudeFactice');
+    const factice = creerClaudeFactice();
+    const p = await resoudreAvec({
+      dev: true,
+      claude: undefined,
+      chargerFactice: async () => factice,
+    });
+    const assets = await factice.use('assets');
+    const r = await assets!.upload(new Blob(['salut'], { type: 'text/plain' }));
+    expect(await p.lireAssetTexte?.(r.id)).toBe('salut');
+  });
+
+  it('hors Claude : null', async () => {
+    const p = await resoudreAvec({
+      dev: false,
+      claude: undefined,
+      chargerFactice: () => Promise.reject(new Error('non')),
+    });
+    expect(p.lireAssetTexte).toBeNull();
+  });
+});

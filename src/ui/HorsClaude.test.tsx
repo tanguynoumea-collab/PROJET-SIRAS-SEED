@@ -20,6 +20,7 @@ function plateforme(mode: ModePlateforme): Plateforme {
     assets: null,
     db: null,
     downloads: null,
+    lireAssetTexte: null,
     limitesSample: null,
   };
 }

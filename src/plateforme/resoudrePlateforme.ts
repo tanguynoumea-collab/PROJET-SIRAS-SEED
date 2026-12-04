@@ -1,3 +1,4 @@
+import { lireAssetTexteReel } from './lireAssetTexte';
 import { NOMS_CAPACITES } from './types';
 import type { EtatCapacite, NomCapacite, Plateforme } from './types';
 
@@ -6,6 +7,7 @@ export interface EnvResolution {
   claude: Claude | undefined;
   chargerFactice: () => Promise<Claude>;
   delaiSondeMs?: number;
+  fetchImpl?: typeof fetch;
 }
 
 const DELAI_SONDE_DEFAUT_MS = 5000;
@@ -74,6 +76,7 @@ function plateformeVide(mode: Plateforme['mode']): Plateforme {
     assets: null,
     db: null,
     downloads: null,
+    lireAssetTexte: null,
     limitesSample: null,
   };
 }
@@ -130,6 +133,13 @@ export async function resoudreAvec(env: EnvResolution): Promise<Plateforme> {
     } catch (e) {
       return etatDepuisErreur(nom, e);
     }
+  }
+
+  if (mode === 'reel') {
+    sortie.lireAssetTexte = lireAssetTexteReel(env.fetchImpl ?? ((...a) => globalThis.fetch(...a)));
+  } else {
+    const lecteur = (c as { lireTexte?: (url: string) => Promise<string> }).lireTexte;
+    if (lecteur) sortie.lireAssetTexte = (id) => lecteur('/_blob/' + id);
   }
 
   sortie.assets = await resoudre('assets', (a) => sonder('assets', () => a.list()));
