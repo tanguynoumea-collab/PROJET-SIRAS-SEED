@@ -18,7 +18,8 @@ function lister(dossier) {
 }
 
 function lireJson(chemin) {
-  return JSON.parse(readFileSync(chemin, 'utf8').replace(/^FEFF/, ''));
+  const texte = readFileSync(chemin, 'utf8');
+  return JSON.parse(texte.charCodeAt(0) === 0xfeff ? texte.slice(1) : texte);
 }
 
 function bloc(dossier, manifeste, consigne) {
