@@ -54,7 +54,18 @@ Plans:
   3. Danielle recherche un lot par numéro, espèce (nom ou code), site, client ou année, puis ouvre sa fiche : données de réception, stock restant, historique des sorties, contrôles qualité, photo d'origine si elle existe.
   4. Danielle télécharge d'un clic le classeur Excel à jour.
   5. En secours de sinistre, un bouton discret des réglages restaure la base depuis un Excel exporté par l'app elle-même (empreinte vérifiée) et refuse tout autre fichier.
-**Plans**: TBD
+**Plans**: 9 plans (5 vagues ; 1 plan bloquant en fin de phase)
+
+Plans:
+- [ ] 02-01-PLAN.md — Domaine base : base64, SHA-256, annexe, fullCalc promu, signature des exports et preuve COM (vague 1)
+- [ ] 02-02-PLAN.md — Domaine consultation : normalisation, index, recherche, fiche du lot, question des doublons (vague 1)
+- [ ] 02-03-PLAN.md — Plateforme : lireAssetTexte, factice à pannes injectées, bail borné, contrat C8-C9 (vague 1)
+- [ ] 02-04-PLAN.md — Dépôt : enregistrement atomique prouvé par panne, chargement avec repli, amorçage unique, restauration, photo (vague 2)
+- [ ] 02-05-PLAN.md — Livraison de la base transmise à part : fichier signé, conversion PowerShell, INSTALLATION.md, annexe de dev, gardes (vague 2)
+- [ ] 02-06-PLAN.md — Store de la base, démarrage, état de la base dans le shell, écrans dédiés (vague 3)
+- [ ] 02-07-PLAN.md — Écran Stock : recherche, liste paginée, fiche du lot avec étiquette kraft et photo (vague 4)
+- [ ] 02-08-PLAN.md — Export d'un clic, versions gardées et Secours en deux temps (vague 4)
+- [ ] 02-09-PLAN.md — BLOQUANT : publication avec annexe et recette réelle sur claude.ai (vague 5)
 **UI hint**: yes
 
 ### Phase 3: Réception par photo
@@ -88,6 +99,6 @@ Plans:
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Plateforme et noyau classeur | 1/13 | Complete    | 2026-12-04 |
-| 2. Base vivante et consultation | 0/TBD | Not started | - |
+| 2. Base vivante et consultation | 0/9 | Planned | - |
 | 3. Réception par photo | 0/TBD | Not started | - |
 | 4. Sorties et livraison | 0/TBD | Not started | - |
