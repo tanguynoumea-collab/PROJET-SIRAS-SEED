@@ -1,4 +1,5 @@
 import type { Lot, Sortie } from '../modele/types';
+import { normaliserTexte } from '../recherche/normaliser';
 
 export type StatutStock =
   | { type: 'connu'; restantG: number; grainesDisponibles: number | null }
@@ -23,16 +24,7 @@ export const MOTS_EPUISE = {
 
 const MARQUEUR_ORIGINE = "masse triee d'origine";
 
-/** NFD, sans diacritiques, minuscules, apostrophe droite, espaces simples. */
-export function normaliserRemarque(r: string): string {
-  return r
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .replace(/[\u2019\u2018\u02bc]/g, "'")
-    .replace(/\s+/g, ' ')
-    .trim();
-}
+export const normaliserRemarque = normaliserTexte;
 
 export function mentionsRemarque(remarque: string | null): {
   epuise: keyof typeof MOTS_EPUISE | null;
