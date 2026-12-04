@@ -1,0 +1,40 @@
+/* Écran Exporter l'Excel. Couleurs par variables uniquement. */
+.export-corps {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--esp-3);
+}
+
+.export-nom {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.export-aide {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-2);
+  margin: 0;
+  padding-left: var(--esp-4);
+}
+
+.export-resultat {
+  margin: 0;
+  color: var(--texte);
+}
+
+.export-resultat-ok {
+  color: var(--ok);
+}
+
+.export-bouton {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--esp-2);
+}
+
+.export-bouton[disabled] {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
