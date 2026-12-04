@@ -19,11 +19,11 @@
 - [x] **XLSX-02**: L'app écrit une ligne dans la première ligne vide préformatée de `TabStock` ou de `TabSorties`, uniquement dans les cellules de saisie. Toutes les autres parties du fichier restent identiques octet pour octet, et `fullCalcOnLoad` est forcé.
 - [x] **XLSX-03**: L'app refuse d'écrire dans une cellule non vide ou une colonne à formule, et prévient clairement quand les lignes préformatées sont épuisées.
 - [x] **XLSX-04**: Après chaque écriture, l'app relit les lignes écrites et vérifie l'intégrité du classeur avant de l'enregistrer.
-- [ ] **XLSX-05**: Le classeur produit s'ouvre dans Excel sans réparation, avec ses formules recalculées, ses tableaux, ses couleurs et ses listes déroulantes intacts (recette humaine).
+- [x] **XLSX-05**: Le classeur produit s'ouvre dans Excel sans réparation, avec ses formules recalculées, ses tableaux, ses couleurs et ses listes déroulantes intacts (recette humaine).
 
 ### Base préparée (BASE)
 
-- [ ] **BASE-01**: Nous livrons une base Excel préparée à partir du classeur du 15 octobre 2026, avec tout l'historique, dans la même structure et avec au moins 1 000 lignes préformatées libres dans `TabStock`.
+- [x] **BASE-01**: Nous livrons une base Excel préparée à partir du classeur du 15 octobre 2026, avec tout l'historique, dans la même structure et avec au moins 1 000 lignes préformatées libres dans `TabStock`.
 - [x] **BASE-02**: Les anomalies de la base (doublons, numéros hors format, années incohérentes, espèces hors liste, masse triée à 0) sont listées dans un rapport pour Danielle, sans être corrigées silencieusement.
 
 ### Règles métier (METIER)
@@ -109,8 +109,8 @@
 | XLSX-02 | Phase 1 | Complete |
 | XLSX-03 | Phase 1 | Complete |
 | XLSX-04 | Phase 1 | Complete |
-| XLSX-05 | Phase 1 | Pending |
-| BASE-01 | Phase 1 | Pending |
+| XLSX-05 | Phase 1 | Complete |
+| BASE-01 | Phase 1 | Complete |
 | BASE-02 | Phase 1 | Complete |
 | METIER-01 | Phase 1 | Complete |
 | METIER-02 | Phase 1 | Complete |

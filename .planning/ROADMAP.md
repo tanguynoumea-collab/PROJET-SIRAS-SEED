@@ -36,7 +36,7 @@ Plans:
 - [x] 01-05-PLAN.md — Écriture chirurgicale, intégrité et relecture (XLSX-02 à 04)
 - [x] 01-06-PLAN.md — Shell PC, État de l'app, « Ouvrez l'app dans Claude », diagnostic (PLAT-01, PLAT-04)
 - [x] 01-07-PLAN.md — Rapport d'anomalies de la base (BASE-02)
-- [ ] 01-08-PLAN.md — Base préparée par COM Excel (>= 1 000 lignes libres) et porte COM de la recette (BASE-01, XLSX-05)
+- [x] 01-08-PLAN.md — Base préparée par COM Excel (>= 1 000 lignes libres) et porte COM de la recette (BASE-01, XLSX-05)
 - [x] 01-12-PLAN.md — Page jetable du spike S1 à S8 (replis S3b, S3c) et évaluateur D-05 (vague 2)
 - [x] 01-13-PLAN.md — Gardes de build (factice, sourcemap, tokens) et manifeste de l'app (vague 4)
 - [ ] 01-09-PLAN.md — BLOQUANT : publication du spike et de l'app, S1 à S5, critère d'abandon D-05
