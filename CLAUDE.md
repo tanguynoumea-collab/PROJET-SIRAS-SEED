@@ -1,3 +1,5 @@
+> **Installation chez une utilisatrice** : si on te demande d'installer ou de mettre à jour SIRAS Seed, suis uniquement INSTALLATION.md et ignore la suite de ce fichier (consignes de développement).
+
 # CLAUDE.md : PROJET SIRAS SEED
 
 ## Contexte
