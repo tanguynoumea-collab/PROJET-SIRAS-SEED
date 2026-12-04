@@ -43,6 +43,8 @@ Mises à jour le 3 décembre 2026.
 13. **Masse brute, nombre de sacs et lieu de stockage** figurent sur la fiche mais pas dans l'Excel. Faut-il ajouter des colonnes, les mettre dans les Remarques, ou les laisser de côté ?
 14. **Espèces hors liste** (`sp.`, `cf.`, « À VÉRIFIER », 19 valeurs) : faut-il les ajouter à la liste des espèces ?
 
+21. **Colonne « Pépinière / Ventes » (R) du Stock :** sa formule utilise `TEXT(…;"0.00")`, qui affiche `#VALEUR!` dans un Excel réglé en français (constaté le 04/12 sur le PC de Tanguy). Voit-elle bien des valeurs dans cette colonne sur son Excel ? Si non, on corrige la formule dans la base préparée.
+
 ## C. Suggestions sur la fiche (à valider, rien n'est imposé)
 
 15. **Unité de masse :** avec les cases kg / g, une erreur multiplie ou divise la valeur par 1 000. Peut-on écrire toujours en grammes ?
