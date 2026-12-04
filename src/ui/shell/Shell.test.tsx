@@ -1,9 +1,26 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { baseStore } from '../../store/baseStore';
+import type { EtatBase } from '../../store/baseStore';
+import { useUiStore } from '../../store/uiStore';
 import { Shell } from './Shell';
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  baseStore.setState({ etat: { statut: 'chargement' }, depot: null, db: null });
+  useUiStore.getState().aller('reception');
+});
+
+function pret(options: { repli?: boolean; bienvenue?: boolean } = {}): EtatBase {
+  return {
+    statut: 'pret',
+    base: { repli: options.repli ?? false },
+    index: { lignes: new Array(2801).fill(null) },
+    anomalies: new Map(),
+    bienvenue: options.bienvenue ?? false,
+  } as unknown as EtatBase;
+}
 
 describe('Shell', () => {
   it('rend les 5 entrées du rail', () => {
@@ -19,5 +36,66 @@ describe('Shell', () => {
     const rail = screen.getByRole('navigation', { name: 'Navigation principale' });
     fireEvent.click(within(rail).getByRole('button', { name: 'Réglages' }));
     expect(location.hash).toBe('#reglages');
+  });
+
+  it('chargement : « Ouverture de votre base… » dans un status', () => {
+    baseStore.setState({ etat: { statut: 'chargement' } });
+    render(<Shell />);
+    expect(screen.getByRole('status').textContent).toContain('Ouverture de votre base…');
+  });
+
+  it('pret : compteur en en-tête et en pied de rail', () => {
+    baseStore.setState({ etat: pret() });
+    render(<Shell />);
+    expect(screen.getByRole('banner').textContent).toMatch(/2\s801 lots/);
+    expect(screen.getByRole('navigation', { name: 'Navigation principale' }).textContent).toMatch(
+      /Base : 2\s801 lots/,
+    );
+  });
+
+  it('bienvenue : message et bouton Compris', () => {
+    const masquer = vi.fn(async () => undefined);
+    baseStore.setState({ etat: pret({ bienvenue: true }), masquerBienvenue: masquer });
+    render(<Shell />);
+    expect(screen.getByText(/Votre base est prête : 2\s801 lots/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Compris' }));
+    expect(masquer).toHaveBeenCalled();
+  });
+
+  it('repli : bandeau de reprise', () => {
+    baseStore.setState({ etat: pret({ repli: true }) });
+    render(<Shell />);
+    expect(screen.getByText('Reprise de la version précédente de votre base.')).toBeTruthy();
+  });
+
+  it('erreur injoignable : message et Réessayer', () => {
+    const reessayer = vi.fn(async () => undefined);
+    baseStore.setState({
+      etat: { statut: 'erreur', code: 'injoignable', message: 'Impossible de joindre votre base.' },
+      reessayer,
+    });
+    render(<Shell />);
+    expect(screen.getByRole('alert').textContent).toContain('Impossible de joindre votre base.');
+    fireEvent.click(screen.getByRole('button', { name: 'Réessayer' }));
+    expect(reessayer).toHaveBeenCalled();
+  });
+
+  it('erreur base_introuvable : Réparer mène aux réglages ; aucun lot affiché', () => {
+    baseStore.setState({
+      etat: { statut: 'erreur', code: 'base_introuvable', message: 'Votre base est introuvable.' },
+    });
+    render(<Shell />);
+    fireEvent.click(screen.getByRole('button', { name: 'Réparer' }));
+    expect(location.hash).toBe('#reglages');
+    expect(screen.queryByText(/ lots/)).toBeNull();
+  });
+
+  it('erreur sans action : message seul', () => {
+    baseStore.setState({
+      etat: { statut: 'erreur', code: 'annexe_absente', message: 'Base préparée introuvable.' },
+    });
+    render(<Shell />);
+    expect(screen.queryByRole('button', { name: 'Réessayer' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Réparer' })).toBeNull();
   });
 });

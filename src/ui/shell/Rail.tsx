@@ -2,6 +2,18 @@ import { ArrowUpRight, Download, Inbox, MoreHorizontal, Package, Settings } from
 import type { LucideIcon } from 'lucide-react';
 import { useEcran, useUiStore } from '../../store/uiStore';
 import type { Ecran } from '../../store/uiStore';
+import { useEtatBase } from '../../store/baseStore';
+
+function PiedBase() {
+  const etat = useEtatBase();
+  const texte =
+    etat.statut === 'pret'
+      ? `Base : ${new Intl.NumberFormat('fr-FR').format(etat.index.lignes.length)} lots`
+      : etat.statut === 'chargement'
+        ? 'Base : ouverture…'
+        : 'Base : indisponible';
+  return <div className="rail-pied">{texte}</div>;
+}
 
 interface Entree {
   ecran: Ecran;
@@ -51,7 +63,7 @@ export function Rail() {
             <span className="libelle">{libelle}</span>
           </button>
         ))}
-        <div className="rail-pied">Base : pas encore installée</div>
+        <PiedBase />
       </nav>
       <nav className="onglets" aria-label="Navigation mobile">
         {ONGLETS.map(({ ecran: cible, libelle, Icone }) => (

@@ -341,3 +341,37 @@ button {
     padding: var(--esp-4);
   }
 }
+
+.bandeau-base {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-3);
+  margin-bottom: var(--esp-4);
+  padding: var(--esp-3) var(--esp-4);
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon-champ);
+  background: var(--carte);
+  color: var(--texte);
+}
+
+.bandeau-base .btn {
+  margin-left: auto;
+}
+
+.bandeau-base-attention {
+  border-color: var(--a-verifier);
+  background: var(--fond-verif);
+  color: var(--a-verifier);
+}
+
+.bandeau-base-erreur {
+  border-color: var(--erreur);
+  background: var(--fond-erreur);
+  color: var(--erreur);
+}
+
+.compteur-lots {
+  margin-left: auto;
+  color: var(--texte-doux);
+  font-weight: 600;
+}

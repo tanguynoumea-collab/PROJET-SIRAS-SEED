@@ -2,9 +2,12 @@ import { AlertTriangle, CheckCircle2 } from 'lucide-react';
 import { useNombreManquantes } from '../../store/capacitesStore';
 import { useEcran } from '../../store/uiStore';
 import { EmplacementAVenir, TITRES } from './EmplacementAVenir';
+import { CompteurLots, EtatBase } from './EtatBase';
 import { Rail } from './Rail';
 import { Diagnostic } from '../diagnostic/Diagnostic';
-import { EtatApp } from '../reglages/EtatApp';
+import { PageReglages } from '../reglages/PageReglages';
+import { EcranExport } from '../export/EcranExport';
+import { EcranStock } from '../stock/EcranStock';
 
 function Pastille() {
   const manquantes = useNombreManquantes();
@@ -32,12 +35,18 @@ export function Shell() {
       <div className="contenu">
         <header className="entete">
           <h1 className="entete-titre">SIRAS Seed</h1>
+          <CompteurLots />
           <Pastille />
         </header>
         <main className="zone">
+          <EtatBase />
           <h2 style={{ marginBottom: 'var(--esp-4)' }}>{TITRES[ecran]}</h2>
           {ecran === 'reglages' ? (
-            <EtatApp />
+            <PageReglages />
+          ) : ecran === 'stock' ? (
+            <EcranStock />
+          ) : ecran === 'export' ? (
+            <EcranExport />
           ) : ecran === 'diagnostic' ? (
             <Diagnostic />
           ) : (
