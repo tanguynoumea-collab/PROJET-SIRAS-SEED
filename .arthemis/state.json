@@ -87,7 +87,68 @@
       "differe": false
     }
   },
-  "items_ouverts": [],
+  "items_ouverts": [
+    {
+      "id": "uat-01-10-recette-excel",
+      "type": "uat",
+      "titre": "Recette Excel A1-A6 du classeur produit (aucune boite de reparation, mise en forme, listes, TabStock)",
+      "gravite": "majeur",
+      "statut": "ouvert",
+      "proprietaire": "humain",
+      "ouvert_le": "2026-12-04T12:49:51Z",
+      "source": ".planning/phases/01-plateforme-et-noyau-classeur/01-10-PLAN.md",
+      "ref": "donnees/prepare/recette/Stock_recette_1.xlsx",
+      "condition_levee": "A1 a A6 constates ; Tanguy ne maitrise pas le tableau : proposer une recette guidee par capture"
+    },
+    {
+      "id": "action-01-10-s7",
+      "type": "action_humaine",
+      "titre": "S7 : lecture d une vraie fiche CANVA1 remplie a la main, page entiere contre bandeaux",
+      "gravite": "majeur",
+      "statut": "ouvert",
+      "proprietaire": "humain",
+      "ouvert_le": "2026-12-04T12:49:51Z",
+      "source": ".planning/phases/01-plateforme-et-noyau-classeur/01-10-PLAN.md",
+      "ref": "spike/resultats/s6-s8.json",
+      "condition_levee": "photo d une fiche remplie au format CANVA1, ou vraies fiches de Danielle (question 1)"
+    },
+    {
+      "id": "decision-structure-tableau",
+      "type": "decision",
+      "titre": "Tanguy ouvre la porte a une nouvelle structure de tableaux (migration faite par nous) : garder la structure actuelle ou proposer une cible",
+      "gravite": "majeur",
+      "statut": "en_attente_decision",
+      "proprietaire": "humain",
+      "ouvert_le": "2026-12-04T12:49:51Z",
+      "source": "message de Tanguy du 2026-12-04",
+      "ref": "CLAUDE.md decisions structurantes",
+      "condition_levee": "decision ecrite de Tanguy apres une proposition chiffree"
+    },
+    {
+      "id": "decision-01-D2",
+      "type": "decision",
+      "titre": "Regle D-17 : mention Elimine/Entierement fourni/Entierement seme prioritaire sur Masse triee d origine (defaut applique)",
+      "gravite": "mineur",
+      "statut": "en_attente_decision",
+      "proprietaire": "humain",
+      "ouvert_le": "2026-12-04T12:49:51Z",
+      "source": ".planning/phases/01-plateforme-et-noyau-classeur/01-03-PLAN.md",
+      "ref": "src/domaine/stock/stock.ts",
+      "condition_levee": "confirmation de Tanguy (145 lots a double mention)"
+    },
+    {
+      "id": "action-01-11-s9",
+      "type": "action_humaine",
+      "titre": "S9 : reinstallation a blanc sur le second compte Claude de Tanguy (plan 01-11)",
+      "gravite": "majeur",
+      "statut": "ouvert",
+      "proprietaire": "humain",
+      "ouvert_le": "2026-12-04T12:49:51Z",
+      "source": ".planning/phases/01-plateforme-et-noyau-classeur/01-11-PLAN.md",
+      "ref": null,
+      "condition_levee": "plan 01-11 execute"
+    }
+  ],
   "livraisons": [],
   "dod": ".arthemis/dod/cycle-1.md",
   "phases_sautees": [],
@@ -115,7 +176,7 @@
     ],
     "current_task": "Seance a mains humaines",
     "checkpoint_details": "recette Excel A1-A6, S6, S7 PC puis S8 mobile",
-    "reponse": null
+    "reponse": "partiel : S6 PASS, S8 PASS (iPhone), S7 non probant, recette A1-A6 non faite"
   },
   "extension": {
     "web_saas": {
@@ -172,7 +233,7 @@
     }
   },
   "maj": {
-    "le": "2026-12-04T09:37:12Z",
+    "le": "2026-12-04T12:49:51Z",
     "commit": null
   }
 }
