@@ -99,6 +99,12 @@ None yet.
 - Node à mettre à jour en 24.15 ou plus (poste en 24.14.1).
 - Coût d'une fiche en quota Pro non mesuré.
 
+### Quick Tasks Completed
+
+| # | Description | Date | Commit | Status | Directory |
+|---|-------------|------|--------|--------|-----------|
+| 261204-kkf | Renommage SIRAS SEED et procédure d'installation par clone | 2026-12-04 | 05a33d9 | Verified | [261204-kkf-renommage-siras-seed-et-procedure-d-inst](./quick/261204-kkf-renommage-siras-seed-et-procedure-d-inst/) |
+
 ## Session Continuity
 
 Last session: 2026-12-04T13:12:25.223Z
