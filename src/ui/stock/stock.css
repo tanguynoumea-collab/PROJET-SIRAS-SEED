@@ -180,3 +180,126 @@
   border-radius: var(--rayon-champ);
   background: var(--carte);
 }
+
+/* Fiche d'un lot */
+.fiche {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-4);
+  align-items: flex-start;
+}
+
+.fiche > * {
+  max-width: 100%;
+}
+
+.fiche-bloc {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-2);
+}
+
+.fiche-bloc h3 {
+  margin-bottom: 0;
+}
+
+.fiche-grand {
+  font-size: 32px;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.fiche-stock-doux {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-2);
+  color: var(--texte-doux);
+}
+
+.fiche-grand-doux {
+  font: 600 24px var(--police-titre);
+}
+
+.fiche-a-verifier {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-2);
+  color: var(--a-verifier);
+  font-weight: 600;
+}
+
+.fiche-defile {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.fiche-qualite {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--esp-1) var(--esp-4);
+  margin: 0;
+}
+
+.fiche-qualite dt {
+  color: var(--texte-doux);
+}
+
+.fiche-qualite dd {
+  margin: 0;
+}
+
+.fiche-controles {
+  margin: 0;
+  padding-left: var(--esp-5);
+}
+
+.photo-lot {
+  max-width: 100%;
+  height: auto;
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon-champ);
+}
+
+/* Étiquette kraft */
+.etiquette {
+  position: relative;
+  min-width: 260px;
+  max-width: 100%;
+  padding: var(--esp-4) var(--esp-4) var(--esp-4) var(--esp-6);
+  border-radius: var(--rayon-etiquette);
+  background: var(--kraft);
+  color: var(--texte);
+}
+
+.etiquette::before {
+  content: '';
+  position: absolute;
+  left: var(--esp-3);
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  margin-top: -5px;
+  border-radius: 50%;
+  background: var(--carte);
+  box-shadow: inset 0 0 0 1px var(--bordure);
+}
+
+.etiquette-fantome {
+  background: transparent;
+  border: 1px dashed var(--bordure);
+}
+
+.etiquette-numero {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.etiquette-espece {
+  font: italic 600 20px var(--police-titre);
+}
+
+.etiquette-detail {
+  font-size: 14px;
+}

@@ -1,0 +1,128 @@
+// @vitest-environment jsdom
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { baseStore } from '../../store/baseStore';
+import { useUiStore } from '../../store/uiStore';
+import { lirePhotoLot } from '../../base/photos';
+import type { Sortie } from '../../domaine/modele/types';
+import { lot, pret } from './baseDeTest';
+import { EcranStock } from './EcranStock';
+import { FicheLotVue } from './FicheLotVue';
+
+vi.mock('../../base/photos');
+const photo = vi.mocked(lirePhotoLot);
+
+const sortie = (ligne: number, numeroLot: string, poids: number): Sortie =>
+  ({
+    ligne,
+    numeroLot,
+    dateSortie: 45000,
+    poidsFourniG: poids,
+    destination: 'Pépinière',
+    remarques: null,
+  }) as unknown as Sortie;
+
+beforeEach(() => {
+  photo.mockResolvedValue(null);
+  baseStore.setState({ db: {} as never });
+});
+
+afterEach(() => {
+  cleanup();
+  vi.resetAllMocks();
+  baseStore.setState({ etat: { statut: 'chargement' }, depot: null, db: null });
+  useUiStore.getState().aller('stock');
+});
+
+describe('FicheLotVue', () => {
+  it('stock connu : restant, graines, sorties, qualité', () => {
+    const l = lot(2, {
+      numeroLot: '253604',
+      masseTrieeG: 1200,
+      grainesParGramme: 69,
+      tauxGermination: 0.85,
+      dateComptage: 45000,
+    });
+    baseStore.setState({ etat: pret([l], [sortie(2, '253604', 72)]) });
+    render(<FicheLotVue ligne={2} />);
+    expect(screen.getByText('Stock restant')).toBeTruthy();
+    expect(screen.getByText(/1\s128 g/)).toBeTruthy();
+    expect(screen.getByText(/≈ 77\s832 graines/)).toBeTruthy();
+    expect(screen.getByText('Sorties (1)')).toBeTruthy();
+    expect(screen.getByText('85 %')).toBeTruthy();
+    expect(screen.getByText('25 36 04', { exact: false })).toBeTruthy();
+    expect(screen.getByText('Aucun contrôle signalé.')).toBeTruthy();
+    const bouton = screen.getByRole('button', { name: 'Enregistrer une sortie' });
+    expect((bouton as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.getByText('Disponible dans une prochaine version')).toBeTruthy();
+  });
+
+  it('stock inconnu : motif, jamais alerte', () => {
+    baseStore.setState({ etat: pret([lot(2, { masseTrieeG: 0 })]) });
+    render(<FicheLotVue ligne={2} />);
+    expect(screen.getByText('Stock inconnu')).toBeTruthy();
+    expect(screen.getByText(/stock non suivi/)).toBeTruthy();
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(screen.getByText('Aucune sortie enregistrée pour ce lot.')).toBeTruthy();
+    expect(screen.getAllByText('Jamais compté').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Non renseigné').length).toBeGreaterThan(0);
+  });
+
+  it('stock négatif : à vérifier', () => {
+    baseStore.setState({
+      etat: pret([lot(2, { numeroLot: '250002', masseTrieeG: 10 })], [sortie(2, '250002', 30)]),
+    });
+    render(<FicheLotVue ligne={2} />);
+    expect(screen.getByText('À vérifier : sorties supérieures à la masse triée.')).toBeTruthy();
+  });
+
+  it('numéro en double : bandeau', () => {
+    baseStore.setState({
+      etat: pret([lot(2, { numeroLot: '250001' }), lot(3, { numeroLot: '250001' })]),
+    });
+    render(<FicheLotVue ligne={2} />);
+    expect(screen.getByText(/Ce numéro est porté par 2 lots/)).toBeTruthy();
+  });
+
+  it('photo absente : message', async () => {
+    baseStore.setState({ etat: pret([lot(2)]) });
+    render(<FicheLotVue ligne={2} />);
+    expect(await screen.findByText("Pas de photo pour ce lot (saisi avant l'app)")).toBeTruthy();
+  });
+
+  it('photo présente : image /_blob, puis repli si elle ne charge pas', async () => {
+    photo.mockResolvedValue({ assetId: 'abc' });
+    baseStore.setState({ etat: pret([lot(2)]) });
+    render(<FicheLotVue ligne={2} />);
+    const img = await screen.findByRole('img');
+    expect(img.getAttribute('src')).toBe('/_blob/abc');
+    expect(img.getAttribute('alt')).toContain("Fiche d'origine du lot");
+    fireEvent.error(img);
+    await waitFor(() =>
+      expect(screen.getByText("Pas de photo pour ce lot (saisi avant l'app)")).toBeTruthy(),
+    );
+  });
+
+  it('db indisponible : message sans bloquer la fiche', async () => {
+    baseStore.setState({ etat: pret([lot(2)]), db: null });
+    render(<FicheLotVue ligne={2} />);
+    expect(await screen.findByText(/Photo indisponible/)).toBeTruthy();
+    expect(screen.getByText('Stock restant')).toBeTruthy();
+  });
+
+  it('ligne inexistante : message et retour', () => {
+    baseStore.setState({ etat: pret([lot(2)]) });
+    render(<FicheLotVue ligne={999} />);
+    expect(screen.getByText("Ce lot n'existe plus dans votre base.")).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Retour à la liste' }));
+    expect(location.hash).toBe('#stock');
+  });
+
+  it("l'écran Stock affiche la fiche de la ligne ouverte", () => {
+    baseStore.setState({ etat: pret([lot(2)]) });
+    useUiStore.getState().ouvrirLot(2);
+    render(<EcranStock />);
+    expect(screen.getByRole('article')).toBeTruthy();
+    expect(location.hash).toBe('#stock/l2');
+  });
+});

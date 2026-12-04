@@ -2,10 +2,8 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { baseStore } from '../../store/baseStore';
-import type { EtatBase } from '../../store/baseStore';
 import { useUiStore } from '../../store/uiStore';
-import { indexerLots } from '../../domaine/recherche/indexer';
-import type { Classeur, Lot } from '../../domaine/modele/types';
+import { lot, pret } from './baseDeTest';
 import { EcranStock } from './EcranStock';
 
 afterEach(() => {
@@ -13,45 +11,6 @@ afterEach(() => {
   baseStore.setState({ etat: { statut: 'chargement' }, depot: null, db: null });
   useUiStore.getState().aller('stock');
 });
-
-export function lot(ligne: number, extra: Partial<Lot> = {}): Lot {
-  return {
-    ligne,
-    numeroLot: String(250000 + ligne),
-    espece: 'Agathis ovata',
-    dateReception: 43800 + ligne,
-    lieuCollecte: 'Voh',
-    client: null,
-    collecteur: null,
-    masseBruteG: 100,
-    masseTrieeG: 50,
-    dateComptage: null,
-    grainesParGramme: null,
-    dateGermination: null,
-    tauxGermination: null,
-    remarques: null,
-    ...extra,
-  };
-}
-
-export function classeurDe(lots: Lot[]): Classeur {
-  return {
-    lots,
-    sorties: [],
-    listes: { especes: [], sites: [], clients: [] },
-  } as unknown as Classeur;
-}
-
-export function pret(lots: Lot[]): EtatBase {
-  const classeur = classeurDe(lots);
-  return {
-    statut: 'pret',
-    base: { repli: false, classeur },
-    index: indexerLots(classeur),
-    anomalies: new Map(),
-    bienvenue: false,
-  } as unknown as EtatBase;
-}
 
 describe('EcranStock', () => {
   it('250 lots : 100 lignes puis 200, la requête remet à 100', () => {
