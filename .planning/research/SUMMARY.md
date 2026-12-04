@@ -1,6 +1,6 @@
 # Synthèse de la recherche projet
 
-**Projet :** SIRAS Graines (Claude App de gestion du stock de semences)
+**Projet :** SIRAS Seed (Claude App de gestion du stock de semences)
 **Recherché le :** 2026-12-03
 **Confiance globale :** MOYENNE-HAUTE
 

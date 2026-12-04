@@ -1,4 +1,4 @@
-# Stack technique : SIRAS Graines
+# Stack technique : SIRAS Seed
 
 **Domaine :** Claude App (artifact claude.ai) de gestion de stock, base = classeur `.xlsx`
 **Recherché le :** 2026-12-03

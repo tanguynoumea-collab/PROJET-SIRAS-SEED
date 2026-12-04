@@ -1,4 +1,4 @@
-# SIRAS Graines : Claude App de gestion du stock de semences
+# SIRAS Seed : Claude App de gestion du stock de semences
 
 ## What This Is
 

@@ -31,7 +31,7 @@ export function Shell() {
       <Rail />
       <div className="contenu">
         <header className="entete">
-          <h1 className="entete-titre">SIRAS Graines</h1>
+          <h1 className="entete-titre">SIRAS Seed</h1>
           <Pastille />
         </header>
         <main className="zone">

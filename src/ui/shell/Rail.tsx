@@ -34,7 +34,7 @@ export function Rail() {
           <div className="marque-feuille" aria-hidden="true" />
           <div className="marque-texte">
             <span className="marque-nom">SIRAS</span>
-            <span className="marque-sous">Graines</span>
+            <span className="marque-sous">Seed</span>
           </div>
         </div>
         {ENTREES.map(({ ecran: cible, libelle, Icone }) => (

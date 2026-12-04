@@ -1,4 +1,4 @@
-# Requirements: SIRAS Graines
+# Requirements: SIRAS Seed
 
 **Defined:** 2026-12-03
 **Core Value:** Une fiche papier photographiée devient un lot juste dans la base Excel, sans ressaisie et sans quitter Claude.

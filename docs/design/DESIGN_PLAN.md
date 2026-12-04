@@ -1,4 +1,4 @@
-# Plan de design : SIRAS Graines
+# Plan de design : SIRAS Seed
 
 > Contrat de design. Validé le : 04/12/2026 par Tanguy · Mode : CRÉATION · Version : 0.2 (charte verte SIRAS, PC d'abord : retours de Tanguy du 04/12/2026)
 > Toute valeur visuelle du code dérive de ce document. Un écart entre le code et ce plan est un écart, pas une évolution : s'il est volontaire, mettre ce plan à jour.
@@ -95,7 +95,7 @@ Les données en chasse fixe (numéros de lot, masses, dates, codes espèce) sont
 ```
 [téléphone ~375]                         [bureau ~900]
 ┌───────────────────────────┐            ┌────┬──────────────────────────────────────┐
-│ SIRAS Graines   2 801 lots│ ③          │ ▣  │ Réception              2 801 lots ③  │
+│ SIRAS Seed      2 801 lots│ ③          │ ▣  │ Réception              2 801 lots ③  │
 ├───────────────────────────┤            │Réc.│                                      │
 │ Réception                 │            │ ↗  │  ┌──────────────────┐  ┌───────────┐ │
 │                           │            │Sor.│  │ ◉ Photographier  │  │ étiquette │ │

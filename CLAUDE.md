@@ -1,4 +1,4 @@
-# CLAUDE.md : PROJET SIRAS
+# CLAUDE.md : PROJET SIRAS SEED
 
 ## Contexte
 
@@ -48,7 +48,7 @@ Questions ouvertes et hypothèses retenues : `QUESTIONS_DANIELLE.md`.
 <!-- GSD:project-start source:PROJECT.md -->
 ## Project
 
-**SIRAS Graines : Claude App de gestion du stock de semences**
+**SIRAS Seed : Claude App de gestion du stock de semences**
 
 Une Claude App (artifact claude.ai) clés en main pour Danielle Saint-Pierre, de SIRAS Pacifique (Nouvelle-Calédonie). Elle y gère tout son stock de graines au même endroit.
 
