@@ -138,6 +138,30 @@
       "source": ".arthemis/reports/recette-excel-1.md",
       "ref": null,
       "condition_levee": "corrige dans la preparation de la base, recette Excel refaite"
+    },
+    {
+      "type": "finding",
+      "gravite": "mineur",
+      "statut": "ouvert",
+      "proprietaire": "ia",
+      "ouvert_le": "2026-12-04T16:00:00Z",
+      "source": ".planning/phases/01-plateforme-et-noyau-classeur/01-VERIFICATION.md",
+      "ref": null,
+      "id": "A1-fullcalc-chargement",
+      "titre": "fullCalcOnLoad garanti par la base preparee seulement : a verifier ou poser au chargement d un classeur (phase 2, PLAT-05)",
+      "condition_levee": "controle ou pose de fullCalcOnLoad au chargement, teste"
+    },
+    {
+      "type": "finding",
+      "gravite": "mineur",
+      "statut": "ouvert",
+      "proprietaire": "ia",
+      "ouvert_le": "2026-12-04T16:00:00Z",
+      "source": ".planning/phases/01-plateforme-et-noyau-classeur/01-VERIFICATION.md",
+      "ref": null,
+      "id": "A2-metier-non-cable",
+      "titre": "numero de lot, calcul du stock et libelle non appeles par les ecrans (D-18) : a cabler en phases 2 et 3",
+      "condition_levee": "fonctions appelees par les ecrans de consultation et de reception"
     }
   ],
   "livraisons": [],
@@ -200,7 +224,7 @@
     }
   },
   "maj": {
-    "le": "2026-12-04T15:40:00Z",
+    "le": "2026-12-04T16:00:00Z",
     "commit": null
   }
 }
