@@ -101,6 +101,18 @@
       "condition_levee": "plan 01-11 execute"
     },
     {
+      "id": "action-mail-danielle",
+      "type": "action_humaine",
+      "titre": "Brouillon Gmail a Danielle (fil du 7 nov.) non envoye : questions 1, 3, 9 a 20 ; question 21 (colonne R) a ajouter",
+      "gravite": "mineur",
+      "statut": "ouvert",
+      "proprietaire": "humain",
+      "ouvert_le": "2026-12-04T11:00:00Z",
+      "source": "QUESTIONS_DANIELLE.md",
+      "ref": null,
+      "condition_levee": "question 21 ajoutee au brouillon et mail envoye par Tanguy"
+    },
+    {
       "id": "F1-colonne-Q",
       "type": "finding",
       "titre": "Colonne Q Nb graines disponibles affiche #VALEUR! sur les lignes vides (formule sans garde IF)",
