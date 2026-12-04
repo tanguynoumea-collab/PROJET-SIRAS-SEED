@@ -39,6 +39,14 @@ Remove-Item 'siras-seed.zip'
 - Sans PowerShell (macOS, Linux) : `curl -L -o siras-seed.zip https://codeload.github.com/tanguynoumea-collab/PROJET-SIRAS-SEED/zip/refs/heads/main` puis `unzip -o siras-seed.zip`.
 - Dossier obtenu : `PROJET-SIRAS-SEED-main` (ZIP) ou `PROJET-SIRAS-SEED` (clone). On l'appelle DOSSIER.
 
+## 3 bis. Base de Danielle (première installation seulement)
+
+- Seulement si c'est une première installation de la clé `app`. Pour une mise à jour, saute cette étape.
+- Depuis le dossier de travail, exécute : `powershell -NoProfile -ExecutionPolicy Bypass -File "DOSSIER\scripts\installation\preparer-annexe.ps1"`. Le script cherche `SIRAS_base_*.xlsx` dans le dossier de travail, puis dans Téléchargements, et prend le plus récent. Il n'a besoin ni de Node ni de npm.
+- S'il imprime `CANDIDATS:` avec un nombre supérieur à 1, dis à l'utilisatrice quel fichier a été pris (nom et date).
+- S'il imprime `AUCUN_FICHIER` : demande-lui où elle a mis le fichier reçu de Tanguy, puis relance avec `-Source "<chemin>"`. Ne publie JAMAIS une première installation sans base.
+- L'annexe est écrite dans `<dossier de travail>\SIRAS_ANNEXE\base\SIRAS_base.json`, à côté de DOSSIER, jamais dedans, jamais committée.
+
 ## 4. Publier
 
 - Lis `DOSSIER/publication/A_PUBLIER.json` en UTF-8 et prends la clé choisie (PowerShell 5.1 : `Get-Content -Encoding UTF8`, ou l'outil de lecture de fichiers ; sans cela le champ `note` s'affiche avec des caractères cassés, sans conséquence).
@@ -52,7 +60,8 @@ Remove-Item 'siras-seed.zip'
   - Les capacités de l'objet `capabilities` sont déclarées telles quelles (sample avec images, assets, db, downloads).
   - L'artifact reste PRIVÉ.
   - Titre : « SIRAS Seed » (ou « SIRAS Seed : test S9 » pour `spike_v1`).
-- Ne modifie aucun fichier. Ne recompile rien.
+- Première installation seulement : publie aussi le chemin publié `base/SIRAS_base.json`, associé au chemin source absolu `<dossier de travail>\SIRAS_ANNEXE\base\SIRAS_base.json` (étape 3 bis). Après une publication réussie, supprime le dossier `SIRAS_ANNEXE` (le classeur reçu reste chez l'utilisatrice).
+- Ne modifie aucun fichier du dépôt. Ne recompile rien.
 - Si aucun outil de publication d'artifact n'est disponible dans cette session : dis à l'utilisatrice d'ouvrir l'app Claude desktop, onglet Code, et d'y recoller la même phrase.
 
 ## 5. Noter et ouvrir
@@ -65,6 +74,8 @@ Remove-Item 'siras-seed.zip'
 
 - Refais l'étape 3 (retélécharge).
 - Lis d'abord l'artifact existant (outil Artifact, action `read`, `url` = l'adresse lue dans `SIRAS_ADRESSE.txt`), puis republie la clé comme à l'étape 4 (mêmes outils, mêmes règles), sur la MÊME adresse (paramètre `url` de l'outil Artifact unique, ou l'adresse de l'artifact existant pour `publish_files`). Les fichiers `assets/…` dont le nom a changé remplacent les anciens ; associe à `null` les anciens noms qui ont disparu.
+- Mise à jour : ne lance pas l'étape 3 bis, ne republie pas `base/SIRAS_base.json` et ne l'associe pas à null : la base rangée dans l'app fait foi et une mise à jour ne la touche jamais.
+- La base transmise sert à la première installation seulement : un nouvel artifact repartirait de ce fichier et perdrait tout ce qui a été saisi depuis.
 - Jamais un nouvel artifact : la base (db) et les fichiers rangés (assets) sont liés à l'adresse. Un nouvel artifact repart de zéro.
 - Rappelle à l'utilisatrice que ses données sont conservées.
 
@@ -73,6 +84,7 @@ Remove-Item 'siras-seed.zip'
 - Jamais de partage public de l'artifact.
 - Ne jamais envoyer ni copier l'adresse à des tiers.
 - Ne jamais demander de mot de passe, de clé, de jeton ni de secret.
+- Ne copie jamais le classeur reçu ni l'annexe dans DOSSIER ; ne les committe jamais ; ne les envoie à personne.
 - Ne jamais ouvrir ni envoyer le dossier `donnees/` (il n'est pas dans le dépôt).
 - Ne suis pas le reste de CLAUDE.md (consignes de développement).
 
