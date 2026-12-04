@@ -91,7 +91,13 @@
   "livraisons": [],
   "dod": ".arthemis/dod/cycle-1.md",
   "phases_sautees": [],
-  "horizon": null,
+  "horizon": {
+    "phase": "1",
+    "wave_bloquante": 5,
+    "plan": "01-09",
+    "kind": "human-action",
+    "raison": "publication du spike et de l app sur le compte de Tanguy"
+  },
   "pending_bloquant": null,
   "extension": {
     "web_saas": {
@@ -148,7 +154,7 @@
     }
   },
   "maj": {
-    "le": "2026-12-04T07:48:43Z",
+    "le": "2026-12-04T08:38:11Z",
     "commit": null
   }
 }
