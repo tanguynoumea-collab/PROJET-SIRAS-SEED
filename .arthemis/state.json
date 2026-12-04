@@ -11,7 +11,7 @@
     "roadmap_projet": null
   },
   "route": "full",
-  "phase": "UX_DESIGN",
+  "phase": "IMPLEMENTATION",
   "phase_status": "attente_humaine",
   "cycle": {
     "numero": 1,
@@ -53,10 +53,10 @@
       "differe": false
     },
     "plan_design": {
-      "valide": false,
-      "le": null,
-      "commit": null,
-      "preuve": null,
+      "valide": true,
+      "le": "2026-12-04T07:46:46Z",
+      "commit": "406d156",
+      "preuve": "docs/design/DESIGN_PLAN.md",
       "differe": false
     },
     "triage": {
@@ -142,7 +142,7 @@
     }
   },
   "maj": {
-    "le": "2026-12-03T21:41:28Z",
+    "le": "2026-12-04T07:46:46Z",
     "commit": null
   }
 }
