@@ -59,7 +59,7 @@ Plans:
 Plans:
 - [x] 02-01-PLAN.md — Domaine base : base64, SHA-256, annexe, fullCalc promu, signature des exports et preuve COM (vague 1)
 - [x] 02-02-PLAN.md — Domaine consultation : normalisation, index, recherche, fiche du lot, question des doublons (vague 1)
-- [ ] 02-03-PLAN.md — Plateforme : lireAssetTexte, factice à pannes injectées, bail borné, contrat C8 à C10 (vague 1)
+- [x] 02-03-PLAN.md — Plateforme : lireAssetTexte, factice à pannes injectées, bail borné, contrat C8 à C10 (vague 1)
 - [ ] 02-04-PLAN.md — Dépôt : enregistrement atomique prouvé par panne, chargement avec repli, amorçage unique, restauration, photo (vague 2)
 - [ ] 02-05-PLAN.md — Livraison de la base transmise à part : fichier signé, conversion PowerShell, INSTALLATION.md, annexe de dev, gardes (vague 2)
 - [ ] 02-06-PLAN.md — Store de la base, démarrage, état de la base dans le shell, écrans dédiés (vague 3)
