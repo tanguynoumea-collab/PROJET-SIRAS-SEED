@@ -19,3 +19,4 @@
 {"ts":"2026-12-04T15:40:00Z","type":"fermeture","ref":"action-01-11-s9","commit":"24f1bc4","note":"S9 PASS sur autre PC et autre compte, installation en un lien, 01-11 solde"}
 {"ts":"2026-12-04T16:00:00Z","type":"rapport","ref":".planning/phases/01-plateforme-et-noyau-classeur/01-VERIFICATION.md","commit":"04709de","note":"phase 1 verifiee passed 5/5, 12/12 exigences ; A1 et A2 ouverts pour la phase 2"}
 {"ts":"2026-12-04T17:30:00Z","type":"transition","ref":".planning/phases/02-base-vivante-et-consultation","commit":null,"note":"phase 2 planifiee : 9 plans, 5 vagues, plan checker passed iteration 2, horizon 02-09"}
+{"ts":"2026-12-04T19:30:00Z","type":"transition","ref":"02-09","commit":"f835073","note":"plans 02-01 a 02-08 executes, 273 tests verts ; horizon 02-09 atteint, attente recette humaine"}

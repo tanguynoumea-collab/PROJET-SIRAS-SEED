@@ -18,7 +18,7 @@
   },
   "route": "full",
   "phase": "IMPLEMENTATION",
-  "phase_status": "en_cours",
+  "phase_status": "attente_humaine",
   "cycle": {
     "numero": 1,
     "demarre_le": "2026-12-03T20:55:00Z",
@@ -162,6 +162,18 @@
       "id": "A2-metier-non-cable",
       "titre": "numero de lot, calcul du stock et libelle non appeles par les ecrans (D-18) : a cabler en phases 2 et 3",
       "condition_levee": "fonctions appelees par les ecrans de consultation et de reception"
+    },
+    {
+      "id": "action-02-09-recette",
+      "type": "action_humaine",
+      "titre": "Recette reelle de la base vivante (plan 02-09) sur le compte Claude de Tanguy",
+      "gravite": "majeur",
+      "statut": "ouvert",
+      "proprietaire": "humain",
+      "ouvert_le": "2026-12-04T19:30:00Z",
+      "source": ".planning/phases/02-base-vivante-et-consultation/02-09-PLAN.md",
+      "ref": null,
+      "condition_levee": "plan 02-09 execute"
     }
   ],
   "livraisons": [],
@@ -174,7 +186,26 @@
     "kind": "human-action",
     "raison": "B1+B3 recette reelle de la base vivante dans claude.ai sur le compte de Tanguy"
   },
-  "pending_bloquant": null,
+  "pending_bloquant": {
+    "plan": "02-09",
+    "task": 2,
+    "kind": "human-action",
+    "resume_signal": "adresse, message etape 3, JSON base/pointeur etapes 4 5 6 9, export et copie Excel, Secours, deux onglets, contrat C1-C10",
+    "completed_tasks": [
+      {
+        "task": 1,
+        "nom": "Preparer la recette (bundle, controleur, annexe hors depot)",
+        "commit": "f835073",
+        "fichiers": [
+          "scripts/recette/verifier-export.ts",
+          "publication/A_PUBLIER.json"
+        ]
+      }
+    ],
+    "current_task": "Recette reelle de la base vivante dans claude.ai",
+    "checkpoint_details": "B1+B3 : publication avec annexe de base sur le compte de Tanguy puis seance de recette en 11 etapes",
+    "reponse": null
+  },
   "extension": {
     "web_saas": {
       "contexte_saas": {
@@ -230,7 +261,7 @@
     }
   },
   "maj": {
-    "le": "2026-12-04T17:30:00Z",
+    "le": "2026-12-04T19:30:00Z",
     "commit": null
   }
 }
