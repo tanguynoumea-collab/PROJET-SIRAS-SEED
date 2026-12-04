@@ -18,6 +18,12 @@ describe.skipIf(!vraiClasseurPresent())('anomalies du vrai classeur', () => {
     const zero = anomalies.filter((a) => a.categorie === 'masse_triee_zero').length;
     console.log(`masse_triee_zero : ${zero}`);
     expect(zero).toBe(2031);
+    const combines = anomalies.filter((a) => a.categorie === 'clients_combines').length;
+    console.log(`clients_combines : ${combines}`);
+    expect(combines).toBeGreaterThanOrEqual(60);
+    expect(
+      anomalies.some((a) => a.categorie === 'client_casse' && a.valeurEnCause === 'routine'),
+    ).toBe(true);
     expect(anomalies.every((a) => a.ligneExcel >= 2 && a.ligneExcel <= 2994)).toBe(true);
     expect(sha(readFileSync(CHEMIN_VRAI_CLASSEUR))).toBe(empreinte);
   });

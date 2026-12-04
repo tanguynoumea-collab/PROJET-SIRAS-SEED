@@ -15,7 +15,8 @@ export type CategorieAnomalie =
   | 'masse_triee_zero'
   | 'masse_triee_vide'
   | 'double_mention'
-  | 'clients_combines';
+  | 'clients_combines'
+  | 'client_casse';
 
 export interface Anomalie {
   categorie: CategorieAnomalie;
@@ -38,6 +39,7 @@ export const ORDRE_CATEGORIES: readonly CategorieAnomalie[] = [
   'masse_triee_vide',
   'double_mention',
   'clients_combines',
+  'client_casse',
 ];
 
 export const LIBELLES_CATEGORIES: Record<CategorieAnomalie, string> = {
@@ -51,6 +53,7 @@ export const LIBELLES_CATEGORIES: Record<CategorieAnomalie, string> = {
   masse_triee_vide: 'Masse triée non renseignée',
   double_mention: 'Remarque à double mention (épuisement et masse d’origine)',
   clients_combines: 'Client combiné (plusieurs clients dans une case)',
+  client_casse: 'Client écrit avec une casse différente de la forme habituelle',
 };
 
 const LIBELLES_EPUISE = {
@@ -59,7 +62,7 @@ const LIBELLES_EPUISE = {
   entierement_seme: 'entièrement semé',
 } as const;
 
-const CLIENT_COMBINE = /\s\/\s|\+|,|\set\s|&/i;
+const CLIENT_COMBINE = /\/|\+|,|\set\s|&/i;
 
 const normaliserEspece = (s: string): string => s.trim().toLowerCase();
 
@@ -77,6 +80,27 @@ export function detecterAnomalies(classeur: Classeur): Anomalie[] {
     if (liste) liste.push(l.ligne);
     else lignesParNumero.set(l.numeroLot, [l.ligne]);
   }
+
+  // Variantes de casse d'un même client : la forme la plus fréquente fait référence.
+  const formesClient = new Map<string, Map<string, number>>();
+  for (const l of classeur.lots) {
+    if (l.client == null || l.client.trim() === '') continue;
+    const cle = l.client.trim().toLowerCase();
+    const formes = formesClient.get(cle) ?? new Map<string, number>();
+    formes.set(l.client, (formes.get(l.client) ?? 0) + 1);
+    formesClient.set(cle, formes);
+  }
+  const formeHabituelle = (client: string): string => {
+    let meilleure = client;
+    let max = -1;
+    for (const [f, n] of formesClient.get(client.trim().toLowerCase()) ?? []) {
+      if (n > max) {
+        max = n;
+        meilleure = f;
+      }
+    }
+    return meilleure;
+  };
 
   for (const l of classeur.lots) {
     const ajouter = (categorie: CategorieAnomalie, valeurEnCause: string, detail: string): void => {
@@ -175,6 +199,11 @@ export function detecterAnomalies(classeur: Classeur): Anomalie[] {
     // Clients combinés
     if (l.client != null && CLIENT_COMBINE.test(l.client)) {
       ajouter('clients_combines', l.client, 'plusieurs clients semblent saisis dans la même case');
+    } else if (l.client != null && l.client.trim() !== '') {
+      const reference = formeHabituelle(l.client);
+      if (reference !== l.client) {
+        ajouter('client_casse', l.client, `la forme habituelle est « ${reference} »`);
+      }
     }
   }
 

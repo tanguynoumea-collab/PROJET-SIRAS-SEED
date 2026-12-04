@@ -120,10 +120,30 @@ describe('detecterAnomalies', () => {
   });
 
   it('signale les clients combinés', () => {
-    for (const c of ['A / B', 'A+B', 'A, B', 'A et B', 'A & B']) {
+    for (const c of [
+      'NMC/Routine',
+      'Routine/SLN',
+      'SMCB/Routine',
+      'A / B',
+      'A+B',
+      'A, B',
+      'A et B',
+      'A & B',
+    ]) {
       expect(categories([lot({ client: c })])).toEqual(['clients_combines']);
     }
     expect(categories([lot({ client: 'Pépinière du Sud' })])).toEqual([]);
+  });
+
+  it('signale la variante de casse d’un client à part', () => {
+    const lots = [
+      lot({ client: 'Routine', numeroLot: '250102' }),
+      lot({ client: 'Routine', numeroLot: '250103' }),
+      lot({ client: 'routine', numeroLot: '250104' }),
+    ];
+    const r = detecterAnomalies(classeur(lots));
+    expect(r.map((x) => x.categorie)).toEqual(['client_casse']);
+    expect(r[0]?.valeurEnCause).toBe('routine');
   });
 
   it('ne modifie jamais le classeur', () => {
