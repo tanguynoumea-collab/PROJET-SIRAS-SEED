@@ -33,7 +33,7 @@ Plans:
 - [x] 01-02-PLAN.md — Mini-classeur synthétique et lecture par nom d'en-tête (XLSX-01)
 - [x] 01-03-PLAN.md — Règles métier : numéro AASSII ISO, stock restant, stock inconnu (METIER-01 à 03)
 - [x] 01-04-PLAN.md — Résolution des capacités, adaptateur factice et suite de contrat (PLAT-01, PLAT-04)
-- [ ] 01-05-PLAN.md — Écriture chirurgicale, intégrité et relecture (XLSX-02 à 04)
+- [x] 01-05-PLAN.md — Écriture chirurgicale, intégrité et relecture (XLSX-02 à 04)
 - [x] 01-06-PLAN.md — Shell PC, État de l'app, « Ouvrez l'app dans Claude », diagnostic (PLAT-01, PLAT-04)
 - [x] 01-07-PLAN.md — Rapport d'anomalies de la base (BASE-02)
 - [ ] 01-08-PLAN.md — Base préparée par COM Excel (>= 1 000 lignes libres) et porte COM de la recette (BASE-01, XLSX-05)
