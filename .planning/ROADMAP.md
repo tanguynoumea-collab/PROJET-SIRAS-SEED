@@ -41,7 +41,7 @@ Plans:
 - [x] 01-13-PLAN.md — Gardes de build (factice, sourcemap, tokens) et manifeste de l'app (vague 4)
 - [x] 01-09-PLAN.md — BLOQUANT : publication du spike et de l'app, S1 à S5, critère d'abandon D-05
 - [x] 01-10-PLAN.md — BLOQUANT : recette Excel humaine (XLSX-05), S6, S7, S8
-- [ ] 01-11-PLAN.md — BLOQUANT : réinstallation S9 sur le second compte
+- [x] 01-11-PLAN.md — BLOQUANT : réinstallation S9 sur le second compte
 **UI hint**: yes
 
 ### Phase 2: Base vivante et consultation
