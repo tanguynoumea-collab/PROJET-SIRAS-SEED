@@ -4,7 +4,7 @@ milestone: v1.0
 milestone_name: milestone
 status: executing
 stopped_at: Completed 01-10-PLAN.md
-last_updated: "2026-12-04T13:12:25.227Z"
+last_updated: "2026-12-04T13:30:56.851Z"
 last_activity: 2026-12-04
 progress:
   total_phases: 4
@@ -81,6 +81,8 @@ Recent decisions affecting current work:
 - [Phase 1]: Tanguy 04/12 : une nouvelle structure de tableaux peut être proposée, migration faite par nous (décision à prendre)
 - [Phase 1]: Tanguy 04/12 : structure actuelle du classeur conservée ; règle D-17 épuisement prioritaire (01-D2) confirmée
 - [Phase 01]: Lecture des fiches : page entière par défaut, bandeaux en repli (S7 13/13 les deux)
+- [Phase 1]: Tanguy 04/12 : enchainement automatique ; arret seulement pour un geste sur un compte ou une recette humaine
+- [Phase 1]: S9 : si le terminal (CLAUDE_CONFIG_DIR) ne propose pas l outil Artifact, basculer sur l app desktop onglet Code connectee au second compte
 
 ### Pending Todos
 
