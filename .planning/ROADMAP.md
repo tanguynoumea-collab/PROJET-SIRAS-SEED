@@ -26,7 +26,20 @@ Granularité : coarse. Le périmètre v1 compte 30 exigences. La phase 2 du proj
   3. Un classeur produit par le noyau s'ouvre dans Excel sans réparation, avec formules recalculées, tableaux, couleurs et listes déroulantes intacts.
   4. La base préparée est livrée avec tout l'historique, dans la même structure et avec au moins 1 000 lignes préformatées libres ; un rapport liste doublons, numéros hors format, années incohérentes, espèces hors liste et masses triées à 0, sans rien corriger en silence.
   5. Pour un lot, l'app propose un numéro `AASSII` cohérent aux changements d'année (rang = maximum de la semaine + 1), calcule elle-même le stock restant et le nombre de graines disponibles, et affiche « stock inconnu » pour une masse triée à 0 ou inconnue, jamais un stock nul.
-**Plans**: TBD
+**Plans**: 11 plans (7 vagues ; 3 plans bloquants en fin de phase)
+
+Plans:
+- [ ] 01-01-PLAN.md — Socle Vite/TS/React, gate, contrats partagés et page jetable du spike (vague 1)
+- [ ] 01-02-PLAN.md — Mini-classeur synthétique et lecture par nom d'en-tête (XLSX-01)
+- [ ] 01-03-PLAN.md — Règles métier : numéro AASSII ISO, stock restant, stock inconnu (METIER-01 à 03)
+- [ ] 01-04-PLAN.md — Résolution des capacités, adaptateur factice et suite de contrat (PLAT-01, PLAT-04)
+- [ ] 01-05-PLAN.md — Écriture chirurgicale, intégrité et relecture (XLSX-02 à 04)
+- [ ] 01-06-PLAN.md — Shell PC, État de l'app, « Ouvrez l'app dans Claude », gardes de build (PLAT-01, PLAT-04)
+- [ ] 01-07-PLAN.md — Rapport d'anomalies de la base (BASE-02)
+- [ ] 01-08-PLAN.md — Base préparée par COM Excel (>= 1 000 lignes libres) et porte COM de la recette (BASE-01, XLSX-05)
+- [ ] 01-09-PLAN.md — BLOQUANT : publication du spike et de l'app, S1 à S5, critère d'abandon D-05
+- [ ] 01-10-PLAN.md — BLOQUANT : recette Excel humaine (XLSX-05), S6, S7, S8
+- [ ] 01-11-PLAN.md — BLOQUANT : réinstallation S9 sur le second compte
 **UI hint**: yes
 
 ### Phase 2: Base vivante et consultation
@@ -72,7 +85,7 @@ Granularité : coarse. Le périmètre v1 compte 30 exigences. La phase 2 du proj
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Plateforme et noyau classeur | 0/TBD | Not started | - |
+| 1. Plateforme et noyau classeur | 0/11 | Planned | - |
 | 2. Base vivante et consultation | 0/TBD | Not started | - |
 | 3. Réception par photo | 0/TBD | Not started | - |
 | 4. Sorties et livraison | 0/TBD | Not started | - |
