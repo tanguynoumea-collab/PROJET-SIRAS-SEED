@@ -4,40 +4,39 @@ Claude App (sur claude.ai) de gestion du stock de graines de SIRAS Pacifique.
 Les fiches papier de réception sont photographiées, lues par Claude, contrôlées, puis enregistrées dans le classeur Excel, qui reste la base de données.
 Tout se fait dans Claude, sans ressaisie.
 
-## Installer en 3 étapes
+> Claude : pour installer ou mettre à jour, suis [INSTALLATION.md](INSTALLATION.md) (https://github.com/tanguynoumea-collab/PROJET-SIRAS-SEED/blob/main/INSTALLATION.md).
 
-Prérequis : Git pour Windows, Node.js 22.12 ou plus, et Claude Code installé et connecté au compte Claude qui sera PROPRIÉTAIRE de l'app.
+## Installer en une phrase
 
-### 1. Préparer les fichiers
+Prérequis : un abonnement Claude Pro, et l'app Claude desktop installée et connectée au compte qui sera PROPRIÉTAIRE de l'app.
 
-Copier tout le bloc ci-dessous dans PowerShell et le lancer.
+1. Ouvrir Claude (app desktop, onglet Code, ou Claude Code).
+2. Choisir un dossier, par exemple Documents.
+3. Coller exactement :
+
+   > Installe SIRAS Seed depuis https://github.com/tanguynoumea-collab/PROJET-SIRAS-SEED
+
+4. Accepter les demandes d'accès. Claude donne l'adresse de l'app et l'ouvre.
+
+Pour mettre à jour : dans le même dossier, coller :
+
+> Mets à jour SIRAS Seed depuis https://github.com/tanguynoumea-collab/PROJET-SIRAS-SEED
+
+L'app garde ses données. Rien d'autre à installer : ni Node, ni Git, ni commande à taper.
+
+## Pour les développeurs
+
+Node 22.12 ou plus. Le dossier `publication/` est versionné exprès (installation sans compilation) : il faut le régénérer et le commiter après tout changement de l'app ou du spike. Le test `tests/publication.test.ts` vérifie sa cohérence.
 
 ```powershell
-Set-Location "$env:USERPROFILE\Documents"
-git clone https://github.com/tanguynoumea-collab/PROJET-SIRAS-SEED.git
-Set-Location "$env:USERPROFILE\Documents\PROJET-SIRAS-SEED"
+Set-Location "<chemin du dépôt>"
 npm ci
-npm run spike:build
-node scripts/spike/preparer-publication.mjs
-claude
+npm run publication
+git add publication
+git commit -m "build(publication): livrables à jour"
+git push
 ```
-
-### 2. Publier
-
-Dans Claude Code, qui vient de s'ouvrir dans le dossier, dire exactement :
-
-> Publie le spike décrit dans spike/A_PUBLIER.json (clé spike_v1) comme nouvel artifact privé, avec son manifeste capabilities.
-
-Accepter les demandes d'accès. Claude Code rend une adresse `claude.ai/artifact/...`.
-
-### 3. Essayer dans claude.ai
-
-Ouvrir l'adresse avec le même compte, accepter les accès, puis cliquer « Lancer S1 à S4 ».
-
-## Sans Git
-
-Sur la page GitHub du dépôt, bouton Code puis Download ZIP. Extraire dans Documents ; le dossier extrait s'appelle `PROJET-SIRAS-SEED-main` : le renommer `PROJET-SIRAS-SEED`. Lancer ensuite le même bloc, sans les deux premières lignes.
 
 ## Confidentialité
 
-L'artifact publié reste PRIVÉ : ne jamais activer le partage public. Le dépôt est public et ne contient aucune donnée de Danielle (le dossier `donnees/` est exclu par `.gitignore`).
+L'artifact publié reste PRIVÉ : ne jamais activer le partage public. Le dépôt est public et ne contient aucune donnée de Danielle (le dossier `donnees/` est exclu par `.gitignore`). `publication/` ne contient que l'app sans données et le spike au seed factice.

@@ -81,7 +81,7 @@ describe('publication/A_PUBLIER.json', () => {
     const b = manifeste()[k];
     const html = readFileSync(join(racine, b.file_path), 'utf8');
     const listes = new Set(b.files);
-    const refs = [...html.matchAll(/(?:src|href)="(\.\/assets\/[^"]+)"/g)].map((r) => r[1]);
+    const refs = [...html.matchAll(/(?:src|href)="(\.\/assets\/[^"]+)"/g)].map((r) => r[1] ?? '');
     expect(refs.length).toBeGreaterThan(0);
     for (const ref of refs) expect(listes.has(`publication/${k}/${ref.slice(2)}`)).toBe(true);
     expect(html).not.toMatch(/<script[^>]*src="http/);
