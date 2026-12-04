@@ -8,3 +8,8 @@ coverage/
 # Données de Danielle : hors dépôt tant que le dépôt privé n'est pas confirmé
 donnees/source/
 donnees/prepare/
+
+# Spike de publication (plan 01-12)
+spike/dist-*/
+spike/src/seed/
+spike/resultats/*.tmp

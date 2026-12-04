@@ -1,0 +1,11 @@
+dist
+spike/dist-*
+spike/src/seed
+donnees
+.planning
+.arthemis
+docs
+*.md
+src/types/claude
+tests/fixtures
+package-lock.json
