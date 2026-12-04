@@ -1,0 +1,35 @@
+{
+  "note": "Chemins relatifs à la racine du dossier téléchargé (PROJET-SIRAS-SEED-main ou PROJET-SIRAS-SEED). Ne rien compiler : publier tel quel avec l'outil Artifact, voir INSTALLATION.md.",
+  "app": {
+    "file_path": "publication/app/index.html",
+    "files": [
+      "publication/app/assets/index-CdhNLDYL.css",
+      "publication/app/assets/index-DZDZVXAE.js"
+    ],
+    "capabilities": {
+      "sample": {
+        "images": true
+      },
+      "assets": {},
+      "db": {},
+      "downloads": {}
+    },
+    "consigne": "Application SIRAS Seed. Première installation : nouvel artifact PRIVÉ. Mise à jour : republier sur la MÊME adresse."
+  },
+  "spike_v1": {
+    "file_path": "publication/spike_v1/index.html",
+    "files": [
+      "publication/spike_v1/assets/index-CSL_4jrN.js",
+      "publication/spike_v1/assets/seed-factice-DHsTPn7t.js"
+    ],
+    "capabilities": {
+      "sample": {
+        "images": true
+      },
+      "assets": {},
+      "db": {},
+      "downloads": {}
+    },
+    "consigne": "Test de publication S9 (données factices). Nouvel artifact PRIVÉ, puis cliquer « Lancer S1 à S4 »."
+  }
+}

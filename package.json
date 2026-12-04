@@ -13,7 +13,8 @@
     "lint": "eslint . && prettier --check . && node scripts/verifier-tokens.mjs",
     "format": "prettier --write .",
     "test": "vitest run",
-    "spike:build": "node scripts/spike/build.mjs"
+    "spike:build": "node scripts/spike/build.mjs",
+    "publication": "node scripts/publication.mjs"
   },
   "dependencies": {
     "jszip": "3.10.2",

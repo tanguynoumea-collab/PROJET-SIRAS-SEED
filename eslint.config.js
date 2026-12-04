@@ -5,7 +5,15 @@ import globals from 'globals';
 
 export default tseslint.config(
   {
-    ignores: ['dist', 'spike/dist-*', 'coverage', 'donnees', 'src/types/claude', 'node_modules'],
+    ignores: [
+      'dist',
+      'spike/dist-*',
+      'publication',
+      'coverage',
+      'donnees',
+      'src/types/claude',
+      'node_modules',
+    ],
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,
