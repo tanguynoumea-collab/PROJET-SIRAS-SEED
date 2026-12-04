@@ -3,8 +3,8 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: verifying
-stopped_at: Completed 01-11-PLAN.md
-last_updated: "2026-12-04T15:52:06.380Z"
+stopped_at: Phase 2 context gathered
+last_updated: "2026-12-04T15:54:29.686Z"
 last_activity: 2026-12-04
 progress:
   total_phases: 4
@@ -87,6 +87,7 @@ Recent decisions affecting current work:
 - [Phase 1]: Tanguy 04/12 : depot GitHub cree des maintenant (avance sur LIVR-01), PUBLIC par choix : tanguynoumea-collab/PROJET-SIRAS-SEED ; les donnees de Danielle n y entrent jamais tant qu il est public
 - [Phase 1]: Tanguy 04/12 : projet renomme SIRAS SEED (noms affiches et dossier local PROJET SIRAS SEED) ; S9 rejoue sur l autre PC par clone du depot
 - [Phase 1]: Tanguy 04/12 : le dossier local garde son nom PROJET SIRAS ; seuls les noms affiches et le depot GitHub s appellent SIRAS SEED (annule la mention du renommage du dossier)
+- [Phase 2]: Tanguy 04/12 : base preparee transmise a part (mail ou cle), embarquee par le Claude installateur en fichier annexe base64, jamais dans le depot public
 
 ### Pending Todos
 
@@ -110,6 +111,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-12-04T15:26:15.807Z
-Stopped at: Completed 01-11-PLAN.md
-Resume file: None
+Last session: 2026-12-04T15:54:29.682Z
+Stopped at: Phase 2 context gathered
+Resume file: .planning/phases/02-base-vivante-et-consultation/02-CONTEXT.md
