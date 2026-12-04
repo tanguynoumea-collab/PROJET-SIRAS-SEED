@@ -18,7 +18,7 @@
   },
   "route": "full",
   "phase": "IMPLEMENTATION",
-  "phase_status": "en_cours",
+  "phase_status": "attente_humaine",
   "cycle": {
     "numero": 1,
     "demarre_le": "2026-12-03T20:55:00Z",
@@ -98,7 +98,25 @@
     "kind": "human-action",
     "raison": "recette Excel humaine, S6 telechargement, S7 photo CANVA1, S8 mobile"
   },
-  "pending_bloquant": null,
+  "pending_bloquant": {
+    "plan": "01-10",
+    "task": 2,
+    "kind": "human-action",
+    "resume_signal": "A1-A6, S6, valeurs vraies S7, releves spike apres PC et apres mobile, version Excel",
+    "completed_tasks": [
+      {
+        "task": 1,
+        "nom": "Preparer la seance",
+        "commit": "e026262",
+        "fichiers": [
+          "spike/resultats/s6-s8.json"
+        ]
+      }
+    ],
+    "current_task": "Seance a mains humaines",
+    "checkpoint_details": "recette Excel A1-A6, S6, S7 PC puis S8 mobile",
+    "reponse": null
+  },
   "extension": {
     "web_saas": {
       "contexte_saas": {
@@ -154,7 +172,7 @@
     }
   },
   "maj": {
-    "le": "2026-12-04T09:35:39Z",
+    "le": "2026-12-04T09:37:12Z",
     "commit": null
   }
 }
