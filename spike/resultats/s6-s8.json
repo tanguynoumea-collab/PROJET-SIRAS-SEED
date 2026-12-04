@@ -1,1 +1,25 @@
-{}
+{
+  "S6": {
+    "horodatage": "2026-12-04T12:44:53.536Z",
+    "mesures": {
+      "status": "saved"
+    },
+    "statut": "PASS",
+    "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Claude/7.37095.0 Chrome/156.0.8078.100 Electron/45.3.3 Safari/537.36 MSIX",
+    "version": 2
+  },
+  "S8": {
+    "horodatage": "2026-12-04T12:47:33.850Z",
+    "mesures": {
+      "ecran": {
+        "hauteur": 840,
+        "largeur": 440
+      },
+      "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Claude/1.261123.51"
+    },
+    "statut": "PASS",
+    "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Claude/1.261123.51",
+    "version": 2
+  },
+  "note": "Releve du 2026-12-04 par l orchestrateur. S7 absent : photo prise sans fiche remplie, a refaire (fiche CANVA1 remplie ou vraies fiches de Danielle)."
+}
