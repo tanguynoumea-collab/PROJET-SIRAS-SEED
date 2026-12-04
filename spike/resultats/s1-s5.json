@@ -10,20 +10,10 @@
         "images": {
           "maxCount": 4,
           "maxInputBytes": 20000000,
-          "mediaTypes": [
-            "image/jpeg",
-            "image/png",
-            "image/webp",
-            "image/gif"
-          ]
+          "mediaTypes": ["image/jpeg", "image/png", "image/webp", "image/gif"]
         },
         "maxPromptBytes": 262144,
-        "modelTiers": [
-          "default",
-          "complex",
-          "quick",
-          "inherit"
-        ],
+        "modelTiers": ["default", "complex", "quick", "inherit"],
         "sample": true,
         "usage": {
           "bytes": 0,
