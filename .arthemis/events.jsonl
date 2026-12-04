@@ -14,3 +14,4 @@
 {"ts":"2026-12-04T12:53:51Z","type":"fermeture","ref":"decision-structure-tableau","commit":null,"note":"Tanguy 04/12 : structure actuelle du classeur conservee pour l instant"}
 {"ts":"2026-12-04T12:53:51Z","type":"fermeture","ref":"decision-01-D2","commit":null,"note":"Tanguy 04/12 : mention d epuisement prioritaire confirmee"}
 {"ts":"2026-12-04T13:03:09Z","type":"fermeture","ref":"action-01-10-s7","commit":null,"note":"S7 13/13 en page entiere et en bandeaux sur fiche factice"}
+{"ts":"2026-12-04T13:12:53Z","type":"reprise","ref":"01-10","commit":"c05ee77","note":"recette Excel A1-A6 ok par capture, S6 S7 S8 PASS"}
