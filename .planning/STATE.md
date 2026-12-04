@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 01-08-PLAN.md
-last_updated: "2026-12-04T09:08:21.504Z"
+stopped_at: Completed 01-09-PLAN.md
+last_updated: "2026-12-04T09:35:03.889Z"
 last_activity: 2026-12-04
 progress:
   total_phases: 4
   completed_phases: 0
   total_plans: 13
-  completed_plans: 10
+  completed_plans: 11
   percent: 0
 ---
 
@@ -26,7 +26,7 @@ See: .planning/PROJECT.md (updated 2026-12-03)
 ## Current Position
 
 Phase: 1 (Plateforme et noyau classeur) — EXECUTING
-Plan: 11 of 13
+Plan: 12 of 13
 Status: Ready to execute
 Last activity: 2026-12-04
 
@@ -57,6 +57,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 01 P05 | 25min | 2 tasks | 7 files |
 | Phase 01 P13 | 10 min | 2 tasks | 4 files |
 | Phase 01 P08 | 25min | 3 tasks | 6 files |
+| Phase 01 P09 | n/a | 3 tasks | 6 files |
 
 ### Decisions
 
@@ -75,6 +76,7 @@ Recent decisions affecting current work:
 - [Phase 01]: 01-D3 provisoire : numéro de lot H2 (année ISO, semaine ISO, rang max+1)
 - [Phase 01]: ErreurLecture dans erreurs.ts ; texte en colonne numérique refusé par zod (donnee_invalide avec la ligne)
 - [Phase 01]: Plan 01-08 : plages fixes réécrites par Cells.Replace sur toute la feuille ; contrôle de R en locale à virgule par morceaux de formule
+- [Phase 01]: 01-09 : D-05 tranché CONTINUER, S1 à S5 et C1 à C7 PASS en réel, factice calé (MESURE_LE 2026-12-04)
 
 ### Pending Todos
 
@@ -91,6 +93,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-12-04T09:08:21.500Z
-Stopped at: Completed 01-08-PLAN.md
+Last session: 2026-12-04T09:35:03.885Z
+Stopped at: Completed 01-09-PLAN.md
 Resume file: None

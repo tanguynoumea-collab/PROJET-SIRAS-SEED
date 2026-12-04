@@ -39,7 +39,7 @@ Plans:
 - [x] 01-08-PLAN.md — Base préparée par COM Excel (>= 1 000 lignes libres) et porte COM de la recette (BASE-01, XLSX-05)
 - [x] 01-12-PLAN.md — Page jetable du spike S1 à S8 (replis S3b, S3c) et évaluateur D-05 (vague 2)
 - [x] 01-13-PLAN.md — Gardes de build (factice, sourcemap, tokens) et manifeste de l'app (vague 4)
-- [ ] 01-09-PLAN.md — BLOQUANT : publication du spike et de l'app, S1 à S5, critère d'abandon D-05
+- [x] 01-09-PLAN.md — BLOQUANT : publication du spike et de l'app, S1 à S5, critère d'abandon D-05
 - [ ] 01-10-PLAN.md — BLOQUANT : recette Excel humaine (XLSX-05), S6, S7, S8
 - [ ] 01-11-PLAN.md — BLOQUANT : réinstallation S9 sur le second compte
 **UI hint**: yes
