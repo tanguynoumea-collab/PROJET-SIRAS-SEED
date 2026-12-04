@@ -3,10 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: planning
-stopped_at: "Feuille de route créée, prête pour `/gsd:plan-phase 1`"
-last_updated: "2026-12-03T20:53:37.205Z"
+stopped_at: Phase 1 context gathered
+last_updated: "2026-12-04T08:03:05.120Z"
 last_activity: "2026-12-03 : Feuille de route créée"
 progress:
+  total_phases: 4
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
   percent: 0
 ---
 
@@ -55,6 +59,7 @@ Recent decisions affecting current work:
 - Écriture chirurgicale par JSZip ; SheetJS en lecture seule.
 - [Phase ?]: Restauration de secours (PLAT-05) retenue par Tanguy : bouton discret, n'accepte qu'un Excel exporté par l'app
 - [Phase ?]: Décisions de cadrage Tanguy 03/12 : fiche CANVA1 conservée, Excel = base, Claude App seul canal, base préparée par nous, livraison GitHub privé, une utilisatrice
+- [Phase 1]: Masse triée 0 : remarque 'Masse triée d origine' ou vide → stock inconnu ; 'Éliminé'/'Entièrement fourni' → épuisé (Tanguy 04/12)
 
 ### Pending Todos
 
@@ -71,6 +76,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-12-03
-Stopped at: Feuille de route créée, prête pour `/gsd:plan-phase 1`
-Resume file: None
+Last session: 2026-12-04T08:03:05.116Z
+Stopped at: Phase 1 context gathered
+Resume file: .planning/phases/01-plateforme-et-noyau-classeur/01-CONTEXT.md
