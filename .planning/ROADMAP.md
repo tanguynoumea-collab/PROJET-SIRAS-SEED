@@ -31,7 +31,7 @@ Granularité : coarse. Le périmètre v1 compte 30 exigences. La phase 2 du proj
 Plans:
 - [x] 01-01-PLAN.md — Socle Vite/TS/React, gate D-21 et contrats partagés (vague 1)
 - [ ] 01-02-PLAN.md — Mini-classeur synthétique et lecture par nom d'en-tête (XLSX-01)
-- [ ] 01-03-PLAN.md — Règles métier : numéro AASSII ISO, stock restant, stock inconnu (METIER-01 à 03)
+- [x] 01-03-PLAN.md — Règles métier : numéro AASSII ISO, stock restant, stock inconnu (METIER-01 à 03)
 - [ ] 01-04-PLAN.md — Résolution des capacités, adaptateur factice et suite de contrat (PLAT-01, PLAT-04)
 - [ ] 01-05-PLAN.md — Écriture chirurgicale, intégrité et relecture (XLSX-02 à 04)
 - [ ] 01-06-PLAN.md — Shell PC, État de l'app, « Ouvrez l'app dans Claude », diagnostic (PLAT-01, PLAT-04)

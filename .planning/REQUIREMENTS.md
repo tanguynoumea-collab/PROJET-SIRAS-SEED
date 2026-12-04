@@ -28,9 +28,9 @@
 
 ### Règles métier (METIER)
 
-- [ ] **METIER-01**: L'app propose le numéro de lot d'une nouvelle réception au format `AASSII`, selon une règle cohérente aux changements d'année, et au rang = rang maximal de la semaine + 1.
-- [ ] **METIER-02**: L'app calcule elle-même le stock restant de chaque lot (masse triée moins sorties) et le nombre de graines disponibles, sans dépendre des valeurs en cache du classeur.
-- [ ] **METIER-03**: Un lot dont la masse triée est inconnue ou à 0 avec une masse d'origine en remarque est affiché « stock inconnu », jamais comme un stock nul ni comme un stock disponible.
+- [x] **METIER-01**: L'app propose le numéro de lot d'une nouvelle réception au format `AASSII`, selon une règle cohérente aux changements d'année, et au rang = rang maximal de la semaine + 1.
+- [x] **METIER-02**: L'app calcule elle-même le stock restant de chaque lot (masse triée moins sorties) et le nombre de graines disponibles, sans dépendre des valeurs en cache du classeur.
+- [x] **METIER-03**: Un lot dont la masse triée est inconnue ou à 0 avec une masse d'origine en remarque est affiché « stock inconnu », jamais comme un stock nul ni comme un stock disponible.
 
 ### Réception par photo (RECEP)
 
@@ -112,9 +112,9 @@
 | XLSX-05 | Phase 1 | Pending |
 | BASE-01 | Phase 1 | Pending |
 | BASE-02 | Phase 1 | Pending |
-| METIER-01 | Phase 1 | Pending |
-| METIER-02 | Phase 1 | Pending |
-| METIER-03 | Phase 1 | Pending |
+| METIER-01 | Phase 1 | Complete |
+| METIER-02 | Phase 1 | Complete |
+| METIER-03 | Phase 1 | Complete |
 | PLAT-02 | Phase 2 | Pending |
 | PLAT-03 | Phase 2 | Pending |
 | PLAT-05 | Phase 2 | Pending |

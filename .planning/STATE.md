@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 01-01-PLAN.md
-last_updated: "2026-12-04T08:42:26.044Z"
+stopped_at: Completed 01-03-PLAN.md
+last_updated: "2026-12-04T08:44:15.436Z"
 last_activity: 2026-12-04
 progress:
   total_phases: 4
   completed_phases: 0
   total_plans: 13
-  completed_plans: 1
+  completed_plans: 2
   percent: 0
 ---
 
@@ -26,7 +26,7 @@ See: .planning/PROJECT.md (updated 2026-12-03)
 ## Current Position
 
 Phase: 1 (Plateforme et noyau classeur) — EXECUTING
-Plan: 2 of 13
+Plan: 3 of 13
 Status: Ready to execute
 Last activity: 2026-12-04
 
@@ -49,6 +49,7 @@ Progress: [░░░░░░░░░░] 0%
 ## Accumulated Context
 
 | Phase 01 P01 | 10min | 2 tasks | 29 files |
+| Phase 01 P03 | 8min | 2 tasks | 7 files |
 
 ### Decisions
 
@@ -63,6 +64,8 @@ Recent decisions affecting current work:
 - [Phase ?]: Décisions de cadrage Tanguy 03/12 : fiche CANVA1 conservée, Excel = base, Claude App seul canal, base préparée par nous, livraison GitHub privé, une utilisatrice
 - [Phase 1]: Masse triée 0 : remarque 'Masse triée d origine' ou vide → stock inconnu ; 'Éliminé'/'Entièrement fourni' → épuisé (Tanguy 04/12)
 - [Phase 1]: Lecture xlsx : SheetJS 0.20.3 par tarball ; jsdom 26 (Node 24.14.1)
+- [Phase 01]: 01-D2 provisoire : épuisement prioritaire sur masse d'origine
+- [Phase 01]: 01-D3 provisoire : numéro de lot H2 (année ISO, semaine ISO, rang max+1)
 
 ### Pending Todos
 
@@ -79,6 +82,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-12-04T08:41:20.530Z
-Stopped at: Completed 01-01-PLAN.md
+Last session: 2026-12-04T08:44:15.433Z
+Stopped at: Completed 01-03-PLAN.md
 Resume file: None
