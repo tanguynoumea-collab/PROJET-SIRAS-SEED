@@ -1,6 +1,6 @@
 # Plan de design : SIRAS Graines
 
-> Contrat de design. Validé le : ______ · Mode : CRÉATION · Version : 0.2 (charte verte SIRAS, PC d'abord : retours de Tanguy du 04/12/2026)
+> Contrat de design. Validé le : 04/12/2026 par Tanguy · Mode : CRÉATION · Version : 0.2 (charte verte SIRAS, PC d'abord : retours de Tanguy du 04/12/2026)
 > Toute valeur visuelle du code dérive de ce document. Un écart entre le code et ce plan est un écart, pas une évolution : s'il est volontaire, mettre ce plan à jour.
 
 ---
@@ -309,4 +309,4 @@ Il n'y a pas de surface publique : l'app est privée, avec une utilisatrice. Le 
 | Date | Version | Validé par | Portée |
 |---|---|---|---|
 | | 0.1 | — (corrigé) | Plan complet |
-| | 0.2 | | Plan complet |
+| 04/12/2026 | 0.2 | Tanguy | Plan complet + maquette |
