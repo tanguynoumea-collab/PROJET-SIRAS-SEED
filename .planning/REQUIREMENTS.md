@@ -7,11 +7,11 @@
 
 ### Plateforme (PLAT)
 
-- [ ] **PLAT-01**: La propriétaire de l'app ouvre l'app sur claude.ai et voit si chaque capacité nécessaire (lecture par Claude, stockage, base, téléchargement) est disponible ou non, avec un message en français si l'une manque.
+- [x] **PLAT-01**: La propriétaire de l'app ouvre l'app sur claude.ai et voit si chaque capacité nécessaire (lecture par Claude, stockage, base, téléchargement) est disponible ou non, avec un message en français si l'une manque.
 - [ ] **PLAT-02**: Le classeur est rangé dans l'app (asset texte base64, empreinte SHA-256), et le pointeur de la version courante vit dans `db` ; un enregistrement ne peut jamais laisser l'app sans classeur valide (upload → pointeur → ménage, 3 versions gardées).
 - [ ] **PLAT-03**: Au premier lancement, l'app s'amorce seule avec la base préparée livrée dans le build, sans aucun import par Danielle.
 - [ ] **PLAT-05**: En secours de sinistre, un bouton discret des réglages restaure la base depuis un Excel exporté par l'app elle-même (empreinte vérifiée), et refuse tout autre fichier.
-- [ ] **PLAT-04**: Hors claude.ai, l'app fonctionne en développement sur un adaptateur factice qui reproduit les refus réels de la plateforme ; en production, l'absence de claude.ai affiche « ouvrez l'app dans Claude » et n'active jamais le factice.
+- [x] **PLAT-04**: Hors claude.ai, l'app fonctionne en développement sur un adaptateur factice qui reproduit les refus réels de la plateforme ; en production, l'absence de claude.ai affiche « ouvrez l'app dans Claude » et n'active jamais le factice.
 
 ### Classeur Excel (XLSX)
 
@@ -103,8 +103,8 @@
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| PLAT-01 | Phase 1 | Pending |
-| PLAT-04 | Phase 1 | Pending |
+| PLAT-01 | Phase 1 | Complete |
+| PLAT-04 | Phase 1 | Complete |
 | XLSX-01 | Phase 1 | Pending |
 | XLSX-02 | Phase 1 | Pending |
 | XLSX-03 | Phase 1 | Pending |

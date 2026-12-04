@@ -29,7 +29,7 @@ Granularité : coarse. Le périmètre v1 compte 30 exigences. La phase 2 du proj
 **Plans**: 13 plans (7 vagues ; 3 plans bloquants en fin de phase)
 
 Plans:
-- [ ] 01-01-PLAN.md — Socle Vite/TS/React, gate D-21 et contrats partagés (vague 1)
+- [x] 01-01-PLAN.md — Socle Vite/TS/React, gate D-21 et contrats partagés (vague 1)
 - [ ] 01-02-PLAN.md — Mini-classeur synthétique et lecture par nom d'en-tête (XLSX-01)
 - [ ] 01-03-PLAN.md — Règles métier : numéro AASSII ISO, stock restant, stock inconnu (METIER-01 à 03)
 - [ ] 01-04-PLAN.md — Résolution des capacités, adaptateur factice et suite de contrat (PLAT-01, PLAT-04)
@@ -87,7 +87,7 @@ Plans:
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Plateforme et noyau classeur | 0/13 | Planned | - |
+| 1. Plateforme et noyau classeur | 1/13 | In Progress|  |
 | 2. Base vivante et consultation | 0/TBD | Not started | - |
 | 3. Réception par photo | 0/TBD | Not started | - |
 | 4. Sorties et livraison | 0/TBD | Not started | - |
