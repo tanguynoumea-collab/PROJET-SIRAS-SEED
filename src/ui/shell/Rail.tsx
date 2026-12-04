@@ -51,7 +51,7 @@ export function Rail() {
             <span className="libelle">{libelle}</span>
           </button>
         ))}
-        <div className="rail-pied">Base : arrive en phase 2</div>
+        <div className="rail-pied">Base : pas encore installée</div>
       </nav>
       <nav className="onglets" aria-label="Navigation mobile">
         {ONGLETS.map(({ ecran: cible, libelle, Icone }) => (
