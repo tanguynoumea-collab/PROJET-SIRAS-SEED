@@ -37,7 +37,8 @@
       "4"
     ],
     "quick_ids": [
-      "261204-kkf"
+      "261204-kkf",
+      "261204-ku6"
     ],
     "config_attendue": {
       "commit_docs": true,
@@ -93,7 +94,7 @@
     {
       "id": "action-01-11-s9",
       "type": "action_humaine",
-      "titre": "S9 : reinstallation par clone du depot sur l autre PC de Tanguy, autre compte Claude (plan 01-11)",
+      "titre": "S9 : sur l autre PC, autre compte, coller la phrase d installation en un lien (plan 01-11)",
       "gravite": "majeur",
       "statut": "ouvert",
       "proprietaire": "humain",
