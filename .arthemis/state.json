@@ -18,7 +18,7 @@
   },
   "route": "full",
   "phase": "IMPLEMENTATION",
-  "phase_status": "attente_humaine",
+  "phase_status": "en_cours",
   "cycle": {
     "numero": 1,
     "demarre_le": "2026-12-03T20:55:00Z",
@@ -93,31 +93,12 @@
   "phases_sautees": [],
   "horizon": {
     "phase": "1",
-    "wave_bloquante": 5,
-    "plan": "01-09",
+    "wave_bloquante": 6,
+    "plan": "01-10",
     "kind": "human-action",
-    "raison": "publication du spike et de l app sur le compte de Tanguy"
+    "raison": "recette Excel humaine, S6 telechargement, S7 photo CANVA1, S8 mobile"
   },
-  "pending_bloquant": {
-    "plan": "01-09",
-    "task": 2,
-    "kind": "human-action",
-    "resume_signal": "URLs spike et app, statuts, JSON spike/resultats et diagnostic/contrat, ou refus",
-    "completed_tasks": [
-      {
-        "task": 1,
-        "nom": "Preparer les trois publications",
-        "commit": "c2405c2",
-        "fichiers": [
-          "scripts/spike/preparer-publication.mjs",
-          "spike/A_PUBLIER.json"
-        ]
-      }
-    ],
-    "current_task": "Publication et seance S1 a S5",
-    "checkpoint_details": "accord de Tanguy puis publication spike v1, app, spike v2 par l orchestrateur",
-    "reponse": null
-  },
+  "pending_bloquant": null,
   "extension": {
     "web_saas": {
       "contexte_saas": {
@@ -173,7 +154,7 @@
     }
   },
   "maj": {
-    "le": "2026-12-04T09:11:36Z",
+    "le": "2026-12-04T09:35:39Z",
     "commit": null
   }
 }

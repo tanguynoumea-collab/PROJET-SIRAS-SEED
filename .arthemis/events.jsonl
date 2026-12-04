@@ -8,3 +8,5 @@
 {"ts":"2026-12-03T21:41:28Z","type":"rapport","ref":"docs/design/DESIGN_PLAN.md","commit":"538a13e","note":"plan de design v0.1 + maquette, en attente de validation"}
 {"ts":"2026-12-04T07:46:46Z","type":"checkpoint","ref":"plan_design","commit":"406d156","note":"maquette v0.2 validee par Tanguy"}
 {"ts":"2026-12-04T07:46:46Z","type":"transition","ref":"UX_DESIGN->IMPLEMENTATION","commit":null,"note":"en attente : question de Tanguy avant la suite"}
+{"ts":"2026-12-04T09:35:39Z","type":"reprise","ref":"01-09","commit":"8338362","note":"spike S1-S5 et C1-C7 PASS, verdict CONTINUER"}
+{"ts":"2026-12-04T09:35:39Z","type":"publication","ref":"spike+app privés","commit":"c2405c2","note":"artifacts 7hwfpTkdEtxbFA8bFJKY1y et 3u3cun8dJATjB7VAWqpYes"}
