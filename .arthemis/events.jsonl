@@ -11,3 +11,5 @@
 {"ts":"2026-12-04T09:35:39Z","type":"reprise","ref":"01-09","commit":"8338362","note":"spike S1-S5 et C1-C7 PASS, verdict CONTINUER"}
 {"ts":"2026-12-04T09:35:39Z","type":"publication","ref":"spike+app privés","commit":"c2405c2","note":"artifacts 7hwfpTkdEtxbFA8bFJKY1y et 3u3cun8dJATjB7VAWqpYes"}
 {"ts":"2026-12-04T12:49:51Z","type":"rapport","ref":"spike/resultats/s6-s8.json","commit":null,"note":"S6 et S8 PASS, S7 a refaire, recette Excel en attente"}
+{"ts":"2026-12-04T12:53:51Z","type":"fermeture","ref":"decision-structure-tableau","commit":null,"note":"Tanguy 04/12 : structure actuelle du classeur conservee pour l instant"}
+{"ts":"2026-12-04T12:53:51Z","type":"fermeture","ref":"decision-01-D2","commit":null,"note":"Tanguy 04/12 : mention d epuisement prioritaire confirmee"}

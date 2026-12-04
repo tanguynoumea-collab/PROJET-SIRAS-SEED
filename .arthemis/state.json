@@ -113,30 +113,6 @@
       "condition_levee": "photo d une fiche remplie au format CANVA1, ou vraies fiches de Danielle (question 1)"
     },
     {
-      "id": "decision-structure-tableau",
-      "type": "decision",
-      "titre": "Tanguy ouvre la porte a une nouvelle structure de tableaux (migration faite par nous) : garder la structure actuelle ou proposer une cible",
-      "gravite": "majeur",
-      "statut": "en_attente_decision",
-      "proprietaire": "humain",
-      "ouvert_le": "2026-12-04T12:49:51Z",
-      "source": "message de Tanguy du 2026-12-04",
-      "ref": "CLAUDE.md decisions structurantes",
-      "condition_levee": "decision ecrite de Tanguy apres une proposition chiffree"
-    },
-    {
-      "id": "decision-01-D2",
-      "type": "decision",
-      "titre": "Regle D-17 : mention Elimine/Entierement fourni/Entierement seme prioritaire sur Masse triee d origine (defaut applique)",
-      "gravite": "mineur",
-      "statut": "en_attente_decision",
-      "proprietaire": "humain",
-      "ouvert_le": "2026-12-04T12:49:51Z",
-      "source": ".planning/phases/01-plateforme-et-noyau-classeur/01-03-PLAN.md",
-      "ref": "src/domaine/stock/stock.ts",
-      "condition_levee": "confirmation de Tanguy (145 lots a double mention)"
-    },
-    {
       "id": "action-01-11-s9",
       "type": "action_humaine",
       "titre": "S9 : reinstallation a blanc sur le second compte Claude de Tanguy (plan 01-11)",
@@ -233,7 +209,7 @@
     }
   },
   "maj": {
-    "le": "2026-12-04T12:49:51Z",
+    "le": "2026-12-04T12:53:51Z",
     "commit": null
   }
 }
