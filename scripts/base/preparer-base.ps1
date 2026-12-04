@@ -1,4 +1,4 @@
-# Prépare la base livrée (BASE-01) par automatisation COM d'Excel (D-12) :
+﻿# Prépare la base livrée (BASE-01) par automatisation COM d'Excel (D-12) :
 #  - copie la source vers la cible (la source n'est jamais ouverte en écriture) ;
 #  - étend TabStock jusqu'à la ligne BorneStock en prolongeant la ligne modèle libre ;
 #  - réécrit les plages fixes ($2994, $622, $615) dans les formules et les validations ;
