@@ -1,0 +1,65 @@
+{
+  "version": "1.0",
+  "timestamp": "2026-12-04T13:22:36.114Z",
+  "phase": "1",
+  "phase_name": "Plateforme et noyau classeur",
+  "phase_dir": ".planning/phases/01-plateforme-et-noyau-classeur",
+  "plan": 11,
+  "task": 2,
+  "total_tasks": 3,
+  "status": "paused",
+  "completed_tasks": [
+    {
+      "id": 1,
+      "name": "Brouillon de PUBLICATION.md",
+      "status": "done",
+      "commit": "5df401c"
+    }
+  ],
+  "remaining_tasks": [
+    {
+      "id": 2,
+      "name": "Checkpoint B3 : S9 réinstallation sur le second compte Claude de Tanguy",
+      "status": "not_started"
+    },
+    {
+      "id": 3,
+      "name": "Consigner S9 (s9.json, spike-1.md, brouillon révisé), SUMMARY, STATE, ROADMAP",
+      "status": "not_started"
+    }
+  ],
+  "blockers": [
+    {
+      "description": "S9 demande le second compte Claude de Tanguy",
+      "type": "human_action",
+      "workaround": "consigne S9 dans le rapport du plan 01-11 ; ou impossible : raison"
+    }
+  ],
+  "human_actions_pending": [
+    {
+      "action": "Jouer S9 selon docs/PUBLICATION_BROUILLON.md (section S9) et renvoyer URL, JSON spike/resultats, frictions, durée",
+      "context": "prouver que Danielle pourra réinstaller seule",
+      "blocking": true
+    }
+  ],
+  "decisions": [
+    {
+      "decision": "Lecture des fiches en page entière par défaut, bandeaux en repli",
+      "rationale": "S7 13/13 dans les deux modes, page 2x plus rapide et 4x moins d images",
+      "phase": "1"
+    },
+    {
+      "decision": "Structure actuelle du classeur conservée ; règle D-17 épuisement prioritaire confirmée",
+      "rationale": "Tanguy 04/12",
+      "phase": "1"
+    },
+    {
+      "decision": "Recette Excel faite par l orchestrateur par capture (A1-A6 ok)",
+      "rationale": "Tanguy ne maîtrise pas le contenu métier du tableau",
+      "phase": "1"
+    }
+  ],
+  "uncommitted_files": [],
+  "next_action": "Recevoir le signal S9 de Tanguy, lancer l exécuteur de continuation de 01-11 (tâche 3), puis vérification de la phase 1 (gsd-verifier), GATE et suite du pipeline ARTHEMIS en auto",
+  "context_notes": "Spike https://claude.ai/artifact/7hwfpTkdEtxbFA8bFJKY1y et app https://claude.ai/artifact/3u3cun8dJATjB7VAWqpYes publiés en privé sur le compte principal. S1-S8 et C1-C7 PASS. Findings mineurs F1-F3 (colonnes Q et R, liste espèces) ouverts pour la préparation de base. Si S9 en terminal ne propose pas l outil Artifact, essayer l app desktop onglet Code sur le second compte."
+}
