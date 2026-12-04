@@ -3,49 +3,71 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SIRAS Graines : maquette v0.1</title>
+<title>SIRAS Graines : maquette v0.2 (PC d'abord)</title>
 <style>
-[data-theme="clair"]{--surface:#F5F0E6;--carte:#FFFCF5;--kraft:#E9DCC3;--texte:#22261F;--texte-doux:#5C6155;--accent:#9C3F1B;--sur-accent:#FFFCF5;--bordure:#DCD3C2;--ok:#2D6A3E;--a-verifier:#8A5300;--erreur:#A3262A;--ombre:0 6px 20px rgba(60,40,20,.12);--fond-verif:#F7EAD2;--fond-erreur:#F6DEDA}
-[data-theme="sombre"]{--surface:#151813;--carte:#1F231C;--kraft:#3A3327;--texte:#ECE7DB;--texte-doux:#A9AE9F;--accent:#E58A5E;--sur-accent:#151813;--bordure:#343A2F;--ok:#73C189;--a-verifier:#E3B04B;--erreur:#F2837A;--ombre:none;--fond-verif:#2E2A1C;--fond-erreur:#3A2321}
+[data-theme="clair"]{--surface:#F2F5EF;--carte:#FCFDFB;--kraft:#E9DCC3;--texte:#1B2A20;--texte-doux:#55625A;--accent:#12622F;--accent-vif:#7AB51D;--sur-accent:#FFFFFF;--bordure:#D6DED3;--ok:#2A6B5B;--a-verifier:#8A5300;--erreur:#A8382C;--fond-verif:#FBF0DA;--fond-erreur:#F8E1DD;--rail:#0F4F27;--sur-rail:#E6F0E2;--ombre:0 6px 22px rgba(18,60,30,.10)}
+[data-theme="sombre"]{--surface:#111813;--carte:#1A231C;--kraft:#3A3327;--texte:#E6EDE6;--texte-doux:#A3B0A6;--accent:#8BC34A;--accent-vif:#8BC34A;--sur-accent:#111813;--bordure:#2E3A31;--ok:#6FC3A0;--a-verifier:#E3B04B;--erreur:#F2837A;--fond-verif:#2E2A1C;--fond-erreur:#3A2321;--rail:#0C130E;--sur-rail:#C9D6CC;--ombre:none}
 :root{--serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;--sans:system-ui,"Segoe UI",Roboto,sans-serif;--mono:ui-monospace,"Cascadia Mono",Consolas,monospace}
 *{box-sizing:border-box;margin:0}
-body{font-family:var(--sans);background:#8f8a80;padding:32px;color:#111}
+body{font-family:var(--sans);background:#7d867c;padding:32px;color:#111}
 h1.page{font-family:var(--serif);font-size:26px;margin-bottom:6px}
-p.page{margin-bottom:24px;max-width:70ch}
-.rangee{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start;margin-bottom:40px}
-.legende{font:600 13px var(--sans);margin:0 0 8px 4px;color:#1b1b1b}
-.ecran{background:var(--surface);color:var(--texte);font-family:var(--sans);font-size:16px;line-height:1.5;border-radius:18px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.25);display:flex;flex-direction:column}
-.tel{width:375px;height:780px}
-.bureau{width:900px;height:640px;flex-direction:row}
-.entete{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid var(--bordure)}
-.marque{font-family:var(--serif);font-weight:600;font-size:18px}
-.pastille{font:500 13px var(--mono);color:var(--texte-doux);display:flex;gap:6px;align-items:center}
-.pastille i{width:8px;height:8px;border-radius:50%;background:var(--ok);display:inline-block}
-.corps{flex:1;overflow:hidden;padding:16px;display:flex;flex-direction:column;gap:14px}
-.corps>*{flex-shrink:0}
-h2{font-family:var(--serif);font-weight:600;font-size:24px;line-height:1.2}
+p.page{margin-bottom:24px;max-width:90ch}
+.legende{font:600 14px var(--sans);margin:28px 0 8px 4px;color:#101510}
+.ecran{background:var(--surface);color:var(--texte);font-family:var(--sans);font-size:15px;line-height:1.5;border-radius:12px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.25);display:flex;flex-shrink:0}
+.pc{width:1280px;height:760px}
+.tel{width:375px;height:760px;flex-direction:column;border-radius:20px}
+/* rail */
+.rail{width:220px;background:var(--rail);color:var(--sur-rail);display:flex;flex-direction:column;padding:18px 12px;gap:4px;flex-shrink:0}
+.marque{display:flex;align-items:center;gap:10px;padding:4px 10px 18px}
+.feuille{width:18px;height:26px;background:var(--accent-vif);border-radius:100% 0 100% 0;transform:rotate(-20deg)}
+.marque b{font:700 20px var(--sans);letter-spacing:.02em;color:#fff}
+[data-theme="sombre"] .marque b{color:var(--texte)}
+.marque span{font:italic 14px var(--serif);display:block;color:var(--accent-vif);margin-top:-4px}
+.nav{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:6px;font-size:15px;min-height:44px}
+.nav.actif{background:rgba(255,255,255,.12);color:#fff;font-weight:600;box-shadow:inset 3px 0 0 var(--accent-vif)}
+.nav .ic{width:20px;text-align:center}
+.nav .badge{margin-left:auto;font:600 12px var(--mono);background:var(--a-verifier);color:#111;border-radius:10px;padding:0 7px}
+.etat-base{margin-top:auto;font:13px var(--mono);padding:10px 12px;border-top:1px solid rgba(255,255,255,.14);display:flex;flex-direction:column;gap:4px}
+.etat-base i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--accent-vif);margin-right:6px}
+/* contenu */
+.contenu{flex:1;display:flex;flex-direction:column;min-width:0}
+.barre{display:flex;align-items:center;justify-content:space-between;padding:18px 28px;border-bottom:1px solid var(--bordure);background:var(--carte)}
+h2{font-family:var(--serif);font-weight:600;font-size:26px;line-height:1.2}
 .doux{color:var(--texte-doux);font-size:14px}
-.btn{font:600 16px var(--sans);border-radius:6px;padding:12px 16px;min-height:48px;border:1px solid var(--bordure);background:var(--carte);color:var(--texte);display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.zone-travail{flex:1;padding:24px 28px;display:flex;gap:24px;overflow:hidden;min-height:0}
+.col{display:flex;flex-direction:column;gap:14px;min-width:0}
+.btn{font:600 15px var(--sans);border-radius:6px;padding:10px 16px;min-height:44px;border:1px solid var(--bordure);background:var(--carte);color:var(--texte);display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
 .btn.primaire{background:var(--accent);color:var(--sur-accent);border-color:var(--accent)}
-.btn.grand{width:100%;min-height:64px;font-size:18px}
-.btn.lien{border:0;background:none;color:var(--accent);min-height:44px;text-decoration:underline;text-underline-offset:3px}
-.etiquette{position:relative;background:var(--kraft);border-radius:2px;padding:14px 16px 14px 28px;color:var(--texte)}
-.etiquette::before{content:"";position:absolute;left:9px;top:50%;width:9px;height:9px;margin-top:-4.5px;border-radius:50%;background:var(--surface);box-shadow:inset 0 0 0 1px var(--bordure)}
+.btn.lien{border:0;background:none;color:var(--accent);text-decoration:underline;text-underline-offset:3px;padding:6px}
+.depot{border:2px dashed var(--accent);border-radius:10px;background:var(--carte);padding:36px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
+.depot .gros{font:600 20px var(--sans)}
+.etiquette{position:relative;background:var(--kraft);border-radius:2px;padding:14px 18px 14px 32px;color:var(--texte)}
+.etiquette::before{content:"";position:absolute;left:11px;top:50%;width:10px;height:10px;margin-top:-5px;border-radius:50%;background:var(--surface);box-shadow:inset 0 0 0 1px var(--bordure)}
 .etiquette .num{font:500 26px var(--mono);font-variant-numeric:tabular-nums;letter-spacing:.04em}
 .etiquette .latin{font:italic 600 17px var(--serif)}
 .etiquette .meta{font:500 14px var(--mono);color:var(--texte-doux);margin-top:4px}
 .etiquette.fantome{background:transparent;border:1.5px dashed var(--texte-doux)}
 .etiquette.fantome .num,.etiquette.fantome .latin{color:var(--texte-doux)}
-.tampon{position:absolute;right:14px;bottom:12px;transform:rotate(-8deg);font:700 13px var(--mono);letter-spacing:.12em;color:var(--accent);border:2px solid var(--accent);padding:2px 6px;border-radius:3px}
-.onglets{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--bordure);background:var(--carte)}
-.onglets span{min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px;color:var(--texte-doux);gap:2px}
-.onglets span b{font-size:18px;font-weight:400}
-.onglets span.actif{color:var(--accent);font-weight:600;box-shadow:inset 0 3px 0 var(--accent)}
-.photo{background:repeating-linear-gradient(0deg,#d9d2c4 0 22px,#cfc7b7 22px 23px);border-radius:10px;position:relative;color:#3b3328;font:italic 15px "Segoe Print","Bradley Hand",cursive;padding:12px;overflow:hidden}
-[data-theme="sombre"] .photo{filter:brightness(.82)}
-.photo .zone{position:absolute;border:2px solid var(--accent);border-radius:4px;box-shadow:0 0 0 999px rgba(0,0,0,.18)}
-.groupe{font:600 12px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--texte-doux);margin-top:4px}
+.tampon{position:absolute;right:16px;top:14px;transform:rotate(-8deg);font:700 13px var(--mono);letter-spacing:.12em;color:var(--accent);border:2px solid var(--accent);padding:2px 6px;border-radius:3px}
+.groupe{font:600 12px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--texte-doux)}
+table{width:100%;border-collapse:collapse;background:var(--carte);border:1px solid var(--bordure);border-radius:8px;overflow:hidden}
+th{font:600 12px var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--texte-doux);text-align:left;padding:10px 12px;border-bottom:1px solid var(--bordure)}
+td{padding:10px 12px;border-bottom:1px solid var(--bordure);vertical-align:middle}
+td.m{font:500 15px var(--mono);font-variant-numeric:tabular-nums}
+td.r{text-align:right}
+td i.l{font:italic 600 15px var(--serif)}
+tr.sel td{background:var(--fond-verif)}
+.vign{width:34px;height:44px;border-radius:3px;background:#cfd6c9;display:inline-block}
+.statut{font:600 13px var(--sans);white-space:nowrap}
+.alerte{border:1px solid var(--bordure);border-left:4px solid var(--a-verifier);border-radius:8px;background:var(--carte);padding:12px 16px;display:flex;align-items:center;gap:16px}
+.alerte b{font-size:15px}
+.photo{background:repeating-linear-gradient(0deg,#dde2d6 0 22px,#d2d8ca 22px 23px);border-radius:8px;position:relative;color:#2c3328;font:italic 16px/22.5px "Segoe Print","Bradley Hand",cursive;padding:12px 16px;overflow:hidden}
+[data-theme="sombre"] .photo{filter:brightness(.8)}
+.photo .zone{position:absolute;border:2px solid var(--accent);border-radius:4px;box-shadow:0 0 0 999px rgba(0,0,0,.16)}
+.outils-photo{display:flex;gap:8px}
+.champs{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}
 .champ{background:var(--carte);border:1px solid var(--bordure);border-radius:6px;padding:8px 12px;display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:center}
+.champ.large{grid-column:1/3}
 .champ label{font-size:13px;color:var(--texte-doux)}
 .champ .val{font:500 17px var(--mono);font-variant-numeric:tabular-nums}
 .champ .val.latin{font:italic 600 16px var(--serif)}
@@ -56,137 +78,185 @@ h2{font-family:var(--serif);font-weight:600;font-size:24px;line-height:1.2}
 .champ.illis{border-left:4px solid var(--erreur);background:var(--fond-erreur)}
 .champ.illis .etat{color:var(--erreur)}
 .champ .lu{grid-column:1/3;font:13px var(--mono);color:var(--texte-doux)}
-.replie{font-size:15px;color:var(--texte);padding:10px 4px;border-top:1px solid var(--bordure);border-bottom:1px solid var(--bordure)}
-.barre-actions{display:grid;grid-template-columns:1fr 2fr;gap:10px;padding:12px 16px;border-top:1px solid var(--bordure);background:var(--carte)}
-.alerte{border:1px solid var(--bordure);border-left:4px solid var(--erreur);border-radius:10px;background:var(--carte);padding:14px 16px;display:flex;flex-direction:column;gap:10px}
-.alerte h3{font:600 17px var(--sans)}
-.ligne{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--bordure)}
-.vign{width:44px;height:56px;border-radius:4px;background:#cfc7b7}
-.statut{font:600 13px var(--sans)}
-.rail{width:92px;border-right:1px solid var(--bordure);background:var(--carte);display:flex;flex-direction:column;padding-top:12px}
-.rail span{min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px;color:var(--texte-doux)}
-.rail span.actif{color:var(--accent);font-weight:600;box-shadow:inset 3px 0 0 var(--accent)}
-.rail b{font-size:18px;font-weight:400}
+.actions{display:flex;gap:10px;justify-content:flex-end;padding:14px 28px;border-top:1px solid var(--bordure);background:var(--carte)}
+.recherche{display:flex;gap:10px}
+.recherche .champ-r{flex:1;border:1px solid var(--bordure);background:var(--carte);border-radius:6px;padding:10px 14px;color:var(--texte-doux);min-height:44px}
+.puce{border:1px solid var(--bordure);border-radius:999px;padding:6px 12px;font-size:13px;background:var(--carte)}
+.panneau{width:380px;flex-shrink:0;background:var(--carte);border:1px solid var(--bordure);border-radius:10px;padding:18px;display:flex;flex-direction:column;gap:14px}
+.gros-chiffre{font:500 32px var(--mono);font-variant-numeric:tabular-nums}
+/* téléphone */
+.tel .entete{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid var(--bordure);background:var(--carte)}
+.tel .corps{flex:1;overflow:hidden;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.tel .corps>*{flex-shrink:0}
+.tel .champs{grid-template-columns:1fr}
+.tel .champ.large{grid-column:auto}
+.onglets{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--bordure);background:var(--carte)}
+.onglets span{min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px;color:var(--texte-doux)}
+.onglets span.actif{color:var(--accent);font-weight:600;box-shadow:inset 0 3px 0 var(--accent)}
 </style>
 </head>
 <body>
-<h1 class="page">SIRAS Graines : maquette v0.1</h1>
-<p class="page">Illustre <code>docs/design/DESIGN_PLAN.md</code>, qui fait foi. Les données sont fictives. On y voit les tokens réels et les deux thèmes ; les textes sont ceux prévus pour l'interface.</p>
+<h1 class="page">SIRAS Graines : maquette v0.2, PC d'abord</h1>
+<p class="page">Illustre <code>docs/design/DESIGN_PLAN.md</code> (v0.2), qui fait foi. Charte verte tirée du logo SIRAS Pacifique : vert SIRAS #12622F, feuille #7AB51D, rouge du filet pour les erreurs. Les données sont fictives. Écrans à 1280 px ; le téléphone vient en complément.</p>
 
-<!-- ============ THÈME CLAIR ============ -->
-<div class="rangee">
- <div><p class="legende">1 · Réception, premier usage (clair, 375 px)</p>
- <div class="ecran tel" data-theme="clair">
-  <div class="entete"><span class="marque">SIRAS Graines</span><span class="pastille"><i></i>2 801 lots</span></div>
-  <div class="corps">
-   <h2>Réception</h2>
-   <p class="doux">Votre base est prête. Photographiez la fiche d'un lot reçu : Claude la lit, vous vérifiez, le lot s'ajoute au stock.</p>
-   <button class="btn primaire grand">◉ Photographier une fiche</button>
-   <button class="btn lien">Choisir des photos</button>
-   <p class="groupe">Ce que deviendra votre fiche</p>
-   <div class="etiquette fantome"><div class="num">ESP · 26 __ __</div><div class="latin">Nom latin retrouvé</div><div class="meta">Site · date · masse triée en g</div></div>
-   <button class="btn lien" style="margin-top:auto">Saisir une fiche à la main</button>
-  </div>
-  <div class="onglets"><span class="actif"><b>▣</b>Réception</span><span><b>↗</b>Sorties</span><span><b>▤</b>Stock</span><span><b>⋯</b>Plus</span></div>
- </div></div>
-
- <div><p class="legende">2 · Validation d'une fiche (clair, 375 px)</p>
- <div class="ecran tel" data-theme="clair">
-  <div class="entete"><span class="marque">← File</span><span class="pastille">Fiche 2 / 4</span></div>
-  <div class="corps" style="gap:10px">
-   <div class="photo" style="height:110px">Espèce : ASI &nbsp; Lot : 261S04<br>Reçu le 21/11/2026<br>Masse triée : 1,25 ☒kg ☐g
-    <span class="zone" style="left:118px;top:6px;width:92px;height:28px"></span></div>
-   <p class="statut" style="color:var(--a-verifier)">⚠ 2 champs à vérifier · 1 illisible</p>
-   <p class="groupe">Identification</p>
-   <div class="champ verif"><label>N° de lot</label><span class="val">26 15 04</span><span class="etat">⚠ À vérifier</span><span class="lu">lu : « 261S04 » (S interprété comme 5)</span></div>
-   <div class="champ verif"><label>Masse triée</label><span class="val">1 250 g</span><span class="etat">⚠ À vérifier</span><span class="lu">lu : « 1,25 » + case kg cochée → 1 250 g</span></div>
-   <div class="champ illis"><label>Collecteur</label><span class="val" style="color:var(--texte-doux)">— à saisir —</span><span class="etat">✕ Illisible</span></div>
-   <p class="replie">▸ 9 champs sûrs (dont Espèce : <i>Acacia simplex</i>)</p>
-   <div class="etiquette"><div class="num">ASI · 26 15 04</div><div class="latin">Acacia simplex</div><div class="meta">Voh · 21/11/2026 · 1 250 g</div></div>
-  </div>
-  <div class="barre-actions"><button class="btn">Rejeter</button><button class="btn primaire">Valider et ajouter</button></div>
- </div></div>
-
- <div><p class="legende">3 · Erreur : quota atteint (clair, 375 px)</p>
- <div class="ecran tel" data-theme="clair">
-  <div class="entete"><span class="marque">SIRAS Graines</span><span class="pastille"><i style="background:var(--a-verifier)"></i>Lecture en pause</span></div>
-  <div class="corps">
-   <h2>Réception</h2>
-   <div class="alerte"><h3>Claude ne peut plus lire de fiches pour l'instant</h3>
-    <p class="doux">Votre quota Claude est atteint. Les 3 fiches restantes sont gardées dans la file. Vous pouvez les saisir à la main maintenant, ou relancer la lecture plus tard.</p>
-    <button class="btn primaire">Saisir la fiche à la main</button><button class="btn lien">Reprendre la lecture plus tard</button></div>
-   <div>
-    <div class="ligne"><span class="vign"></span><span><b>Lot 264702</b><br><span class="doux">Agathis ovata</span></span><span class="statut" style="color:var(--ok)">✓ Ajouté</span></div>
-    <div class="ligne"><span class="vign"></span><span>Fiche 2<br><span class="doux">photo du 03/12</span></span><span class="statut" style="color:var(--texte-doux)">En attente</span></div>
-    <div class="ligne"><span class="vign"></span><span>Fiche 3<br><span class="doux">photo du 03/12</span></span><span class="statut" style="color:var(--texte-doux)">En attente</span></div>
+<!-- 1 RÉCEPTION PREMIER USAGE -->
+<p class="legende">1 · Réception, premier usage (PC, clair)</p>
+<div class="ecran pc" data-theme="clair">
+ <div class="rail">
+  <div class="marque"><div class="feuille"></div><div><b>SIRAS</b><span>Graines</span></div></div>
+  <div class="nav actif"><span class="ic">▣</span>Réception</div><div class="nav"><span class="ic">↗</span>Sorties</div><div class="nav"><span class="ic">▤</span>Stock</div><div class="nav"><span class="ic">⇩</span>Exporter l'Excel</div><div class="nav"><span class="ic">⋯</span>Réglages</div>
+  <div class="etat-base"><span><i></i>Base prête</span><span>2 801 lots · version 1</span></div>
+ </div>
+ <div class="contenu">
+  <div class="barre"><div><h2>Réception</h2><p class="doux">Les fiches des collecteurs deviennent des lots du stock.</p></div><button class="btn lien">Saisir une fiche à la main</button></div>
+  <div class="zone-travail">
+   <div class="col" style="flex:1">
+    <div class="depot"><div class="gros">Glissez ici les photos ou les scans des fiches</div><p class="doux">Une ou plusieurs à la fois. JPEG, PNG ou PDF scanné.</p><div style="display:flex;gap:10px"><button class="btn primaire">Choisir des fichiers</button><button class="btn">◉ Utiliser la webcam</button></div></div>
+    <p class="doux">Claude lit chaque fiche, l'app vérifie le code espèce, le numéro de lot, les masses et les doublons. Vous ne validez que ce qui est douteux.</p>
+   </div>
+   <div class="col" style="width:360px">
+    <p class="groupe">Ce que deviendra votre fiche</p>
+    <div class="etiquette fantome"><div class="num">ESP · 26 __ __</div><div class="latin">Nom latin retrouvé</div><div class="meta">Site · date · masse triée en g</div></div>
    </div>
   </div>
-  <div class="onglets"><span class="actif"><b>▣</b>Réception</span><span><b>↗</b>Sorties</span><span><b>▤</b>Stock</span><span><b>⋯</b>Plus</span></div>
- </div></div>
+ </div>
 </div>
 
-<!-- ============ THÈME SOMBRE ============ -->
-<div class="rangee">
- <div><p class="legende">1 · Réception, premier usage (sombre)</p>
- <div class="ecran tel" data-theme="sombre">
-  <div class="entete"><span class="marque">SIRAS Graines</span><span class="pastille"><i></i>2 801 lots</span></div>
-  <div class="corps">
-   <h2>Réception</h2>
-   <p class="doux">Votre base est prête. Photographiez la fiche d'un lot reçu : Claude la lit, vous vérifiez, le lot s'ajoute au stock.</p>
-   <button class="btn primaire grand">◉ Photographier une fiche</button>
-   <button class="btn lien">Choisir des photos</button>
-   <p class="groupe">Ce que deviendra votre fiche</p>
-   <div class="etiquette fantome"><div class="num">ESP · 26 __ __</div><div class="latin">Nom latin retrouvé</div><div class="meta">Site · date · masse triée en g</div></div>
-   <button class="btn lien" style="margin-top:auto">Saisir une fiche à la main</button>
-  </div>
-  <div class="onglets"><span class="actif"><b>▣</b>Réception</span><span><b>↗</b>Sorties</span><span><b>▤</b>Stock</span><span><b>⋯</b>Plus</span></div>
- </div></div>
-
- <div><p class="legende">4 · Lot ajouté : l'étiquette tamponnée (sombre)</p>
- <div class="ecran tel" data-theme="sombre">
-  <div class="entete"><span class="marque">← File</span><span class="pastille">Fiche 2 / 4</span></div>
-  <div class="corps">
-   <h2>Lot ajouté au stock</h2>
-   <div class="etiquette"><span class="tampon">AJOUTÉ</span><div class="num">ASI · 26 15 04</div><div class="latin">Acacia simplex</div><div class="meta">Voh · 21/11/2026 · 1 250 g</div></div>
-   <p class="doux">Ligne 2803 du stock. Le classeur Excel est enregistré (version 14).</p>
-   <button class="btn primaire">Fiche suivante (3 / 4)</button>
-   <button class="btn">Voir le lot</button>
-  </div>
-  <div class="onglets"><span class="actif"><b>▣</b>Réception</span><span><b>↗</b>Sorties</span><span><b>▤</b>Stock</span><span><b>⋯</b>Plus</span></div>
- </div></div>
-
- <div><p class="legende">5 · Fiche du lot, stock inconnu (sombre)</p>
- <div class="ecran tel" data-theme="sombre">
-  <div class="entete"><span class="marque">← Stock</span><span class="pastille"><i></i>2 802 lots</span></div>
-  <div class="corps">
-   <div class="etiquette"><div class="num">ASI · 21 15 12</div><div class="latin">Acacia simplex</div><div class="meta">Canala (Nakéty) · 13/04/2021</div></div>
-   <div><p class="doux">Stock restant</p><p style="font:500 30px var(--mono);color:var(--a-verifier)">Inconnu</p>
-   <p class="doux">Masse d'origine notée : 1 250 g. Les sorties de ce lot n'ont pas été suivies avant l'app.</p></div>
-   <p class="replie">▸ Sorties (0) &nbsp;·&nbsp; Qualité &nbsp;·&nbsp; Fiche d'origine</p>
-   <button class="btn primaire">Enregistrer une sortie</button>
-  </div>
-  <div class="onglets"><span><b>▣</b>Réception</span><span><b>↗</b>Sorties</span><span class="actif"><b>▤</b>Stock</span><span><b>⋯</b>Plus</span></div>
- </div></div>
-</div>
-
-<!-- ============ BUREAU ============ -->
-<p class="legende">6 · Validation, panneau large (clair, 900 px)</p>
-<div class="ecran bureau" data-theme="clair">
- <div class="rail"><span class="actif"><b>▣</b>Réception</span><span><b>↗</b>Sorties</span><span><b>▤</b>Stock</span><span><b>⋯</b>Plus</span></div>
- <div style="flex:1;display:grid;grid-template-columns:1fr 1fr;gap:20px;padding:20px">
-  <div style="display:flex;flex-direction:column;gap:10px"><p class="doux">← File · Fiche 2 / 4</p>
-   <div class="photo" style="flex:1">IDENTIFICATION<br>Espèce : ASI<br>N° de lot : 261S04<br>Date : 21/11/2026<br><br>DONNÉES DE COLLECTE<br>Commune : Voh &nbsp; Site : Tiéta<br>Collecteur : ~~~<br>Masse brute : 2,1 kg<br>Nb sacs : 2<br>Masse triée : 1,25 ☒kg ☐g
-    <span class="zone" style="left:96px;top:57px;width:112px;height:24px"></span></div></div>
-  <div style="display:flex;flex-direction:column;gap:8px;overflow:hidden">
-   <p class="statut" style="color:var(--a-verifier)">⚠ 2 champs à vérifier · 1 illisible</p>
-   <div class="champ verif"><label>N° de lot</label><span class="val">26 15 04</span><span class="etat">⚠ À vérifier</span><span class="lu">lu : « 261S04 »</span></div>
-   <div class="champ verif"><label>Masse triée</label><span class="val">1 250 g</span><span class="etat">⚠ À vérifier</span><span class="lu">lu : « 1,25 » + kg → 1 250 g</span></div>
-   <div class="champ illis"><label>Collecteur</label><span class="val" style="color:var(--texte-doux)">— à saisir —</span><span class="etat">✕ Illisible</span></div>
-   <p class="replie">▸ 8 champs sûrs</p>
-   <div class="etiquette"><div class="num">ASI · 26 15 04</div><div class="latin">Acacia simplex</div><div class="meta">Voh (Tiéta) · 21/11/2026 · 1 250 g</div></div>
-   <div style="display:grid;grid-template-columns:1fr 2fr;gap:10px;margin-top:auto"><button class="btn">Rejeter</button><button class="btn primaire">Valider et ajouter au stock</button></div>
+<!-- 2 FILE + QUOTA -->
+<p class="legende">2 · Réception, file en cours avec quota atteint (PC, clair)</p>
+<div class="ecran pc" data-theme="clair">
+ <div class="rail">
+  <div class="marque"><div class="feuille"></div><div><b>SIRAS</b><span>Graines</span></div></div>
+  <div class="nav actif"><span class="ic">▣</span>Réception<span class="badge">2</span></div><div class="nav"><span class="ic">↗</span>Sorties</div><div class="nav"><span class="ic">▤</span>Stock</div><div class="nav"><span class="ic">⇩</span>Exporter l'Excel</div><div class="nav"><span class="ic">⋯</span>Réglages</div>
+  <div class="etat-base"><span><i></i>Base prête</span><span>2 802 lots · version 2</span></div>
+ </div>
+ <div class="contenu">
+  <div class="barre"><div><h2>Réception</h2><p class="doux">5 fiches · 1 à valider · 2 en attente de lecture</p></div><div style="display:flex;gap:10px"><button class="btn">Ajouter des fiches</button><button class="btn primaire">Valider la fiche suivante</button></div></div>
+  <div class="zone-travail" style="flex-direction:column">
+   <div class="alerte"><b>⏸ Lecture en pause : votre quota Claude est atteint.</b><span class="doux">Les fiches restent dans la file. Saisissez-les à la main maintenant, ou reprenez la lecture plus tard.</span><button class="btn" style="margin-left:auto">Saisir à la main</button></div>
+   <table>
+    <tr><th></th><th>Statut</th><th>Lot lu</th><th>Espèce</th><th>Reçu le</th><th>À vérifier</th><th></th></tr>
+    <tr class="sel"><td><span class="vign"></span></td><td class="statut" style="color:var(--a-verifier)">⚠ À valider</td><td class="m">26 15 04</td><td><i class="l">Acacia simplex</i></td><td class="m">21/11/2026</td><td class="statut" style="color:var(--a-verifier)">2 champs · 1 illisible</td><td class="r"><button class="btn primaire">Valider</button></td></tr>
+    <tr><td><span class="vign"></span></td><td class="statut" style="color:var(--ok)">✓ Ajouté</td><td class="m">26 47 02</td><td><i class="l">Agathis ovata</i></td><td class="m">20/11/2026</td><td class="doux">—</td><td class="r"><button class="btn lien">Voir le lot</button></td></tr>
+    <tr><td><span class="vign"></span></td><td class="statut" style="color:var(--texte-doux)">En attente de lecture</td><td class="doux">—</td><td class="doux">—</td><td class="doux">—</td><td class="doux">—</td><td class="r"><button class="btn lien">Saisir à la main</button></td></tr>
+    <tr><td><span class="vign"></span></td><td class="statut" style="color:var(--texte-doux)">En attente de lecture</td><td class="doux">—</td><td class="doux">—</td><td class="doux">—</td><td class="doux">—</td><td class="r"><button class="btn lien">Saisir à la main</button></td></tr>
+    <tr><td><span class="vign"></span></td><td class="statut" style="color:var(--erreur)">✕ Rejetée</td><td class="doux">—</td><td class="doux">photo floue</td><td class="doux">—</td><td class="doux">—</td><td class="r"><button class="btn lien">Reprendre</button></td></tr>
+   </table>
   </div>
  </div>
+</div>
+
+<!-- 3 VALIDATION PC -->
+<p class="legende">3 · Validation d'une fiche, cœur de l'app (PC, clair)</p>
+<div class="ecran pc" data-theme="clair">
+ <div class="rail">
+  <div class="marque"><div class="feuille"></div><div><b>SIRAS</b><span>Graines</span></div></div>
+  <div class="nav actif"><span class="ic">▣</span>Réception<span class="badge">2</span></div><div class="nav"><span class="ic">↗</span>Sorties</div><div class="nav"><span class="ic">▤</span>Stock</div><div class="nav"><span class="ic">⇩</span>Exporter l'Excel</div><div class="nav"><span class="ic">⋯</span>Réglages</div>
+  <div class="etat-base"><span><i></i>Base prête</span><span>2 802 lots · version 2</span></div>
+ </div>
+ <div class="contenu">
+  <div class="barre"><div><p class="doux">← File de réception · Fiche 1 sur 5</p><h2>Vérifier la fiche</h2></div><p class="statut" style="color:var(--a-verifier);font-size:15px">⚠ 2 champs à vérifier · 1 illisible</p></div>
+  <div class="zone-travail">
+   <div class="col" style="width:470px;flex-shrink:0">
+    <div class="photo" style="flex:1">IDENTIFICATION<br>Espèce : ASI<br>N° de lot : 261S04<br>Date de réception : 21/11/2026<br><br>DONNÉES DE COLLECTE<br>Commune : Voh &nbsp;&nbsp; Site : Tiéta<br>Collecteur : ~~~~<br>Masse brute : 2,1 ☒kg ☐g<br>Nombre de sacs : 2<br>Masse triée : 1,25 ☒kg ☐g<br><br>REMARQUES<br>graines bien mûres
+     <span class="zone" style="left:106px;top:56px;width:120px;height:25px"></span></div>
+    <div class="outils-photo"><button class="btn">− Zoom</button><button class="btn">+ Zoom</button><button class="btn">Pivoter</button><button class="btn lien">Relire ce champ</button></div>
+   </div>
+   <div class="col" style="flex:1;overflow:hidden">
+    <p class="groupe">Identification</p>
+    <div class="champs">
+     <div class="champ verif"><label>N° de lot</label><span class="val">26 15 04</span><span class="etat">⚠ À vérifier</span><span class="lu">lu : « 261S04 »</span></div>
+     <div class="champ sur"><label>Date de réception</label><span class="val">21/11/2026</span><span class="etat">✓</span></div>
+     <div class="champ sur large"><label>Espèce (code ASI)</label><span class="val latin">Acacia simplex</span><span class="etat">✓ trouvé dans la liste</span></div>
+    </div>
+    <p class="groupe">Collecte</p>
+    <div class="champs">
+     <div class="champ sur"><label>Lieu de collecte</label><span class="val" style="font-family:var(--sans)">Voh (Tiéta)</span><span class="etat">✓</span></div>
+     <div class="champ illis"><label>Collecteur</label><span class="val" style="color:var(--texte-doux);font-family:var(--sans)">— à choisir —</span><span class="etat">✕ Illisible</span></div>
+     <div class="champ sur"><label>Masse brute</label><span class="val">2 100 g</span><span class="etat">✓</span></div>
+     <div class="champ verif"><label>Masse triée</label><span class="val">1 250 g</span><span class="etat">⚠ À vérifier</span><span class="lu">lu : « 1,25 » + kg → 1 250 g</span></div>
+    </div>
+    <div class="etiquette" style="margin-top:auto"><div class="num">ASI · 26 15 04</div><div class="latin">Acacia simplex</div><div class="meta">Voh (Tiéta) · 21/11/2026 · 1 250 g</div></div>
+   </div>
+  </div>
+  <div class="actions"><button class="btn">Rejeter la fiche</button><button class="btn">Passer</button><button class="btn primaire">Valider et ajouter au stock</button></div>
+ </div>
+</div>
+
+<!-- 4 STOCK PC -->
+<p class="legende">4 · Stock : recherche et fiche du lot (PC, clair)</p>
+<div class="ecran pc" data-theme="clair">
+ <div class="rail">
+  <div class="marque"><div class="feuille"></div><div><b>SIRAS</b><span>Graines</span></div></div>
+  <div class="nav"><span class="ic">▣</span>Réception</div><div class="nav"><span class="ic">↗</span>Sorties</div><div class="nav actif"><span class="ic">▤</span>Stock</div><div class="nav"><span class="ic">⇩</span>Exporter l'Excel</div><div class="nav"><span class="ic">⋯</span>Réglages</div>
+  <div class="etat-base"><span><i></i>Base prête</span><span>2 802 lots · version 2</span></div>
+ </div>
+ <div class="contenu">
+  <div class="barre"><h2>Stock</h2><span class="doux">2 802 lots</span></div>
+  <div class="zone-travail">
+   <div class="col" style="flex:1">
+    <div class="recherche"><div class="champ-r">🔍 acacia</div><span class="puce">Année : toutes</span><span class="puce">Client : tous</span><span class="puce">Stock : disponible</span></div>
+    <table>
+     <tr><th>Lot</th><th>Espèce</th><th>Site</th><th>Client</th><th>Reçu le</th><th style="text-align:right">Stock restant</th></tr>
+     <tr><td class="m">ASI-26 15 04</td><td><i class="l">Acacia simplex</i></td><td>Voh (Tiéta)</td><td>Routine</td><td class="m">21/11/2026</td><td class="m r">1 250 g</td></tr>
+     <tr class="sel"><td class="m">ASP-25 36 04</td><td><i class="l">Acacia spirorbis</i></td><td>Voh</td><td>Routine</td><td class="m">04/09/2025</td><td class="m r">1 128 g</td></tr>
+     <tr><td class="m">ASP-24 41 09</td><td><i class="l">Acacia spirorbis</i></td><td>Nouméa</td><td>Routine</td><td class="m">07/10/2024</td><td class="m r">342 g</td></tr>
+     <tr><td class="m">ASP-21 17 19</td><td><i class="l">Acacia spirorbis</i></td><td>Poro</td><td>Routine</td><td class="m">27/04/2021</td><td class="m r" style="color:var(--a-verifier)">Inconnu</td></tr>
+     <tr><td class="m">ASI-24 20 02</td><td><i class="l">Acacia simplex</i></td><td>Païta</td><td>Routine</td><td class="m">13/05/2024</td><td class="m r" style="color:var(--a-verifier)">Inconnu</td></tr>
+    </table>
+   </div>
+   <div class="panneau">
+    <div class="etiquette"><div class="num">ASP · 25 36 04</div><div class="latin">Acacia spirorbis</div><div class="meta">Voh · 04/09/2025 · client Routine</div></div>
+    <div><p class="doux">Stock restant</p><p class="gros-chiffre">1 128 g</p><p class="doux">≈ 77 800 graines (69 graines/g, compté le 13/03/2026)</p></div>
+    <div><p class="groupe">Sorties</p><p class="doux">aucune sortie enregistrée</p></div>
+    <div><p class="groupe">Fiche d'origine</p><p class="doux">Pas de photo : lot saisi avant l'app.</p></div>
+    <button class="btn primaire" style="margin-top:auto">Enregistrer une sortie</button>
+   </div>
+  </div>
+ </div>
+</div>
+
+<!-- 5 VALIDATION SOMBRE + 6 TELEPHONE -->
+<p class="legende">5 · Validation en thème sombre (PC) &nbsp;·&nbsp; 6 · Validation sur téléphone (complément)</p>
+<div style="display:flex;gap:28px;align-items:flex-start">
+<div class="ecran pc" data-theme="sombre" style="width:1100px">
+ <div class="rail">
+  <div class="marque"><div class="feuille"></div><div><b>SIRAS</b><span>Graines</span></div></div>
+  <div class="nav actif"><span class="ic">▣</span>Réception<span class="badge">1</span></div><div class="nav"><span class="ic">↗</span>Sorties</div><div class="nav"><span class="ic">▤</span>Stock</div><div class="nav"><span class="ic">⇩</span>Exporter l'Excel</div><div class="nav"><span class="ic">⋯</span>Réglages</div>
+  <div class="etat-base"><span><i></i>Base prête</span><span>2 803 lots · version 3</span></div>
+ </div>
+ <div class="contenu">
+  <div class="barre"><div><p class="doux">← File de réception</p><h2>Lot ajouté au stock</h2></div></div>
+  <div class="zone-travail">
+   <div class="col" style="width:400px"><div class="photo" style="flex:1">IDENTIFICATION<br>Espèce : ASI<br>N° de lot : 261S04<br>Date : 21/11/2026</div></div>
+   <div class="col" style="flex:1">
+    <div class="etiquette"><span class="tampon">AJOUTÉ</span><div class="num">ASI · 26 15 04</div><div class="latin">Acacia simplex</div><div class="meta">Voh (Tiéta) · 21/11/2026 · 1 250 g</div></div>
+    <p class="doux">Ligne 2803 du stock. Classeur Excel enregistré (version 3). 1 fiche reste à valider.</p>
+    <div style="display:flex;gap:10px"><button class="btn primaire">Fiche suivante</button><button class="btn">Voir le lot</button></div>
+    <div class="champs" style="margin-top:12px">
+     <div class="champ verif"><label>Exemple : champ à vérifier</label><span class="val">26 15 04</span><span class="etat">⚠ À vérifier</span></div>
+     <div class="champ illis"><label>Exemple : illisible</label><span class="val" style="color:var(--texte-doux)">—</span><span class="etat">✕ Illisible</span></div>
+    </div>
+   </div>
+  </div>
+ </div>
+</div>
+<div class="ecran tel" data-theme="clair">
+ <div class="entete"><b>← File</b><span class="doux">Fiche 1 / 5</span></div>
+ <div class="corps">
+  <div class="photo" style="height:110px">Espèce : ASI<br>N° de lot : 261S04<span class="zone" style="left:96px;top:34px;width:84px;height:24px"></span></div>
+  <p class="statut" style="color:var(--a-verifier)">⚠ 2 à vérifier · 1 illisible</p>
+  <div class="champs">
+   <div class="champ verif"><label>N° de lot</label><span class="val">26 15 04</span><span class="etat">⚠</span><span class="lu">lu : « 261S04 »</span></div>
+   <div class="champ verif"><label>Masse triée</label><span class="val">1 250 g</span><span class="etat">⚠</span><span class="lu">lu : « 1,25 » + kg</span></div>
+   <div class="champ illis"><label>Collecteur</label><span class="val" style="color:var(--texte-doux)">— à choisir —</span><span class="etat">✕</span></div>
+  </div>
+  <p class="doux">▸ 9 champs sûrs</p>
+  <div class="etiquette"><div class="num" style="font-size:22px">ASI · 26 15 04</div><div class="latin">Acacia simplex</div></div>
+ </div>
+ <div style="display:grid;grid-template-columns:1fr 2fr;gap:10px;padding:12px 16px;border-top:1px solid var(--bordure);background:var(--carte)"><button class="btn">Rejeter</button><button class="btn primaire">Valider et ajouter</button></div>
+ <div class="onglets"><span class="actif">Réception</span><span>Sorties</span><span>Stock</span><span>Plus</span></div>
+</div>
 </div>
 </body>
 </html>

@@ -1,6 +1,6 @@
 # Plan de design : SIRAS Graines
 
-> Contrat de design. Validé le : ______ · Mode : CRÉATION · Version : 0.1
+> Contrat de design. Validé le : ______ · Mode : CRÉATION · Version : 0.2 (charte verte SIRAS, PC d'abord : retours de Tanguy du 04/12/2026)
 > Toute valeur visuelle du code dérive de ce document. Un écart entre le code et ce plan est un écart, pas une évolution : s'il est volontaire, mettre ce plan à jour.
 
 ---
@@ -10,20 +10,20 @@
 - **Métier du produit :** SIRAS Pacifique récolte des graines d'espèces natives de Nouvelle-Calédonie pour revégétaliser des sites miniers. Chaque lot reçu est trié, pesé, compté, stocké, puis sort vers une pépinière ou un chantier.
 - **Utilisatrice type :** Danielle, responsable du stock. Elle n'est pas développeuse.
   - Elle reçoit des piles de fiches papier remplies à la main par les collecteurs.
-  - Elle travaille au bureau sur PC, ou dans le local de stockage avec son téléphone, une main occupée par la fiche.
+  - Elle travaille **principalement au bureau sur PC** (photos ou scans des fiches), et parfois dans le local de stockage avec son téléphone.
   - Contraintes : écriture manuscrite parfois difficile, quota Claude limité, zéro tolérance pour une masse fausse dans la base.
 - **Job unique de l'écran principal :** **transformer une fiche papier en lot juste**, c'est-à-dire photographier, vérifier, valider.
 - **Ce que le sujet impose au visuel :**
-  - **Un monde matériel**, pas numérique : sachets kraft, étiquettes de lot tamponnées, latérite rouge des sites miniers, maquis vert sombre, chiffres qui comptent (grammes, numéros de lot).
+  - **Un monde matériel**, pas numérique : sachets kraft, étiquettes de lot tamponnées, chiffres qui comptent (grammes, numéros de lot). **L'identité est celle de SIRAS Pacifique** : vert SIRAS, feuille vert vif, pins colonnaires, filet rouge (relevés sur le logo de la signature de Danielle ; le site siras.nc ne livre pas son CSS).
   - **Un outil de vérification, pas un tableau de bord** : l'œil doit tomber sur ce qui est douteux, jamais sur de la décoration.
-  - **L'app vit dans le panneau d'artifact de Claude** : souvent étroite, même sur PC. On conçoit d'abord pour 360 à 480 px, puis pour 900 px et plus.
+  - **PC d'abord** : l'app s'ouvre en plein écran depuis claude.ai sur le PC de Danielle (1280 px et plus). Le panneau d'artifact étroit (environ 700 px) et le téléphone (375 px) sont des formes dégradées prévues, pas la cible.
 
 ## 2. Parcours d'activation
 
 | Étape | Ce que voit Danielle | Ce qu'on lui demande | Peut-on la supprimer ? |
 |---|---|---|---|
 | 0 | Ouverture de l'app. Une ligne de statut : « Votre base est prête : 2 801 lots » (amorçage automatique, invisible) | Rien | Déjà supprimée : l'amorçage est automatique (PLAT-03) |
-| 1 | Écran Réception, vide, avec un seul gros bouton « Photographier une fiche » et, dessous, une étiquette fantôme qui montre ce qu'une fiche va devenir | Prendre une photo (ou choisir des fichiers sur PC) | Non : c'est la valeur |
+| 1 | Écran Réception, vide : une grande zone de dépôt « Glissez ici les photos ou les scans des fiches » (sur téléphone : bouton « Photographier une fiche ») et, à côté, une étiquette fantôme qui montre ce qu'une fiche va devenir | Déposer les photos ou scans (plusieurs à la fois) | Non : c'est la valeur |
 | 2 | La fiche apparaît dans la file, « Lecture par Claude… » (squelette des champs) | Rien (clic « Lire » si plusieurs fiches) | Lecture automatique quand il n'y a qu'une seule fiche |
 | 3 | Écran de validation : photo + champs. Seuls les champs douteux sont dépliés. L'étiquette du lot se remplit en bas | Corriger ce qui est signalé, puis « Valider et ajouter au stock » | Non : la validation humaine est obligatoire (RECEP-04) |
 | 4 | L'étiquette se « tamponne » : « Lot 261504 ajouté au stock », avec un lien « Voir le lot » | Rien | |
@@ -38,17 +38,19 @@
 
 | Token (rôle) | Clair | Sombre | Usage | Contraste vérifié |
 |---|---|---|---|---|
-| `--surface` | `#F5F0E6` papier | `#151813` maquis nuit | Fond de page | — |
-| `--carte` | `#FFFCF5` | `#1F231C` | Cartes, panneaux, champs | — |
+| `--surface` | `#F2F5EF` vert très pâle | `#111813` | Fond de page | — |
+| `--carte` | `#FCFDFB` | `#1A231C` | Cartes, panneaux, champs | — |
+| `--rail` | `#0F4F27` vert SIRAS profond | `#0C130E` | Barre de navigation latérale (PC) | texte `#E6F0E2` ☑ |
 | `--kraft` | `#E9DCC3` | `#3A3327` | **Étiquette de lot uniquement** (signature) | — |
-| `--texte` | `#22261F` | `#ECE7DB` | Texte principal | ☑ clair ☑ sombre (≥ 12:1) |
-| `--texte-doux` | `#5C6155` | `#A9AE9F` | Libellés, aide | ☑ clair ☑ sombre (≥ 4,5 sur les trois fonds) |
-| `--accent` latérite | `#9C3F1B` | `#E58A5E` | Action primaire, focus, lien | ☑ 4,9 à 6,9 selon le fond |
-| `--sur-accent` | `#FFFCF5` | `#151813` | Texte sur un bouton accent | ☑ 6,5 / 6,9 |
-| `--bordure` | `#DCD3C2` | `#343A2F` | Séparations | — |
-| `--ok` | `#2D6A3E` | `#73C189` | Enregistré, contrôle passé | ☑ |
+| `--texte` | `#1B2A20` | `#E6EDE6` | Texte principal | ☑ clair ☑ sombre |
+| `--texte-doux` | `#55625A` | `#A3B0A6` | Libellés, aide | ☑ ≥ 4,5 sur les trois fonds |
+| `--accent` vert SIRAS | `#12622F` (logo) | `#8BC34A` (feuille éclaircie) | Action primaire, focus, liens | ☑ 6,8:1 clair · 8,6:1 sombre |
+| `--accent-vif` feuille | `#7AB51D` (logo) | `#8BC34A` | Décor seulement : feuille de la marque, liseré du menu actif. **Jamais pour du texte** en clair | — |
+| `--sur-accent` | `#FFFFFF` | `#111813` | Texte sur un bouton accent | ☑ 7,5 / 8,6 |
+| `--bordure` | `#D6DED3` | `#2E3A31` | Séparations | — |
+| `--ok` | `#2A6B5B` vert-bleu | `#6FC3A0` | Enregistré, contrôle passé (distinct de l'accent par la teinte et l'icône ✓) | ☑ |
 | `--a-verifier` | `#8A5300` | `#E3B04B` | Champ à vérifier | ☑ |
-| `--erreur` | `#A3262A` | `#F2837A` | Illisible, contrôle en échec, refus | ☑ |
+| `--erreur` | `#A8382C` (filet rouge du logo) | `#F2837A` | Illisible, contrôle en échec, refus | ☑ |
 
 La couleur sémantique n'est jamais le seul signal : chaque état porte aussi une icône et un mot.
 
@@ -76,15 +78,15 @@ Les données en chasse fixe (numéros de lot, masses, dates, codes espèce) sont
 
 ## 4. Grille et points de rupture
 
-- **Largeur maximale du contenu :** 1100 px.
+- **Cible principale : PC 1280 à 1440 px.** Rail de navigation de 220 px à gauche ; le contenu occupe le reste, sans largeur maximale pour les tables (Stock, file de réception), avec une largeur maximale de 1200 px pour les formulaires.
 - **Points de rupture :**
   - < 640 px : une colonne, barre d'onglets en bas ;
   - ≥ 640 px : rail de navigation à gauche ;
   - ≥ 900 px : écran de validation en deux colonnes, photo et champs.
 
-  On choisit ces valeurs parce que le panneau d'artifact de claude.ai fait souvent entre 480 et 760 px sur PC : la mise en deux colonnes doit attendre une vraie largeur.
+  Formes dégradées : en dessous de 1100 px (panneau d'artifact), le rail se réduit aux icônes et la fiche du lot passe sous la table ; en dessous de 640 px (téléphone), barre d'onglets en bas et validation en une colonne.
 - **Tables sur téléphone :** il n'y a pas de table. La liste des lots est une liste de lignes à deux niveaux : numéro de lot et code espèce en chasse fixe, puis nom latin en italique, et le stock restant aligné à droite. Sur bureau, la même liste gagne des colonnes (site, client, date), mais reste une liste triable, pas une grille éditable.
-- **Navigation mobile :** 4 onglets en bas : **Réception, Sorties, Stock, Plus**. Les cibles font au moins 48 px et sont atteignables au pouce.
+- **Navigation PC :** rail vert SIRAS : Réception (avec le nombre de fiches à valider), Sorties, Stock, Exporter l'Excel, Réglages ; état de la base en pied de rail. **Navigation mobile :** 4 onglets en bas : **Réception, Sorties, Stock, Plus**. Les cibles font au moins 48 px et sont atteignables au pouce.
 
 ## 5. Wireframes
 
@@ -224,7 +226,7 @@ Il n'y a pas de surface publique : l'app est privée, avec une utilisatrice. Le 
 
 - **Quoi :** **l'étiquette de lot**. Une carte kraft aux angles presque vifs, avec une encoche de perforation à gauche. Elle porte le code espèce et le numéro de lot en grande chasse fixe (`ASI · 26 15 04`), le nom latin en italique serif, puis le site, la date et la masse.
   - Pendant la validation, elle **se remplit au fil des corrections**.
-  - À l'enregistrement, elle reçoit un **tampon** « AJOUTÉ » en latérite, une seule animation de 400 ms, désactivée si `prefers-reduced-motion`.
+  - À l'enregistrement, elle reçoit un **tampon** « AJOUTÉ » vert SIRAS, une seule animation de 400 ms, désactivée si `prefers-reduced-motion`.
 - **Où :** un seul objet, réutilisé à trois endroits qui racontent la même histoire : fantôme dans la réception vide, en construction dans la validation, en tête de la fiche du lot.
 - **Pourquoi elle vient du sujet :** c'est exactement l'objet que SIRAS colle sur ses sachets. La fiche CANVA1 contient déjà un bloc « Étiquettes pépinière / vente » avec `Lot __ __ __`. L'app montre la fiche devenir étiquette.
 
@@ -253,7 +255,7 @@ Il n'y a pas de surface publique : l'app est privée, avec une utilisatrice. Le 
 
 | Section | Générique ? | Ce que j'ai changé, et pourquoi |
 |---|---|---|
-| Tokens | ☐ oui ☑ non | Premier jet en vert « écolo » (#3A7D44) avec un accent orange : générique « appli nature ». Remplacé par la latérite des sites miniers comme accent et le papier kraft comme seule surface distinctive. Le vert ne sert plus qu'à dire « ok » |
+| Tokens | ☐ oui ☑ non | v0.1 en latérite rejetée par Tanguy : l'app doit porter **l'identité SIRAS**. Les verts ne sont pas « génériques nature » : ce sont les valeurs exactes du logo (#12622F, #7AB51D) et le rouge du filet sert l'erreur. Le kraft de l'étiquette reste la seule surface chaude |
 | Composition | ☐ oui ☑ non | Pas de tableau de bord d'accueil : l'écran d'accueil est la file de réception, puisque c'est le travail. Les champs sûrs sont repliés pour ne montrer que le douteux |
 | Signature | ☐ oui ☑ non | L'étiquette vient de la fiche CANVA1 elle-même |
 | Activation | ☐ oui ☑ non | Zéro étape avant l'écran utile grâce à l'amorçage ; l'étiquette fantôme montre le résultat avant même la première photo |
@@ -283,7 +285,7 @@ Il n'y a pas de surface publique : l'app est privée, avec une utilisatrice. Le 
   - La maquette HTML rend les vrais tokens, les vraies polices système et les deux thèmes, et elle se vérifie par capture dans le navigateur intégré.
   - Figma n'apporterait qu'une conversion de plus.
 - **Fichier :** `docs/design/maquette.html`.
-- **Écrans maquettés :** Réception vide (premier usage), Validation d'une fiche (deux champs à vérifier et un illisible), état d'erreur « quota atteint » ; chacun en clair et en sombre, à 375 et 900 px.
+- **Écrans maquettés (v0.2, PC d'abord, 1280 px) :** Réception premier usage ; file de réception avec quota atteint ; validation d'une fiche ; Stock (table + fiche du lot, stock inconnu) ; lot ajouté en thème sombre ; validation sur téléphone en complément. Rendu vérifié par capture à 1400 px.
 - **Écarts entre la maquette et ce plan :** aucun connu. Le plan fait foi.
 
 ---
@@ -297,6 +299,8 @@ Il n'y a pas de surface publique : l'app est privée, avec une utilisatrice. Le 
 | 03/12/2026 | Accueil en tableau de bord (stock, graphiques) | Hors cycle (phase 2), et détourne du travail principal | Hermès |
 | 03/12/2026 | Redressement de la photo par 4 coins | Reporté (conseil) : une tâche de plus pour Danielle | Conseil cycle 1 |
 | 03/12/2026 | Maquette Figma | Remplacée par une maquette HTML à tokens réels | Hermès |
+| 04/12/2026 | Palette latérite (accent #9C3F1B) | Ne porte pas l'identité SIRAS ; remplacée par les verts du logo | Tanguy |
+| 04/12/2026 | Conception téléphone d'abord (panneau étroit) | Danielle travaille principalement sur PC ; PC d'abord, téléphone en complément | Tanguy |
 
 ---
 
@@ -304,4 +308,5 @@ Il n'y a pas de surface publique : l'app est privée, avec une utilisatrice. Le 
 
 | Date | Version | Validé par | Portée |
 |---|---|---|---|
-| | 0.1 | | Plan complet |
+| | 0.1 | — (corrigé) | Plan complet |
+| | 0.2 | | Plan complet |
