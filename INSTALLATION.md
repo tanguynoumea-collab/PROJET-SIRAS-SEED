@@ -43,20 +43,24 @@ Remove-Item 'siras-seed.zip'
 
 - Lis `DOSSIER/publication/A_PUBLIER.json` et prends la clé choisie.
 - Les chemins sont relatifs à DOSSIER, en « / » : préfixe-les par le chemin absolu de DOSSIER.
-- Appelle l'outil Artifact : nouvel artifact PRIVÉ, `file_path` = index.html de la clé, `files` = la liste `files`, `capabilities` = l'objet `capabilities` tel quel (sample avec images, assets, db, downloads).
+- Appelle l'outil Artifact (action `publish`, sans `url`) : nouvel artifact PRIVÉ.
+  - `file_path` = chemin absolu de `DOSSIER/<file_path de la clé>` (l'index.html).
+  - `files` = un objet qui associe, pour chaque entrée de la liste `files`, le chemin PUBLIÉ relatif au dossier de l'index.html (par exemple `assets/index-XXXX.js`) au chemin source absolu (`DOSSIER/publication/app/assets/index-XXXX.js`). La page appelle `./assets/…` : ne publie jamais un fichier sous `publication/app/assets/…`.
+  - `capabilities` = l'objet `capabilities` tel quel (sample avec images, assets, db, downloads).
+  - `title` = « SIRAS Seed » (ou « SIRAS Seed : test S9 » pour `spike_v1`).
 - Ne modifie aucun fichier. Ne recompile rien.
 - Si l'outil Artifact n'est pas disponible dans cette session : dis à l'utilisatrice d'ouvrir l'app Claude desktop, onglet Code, et d'y recoller la même phrase.
 
 ## 5. Noter et ouvrir
 
-- Écris (ou complète) `SIRAS_ADRESSE.txt` dans le dossier de travail courant, À CÔTÉ de DOSSIER (jamais dedans, jamais committé). Une ligne par clé : `app=<adresse>` ou `spike_v1=<adresse>`.
+- Écris (ou complète) `SIRAS_ADRESSE.txt` dans le dossier de travail courant, À CÔTÉ de DOSSIER (jamais dedans, jamais committé). Une ligne par clé : `app=<adresse>` ou `spike_v1=<adresse>`, où `<adresse>` est l'URL `https://claude.ai/...artifact/...` rendue par l'outil.
 - Donne l'adresse à l'utilisatrice, ouvre-la, et dis-lui d'accepter les accès demandés.
 - Pour `spike_v1` : dis-lui de cliquer « Lancer S1 à S4 » et attends sa confirmation. Relis ensuite le document `spike/resultats` de cet artifact et colle le JSON dans la conversation. Il doit contenir S1, S2, S3, S3b, S3c, S4a, S4b.
 
 ## 6. Mettre à jour
 
 - Refais l'étape 3 (retélécharge).
-- Republie la clé sur la MÊME adresse, lue dans `SIRAS_ADRESSE.txt` (mise à jour de l'artifact existant).
+- Lis d'abord l'artifact existant (outil Artifact, action `read`, `url` = l'adresse lue dans `SIRAS_ADRESSE.txt`), puis republie la clé comme à l'étape 4, en donnant cette même adresse dans `url`. Les fichiers `assets/…` dont le nom a changé remplacent les anciens ; associe à `null` les anciens noms qui ont disparu.
 - Jamais un nouvel artifact : la base (db) et les fichiers rangés (assets) sont liés à l'adresse. Un nouvel artifact repart de zéro.
 - Rappelle à l'utilisatrice que ses données sont conservées.
 
