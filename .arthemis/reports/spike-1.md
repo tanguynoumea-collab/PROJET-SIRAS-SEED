@@ -86,9 +86,32 @@ Lecture pour la phase 3 : page entière par défaut (1 image, 2 fois plus rapide
 
 Voir `.arthemis/reports/recette-excel-1.md` : XLSX-05 validée.
 
+### S9 : réinstallation par un compte neuf
+
+PASS. Résultats bruts : `spike/resultats/s9.json`.
+
+- URL : https://claude.ai/artifact/2fWUGHFkmH4gzZ9hjnJti2
+- Compte et machine : un AUTRE PC, un AUTRE compte Claude (app desktop, onglet Code). Plus de `CLAUDE_CONFIG_DIR`.
+- Mode d'installation : en un lien. L'utilisatrice a collé « Installe le test S9 de SIRAS Seed depuis <lien> » ; le Claude de cet autre PC a suivi `INSTALLATION.md` et publié `publication/spike_v1`.
+- Statuts : S1 PASS (assets, db, downloads, sample présents, images présentes, maxCount 4), S2 PASS, S3 PASS (second compte, relecture identique, `.xlsx` refusé `unsupported_type`), S3b PASS, S3c PASS, S4a PASS (1 chargement, via `/_blob/`), S4b PASS.
+- Durée : environ 5 minutes.
+- Autorisations : non déterminées côté agent (il ne voit pas les fenêtres de l'utilisatrice). Étapes susceptibles d'en demander : téléchargement, publication, ouverture.
+- Frictions utilisatrice : aucune (accepter les accès, cliquer « Lancer S1 à S4 »).
+- Frictions agent :
+  1. L'outil Artifact unique décrit à l'étape 4 n'existait pas ; publication faite avec `publish_files` puis `declare_capabilities`.
+  2. Relecture de `spike/resultats` faite par `db_get`, faute de l'outil Artifact.
+  3. S4a absent au premier relevé (15:11:38), écrit seulement au rechargement de la page (15:22:10).
+  4. `A_PUBLIER.json` lu avec un encodage cassé par PowerShell 5.1 (sans conséquence).
+  5. Le titre « Spike SIRAS » de l'index.html est resté tel quel (spike jetable).
+  6. Contrôle non demandé de l'agent : aucun appel réseau externe dans le JS.
+  7. Aucune erreur bloquante ; pas de miniature (normal avec la base de données).
+- Amendements : `INSTALLATION.md` et `docs/PUBLICATION_BROUILLON.md` (deux familles d'outils, rechargement avant relecture, lecture UTF-8).
+
+Conclusion : Réinstallation par un compte neuf : possible.
+
 ## Reste pour 01-11
 
-S9 reste à jouer.
+Rien : S9 joué (PASS).
 
 ## Fichiers
 

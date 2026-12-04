@@ -1,0 +1,112 @@
+{
+  "maj": "2026-12-04T15:22:10.298Z",
+  "tests": {
+    "S1": {
+      "horodatage": "2026-12-04T15:11:25.732Z",
+      "mesures": {
+        "assets": true,
+        "db": true,
+        "downloads": true,
+        "images": {
+          "maxCount": 4,
+          "maxInputBytes": 20000000,
+          "mediaTypes": ["image/jpeg", "image/png", "image/webp", "image/gif"]
+        },
+        "maxPromptBytes": 262144,
+        "modelTiers": ["default", "complex", "quick", "inherit"],
+        "sample": true,
+        "usage": {
+          "bytes": 0,
+          "files": 0,
+          "maxBytes": 1073741824,
+          "maxFiles": 5000
+        }
+      },
+      "statut": "PASS",
+      "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Claude/18.19841.1 Chrome/156.0.8078.100 Electron/45.4.1 Safari/537.36 MSIX",
+      "version": 1
+    },
+    "S2": {
+      "horodatage": "2026-12-04T15:11:26.639Z",
+      "mesures": {
+        "dureeMs": 406,
+        "taille": 1048576
+      },
+      "statut": "PASS",
+      "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Claude/18.19841.1 Chrome/156.0.8078.100 Electron/45.4.1 Safari/537.36 MSIX",
+      "version": 1
+    },
+    "S3": {
+      "horodatage": "2026-12-04T15:11:28.749Z",
+      "mesures": {
+        "contentType": "text/plain",
+        "identique": true,
+        "relectureMs": 388,
+        "sizeBytes": 1048576,
+        "uploadMs": 818,
+        "usage": {
+          "bytes": 1048576,
+          "files": 1,
+          "maxBytes": 1073741824,
+          "maxFiles": 5000
+        },
+        "xlsxCode": "unsupported_type"
+      },
+      "statut": "PASS",
+      "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Claude/18.19841.1 Chrome/156.0.8078.100 Electron/45.4.1 Safari/537.36 MSIX",
+      "version": 1
+    },
+    "S3b": {
+      "horodatage": "2026-12-04T15:11:30.400Z",
+      "mesures": {
+        "identique": true,
+        "sizeBytes": 1048586
+      },
+      "statut": "PASS",
+      "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Claude/18.19841.1 Chrome/156.0.8078.100 Electron/45.4.1 Safari/537.36 MSIX",
+      "version": 1
+    },
+    "S3c": {
+      "horodatage": "2026-12-04T15:11:35.452Z",
+      "mesures": {
+        "ecritureMs": 2539,
+        "identique": true,
+        "lectureMs": 1403,
+        "morceaux": 6
+      },
+      "statut": "PASS",
+      "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Claude/18.19841.1 Chrome/156.0.8078.100 Electron/45.4.1 Safari/537.36 MSIX",
+      "version": 1
+    },
+    "S4a": {
+      "horodatage": "2026-12-04T15:22:10.107Z",
+      "mesures": {
+        "chargements": 1,
+        "identique": true,
+        "via": "/_blob/"
+      },
+      "statut": "PASS",
+      "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Claude/18.19841.1 Chrome/156.0.8078.100 Electron/45.4.1 Safari/537.36 MSIX",
+      "version": 1
+    },
+    "S4b": {
+      "horodatage": "2026-12-04T15:11:38.103Z",
+      "mesures": {
+        "a": {
+          "acquired": true,
+          "expiresAt": "2026-12-04T15:13:37.78550433Z",
+          "holder": "onglet-A-l7vvdb",
+          "version": 0
+        },
+        "b": {
+          "acquired": false,
+          "expiresAt": "2026-12-04T15:13:37.785504Z",
+          "version": 0
+        }
+      },
+      "statut": "PASS",
+      "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Claude/18.19841.1 Chrome/156.0.8078.100 Electron/45.4.1 Safari/537.36 MSIX",
+      "version": 1
+    }
+  }
+}
