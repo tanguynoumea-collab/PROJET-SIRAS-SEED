@@ -83,15 +83,15 @@ try {
     foreach ($f in $wb.Worksheets) {
         $avantF = 0
         try { $sc = $f.UsedRange.SpecialCells(-4123) } catch { $sc = $null }
-        if ($sc) {
-            $avantF = $sc.Count
-            foreach ($motif in @(@('$2994', '$' + $BorneStock), @('$622', '$' + $BorneListes), @('$615', '$' + $BorneListes))) {
-                [void]$sc.Replace($motif[0], $motif[1], 2, $manquant, $true)
-            }
+        if ($sc) { $avantF = $sc.Count }
+        # Toute la feuille : les formules ne contiennent ces motifs que dans les plages fixes à réécrire.
+        foreach ($motif in @(@('$2994', ('$' + $BorneStock)), @('$622', ('$' + $BorneListes)), @('$615', ('$' + $BorneListes)))) {
+            [void]$f.Cells.Replace($motif[0], $motif[1], 2, 1, $true, $manquant, $manquant, $manquant)
         }
         $remplacements[$f.Name] = $avantF
     }
     $jr['cellulesAvecFormulesParFeuille'] = $remplacements
+    $jr['echantillonFormules'] = [ordered]@{ A2 = $ws.Range('A2').Formula; A3994 = $ws.Range('A3994').Formula; A2994 = $ws.Range('A2994').Formula }
 
     # g. Validations : seules celles dont la formule cite une borne à réécrire
     $valid = @()

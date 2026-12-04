@@ -15,7 +15,9 @@ describe.skipIf(!vraiClasseurPresent())('lecture du vrai classeur', () => {
     expect(c.premiereLigneLibre).toEqual({ stock: 2803, sorties: 183 });
     expect(c.schemas.stock.cheminFeuille).toBe('xl/worksheets/sheet4.xml');
     expect(c.schemas.sorties.cheminFeuille).toBe('xl/worksheets/sheet5.xml');
-    expect(c.schemas.stock.ref).toBe('A1:R2994');
+    // La borne dépend du classeur lu : source d'origine (2994) ou base préparée (3994).
+    expect(c.schemas.stock.ref).toBe(`A1:R${c.schemas.stock.derniereLigne}`);
+    expect([2994, 3994]).toContain(c.schemas.stock.derniereLigne);
     expect(c.schemas.sorties.ref).toBe('A1:G3025');
     expect(c.listes.especes.length).toBeGreaterThanOrEqual(500);
     expect(c.schemas.stock.colonnes.filter((x) => x.formule).map((x) => x.lettre)).toEqual([
