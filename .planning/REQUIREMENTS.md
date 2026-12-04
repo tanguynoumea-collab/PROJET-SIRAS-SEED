@@ -15,7 +15,7 @@
 
 ### Classeur Excel (XLSX)
 
-- [ ] **XLSX-01**: L'app lit le classeur par nom d'en-tête : listes (espèces et codes, sites, clients, collecteurs, destinations), lots de `TabStock`, sorties de `TabSorties`.
+- [x] **XLSX-01**: L'app lit le classeur par nom d'en-tête : listes (espèces et codes, sites, clients, collecteurs, destinations), lots de `TabStock`, sorties de `TabSorties`.
 - [ ] **XLSX-02**: L'app écrit une ligne dans la première ligne vide préformatée de `TabStock` ou de `TabSorties`, uniquement dans les cellules de saisie. Toutes les autres parties du fichier restent identiques octet pour octet, et `fullCalcOnLoad` est forcé.
 - [ ] **XLSX-03**: L'app refuse d'écrire dans une cellule non vide ou une colonne à formule, et prévient clairement quand les lignes préformatées sont épuisées.
 - [ ] **XLSX-04**: Après chaque écriture, l'app relit les lignes écrites et vérifie l'intégrité du classeur avant de l'enregistrer.
@@ -105,7 +105,7 @@
 |-------------|-------|--------|
 | PLAT-01 | Phase 1 | Complete |
 | PLAT-04 | Phase 1 | Complete |
-| XLSX-01 | Phase 1 | Pending |
+| XLSX-01 | Phase 1 | Complete |
 | XLSX-02 | Phase 1 | Pending |
 | XLSX-03 | Phase 1 | Pending |
 | XLSX-04 | Phase 1 | Pending |
