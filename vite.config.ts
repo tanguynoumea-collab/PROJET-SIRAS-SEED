@@ -1,9 +1,10 @@
 /// <reference types="vitest/config" />
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import { annexeDev } from './scripts/dev/annexeDev';
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), annexeDev()],
   base: './',
   build: { target: 'es2022', sourcemap: false, outDir: 'dist' },
   test: {
