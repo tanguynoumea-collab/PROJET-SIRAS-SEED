@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "projet": "PROJET SIRAS",
+  "projet": "PROJET SIRAS SEED",
   "profil": {
     "type": "web_saas",
     "gate": [
@@ -36,7 +36,9 @@
       "3",
       "4"
     ],
-    "quick_ids": [],
+    "quick_ids": [
+      "261204-kkf"
+    ],
     "config_attendue": {
       "commit_docs": true,
       "ui_phase": false,
@@ -91,7 +93,7 @@
     {
       "id": "action-01-11-s9",
       "type": "action_humaine",
-      "titre": "S9 : reinstallation a blanc sur le second compte Claude de Tanguy (plan 01-11)",
+      "titre": "S9 : reinstallation par clone du depot sur l autre PC de Tanguy, autre compte Claude (plan 01-11)",
       "gravite": "majeur",
       "statut": "ouvert",
       "proprietaire": "humain",
@@ -157,7 +159,7 @@
     "wave_bloquante": 7,
     "plan": "01-11",
     "kind": "human-action",
-    "raison": "S9 reinstallation sur le second compte Claude de Tanguy"
+    "raison": "S9 reinstallation par clone sur l autre PC de Tanguy"
   },
   "pending_bloquant": {
     "plan": "01-11",
@@ -233,7 +235,7 @@
     }
   },
   "maj": {
-    "le": "2026-12-04T13:14:31Z",
+    "le": "2026-12-04T14:10:00Z",
     "commit": null
   }
 }
