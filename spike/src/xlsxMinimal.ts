@@ -1,6 +1,6 @@
 import JSZip from 'jszip';
 
-export async function creerXlsxMinimal(): Promise<Uint8Array> {
+export async function creerXlsxMinimal(): Promise<Uint8Array<ArrayBuffer>> {
   const zip = new JSZip();
   zip.file(
     '[Content_Types].xml',
@@ -39,5 +39,8 @@ export async function creerXlsxMinimal(): Promise<Uint8Array> {
       '<row r="1"><c r="A1" t="inlineStr"><is><t>SIRAS spike S6</t></is></c><c r="B1"><v>42</v></c></row>' +
       '</sheetData></worksheet>',
   );
-  return zip.generateAsync({ type: 'uint8array', compression: 'DEFLATE' });
+  return (await zip.generateAsync({
+    type: 'uint8array',
+    compression: 'DEFLATE',
+  })) as Uint8Array<ArrayBuffer>;
 }
