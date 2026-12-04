@@ -63,6 +63,8 @@ Shell PC vert SIRAS du plan de design v0.2 en tokens CSS, Réglages > État de l
 
 ## Éléments différés
 
+01-D1 vérifié par capture par l'orchestrateur le 04/12 (1280/375, clair/sombre, capacités manquantes) ; libellé du rail corrigé.
+
 - **différé : 01-D1** (verify, blocks=publication) : rendu à 1280 / 900 / 375 px et thème sombre, à comparer avec `docs/design/maquette.html` via `npm run dev` puis `http://localhost:5173/#reglages` (et `?cap=sans-sample,sans-db`). Si échec : `/gsd:plan-phase 1 --gaps`. Non vérifié visuellement par l'exécuteur.
 
 ## Issues hors périmètre
@@ -71,6 +73,6 @@ Shell PC vert SIRAS du plan de design v0.2 en tokens CSS, Réglages > État de l
 
 ## Known Stubs
 
-Les écrans Réception, Sorties, Stock, Exporter sont des emplacements annoncés (intentionnel, D-18 ; phases 2 à 4). Le pied de rail « Base : arrive en phase 2 » est un texte fixe voulu par le plan.
+Les écrans Réception, Sorties, Stock, Exporter sont des emplacements annoncés (intentionnel, D-18 ; phases 2 à 4). Le pied de rail « Base : pas encore installée » est un texte fixe provisoire.
 
 ## Self-Check: PASSED
