@@ -1,242 +1,212 @@
 {
-  "schema_version": 2,
-  "projet": "PROJET SIRAS SEED",
-  "profil": {
-    "type": "web_saas",
-    "gate": [
-      "npm ci",
-      "npm run typecheck",
-      "npm run lint",
-      "npm test",
-      "npm run build"
-    ],
-    "dir_audits": "audits/",
-    "fichiers_version": [
-      "package.json"
-    ],
-    "roadmap_projet": null
-  },
-  "route": "full",
-  "phase": "IMPLEMENTATION",
-  "phase_status": "attente_humaine",
-  "cycle": {
-    "numero": 1,
-    "demarre_le": "2026-12-03T20:55:00Z",
-    "version_cible": "0.1.0",
-    "impact_ui": true,
-    "mode_design": "CREATION",
-    "branche": null
-  },
-  "gsd": {
-    "planning_dir": ".planning",
-    "milestone": "v1.0",
-    "phases": [
-      "1",
-      "2",
-      "3",
-      "4"
-    ],
-    "quick_ids": [
-      "261204-kkf",
-      "261204-ku6"
-    ],
-    "config_attendue": {
-      "commit_docs": true,
-      "ui_phase": false,
-      "branching_strategy": "none",
-      "auto_advance": false
-    }
-  },
-  "iterations": {
-    "cadrage_tours": 1,
-    "design_review": 0,
-    "audit_council": 0,
-    "max": 3
-  },
-  "checkpoints": {
-    "cadrage": {
-      "valide": true,
-      "le": "2026-12-03T21:29:03Z",
-      "commit": "bfb5905",
-      "preuve": ".arthemis/reports/cadrage-1.md",
-      "differe": false
-    },
-    "plan_design": {
-      "valide": true,
-      "le": "2026-12-04T07:46:46Z",
-      "commit": "406d156",
-      "preuve": "docs/design/DESIGN_PLAN.md",
-      "differe": false
-    },
-    "triage": {
-      "valide": false,
-      "le": null,
-      "commit": null,
-      "preuve": null,
-      "differe": false
-    },
-    "go_publication": {
-      "valide": false,
-      "le": null,
-      "commit": null,
-      "preuve": null,
-      "differe": false
-    },
-    "roadmap": {
-      "valide": false,
-      "le": null,
-      "commit": null,
-      "preuve": null,
-      "differe": false
-    }
-  },
-  "items_ouverts": [
-    {
-      "id": "action-01-11-s9",
-      "type": "action_humaine",
-      "titre": "S9 : sur l autre PC, autre compte, coller la phrase d installation en un lien (plan 01-11)",
-      "gravite": "majeur",
-      "statut": "ouvert",
-      "proprietaire": "humain",
-      "ouvert_le": "2026-12-04T12:49:51Z",
-      "source": ".planning/phases/01-plateforme-et-noyau-classeur/01-11-PLAN.md",
-      "ref": null,
-      "condition_levee": "plan 01-11 execute"
-    },
-    {
-      "id": "action-mail-danielle",
-      "type": "action_humaine",
-      "titre": "Brouillon Gmail a Danielle (fil du 7 nov.) non envoye : questions 1, 3, 9 a 20 ; question 21 (colonne R) a ajouter",
-      "gravite": "mineur",
-      "statut": "ouvert",
-      "proprietaire": "humain",
-      "ouvert_le": "2026-12-04T11:00:00Z",
-      "source": "QUESTIONS_DANIELLE.md",
-      "ref": null,
-      "condition_levee": "question 21 ajoutee au brouillon et mail envoye par Tanguy"
-    },
-    {
-      "id": "F1-colonne-Q",
-      "type": "finding",
-      "titre": "Colonne Q Nb graines disponibles affiche #VALEUR! sur les lignes vides (formule sans garde IF)",
-      "gravite": "mineur",
-      "statut": "ouvert",
-      "proprietaire": "ia",
-      "ouvert_le": "2026-12-04T13:12:53Z",
-      "source": ".arthemis/reports/recette-excel-1.md",
-      "ref": null,
-      "condition_levee": "corrige dans la preparation de la base, recette Excel refaite"
-    },
-    {
-      "id": "F2-colonne-R",
-      "type": "finding",
-      "titre": "Colonne R Pepiniere/Ventes #VALEUR! en Excel francais (TEXT dependant de la locale)",
-      "gravite": "mineur",
-      "statut": "ouvert",
-      "proprietaire": "ia",
-      "ouvert_le": "2026-12-04T13:12:53Z",
-      "source": ".arthemis/reports/recette-excel-1.md",
-      "ref": null,
-      "condition_levee": "corrige dans la preparation de la base, recette Excel refaite"
-    },
-    {
-      "id": "F3-liste-especes",
-      "type": "finding",
-      "titre": "Entrees vides en fin de liste deroulante Espece (plage Listes A2:A1000)",
-      "gravite": "mineur",
-      "statut": "ouvert",
-      "proprietaire": "ia",
-      "ouvert_le": "2026-12-04T13:12:53Z",
-      "source": ".arthemis/reports/recette-excel-1.md",
-      "ref": null,
-      "condition_levee": "corrige dans la preparation de la base, recette Excel refaite"
-    }
-  ],
-  "livraisons": [],
-  "dod": ".arthemis/dod/cycle-1.md",
-  "phases_sautees": [],
-  "horizon": {
-    "phase": "1",
-    "wave_bloquante": 7,
-    "plan": "01-11",
-    "kind": "human-action",
-    "raison": "S9 reinstallation par clone sur l autre PC de Tanguy"
-  },
-  "pending_bloquant": {
-    "plan": "01-11",
-    "task": 2,
-    "kind": "human-action",
-    "resume_signal": "URL artifact du second compte, JSON spike/resultats, frictions, duree, ou impossible",
-    "completed_tasks": [
-      {
-        "task": 1,
-        "nom": "Brouillon de PUBLICATION.md",
-        "commit": "5df401c",
-        "fichiers": [
-          "docs/PUBLICATION_BROUILLON.md"
-        ]
-      }
-    ],
-    "current_task": "S9 reinstallation sur le second compte",
-    "checkpoint_details": "Tanguy rejoue la publication du spike depuis son second compte Claude",
-    "reponse": null
-  },
-  "extension": {
-    "web_saas": {
-      "contexte_saas": {
-        "tenancy": "mono-tenant : une seule utilisatrice, proprietaire de l artifact",
-        "authentification": "identite claude.ai de la proprietaire, aucun role ni auth maison",
-        "donnees_personnelles": "quasi nulles : prenoms de collecteurs sur les photos de fiches ; base confidentielle",
-        "facturation": "aucune ; quota Claude Pro de Danielle limite les lectures, saisie manuelle de secours",
-        "stade": "prototype, une utilisatrice, aucune donnee de production dans l app",
-        "source": ".arthemis/reports/cadrage-1.md"
-      },
-      "impact_donnees": {
-        "migration": false,
-        "destructive": false,
-        "reversible_structure": true,
-        "reversible_donnees": true,
-        "utilisateurs_reels_concernes": false
-      },
-      "environnements": [
-        {
-          "nom": "local (adaptateur factice)",
-          "base_distincte": true,
-          "secrets_distincts": true,
-          "url": null
-        },
-        {
-          "nom": "artifact de test (compte Tanguy)",
-          "base_distincte": true,
-          "secrets_distincts": true,
-          "url": null
-        },
-        {
-          "nom": "artifact final (compte Danielle)",
-          "base_distincte": true,
-          "secrets_distincts": true,
-          "url": null
-        }
-      ],
-      "exploitation": {
-        "dernier_deploiement": null,
-        "plan_retour_arriere": {
-          "annulation_code": null,
-          "code_avant_compatible_base_apres": null,
-          "sort_des_donnees_ecrites": null,
-          "signal_de_declenchement": null
-        },
-        "migrations_appliquees": [],
-        "verification_11a": {
-          "le": null,
-          "resultat": null
-        },
-        "collecte_due": false
-      }
-    }
-  },
-  "maj": {
-    "le": "2026-12-04T14:10:00Z",
-    "commit": null
-  }
+    "schema_version":  2,
+    "projet":  "PROJET SIRAS SEED",
+    "profil":  {
+                   "type":  "web_saas",
+                   "gate":  [
+                                "npm ci",
+                                "npm run typecheck",
+                                "npm run lint",
+                                "npm test",
+                                "npm run build"
+                            ],
+                   "dir_audits":  "audits/",
+                   "fichiers_version":  [
+                                            "package.json"
+                                        ],
+                   "roadmap_projet":  null
+               },
+    "route":  "full",
+    "phase":  "IMPLEMENTATION",
+    "phase_status":  "en_cours",
+    "cycle":  {
+                  "numero":  1,
+                  "demarre_le":  "2026-12-03T20:55:00Z",
+                  "version_cible":  "0.1.0",
+                  "impact_ui":  true,
+                  "mode_design":  "CREATION",
+                  "branche":  null
+              },
+    "gsd":  {
+                "planning_dir":  ".planning",
+                "milestone":  "v1.0",
+                "phases":  [
+                               "1",
+                               "2",
+                               "3",
+                               "4"
+                           ],
+                "quick_ids":  [
+                                  "261204-kkf",
+                                  "261204-ku6"
+                              ],
+                "config_attendue":  {
+                                        "commit_docs":  true,
+                                        "ui_phase":  false,
+                                        "branching_strategy":  "none",
+                                        "auto_advance":  false
+                                    }
+            },
+    "iterations":  {
+                       "cadrage_tours":  1,
+                       "design_review":  0,
+                       "audit_council":  0,
+                       "max":  3
+                   },
+    "checkpoints":  {
+                        "cadrage":  {
+                                        "valide":  true,
+                                        "le":  "2026-12-03T21:29:03Z",
+                                        "commit":  "bfb5905",
+                                        "preuve":  ".arthemis/reports/cadrage-1.md",
+                                        "differe":  false
+                                    },
+                        "plan_design":  {
+                                            "valide":  true,
+                                            "le":  "2026-12-04T07:46:46Z",
+                                            "commit":  "406d156",
+                                            "preuve":  "docs/design/DESIGN_PLAN.md",
+                                            "differe":  false
+                                        },
+                        "triage":  {
+                                       "valide":  false,
+                                       "le":  null,
+                                       "commit":  null,
+                                       "preuve":  null,
+                                       "differe":  false
+                                   },
+                        "go_publication":  {
+                                               "valide":  false,
+                                               "le":  null,
+                                               "commit":  null,
+                                               "preuve":  null,
+                                               "differe":  false
+                                           },
+                        "roadmap":  {
+                                        "valide":  false,
+                                        "le":  null,
+                                        "commit":  null,
+                                        "preuve":  null,
+                                        "differe":  false
+                                    }
+                    },
+    "items_ouverts":  [
+                          {
+                              "id":  "action-mail-danielle",
+                              "type":  "action_humaine",
+                              "titre":  "Brouillon Gmail a Danielle (fil du 7 nov.) non envoye : questions 1, 3, 9 a 20 ; question 21 (colonne R) a ajouter",
+                              "gravite":  "mineur",
+                              "statut":  "ouvert",
+                              "proprietaire":  "humain",
+                              "ouvert_le":  "2026-12-04T11:00:00Z",
+                              "source":  "QUESTIONS_DANIELLE.md",
+                              "ref":  null,
+                              "condition_levee":  "question 21 ajoutee au brouillon et mail envoye par Tanguy"
+                          },
+                          {
+                              "id":  "F1-colonne-Q",
+                              "type":  "finding",
+                              "titre":  "Colonne Q Nb graines disponibles affiche #VALEUR! sur les lignes vides (formule sans garde IF)",
+                              "gravite":  "mineur",
+                              "statut":  "ouvert",
+                              "proprietaire":  "ia",
+                              "ouvert_le":  "2026-12-04T13:12:53Z",
+                              "source":  ".arthemis/reports/recette-excel-1.md",
+                              "ref":  null,
+                              "condition_levee":  "corrige dans la preparation de la base, recette Excel refaite"
+                          },
+                          {
+                              "id":  "F2-colonne-R",
+                              "type":  "finding",
+                              "titre":  "Colonne R Pepiniere/Ventes #VALEUR! en Excel francais (TEXT dependant de la locale)",
+                              "gravite":  "mineur",
+                              "statut":  "ouvert",
+                              "proprietaire":  "ia",
+                              "ouvert_le":  "2026-12-04T13:12:53Z",
+                              "source":  ".arthemis/reports/recette-excel-1.md",
+                              "ref":  null,
+                              "condition_levee":  "corrige dans la preparation de la base, recette Excel refaite"
+                          },
+                          {
+                              "id":  "F3-liste-especes",
+                              "type":  "finding",
+                              "titre":  "Entrees vides en fin de liste deroulante Espece (plage Listes A2:A1000)",
+                              "gravite":  "mineur",
+                              "statut":  "ouvert",
+                              "proprietaire":  "ia",
+                              "ouvert_le":  "2026-12-04T13:12:53Z",
+                              "source":  ".arthemis/reports/recette-excel-1.md",
+                              "ref":  null,
+                              "condition_levee":  "corrige dans la preparation de la base, recette Excel refaite"
+                          }
+                      ],
+    "livraisons":  [
+
+                   ],
+    "dod":  ".arthemis/dod/cycle-1.md",
+    "phases_sautees":  [
+
+                       ],
+    "horizon":  null,
+    "pending_bloquant":  null,
+    "extension":  {
+                      "web_saas":  {
+                                       "contexte_saas":  {
+                                                             "tenancy":  "mono-tenant : une seule utilisatrice, proprietaire de l artifact",
+                                                             "authentification":  "identite claude.ai de la proprietaire, aucun role ni auth maison",
+                                                             "donnees_personnelles":  "quasi nulles : prenoms de collecteurs sur les photos de fiches ; base confidentielle",
+                                                             "facturation":  "aucune ; quota Claude Pro de Danielle limite les lectures, saisie manuelle de secours",
+                                                             "stade":  "prototype, une utilisatrice, aucune donnee de production dans l app",
+                                                             "source":  ".arthemis/reports/cadrage-1.md"
+                                                         },
+                                       "impact_donnees":  {
+                                                              "migration":  false,
+                                                              "destructive":  false,
+                                                              "reversible_structure":  true,
+                                                              "reversible_donnees":  true,
+                                                              "utilisateurs_reels_concernes":  false
+                                                          },
+                                       "environnements":  [
+                                                              {
+                                                                  "nom":  "local (adaptateur factice)",
+                                                                  "base_distincte":  true,
+                                                                  "secrets_distincts":  true,
+                                                                  "url":  null
+                                                              },
+                                                              {
+                                                                  "nom":  "artifact de test (compte Tanguy)",
+                                                                  "base_distincte":  true,
+                                                                  "secrets_distincts":  true,
+                                                                  "url":  null
+                                                              },
+                                                              {
+                                                                  "nom":  "artifact final (compte Danielle)",
+                                                                  "base_distincte":  true,
+                                                                  "secrets_distincts":  true,
+                                                                  "url":  null
+                                                              }
+                                                          ],
+                                       "exploitation":  {
+                                                            "dernier_deploiement":  null,
+                                                            "plan_retour_arriere":  {
+                                                                                        "annulation_code":  null,
+                                                                                        "code_avant_compatible_base_apres":  null,
+                                                                                        "sort_des_donnees_ecrites":  null,
+                                                                                        "signal_de_declenchement":  null
+                                                                                    },
+                                                            "migrations_appliquees":  [
+
+                                                                                      ],
+                                                            "verification_11a":  {
+                                                                                     "le":  null,
+                                                                                     "resultat":  null
+                                                                                 },
+                                                            "collecte_due":  false
+                                                        }
+                                   }
+                  },
+    "maj":  {
+                "le":  "2026-12-04T15:40:00Z",
+                "commit":  null
+            }
 }
