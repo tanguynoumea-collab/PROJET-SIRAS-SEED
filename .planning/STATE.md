@@ -3,8 +3,8 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: verifying
-stopped_at: Completed 03-08-PLAN.md
-last_updated: "2026-12-07T11:08:42.967Z"
+stopped_at: Phase 4 context gathered
+last_updated: "2026-12-07T12:32:31.357Z"
 last_activity: 2026-12-07
 progress:
   total_phases: 4
@@ -110,6 +110,7 @@ Recent decisions affecting current work:
 - [Phase 02]: Lecture de l'annexe par fetch relatif prouvÃ©e en rÃ©el : repli .js inutile
 - [Phase 02]: Signature SIRAS_EMPREINTE conservÃ©e par Excel ; fullCalcOnLoad retirÃ© par Excel, reposÃ© Ã  la restauration (D-10)
 - [Phase ?]: Phase 3 : numero de lot lu sinon propose ; hors listes = candidats puis texte libre ; construire sur CANVA1 et caler sur vraies fiches en differe ; modele standard reglable (Tanguy, 07/12)
+- [Phase ?]: Tanguy 07/12 phase 4 : correction de sortie par ligne de rectification ; sortie bloquee sur lot en double ; guide = ecran Aide + GUIDE.md ; depot reste public sans donnees, LIVR-01 reformule
 
 ### Pending Todos
 
@@ -137,6 +138,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-12-07T09:24:45.719Z
-Stopped at: Completed 03-08-PLAN.md
-Resume file: None
+Last session: 2026-12-07T12:32:31.347Z
+Stopped at: Phase 4 context gathered
+Resume file: .planning/phases/04-sorties-et-livraison/04-CONTEXT.md
