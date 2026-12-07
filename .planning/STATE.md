@@ -4,8 +4,8 @@ milestone: v1.0
 milestone_name: milestone
 status: executing
 stopped_at: Completed 03-01-PLAN.md
-last_updated: "2026-12-07T08:48:29.725Z"
-last_activity: 2026-12-07 -- Phase null execution started
+last_updated: "2026-12-07T08:49:03.367Z"
+last_activity: 2026-12-07
 progress:
   total_phases: 4
   completed_phases: 2
@@ -21,14 +21,14 @@ progress:
 See: .planning/PROJECT.md (updated 2026-12-03)
 
 **Core value:** Une fiche papier photographiée devient un lot juste dans la base Excel, sans ressaisie et sans quitter Claude.
-**Current focus:** Phase null
+**Current focus:** Phase 3 — Réception par photo
 
 ## Current Position
 
-Phase: null — EXECUTING
-Plan: 1 of ?
-Status: Executing Phase null
-Last activity: 2026-12-07 -- Phase null execution started
+Phase: 3 (Réception par photo) — EXECUTING
+Plan: 2 of 9
+Status: Ready to execute
+Last activity: 2026-12-07
 
 Progress: [░░░░░░░░░░] 0%
 
