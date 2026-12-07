@@ -127,6 +127,7 @@ None yet.
 
 | # | Description | Date | Commit | Status | Directory |
 |---|-------------|------|--------|--------|-----------|
+| 261207-eiu | Boutons illisibles en thème sombre et champs neutres sans lecture de Claude | 2026-12-07 | 850554b | Needs Review (contrôle visuel) | [261207-eiu-corriger-boutons-illisibles-et-champs-vi](./quick/261207-eiu-corriger-boutons-illisibles-et-champs-vi/) |
 | 261204-ku6 | Installation en un lien par Claude Code (publication/ précompilé, INSTALLATION.md) | 2026-12-04 | efa6010 | Needs Review (S9) | [261204-ku6-installation-en-un-lien-par-claude-code](./quick/261204-ku6-installation-en-un-lien-par-claude-code/) |
 | 261204-kkf | Renommage SIRAS SEED et procédure d'installation par clone | 2026-12-04 | 05a33d9 | Verified | [261204-kkf-renommage-siras-seed-et-procedure-d-inst](./quick/261204-kkf-renommage-siras-seed-et-procedure-d-inst/) |
 
