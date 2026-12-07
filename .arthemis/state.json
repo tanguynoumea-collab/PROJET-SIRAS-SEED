@@ -17,7 +17,7 @@
     "roadmap_projet": null
   },
   "route": "full",
-  "phase": "DESIGN_REVIEW",
+  "phase": "AUDIT_COUNCIL",
   "phase_status": "en_cours",
   "cycle": {
     "numero": 1,
@@ -179,18 +179,6 @@
       "source": "gate cycle 1",
       "ref": ".arthemis/reports/gate-1-4.log",
       "condition_levee": "outillage ajoute ou renoncement date au go"
-    },
-    {
-      "id": "DR1-B1",
-      "type": "finding",
-      "titre": "Formulaire des sorties : erreurs et succes non annonces (aria-invalid, aria-describedby, role status)",
-      "gravite": "bloquant",
-      "statut": "ouvert",
-      "proprietaire": "ia",
-      "ouvert_le": "2026-12-07T23:40:00Z",
-      "source": ".arthemis/reports/design-review-1-1.md",
-      "ref": null,
-      "condition_levee": "quick corrige, gate vert, revue ciblee"
     }
   ],
   "livraisons": [],
@@ -253,7 +241,7 @@
     }
   },
   "maj": {
-    "le": "2026-12-08T00:10:00Z",
+    "le": "2026-12-08T00:30:00Z",
     "commit": "05ef954"
   }
 }
