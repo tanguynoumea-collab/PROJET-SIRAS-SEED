@@ -4,10 +4,10 @@ milestone: v1.0
 milestone_name: milestone
 status: verifying
 stopped_at: Completed 04-08-PLAN.md
-last_updated: "2026-12-07T13:59:54.109Z"
-last_activity: 2026-12-07
+last_updated: "2026-12-07T14:39:05.772Z"
+last_activity: "2026-12-07 - Completed quick task 261207-l25: annoncer les erreurs et le succès du formulaire des sorties"
 progress:
-  total_phases: 4
+  total_phases: 5
   completed_phases: 4
   total_plans: 39
   completed_plans: 39
@@ -124,6 +124,7 @@ Recent decisions affecting current work:
 - [Phase 04]: Accusé perdu d'une sortie résolu en relisant la base, sans journal db
 - [Phase 04]: Verrou d'écriture unique par onglet (réception et sorties) dans baseStore
 - [Phase 04]: Écran Sorties : lot choisi par clic sur suggestion, historique par ligne décroissante (20 puis Afficher plus)
+- [Phase ?]: Tanguy 08/12 triage audit 1 : corriger en phase 4.1 DATA-001 (bloquant), DATA-002, DATA-003, FIAB-003 et angles morts A1-A3 ; IA-001 : masses, numero de lot et champs libres toujours a verifier (deplies), autres champs surs replies jusqu a mesure sur vraies fiches ; anonymiser le nom de la cliente dans les fichiers suivis du depot public (historique git conserve) ; porte 6 E2E : renoncement date, la recette reelle tient lieu de test de bout en bout pour le cycle 1 ; mineurs au backlog
 
 ### Pending Todos
 
