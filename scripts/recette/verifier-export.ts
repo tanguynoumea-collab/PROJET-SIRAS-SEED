@@ -1,9 +1,11 @@
 // Contrôle en ligne de commande d'un fichier exporté par SIRAS Seed (recette réelle).
-// Usage : npx tsx scripts/recette/verifier-export.ts "<fichier.xlsx>"
+// Usage : npx tsx scripts/recette/verifier-export.ts "<fichier.xlsx>" [--depuis <ligne>]
+// --depuis : ajoute `lignesAjoutees` (lignes de TabStock >= ligne, sans aucune valeur de cellule).
 // Sortie : un JSON ; code de sortie 0 si le fichier est un export valide, 1 sinon.
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { validerExportSiras } from '../../src/domaine/base/signature';
+import { analyserLignesAjoutees } from './lignesAjoutees';
 
 async function principal(): Promise<void> {
   const chemin = process.argv[2];
@@ -12,7 +14,14 @@ async function principal(): Promise<void> {
     process.exit(2);
   }
   const fichier = resolve(chemin);
-  const r = await validerExportSiras(new Uint8Array(readFileSync(fichier)));
+  const octets = new Uint8Array(readFileSync(fichier));
+  const i = process.argv.indexOf('--depuis');
+  const depuis = i >= 0 ? Number(process.argv[i + 1]) : null;
+  if (depuis !== null && !Number.isInteger(depuis)) {
+    console.error('--depuis attend un numéro de ligne entier.');
+    process.exit(2);
+  }
+  const r = await validerExportSiras(octets);
   if (r.ok) {
     console.log(
       JSON.stringify(
@@ -24,6 +33,9 @@ async function principal(): Promise<void> {
           sorties: r.resume.sorties,
           exporteLe: r.resume.exporteLe,
           empreinte: r.resume.empreinte,
+          ...(depuis === null
+            ? {}
+            : { lignesAjoutees: await analyserLignesAjoutees(octets, depuis) }),
         },
         null,
         2,
