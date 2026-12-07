@@ -3,7 +3,7 @@ status: partial
 phase: 04-sorties-et-livraison
 source: [04-08-PLAN.md]
 started: 2026-12-07T20:30:00Z
-updated: 2026-12-07T20:30:00Z
+updated: 2026-12-07T21:30:00Z
 queue: blocking
 horizon: 04-08
 overrides_bloquant: []
@@ -11,16 +11,17 @@ overrides_bloquant: []
 
 ## Current Test
 
-number: 1
-name: Installation à blanc en un lien sur le second compte Claude (LIVR-01)
-expected: App installée en un lien sans Node ni Git, SIRAS_ADRESSE.txt écrit hors du dépôt, SIRAS_ANNEXE supprimé, « Votre base est prête » avec le nombre de lots du mini-classeur
-awaiting: Tanguy, second compte Claude (protocole docs/recette/RECETTE_LIVRAISON.md)
+number: 4
+name: Republication sur l'artifact de Tanguy (go_publication ARTHEMIS) avec retrait de l'annexe
+expected: Pointeur au même seq avant et après, annexe retirée, photo du lot d'essai affichée, écrans Sorties et Aide présents
+awaiting: go_publication de Tanguy ; 04-D6 relevés de quota non transmis
 
 ## Tests
 
 ### 1. Installation à blanc en un lien sur le second compte Claude (LIVR-01)
 expected: App installée en un lien sans Node ni Git, SIRAS_ADRESSE.txt écrit hors du dépôt, SIRAS_ANNEXE supprimé, « Votre base est prête » avec le nombre de lots du mini-classeur
-result: pending
+result: passed
+note: déclaré conforme par Tanguy sur le second compte (2026-12-07, « tout bon, mis à jour et fait toutes les vérifs très facilement »)
 id: 04-D1
 kind: verify
 source: 04-03/T1
@@ -31,7 +32,8 @@ if_fail: gap, /gsd:plan-phase 4 --gaps
 
 ### 2. Sortie, refus et annulation réels écrits dans TabSorties (SORT-01, SORT-02)
 expected: Deux lignes TabSorties (12,5 puis −12,5 « Annule la sortie du … »), numeroLotTexte et formuleFIntacte vrais, historique du lot à jour, Excel sans réparation
-result: pending
+result: passed
+note: déclaré conforme par Tanguy sur le second compte (2026-12-07, « tout bon, mis à jour et fait toutes les vérifs très facilement »)
 id: 04-D2
 kind: verify
 source: 04-06/T2
@@ -42,7 +44,8 @@ if_fail: gap, /gsd:plan-phase 4 --gaps
 
 ### 3. Mise à jour sur le second compte : même adresse, annexe retirée après preuve du pointeur (LIVR-02)
 expected: Même adresse, base/SIRAS_base.json plus servi, seq inchangé, sorties, rectification et photo toujours présentes
-result: pending
+result: passed
+note: déclaré conforme par Tanguy sur le second compte (2026-12-07, « tout bon, mis à jour et fait toutes les vérifs très facilement »)
 id: 04-D3
 kind: verify
 source: 04-03/T1
@@ -64,7 +67,8 @@ if_fail: gap, /gsd:plan-phase 4 --gaps
 
 ### 5. Deux onglets ouverts en même temps, en réel (sortie et fiche)
 expected: Le second enregistrement est refusé avec un message clair puis réussit après relecture, aucune ligne en double dans l'export
-result: pending
+result: passed
+note: déclaré conforme par Tanguy sur le second compte (2026-12-07, « tout bon, mis à jour et fait toutes les vérifs très facilement »)
 id: 04-D5
 kind: verify
 source: 04-05/T1
@@ -86,7 +90,8 @@ if_fail: issue minor, à consigner dans le rapport
 
 ### 7. Guide suivi sans aide (GUIDE.md et écran Aide, LIVR-03)
 expected: Aucune étape ambiguë, aucun mot technique, phrases à coller identiques à celles qui marchent
-result: pending
+result: passed
+note: déclaré conforme par Tanguy sur le second compte (2026-12-07, « tout bon, mis à jour et fait toutes les vérifs très facilement »)
 id: 04-D7
 kind: verify
 source: 04-03/T1
@@ -97,7 +102,8 @@ if_fail: gap, /gsd:plan-phase 4 --gaps
 
 ### 8. Contrôle visuel des écrans Sorties et Aide
 expected: Aucun débordement horizontal, erreurs rouges et avertissements ocres lisibles avec leur icône, boutons lisibles dans les deux thèmes
-result: pending
+result: passed
+note: déclaré conforme par Tanguy sur le second compte (2026-12-07, « tout bon, mis à jour et fait toutes les vérifs très facilement »)
 id: 04-D8
 kind: verify
 source: 04-06/T2
@@ -109,9 +115,9 @@ if_fail: gap, /gsd:plan-phase 4 --gaps
 ## Summary
 
 total: 8
-passed: 0
+passed: 6
 issues: 0
-pending: 8
+pending: 2
 skipped: 0
 blocked: 0
 
