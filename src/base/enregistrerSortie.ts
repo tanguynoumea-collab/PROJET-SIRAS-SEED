@@ -3,6 +3,8 @@
 // `ajouterLigne` est le seul chemin d'écriture. Ni photo, ni journal db.
 // Pas de journal : la reprise relit la base. L'appelant bloque la saisie sur une issue 'incertaine'
 // tant que la base n'a pas été relue (Pitfall 6 : un second clic créerait un doublon).
+// Jamais d'écriture depuis une base en repli. Une relecture ratée après succès ne rend pas d'issue
+// incertaine : la sortie est écrite, la base sera relue (D-03).
 import { serieDuJourLocal } from '../domaine/dates/serie';
 import { ENTETES_SORTIES } from '../domaine/modele/colonnes';
 import type { Sortie, ValeurCellule } from '../domaine/modele/types';
@@ -17,7 +19,7 @@ import { valeursLigneSortie } from '../domaine/sorties/valeurs';
 import { ajouterLigne } from '../domaine/xlsx/ajouterLigne';
 import { ErreurEcriture } from '../domaine/xlsx/ecriture';
 import { MESSAGE_VERROU } from './enregistrerFiche';
-import { ErreurDepot, MESSAGES_DEPOT } from './erreurs';
+import { ErreurDepot, MESSAGE_BASE_EN_REPLI, MESSAGES_DEPOT } from './erreurs';
 import type { BaseChargee, Depot } from './types';
 
 export type DemandeSortie =
@@ -37,12 +39,14 @@ export type CodeRefusSortie =
   | 'verrou_occupe'
   | 'lecture_seule'
   | 'capacite_absente'
-  | 'injoignable';
+  | 'injoignable'
+  | 'base_en_repli';
 
 export type IssueSortie =
   | {
       type: 'enregistree';
-      base: BaseChargee;
+      // null : la sortie est écrite mais la relecture a échoué, la base est à relire (D-03).
+      base: BaseChargee | null;
       ligne: number;
       numeroLot: string;
       poidsG: number;
@@ -111,6 +115,7 @@ export async function enregistrerSortie(
   deps: DependancesSortie,
 ): Promise<IssueSortie> {
   const { depot, base, horloge } = deps;
+  if (base.repli) return refus('base_en_repli', MESSAGE_BASE_EN_REPLI);
   // Heure locale : le fuseau de la Nouvelle-Calédonie (UTC+11) décalerait la date en UTC.
   const aujourdhui = serieDuJourLocal(horloge());
 
@@ -179,10 +184,11 @@ export async function enregistrerSortie(
   try {
     await depot.enregistrer(octets, { seqCharge: base.seq, origine: 'ecriture' });
   } catch (e) {
-    const code = e instanceof ErreurDepot ? e.code : 'injoignable';
+    const code = e instanceof ErreurDepot ? e.code : 'issue_inconnue';
     if (code === 'base_modifiee') {
       try {
         const baseRelue = await depot.charger();
+        if (baseRelue.repli) return refus('base_modifiee', MESSAGE_BASE_CHANGEE_SORTIE);
         return refus('base_modifiee', MESSAGE_BASE_CHANGEE_SORTIE, { baseRelue });
       } catch {
         return refus('base_modifiee', MESSAGE_BASE_CHANGEE_SORTIE);
@@ -194,6 +200,8 @@ export async function enregistrerSortie(
       return refus('capacite_absente', MESSAGES_DEPOT.capacite_absente);
     }
     if (code === 'verification') return refus('integrite', MESSAGES_DEPOT.verification);
+    // Échec avant set : rien n'est écrit. Seule l'issue inconnue oblige à relire (D-06).
+    if (code !== 'issue_inconnue') return refus('injoignable', MESSAGE_NON_ENREGISTREE);
     // Accusé perdu : la base est relue pour savoir si la ligne a été écrite.
     let relu: BaseChargee;
     try {
@@ -201,6 +209,8 @@ export async function enregistrerSortie(
     } catch {
       return { type: 'incertaine', message: MESSAGE_INTERROMPU_SORTIE };
     }
+    // Une base en repli n'est jamais la base à jour : l'issue reste incertaine.
+    if (relu.repli) return { type: 'incertaine', message: MESSAGE_INTERROMPU_SORTIE };
     if (relu.seq > base.seq && ligneConforme(sortieDe(relu, ligne), valeurs)) {
       return {
         type: 'enregistree',
@@ -215,11 +225,12 @@ export async function enregistrerSortie(
     return refus('injoignable', MESSAGE_NON_ENREGISTREE, { baseRelue: relu });
   }
 
-  let nouvelle: BaseChargee;
+  let nouvelle: BaseChargee | null;
   try {
-    nouvelle = await depot.charger();
+    const relue = await depot.charger();
+    nouvelle = relue.repli ? null : relue;
   } catch {
-    return { type: 'incertaine', message: MESSAGE_INTERROMPU_SORTIE };
+    nouvelle = null;
   }
   return {
     type: 'enregistree',

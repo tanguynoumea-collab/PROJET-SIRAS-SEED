@@ -13,6 +13,7 @@ import {
   type PanneFactice,
 } from '../plateforme/factice/creerClaudeFactice';
 import { creerDepot } from './depot';
+import { MESSAGE_BASE_EN_REPLI } from './erreurs';
 import {
   enregistrerSortie,
   MESSAGE_BASE_CHANGEE_SORTIE,
@@ -317,7 +318,7 @@ describe('enregistrerSortie : accusé perdu', () => {
     expect(issue.baseRelue!.classeur.sorties.length).toBe(b.base.classeur.sorties.length);
   });
 
-  it('panne de l’enregistrement puis de la relecture : issue incertaine', async () => {
+  it('panne après l’écriture du pointeur puis relecture ratée : enregistrée, base à relire (D-03)', async () => {
     const b = await creerBanc();
     let coupe = false;
     b.etat.regle = (op, _n, c) => {
@@ -327,7 +328,7 @@ describe('enregistrerSortie : accusé perdu', () => {
     };
     const issue = await lancer(b, { type: 'sortie', saisie: saisie(b) });
     b.etat.regle = null;
-    expect(issue).toEqual({ type: 'incertaine', message: MESSAGE_INTERROMPU_SORTIE });
+    expect(attendue(issue).base).toBeNull();
   });
 
   it('accusé perdu d’une annulation : rectification retrouvée', async () => {
@@ -343,5 +344,88 @@ describe('enregistrerSortie : accusé perdu', () => {
     expect((await b.depot.charger()).classeur.sorties.length).toBe(
       b.base.classeur.sorties.length + 1,
     );
+  });
+});
+
+describe('enregistrerSortie : base en repli et issues certaines ou incertaines (04.1-05)', () => {
+  const enRepli = (b: BaseChargee): BaseChargee => ({ ...b, repli: true });
+  const depotRelisantEnRepli = (b: Banc): Depot => ({
+    ...b.depot,
+    charger: async () => enRepli(await b.depot.charger()),
+  });
+
+  it('base en repli : refus base_en_repli, aucun upload', async () => {
+    const b = await creerBanc();
+    const avant = b.claude.journal().length;
+    const issue = refusee(await lancer(b, { type: 'sortie', saisie: saisie(b) }, enRepli(b.base)));
+    expect(issue.code).toBe('base_en_repli');
+    expect(issue.message).toBe(MESSAGE_BASE_EN_REPLI);
+    expect(
+      b.claude
+        .journal()
+        .slice(avant)
+        .some((l) => l.startsWith('assets.upload')),
+    ).toBe(false);
+  });
+
+  it('panne avant set : refus injoignable sans relecture ni baseRelue', async () => {
+    const b = await creerBanc();
+    b.etat.regle = (op) => (op === 'assets.upload' ? { code: 'unavailable' } : null);
+    const avant = b.claude.journal().length;
+    const issue = refusee(await lancer(b, { type: 'sortie', saisie: saisie(b) }));
+    b.etat.regle = null;
+    expect(issue.code).toBe('injoignable');
+    expect(issue.message).toBe(MESSAGE_NON_ENREGISTREE);
+    expect(issue.baseRelue).toBeUndefined();
+    const journal = b.claude.journal().slice(avant);
+    const dernierUpload = journal.map((l) => l.startsWith('assets.upload')).lastIndexOf(true);
+    expect(dernierUpload).toBeGreaterThanOrEqual(0);
+    expect(journal.slice(dernierUpload + 1).some((l) => l.startsWith('db.get'))).toBe(false);
+  });
+
+  it('accusé perdu puis relecture en repli : issue incertaine', async () => {
+    const b = await creerBanc();
+    let faite = false;
+    b.etat.regle = (op, _n, c) => {
+      if (!faite && op === 'db.set' && c === 'base/pointeur') {
+        faite = true;
+        return { code: 'unavailable', apresEffet: true };
+      }
+      return null;
+    };
+    const issue = await enregistrerSortie(
+      { type: 'sortie', saisie: saisie(b) },
+      { depot: depotRelisantEnRepli(b), base: b.base, horloge: () => MAINTENANT },
+    );
+    b.etat.regle = null;
+    expect(issue).toEqual({ type: 'incertaine', message: MESSAGE_INTERROMPU_SORTIE });
+  });
+
+  it('base_modifiee puis relecture en repli : refus sans baseRelue', async () => {
+    const b = await creerBanc();
+    b.etat.temps += 10_000;
+    const autre = await b.depotAutreOnglet();
+    await autre.enregistrer(b.base.octets, { seqCharge: b.base.seq, origine: 'ecriture' });
+    b.etat.temps += 10_000;
+    const issue = refusee(
+      await enregistrerSortie(
+        { type: 'sortie', saisie: saisie(b) },
+        { depot: depotRelisantEnRepli(b), base: b.base, horloge: () => MAINTENANT },
+      ),
+    );
+    expect(issue.code).toBe('base_modifiee');
+    expect(issue.baseRelue).toBeUndefined();
+  });
+
+  it('succès puis relecture en échec ou en repli : enregistrée avec base null', async () => {
+    const b = await creerBanc();
+    const issue = attendue(
+      await enregistrerSortie(
+        { type: 'sortie', saisie: saisie(b) },
+        { depot: depotRelisantEnRepli(b), base: b.base, horloge: () => MAINTENANT },
+      ),
+    );
+    expect(issue.base).toBeNull();
+    expect(issue.retrouveeApresCoupure).toBe(false);
   });
 });
