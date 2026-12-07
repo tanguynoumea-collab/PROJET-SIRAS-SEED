@@ -90,7 +90,9 @@ describe('enregistrer', () => {
       'db.get base/pointeur',
       'assets.upload',
       `lireTexte ${v.assetId}`,
+      'db.acquire base/verrou',
       'db.set base/pointeur',
+      'db.acquire base/verrou',
     ]);
   });
 
@@ -137,6 +139,149 @@ describe('enregistrer', () => {
     expect(v.seq).toBe(2);
   });
 
+  it('les deux premiers acquire portent 30 s, le dernier 1 s (même détenteur)', async () => {
+    const ttl: Array<number | undefined> = [];
+    const holders = new Set<string>();
+    const claude = creerClaudeFactice();
+    const db = (await claude.use('db'))!;
+    const espion = {
+      ...db,
+      doc: (chemin: string) => {
+        const ref = db.doc(chemin);
+        if (chemin !== 'base/verrou') return ref;
+        return {
+          ...ref,
+          acquire: (o: { holder: string; ttlMs?: number }) => {
+            ttl.push(o.ttlMs);
+            holders.add(o.holder);
+            return ref.acquire(o);
+          },
+        };
+      },
+    } as unknown as typeof db;
+    const depot = creerDepot({
+      db: espion,
+      assets: (await claude.use('assets')) ?? null,
+      lireAssetTexte: (id) => claude.lireTexte(id),
+      lireAnnexe: async () => 'absente',
+      horloge: () => new Date('2026-12-04T10:00:00Z'),
+      idOnglet: 'onglet-A',
+      attendre: async () => undefined,
+    });
+    await depot.enregistrer(v1, { seqCharge: null, origine: 'amorcage' });
+    expect(ttl).toEqual([30_000, 30_000, 1_000]);
+    expect([...holders]).toEqual(['onglet-A']);
+  });
+
+  it('renouvellement refusé avant le pointeur : verrou_occupe, set jamais appelé, asset retiré', async () => {
+    let acquires = 0;
+    const cible = creerClaudeFactice({ maintenant: () => 0 });
+    await (await depotSur(cible)).enregistrer(v1, { seqCharge: null, origine: 'amorcage' });
+    // Un autre onglet prend le bail entre le premier acquire et le renouvellement.
+    const db = (await cible.use('db'))!;
+    const intrus = {
+      ...db,
+      doc: (chemin: string) => {
+        const ref = db.doc(chemin);
+        if (chemin !== 'base/verrou') return ref;
+        return {
+          ...ref,
+          acquire: async (o: { holder: string; ttlMs?: number }) => {
+            acquires += 1;
+            if (acquires === 2) return { acquired: false, holder: 'onglet-B' };
+            return ref.acquire(o);
+          },
+        };
+      },
+    } as unknown as typeof db;
+    const depot = creerDepot({
+      db: intrus,
+      assets: (await cible.use('assets')) ?? null,
+      lireAssetTexte: (id) => cible.lireTexte(id),
+      lireAnnexe: async () => 'absente',
+      horloge: () => new Date('2026-12-04T10:00:00Z'),
+      idOnglet: 'onglet-A',
+      attendre: async () => undefined,
+    });
+    const avantCible = cible.inspecter();
+    expect(await codeDe(depot.enregistrer(v2, { seqCharge: 1, origine: 'ecriture' }))).toBe(
+      'verrou_occupe',
+    );
+    const apres = cible.inspecter();
+    expect(apres.assets).toEqual(avantCible.assets);
+    expect(apres.docs['base/pointeur']).toEqual(avantCible.docs['base/pointeur']);
+  });
+
+  it('deux enregistrements à la suite dans le même onglet : seq +1 puis +1', async () => {
+    const claude = creerClaudeFactice();
+    const depot = await depotSur(claude);
+    const a = await depot.enregistrer(v1, { seqCharge: null, origine: 'amorcage' });
+    const b = await depot.enregistrer(v2, { seqCharge: a.seq, origine: 'ecriture' });
+    const c = await depot.enregistrer(v1, { seqCharge: b.seq, origine: 'ecriture' });
+    expect([a.seq, b.seq, c.seq]).toEqual([1, 2, 3]);
+  });
+
+  it('second onglet après un succès : obtient le bail après 1 000 ms (plateforme qui raccourcit)', async () => {
+    let t = 0;
+    const claude = creerClaudeFactice({ maintenant: () => t });
+    await (
+      await depotSur(claude, 'onglet-A')
+    ).enregistrer(v1, {
+      seqCharge: null,
+      origine: 'amorcage',
+    });
+    const autre = await depotSur(claude, 'onglet-B');
+    expect(await codeDe(autre.enregistrer(v2, { seqCharge: 1, origine: 'ecriture' }))).toBe(
+      'verrou_occupe',
+    );
+    t += 1_001;
+    const v = await autre.enregistrer(v2, { seqCharge: 1, origine: 'ecriture' });
+    expect(v.seq).toBe(2);
+  });
+
+  it('le relâchement est protégé : sa panne ne change pas l’issue', async () => {
+    let n = 0;
+    const claude = creerClaudeFactice({
+      pannes: {
+        sur: (op) => {
+          if (op !== 'db.acquire') return null;
+          n += 1;
+          return n === 3 ? { code: 'unavailable' } : null;
+        },
+      },
+    });
+    const v = await (
+      await depotSur(claude)
+    ).enregistrer(v1, {
+      seqCharge: null,
+      origine: 'amorcage',
+    });
+    expect(v.seq).toBe(1);
+    expect(n).toBe(3);
+  });
+
+  it('relâchement après un échec aussi (base_modifiee)', async () => {
+    const claude = await avecV1();
+    const depot = await depotSur(claude);
+    const avant = claude.journal().length;
+    await codeDe(depot.enregistrer(v2, { seqCharge: 9, origine: 'ecriture' }));
+    expect(claude.journal().slice(avant)).toEqual([
+      'db.acquire base/verrou',
+      'db.get base/pointeur',
+      'db.acquire base/verrou',
+    ]);
+  });
+
+  it('revoked est traduit en lecture_seule', async () => {
+    const cible = creerClaudeFactice({
+      pannes: { sur: (op) => (op === 'assets.upload' ? { code: 'revoked' } : null) },
+    });
+    const depot = await depotSur(cible);
+    expect(await codeDe(depot.enregistrer(v1, { seqCharge: null, origine: 'amorcage' }))).toBe(
+      'lecture_seule',
+    );
+  });
+
   it('relecture au SHA différent : verification, asset supprimé, pointeur inchangé', async () => {
     const claude = await avecV1();
     const avant = claude.inspecter();
@@ -159,7 +304,7 @@ describe('enregistrer', () => {
     const N = ref.compterAppels() - avantRef;
     const ref0 = avantRef;
     console.log(`N = ${N} appels plateforme par enregistrement`);
-    expect(N).toBeGreaterThanOrEqual(5);
+    expect(N).toBeGreaterThanOrEqual(7);
 
     for (const apresEffet of [false, true]) {
       for (let n = 1; n <= N; n++) {

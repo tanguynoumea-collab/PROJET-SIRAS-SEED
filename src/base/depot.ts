@@ -21,6 +21,9 @@ const CHEMIN_POINTEUR = 'base/pointeur';
 const CHEMIN_VERROU = 'base/verrou';
 const PAS_ATTENTE_MS = 2_000;
 const ATTENTE_MAX_MS = 30_000;
+// Bail d'écriture : 30 s, renouvelé avant le pointeur, raccourci au mieux à la fin (D-10).
+const TTL_ECRITURE_MS = 30_000;
+const TTL_RELACHE_MS = 1_000;
 
 function codeDe(e: unknown): string | undefined {
   return typeof e === 'object' && e !== null && 'code' in e
@@ -32,7 +35,7 @@ function codeDe(e: unknown): string | undefined {
 function traduire(e: unknown): ErreurDepot {
   if (e instanceof ErreurDepot) return e;
   const code = codeDe(e);
-  if (code === 'invalid_argument' || code === 'not_granted') {
+  if (code === 'invalid_argument' || code === 'not_granted' || code === 'revoked') {
     return new ErreurDepot('lecture_seule', undefined, { cause: e });
   }
   return new ErreurDepot('injoignable', undefined, { cause: e });
@@ -97,9 +100,13 @@ export function creerDepot(dep: DependancesDepot): Depot {
     let assetId: string | null = null;
     let setAppele = false;
     let bascule = false;
+    let bailPris = false;
     try {
-      const bail = await db.doc(CHEMIN_VERROU).acquire({ holder: dep.idOnglet, ttlMs: 60_000 });
+      const bail = await db
+        .doc(CHEMIN_VERROU)
+        .acquire({ holder: dep.idOnglet, ttlMs: TTL_ECRITURE_MS });
       if (!bail.acquired) throw new ErreurDepot('verrou_occupe');
+      bailPris = true;
 
       const lu = await db.doc(CHEMIN_POINTEUR).get();
       const analyse = lu.exists ? schemaPointeur.safeParse(lu.data()) : null;
@@ -131,6 +138,12 @@ export function creerDepot(dep: DependancesDepot): Depot {
         origine: opts.origine,
       };
       const anciennes = p === null ? [] : [p.courant, ...p.precedentes];
+      // Un upload lent ne doit pas laisser expirer le bail avant le pointeur : renouvellement
+      // par le même détenteur. S'il est refusé, personne n'a basculé : on retire l'asset.
+      const renouvele = await db
+        .doc(CHEMIN_VERROU)
+        .acquire({ holder: dep.idOnglet, ttlMs: TTL_ECRITURE_MS });
+      if (!renouvele.acquired) throw new ErreurDepot('verrou_occupe');
       setAppele = true;
       await db.doc(CHEMIN_POINTEUR).set({
         schema: 1,
@@ -151,6 +164,16 @@ export function creerDepot(dep: DependancesDepot): Depot {
         await assets.delete(assetId).catch(() => undefined);
       }
       throw traduire(e);
+    } finally {
+      // Relâchement au mieux (succès comme échec) : même détenteur, bail minimal. Si la plateforme
+      // ignore le raccourcissement, le bail expire seul ; l'échec ici ne change jamais l'issue.
+      if (bailPris) {
+        try {
+          await db.doc(CHEMIN_VERROU).acquire({ holder: dep.idOnglet, ttlMs: TTL_RELACHE_MS });
+        } catch {
+          // ignoré
+        }
+      }
     }
   }
 
