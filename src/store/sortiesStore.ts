@@ -1,0 +1,230 @@
+// État de l'écran Sorties : formulaire, contrôle en direct, enregistrement et annulation sous verrou.
+// Aucun affichage optimiste : la base affichée n'est remplacée que par la base relue par le dépôt.
+import { create } from 'zustand';
+import type { UseBoundStore, StoreApi } from 'zustand';
+import { enregistrerSortie } from '../base/enregistrerSortie';
+import type { DemandeSortie, IssueSortie } from '../base/enregistrerSortie';
+import { isoDepuisSerie, serieDepuisIso, serieDuJourLocal } from '../domaine/dates/serie';
+import { controlerSortie } from '../domaine/sorties/controlerSortie';
+import type { ResultatControleSortie, SaisieSortie } from '../domaine/sorties/controlerSortie';
+import type { Plateforme } from '../plateforme/types';
+import { baseStore, MESSAGE_ECRITURE_EN_COURS } from './baseStore';
+import { calculerDisponibilites } from './disponibilitesReception';
+import type { Permission } from './disponibilitesReception';
+
+export const MESSAGE_DEJA_EN_COURS = 'Un enregistrement est déjà en cours.';
+export const MESSAGE_BASE_A_RELIRE = 'Relisez la base avant de continuer.';
+const RAISON_BASE = "Votre base n'est pas encore ouverte.";
+
+export interface FormulaireSortie {
+  numeroLot: string;
+  dateIso: string;
+  poidsTexte: string;
+  destination: string;
+  destinationHorsListeConfirmee: boolean;
+  remarque: string;
+}
+
+export type ResultatSortie =
+  | { type: 'succes'; message: string; numeroLot: string; ligneSortie: number }
+  | { type: 'refus'; message: string }
+  | null;
+
+export interface DependancesSorties {
+  plateforme: Plateforme;
+  horloge: () => Date;
+}
+
+export interface SortiesEtat {
+  formulaire: FormulaireSortie;
+  /** 'sortie' pendant un enregistrement, numéro de ligne pendant une annulation. */
+  enregistrementEnCours: 'sortie' | number | null;
+  bloqueJusquaRelecture: boolean;
+  messageIncertain: string | null;
+  dernierResultat: ResultatSortie;
+  demarrer(deps: DependancesSorties): void;
+  permission(): Permission;
+  modifier(champs: Partial<FormulaireSortie>): void;
+  preremplirLot(ligne: number): void;
+  reinitialiser(): void;
+  controler(): ResultatControleSortie | null;
+  valider(): Promise<IssueSortie | null>;
+  annuler(ligneSortie: number): Promise<IssueSortie | null>;
+  relireBase(): Promise<void>;
+}
+
+const nombre = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 2 });
+
+function formulaireVide(horloge: () => Date, destination = ''): FormulaireSortie {
+  return {
+    numeroLot: '',
+    dateIso: isoDepuisSerie(serieDuJourLocal(horloge())),
+    poidsTexte: '',
+    destination,
+    destinationHorsListeConfirmee: false,
+    remarque: '',
+  };
+}
+
+export function creerSortiesStore(): UseBoundStore<StoreApi<SortiesEtat>> {
+  let deps: DependancesSorties | null = null;
+  const horloge = (): Date => (deps === null ? new Date() : deps.horloge());
+
+  return create<SortiesEtat>((set, get) => {
+    const refusLocal = (message: string): null => {
+      set({ dernierResultat: { type: 'refus', message } });
+      return null;
+    };
+
+    async function executer(
+      demande: DemandeSortie,
+      cle: 'sortie' | number,
+    ): Promise<IssueSortie | null> {
+      if (get().bloqueJusquaRelecture) return refusLocal(MESSAGE_BASE_A_RELIRE);
+      if (get().enregistrementEnCours !== null) return refusLocal(MESSAGE_DEJA_EN_COURS);
+      const permission = get().permission();
+      const { etat, depot } = baseStore.getState();
+      if (!permission.permis || etat.statut !== 'pret' || depot === null) {
+        return refusLocal(permission.raison ?? RAISON_BASE);
+      }
+      if (!baseStore.getState().prendreEcriture('sortie')) {
+        return refusLocal(MESSAGE_ECRITURE_EN_COURS);
+      }
+      set({ enregistrementEnCours: cle });
+      let issue: IssueSortie;
+      try {
+        issue = await enregistrerSortie(demande, { depot, base: etat.base, horloge });
+      } finally {
+        set({ enregistrementEnCours: null });
+        baseStore.getState().libererEcriture('sortie');
+      }
+
+      if (issue.type === 'enregistree') {
+        baseStore.getState().remplacer(issue.base);
+        const suffixe = issue.retrouveeApresCoupure ? ' (retrouvée après une coupure)' : '';
+        const message = issue.rectification
+          ? `Sortie annulée : ${nombre.format(Math.abs(issue.poidsG))} g remis au lot ${issue.numeroLot}.${suffixe}`
+          : `Sortie enregistrée : ${nombre.format(issue.poidsG)} g du lot ${issue.numeroLot}.${suffixe}`;
+        if (!issue.rectification) get().reinitialiser();
+        set({
+          dernierResultat: {
+            type: 'succes',
+            message,
+            numeroLot: issue.numeroLot,
+            ligneSortie: issue.ligne,
+          },
+        });
+      } else if (issue.type === 'refusee') {
+        if (issue.baseRelue !== undefined) baseStore.getState().remplacer(issue.baseRelue);
+        set({ dernierResultat: { type: 'refus', message: issue.message } });
+      } else {
+        set({
+          bloqueJusquaRelecture: true,
+          messageIncertain: issue.message,
+          dernierResultat: { type: 'refus', message: issue.message },
+        });
+      }
+      return issue;
+    }
+
+    return {
+      formulaire: formulaireVide(horloge),
+      enregistrementEnCours: null,
+      bloqueJusquaRelecture: false,
+      messageIncertain: null,
+      dernierResultat: null,
+
+      demarrer(d) {
+        deps = d;
+        set({ formulaire: formulaireVide(horloge) });
+      },
+
+      permission() {
+        const etat = baseStore.getState().etat;
+        if (deps === null || etat.statut !== 'pret') return { permis: false, raison: RAISON_BASE };
+        return calculerDisponibilites({
+          capacites: deps.plateforme.capacites,
+          limitesSample: deps.plateforme.limitesSample,
+          statutBase: 'pret',
+        }).enregistrement;
+      },
+
+      modifier(champs) {
+        const avant = get().formulaire;
+        const suivant = { ...avant, ...champs };
+        if (champs.destination !== undefined && champs.destination !== avant.destination) {
+          suivant.destinationHorsListeConfirmee = champs.destinationHorsListeConfirmee ?? false;
+        }
+        set({ formulaire: suivant });
+      },
+
+      preremplirLot(ligne) {
+        const etat = baseStore.getState().etat;
+        if (etat.statut !== 'pret') return;
+        const lot = etat.base.classeur.lots.find((l) => l.ligne === ligne);
+        if (lot === undefined) return;
+        set({
+          formulaire: { ...get().formulaire, numeroLot: lot.numeroLot },
+          dernierResultat: null,
+        });
+      },
+
+      reinitialiser() {
+        set({ formulaire: formulaireVide(horloge, get().formulaire.destination) });
+      },
+
+      controler() {
+        const etat = baseStore.getState().etat;
+        if (etat.statut !== 'pret') return null;
+        const f = get().formulaire;
+        return controlerSortie(
+          {
+            numeroLot: f.numeroLot,
+            dateSerie: serieDepuisIso(f.dateIso),
+            poidsTexte: f.poidsTexte,
+            destination: f.destination,
+            destinationHorsListeConfirmee: f.destinationHorsListeConfirmee,
+            remarque: f.remarque,
+          },
+          {
+            classeur: etat.base.classeur,
+            index: etat.index,
+            aujourdhui: serieDuJourLocal(horloge()),
+          },
+        );
+      },
+
+      valider() {
+        const f = get().formulaire;
+        const saisie: SaisieSortie = {
+          numeroLot: f.numeroLot,
+          dateSerie: serieDepuisIso(f.dateIso),
+          poidsTexte: f.poidsTexte,
+          destination: f.destination,
+          destinationHorsListeConfirmee: f.destinationHorsListeConfirmee,
+          remarque: f.remarque,
+        };
+        return executer({ type: 'sortie', saisie }, 'sortie');
+      },
+
+      annuler(ligneSortie) {
+        return executer({ type: 'annulation', ligneSortie }, ligneSortie);
+      },
+
+      async relireBase() {
+        const depot = baseStore.getState().depot;
+        if (depot === null) return;
+        try {
+          const base = await depot.charger();
+          baseStore.getState().remplacer(base);
+          set({ bloqueJusquaRelecture: false, messageIncertain: null, dernierResultat: null });
+        } catch {
+          // reste bloqué : le message d'incertitude est conservé
+        }
+      },
+    };
+  });
+}
+
+export const sortiesStore = creerSortiesStore();
+export const useSorties = <T>(selecteur: (s: SortiesEtat) => T): T => sortiesStore(selecteur);

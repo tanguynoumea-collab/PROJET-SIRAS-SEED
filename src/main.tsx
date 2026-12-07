@@ -9,6 +9,7 @@ import { resoudrePlateforme } from './plateforme/resoudrePlateforme';
 import { baseStore } from './store/baseStore';
 import { capacitesStore } from './store/capacitesStore';
 import { receptionStore } from './store/receptionStore';
+import { sortiesStore } from './store/sortiesStore';
 import { Application } from './ui/Application';
 
 // Une seule résolution, avant le premier rendu ; le résultat est figé dans le store.
@@ -50,5 +51,7 @@ if (plateforme.mode !== 'hors-claude') {
       horloge: () => new Date(),
     });
   });
+  // L'écran Sorties reçoit ses dépendances : simple injection, aucune lecture db ni appel réseau.
+  sortiesStore.getState().demarrer({ plateforme, horloge: () => new Date() });
   void baseStore.getState().demarrer(depot, plateforme.db);
 }

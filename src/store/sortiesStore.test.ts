@@ -1,0 +1,297 @@
+import { readFileSync } from 'node:fs';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { CHEMIN_MINI } from '../../tests/fixtures/chemins';
+import { creerDepot } from '../base/depot';
+import type { AnnexeLue, Depot } from '../base/types';
+import { isoDepuisSerie, serieDuJourLocal } from '../domaine/dates/serie';
+import { indexerLots } from '../domaine/recherche/indexer';
+import { creerClaudeFactice } from '../plateforme/factice/creerClaudeFactice';
+import type { EtatCapacite, NomCapacite, Plateforme } from '../plateforme/types';
+import { baseStore, MESSAGE_ECRITURE_EN_COURS } from './baseStore';
+import { creerSortiesStore, MESSAGE_BASE_A_RELIRE, MESSAGE_DEJA_EN_COURS } from './sortiesStore';
+
+const MAINTENANT = new Date(2026, 11, 7, 9, 0);
+
+let mini: Uint8Array;
+beforeAll(() => {
+  mini = new Uint8Array(readFileSync(CHEMIN_MINI));
+});
+afterEach(() => {
+  baseStore.setState({ ecritureEnCours: null });
+});
+
+function plateformeDe(sans: readonly NomCapacite[] = []): Plateforme {
+  const noms: NomCapacite[] = ['sample', 'assets', 'db', 'downloads'];
+  const capacites = Object.fromEntries(
+    noms.map((nom): [NomCapacite, EtatCapacite] => [
+      nom,
+      { nom, statut: sans.includes(nom) ? 'absente' : 'disponible' },
+    ]),
+  ) as Plateforme['capacites'];
+  return {
+    mode: 'factice',
+    capacites,
+    sample: null,
+    assets: null,
+    db: null,
+    downloads: null,
+    lireAssetTexte: null,
+    lireAssetBlob: null,
+    limitesSample: null,
+  };
+}
+
+async function creerBanc(sans: readonly NomCapacite[] = []) {
+  const claude = creerClaudeFactice({ maintenant: () => MAINTENANT.getTime() });
+  const db = (await claude.use('db'))!;
+  const assets = (await claude.use('assets'))!;
+  const absente = async (): Promise<AnnexeLue> => 'absente';
+  const depot: Depot = creerDepot({
+    db,
+    assets,
+    lireAssetTexte: (id) => claude.lireTexte(id),
+    lireAnnexe: absente,
+    horloge: () => MAINTENANT,
+    idOnglet: 'onglet-A',
+    attendre: async () => undefined,
+  });
+  await depot.enregistrer(mini, { seqCharge: null, origine: 'amorcage' });
+  const base = await depot.charger();
+  baseStore.setState({
+    etat: {
+      statut: 'pret',
+      base,
+      index: indexerLots(base.classeur),
+      anomalies: new Map(),
+      bienvenue: false,
+    },
+    depot,
+    ecritureEnCours: null,
+  });
+  const store = creerSortiesStore();
+  store.getState().demarrer({ plateforme: plateformeDe(sans), horloge: () => MAINTENANT });
+  const seq = () => {
+    const e = baseStore.getState().etat;
+    return e.statut === 'pret' ? e.base.seq : -1;
+  };
+  return { store, depot, base, seq };
+}
+
+type Banc = Awaited<ReturnType<typeof creerBanc>>;
+
+function remplir(b: Banc, poids = '12,5', lot = '252401'): void {
+  b.store.getState().modifier({
+    numeroLot: lot,
+    poidsTexte: poids,
+    destination: b.base.classeur.listes.destinations[0]!,
+  });
+}
+
+beforeEach(() => {
+  baseStore.setState({ ecritureEnCours: null });
+});
+
+describe('sortiesStore : état et permission', () => {
+  it('état initial : date du jour, champs vides', async () => {
+    const b = await creerBanc();
+    const s = b.store.getState();
+    expect(s.formulaire).toEqual({
+      numeroLot: '',
+      dateIso: isoDepuisSerie(serieDuJourLocal(MAINTENANT)),
+      poidsTexte: '',
+      destination: '',
+      destinationHorsListeConfirmee: false,
+      remarque: '',
+    });
+    expect(s.enregistrementEnCours).toBeNull();
+    expect(s.bloqueJusquaRelecture).toBe(false);
+    expect(s.dernierResultat).toBeNull();
+  });
+
+  it('permission : permise avec db et assets, refusée sinon ou sans base prête', async () => {
+    const b = await creerBanc();
+    expect(b.store.getState().permission()).toEqual({ permis: true, raison: null });
+    const sansAssets = await creerBanc(['assets']);
+    const p = sansAssets.store.getState().permission();
+    expect(p.permis).toBe(false);
+    expect(p.raison).not.toBeNull();
+    baseStore.setState({ etat: { statut: 'chargement' } });
+    expect(b.store.getState().permission()).toEqual({
+      permis: false,
+      raison: "Votre base n'est pas encore ouverte.",
+    });
+  });
+
+  it('permission refusée par défaut avant demarrer', () => {
+    const store = creerSortiesStore();
+    expect(store.getState().permission().permis).toBe(false);
+  });
+
+  it('preremplirLot pose le numéro du lot de la ligne', async () => {
+    const b = await creerBanc();
+    const lot = b.base.classeur.lots[0]!;
+    b.store.setState({ dernierResultat: { type: 'refus', message: 'x' } });
+    b.store.getState().preremplirLot(lot.ligne);
+    expect(b.store.getState().formulaire.numeroLot).toBe(lot.numeroLot);
+    expect(b.store.getState().dernierResultat).toBeNull();
+  });
+
+  it('modifier la destination remet la confirmation hors liste à false', async () => {
+    const b = await creerBanc();
+    b.store.getState().modifier({ destination: 'Ailleurs' });
+    b.store.getState().modifier({ destinationHorsListeConfirmee: true });
+    expect(b.store.getState().formulaire.destinationHorsListeConfirmee).toBe(true);
+    b.store.getState().modifier({ destination: 'Autre' });
+    expect(b.store.getState().formulaire.destinationHorsListeConfirmee).toBe(false);
+  });
+
+  it('controler : null sans base prête, résultat du contrôle pur sinon', async () => {
+    const b = await creerBanc();
+    remplir(b, '80');
+    const r = b.store.getState().controler();
+    expect(r?.pret).toBe(false);
+    expect(r?.problemes.some((p) => p.code === 'stock_insuffisant')).toBe(true);
+    baseStore.setState({ etat: { statut: 'chargement' } });
+    expect(b.store.getState().controler()).toBeNull();
+  });
+});
+
+describe('sortiesStore : valider', () => {
+  it('enregistre, rafraîchit la base et réinitialise lot et poids', async () => {
+    const b = await creerBanc();
+    remplir(b);
+    const avant = b.seq();
+    const issue = await b.store.getState().valider();
+    expect(issue?.type).toBe('enregistree');
+    expect(b.seq()).toBeGreaterThan(avant);
+    const s = b.store.getState();
+    expect(s.dernierResultat).toMatchObject({
+      type: 'succes',
+      message: 'Sortie enregistrée : 12,5 g du lot 252401.',
+    });
+    expect(s.formulaire.numeroLot).toBe('');
+    expect(s.formulaire.poidsTexte).toBe('');
+    expect(s.formulaire.destination).toBe(b.base.classeur.listes.destinations[0]);
+    expect(baseStore.getState().ecritureEnCours).toBeNull();
+    expect(s.enregistrementEnCours).toBeNull();
+  });
+
+  it('verrou tenu par la réception : refus, aucune écriture', async () => {
+    const b = await creerBanc();
+    remplir(b);
+    baseStore.setState({ ecritureEnCours: 'reception' });
+    const avant = b.seq();
+    expect(await b.store.getState().valider()).toBeNull();
+    expect(b.store.getState().dernierResultat).toEqual({
+      type: 'refus',
+      message: MESSAGE_ECRITURE_EN_COURS,
+    });
+    expect(b.seq()).toBe(avant);
+    expect(baseStore.getState().ecritureEnCours).toBe('reception');
+  });
+
+  it('double appel simultané : le second est refusé', async () => {
+    const b = await creerBanc();
+    remplir(b);
+    const [a, c] = await Promise.all([b.store.getState().valider(), b.store.getState().valider()]);
+    expect(a?.type).toBe('enregistree');
+    expect(c).toBeNull();
+    expect(b.store.getState().dernierResultat).toMatchObject({ type: 'succes' });
+    // Le refus du second a été posé avant le succès du premier : on le vérifie à part.
+    const b2 = await creerBanc();
+    remplir(b2);
+    const premier = b2.store.getState().valider();
+    const second = await b2.store.getState().valider();
+    expect(second).toBeNull();
+    expect(b2.store.getState().dernierResultat).toEqual({
+      type: 'refus',
+      message: MESSAGE_DEJA_EN_COURS,
+    });
+    await premier;
+  });
+
+  it('sans capacité d’enregistrement : refus avec la raison, jamais permissif', async () => {
+    const b = await creerBanc(['db']);
+    remplir(b);
+    const avant = b.seq();
+    expect(await b.store.getState().valider()).toBeNull();
+    expect(b.store.getState().dernierResultat?.type).toBe('refus');
+    expect(b.seq()).toBe(avant);
+  });
+
+  it('refus de contrôle : message rendu, verrou libéré', async () => {
+    const b = await creerBanc();
+    remplir(b, '80');
+    const issue = await b.store.getState().valider();
+    expect(issue).toMatchObject({ type: 'refusee', code: 'controle' });
+    expect(b.store.getState().dernierResultat).toEqual({
+      type: 'refus',
+      message: 'Stock insuffisant : il reste 70 g.',
+    });
+    expect(baseStore.getState().ecritureEnCours).toBeNull();
+  });
+
+  it('refus avec base relue : la base affichée est remplacée', async () => {
+    const b = await creerBanc();
+    // Un autre onglet écrit entre-temps : la base affichée est périmée.
+    const periodique = (await b.depot.charger()).seq;
+    remplir(b, '12');
+    // Première sortie enregistrée normalement, puis on rejoue sur la base périmée.
+    await b.store.getState().valider();
+    baseStore.getState().remplacer(b.base); // base périmée affichée
+    remplir(b, '12');
+    const issue = await b.store.getState().valider();
+    expect(issue).toMatchObject({ type: 'refusee', code: 'base_modifiee' });
+    const e = baseStore.getState().etat;
+    expect(e.statut === 'pret' && e.base.seq).toBeGreaterThan(periodique);
+  });
+
+  it('échec d’écriture : le verrou commun et l’état en cours sont libérés', async () => {
+    const b = await creerBanc();
+    remplir(b);
+    vi.spyOn(b.depot, 'enregistrer').mockRejectedValueOnce(new Error('boum'));
+    const issue = await b.store.getState().valider();
+    expect(issue?.type).not.toBe('enregistree');
+    expect(b.store.getState().dernierResultat?.type).toBe('refus');
+    expect(baseStore.getState().ecritureEnCours).toBeNull();
+    expect(b.store.getState().enregistrementEnCours).toBeNull();
+  });
+});
+
+describe('sortiesStore : annuler et incertitude', () => {
+  it('annuler : rectification, message de remise au lot', async () => {
+    const b = await creerBanc();
+    const issue = await b.store.getState().annuler(2);
+    expect(issue).toMatchObject({ type: 'enregistree', rectification: true });
+    expect(b.store.getState().dernierResultat).toMatchObject({
+      type: 'succes',
+      message: 'Sortie annulée : 20 g remis au lot 265301.',
+    });
+    expect(baseStore.getState().ecritureEnCours).toBeNull();
+  });
+
+  it('issue incertaine : blocage jusqu’à la relecture de la base', async () => {
+    const b = await creerBanc();
+    remplir(b);
+    // L'état incertain est posé directement : le test porte sur le verrouillage et la relecture.
+    b.store.setState({ bloqueJusquaRelecture: true, messageIncertain: 'Résultat inconnu.' });
+    expect(await b.store.getState().valider()).toBeNull();
+    expect(b.store.getState().dernierResultat).toEqual({
+      type: 'refus',
+      message: MESSAGE_BASE_A_RELIRE,
+    });
+    expect(await b.store.getState().annuler(2)).toBeNull();
+    await b.store.getState().relireBase();
+    expect(b.store.getState().bloqueJusquaRelecture).toBe(false);
+    expect(b.store.getState().messageIncertain).toBeNull();
+  });
+
+  it('relireBase en échec : reste bloqué, message gardé', async () => {
+    const b = await creerBanc();
+    b.store.setState({ bloqueJusquaRelecture: true, messageIncertain: 'Résultat inconnu.' });
+    vi.spyOn(b.depot, 'charger').mockRejectedValueOnce(new Error('réseau'));
+    await b.store.getState().relireBase();
+    expect(b.store.getState().bloqueJusquaRelecture).toBe(true);
+    expect(b.store.getState().messageIncertain).toBe('Résultat inconnu.');
+  });
+});
