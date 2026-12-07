@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { baseStore } from '../../store/baseStore';
 import type { EtatBase } from '../../store/baseStore';
 import { useUiStore } from '../../store/uiStore';
@@ -9,14 +9,31 @@ import { Shell } from './Shell';
 
 afterEach(() => {
   cleanup();
-  baseStore.setState({ etat: { statut: 'chargement' }, depot: null, db: null });
+  baseStore.setState({
+    etat: { statut: 'chargement' },
+    depot: null,
+    db: null,
+    ecritureEnCours: null,
+    baseARelire: false,
+  });
   useUiStore.getState().aller('reception');
 });
 
 function pret(options: { repli?: boolean; bienvenue?: boolean } = {}): EtatBase {
   return {
     statut: 'pret',
-    base: { repli: options.repli ?? false },
+    base: {
+      repli: options.repli ?? false,
+      seqPointeur: 4,
+      version: {
+        assetId: 'a',
+        sha256: '0'.repeat(64),
+        octets: 1,
+        seq: 3,
+        enregistreLe: '2026-12-04T10:00:00Z',
+        origine: 'ecriture',
+      },
+    },
     index: { lignes: new Array(2801).fill(null) },
     anomalies: new Map(),
     bienvenue: options.bienvenue ?? false,
@@ -84,10 +101,74 @@ describe('Shell', () => {
     expect(masquer).toHaveBeenCalled();
   });
 
-  it('repli : bandeau de reprise', () => {
+  it('repli : bandeau lecture seule avec Réessayer et Repartir', () => {
     baseStore.setState({ etat: pret({ repli: true }) });
     render(<Shell />);
-    expect(screen.getByText('Reprise de la version précédente de votre base.')).toBeTruthy();
+    const alerte = screen.getByText(/lecture seule/).closest('[role="alert"]') as HTMLElement;
+    expect(alerte.textContent).toContain('n° 3');
+    expect(within(alerte).getByRole('button', { name: 'Réessayer' })).toBeTruthy();
+    expect(within(alerte).getByRole('button', { name: 'Repartir de cette version…' })).toBeTruthy();
+  });
+
+  it('repli : confirmation en deux temps puis accepterRepli une seule fois', async () => {
+    const accepter = vi.fn(async () => ({
+      ok: true as const,
+      version: { seq: 5 },
+      base: null,
+    }));
+    baseStore.setState({
+      etat: pret({ repli: true }),
+      accepterRepli: accepter as never,
+    });
+    render(<Shell />);
+    fireEvent.click(screen.getByRole('button', { name: 'Repartir de cette version…' }));
+    expect(screen.getByText(/seront perdues/)).toBeTruthy();
+    expect(accepter).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Oui, repartir de cette version' }));
+    await waitFor(() => expect(accepter).toHaveBeenCalledTimes(1));
+    baseStore.setState({ etat: pret() });
+    expect((await screen.findByRole('status')).textContent).toContain(
+      'Votre base repart de la version n° 5.',
+    );
+  });
+
+  it('repli : Annuler referme la confirmation ; échec annoncé', async () => {
+    baseStore.setState({
+      etat: pret({ repli: true }),
+      accepterRepli: vi.fn(async () => ({ ok: false as const, message: 'Raté.' })),
+    });
+    render(<Shell />);
+    fireEvent.click(screen.getByRole('button', { name: 'Repartir de cette version…' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Annuler' }));
+    expect(screen.queryByText(/seront perdues/)).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Repartir de cette version…' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Oui, repartir de cette version' }));
+    expect((await screen.findByText('Raté.')).getAttribute('role')).toBe('alert');
+  });
+
+  it('repli : Repartir désactivé pendant une écriture', () => {
+    baseStore.setState({ etat: pret({ repli: true }), ecritureEnCours: 'reception' });
+    render(<Shell />);
+    const bouton = screen.getByRole('button', { name: 'Repartir de cette version…' });
+    expect((bouton as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it('base à relire : bandeau et bouton Relire la base', () => {
+    const relire = vi.fn(async () => 'ok' as const);
+    baseStore.setState({ etat: pret(), baseARelire: true, relire });
+    render(<Shell />);
+    expect(screen.getByRole('status').textContent).toContain(
+      "La base affichée n'a pas encore été relue après le dernier enregistrement.",
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Relire la base' }));
+    expect(relire).toHaveBeenCalled();
+  });
+
+  it('base nominale : aucun bandeau de repli ni de relecture', () => {
+    baseStore.setState({ etat: pret() });
+    render(<Shell />);
+    expect(screen.queryByText(/lecture seule/)).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Relire la base' })).toBeNull();
   });
 
   it('erreur injoignable : message et Réessayer', () => {

@@ -377,6 +377,25 @@ button {
   margin-left: auto;
 }
 
+.bandeau-base-repli {
+  flex-wrap: wrap;
+}
+
+.bandeau-base-actions {
+  display: flex;
+  gap: var(--esp-3);
+  margin-left: auto;
+}
+
+.bandeau-base-confirmation {
+  flex-basis: 100%;
+}
+
+.bandeau-base-actions .btn,
+.bandeau-base-confirmation .btn {
+  margin-left: 0;
+}
+
 .bandeau-base-attention {
   border-color: var(--a-verifier);
   background: var(--fond-verif);

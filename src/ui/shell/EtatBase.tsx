@@ -1,6 +1,9 @@
+import { useState } from 'react';
 import { AlertTriangle, Info, Loader2 } from 'lucide-react';
+import type { BaseChargee } from '../../base/types';
 import { baseStore, useEtatBase } from '../../store/baseStore';
 import { useUiStore } from '../../store/uiStore';
+import { quand } from '../base/formaterVersion';
 
 const nombre = (n: number): string => new Intl.NumberFormat('fr-FR').format(n);
 
@@ -10,9 +13,92 @@ export function CompteurLots() {
   return <span className="compteur-lots">{nombre(etat.index.lignes.length)} lots</span>;
 }
 
+type IssueRepli = { ok: true; seq: number } | { ok: false; message: string } | null;
+
+/** Base en repli (D-02) : lecture seule, sortie explicite en deux temps. */
+function BandeauRepli({
+  base,
+  issue,
+  surIssue,
+}: {
+  base: BaseChargee;
+  issue: IssueRepli;
+  surIssue: (i: IssueRepli) => void;
+}) {
+  const ecritureEnCours = baseStore((s) => s.ecritureEnCours);
+  const [confirmation, setConfirmation] = useState(false);
+  const [occupe, setOccupe] = useState(false);
+
+  async function repartir() {
+    setOccupe(true);
+    const r = await baseStore.getState().accepterRepli();
+    setOccupe(false);
+    setConfirmation(false);
+    surIssue(r.ok ? { ok: true, seq: r.version.seq } : { ok: false, message: r.message });
+  }
+
+  return (
+    <div className="bandeau-base bandeau-base-attention bandeau-base-repli" role="alert">
+      <AlertTriangle size={18} strokeWidth={1.75} aria-hidden="true" />
+      <span id="texte-repli">
+        Votre base n&apos;a pas pu être lue dans sa dernière version : le fichier est abîmé ou
+        manquant. L&apos;app affiche la version précédente (n° {base.version.seq}, enregistrée le{' '}
+        {quand(base.version.enregistreLe)}) en lecture seule : rien ne peut être enregistré pour
+        l&apos;instant. Réessayez plus tard, ou repartez de cette version.
+      </span>
+      <div className="bandeau-base-actions">
+        <button
+          type="button"
+          className="btn btn-secondaire"
+          onClick={() => void baseStore.getState().reessayer()}
+        >
+          Réessayer
+        </button>
+        <button
+          type="button"
+          className="btn"
+          disabled={ecritureEnCours !== null}
+          onClick={() => setConfirmation(true)}
+        >
+          Repartir de cette version…
+        </button>
+      </div>
+      {confirmation ? (
+        <div className="bandeau-base-confirmation">
+          <p id="texte-confirmation-repli">
+            Les saisies faites après cette version seront perdues. La version abîmée reste dans la
+            liste des versions gardées.
+          </p>
+          <button
+            type="button"
+            className="btn"
+            aria-busy={occupe}
+            disabled={occupe}
+            aria-describedby="texte-confirmation-repli"
+            onClick={() => void repartir()}
+          >
+            Oui, repartir de cette version
+          </button>{' '}
+          <button
+            type="button"
+            className="btn btn-secondaire"
+            disabled={occupe}
+            onClick={() => setConfirmation(false)}
+          >
+            Annuler
+          </button>
+        </div>
+      ) : null}
+      {issue?.ok === false ? <p role="alert">{issue.message}</p> : null}
+    </div>
+  );
+}
+
 export function EtatBase() {
   const etat = useEtatBase();
   const aller = useUiStore((s) => s.aller);
+  const baseARelire = baseStore((s) => s.baseARelire);
+  const [issueRepli, setIssueRepli] = useState<IssueRepli>(null);
 
   if (etat.statut === 'chargement') {
     return (
@@ -50,9 +136,26 @@ export function EtatBase() {
   return (
     <>
       {etat.base.repli ? (
-        <div className="bandeau-base bandeau-base-attention" role="status">
-          <AlertTriangle size={18} strokeWidth={1.75} aria-hidden="true" />
-          <span>Reprise de la version précédente de votre base.</span>
+        <BandeauRepli base={etat.base} issue={issueRepli} surIssue={setIssueRepli} />
+      ) : issueRepli?.ok ? (
+        <div className="bandeau-base" role="status">
+          <Info size={18} strokeWidth={1.75} aria-hidden="true" />
+          <span>Votre base repart de la version n° {issueRepli.seq}.</span>
+        </div>
+      ) : null}
+      {!etat.base.repli && baseARelire ? (
+        <div className="bandeau-base" role="status">
+          <Info size={18} strokeWidth={1.75} aria-hidden="true" />
+          <span>
+            La base affichée n&apos;a pas encore été relue après le dernier enregistrement.
+          </span>
+          <button
+            type="button"
+            className="btn btn-secondaire"
+            onClick={() => void baseStore.getState().relire()}
+          >
+            Relire la base
+          </button>
         </div>
       ) : null}
       {etat.bienvenue ? (
