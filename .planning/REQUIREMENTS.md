@@ -51,7 +51,7 @@
 
 ### Sorties (SORT)
 
-- [ ] **SORT-01**: Danielle saisit une sortie (lot, date, poids en g, destination de la liste, remarque), avec un contrôle du stock disponible qui distingue « stock insuffisant » de « stock inconnu ».
+- [x] **SORT-01**: Danielle saisit une sortie (lot, date, poids en g, destination de la liste, remarque), avec un contrôle du stock disponible qui distingue « stock insuffisant » de « stock inconnu ».
 - [ ] **SORT-02**: Une sortie validée devient une ligne de `TabSorties`.
 
 ### Consultation (STOCK)
@@ -128,7 +128,7 @@
 | RECEP-05 | Phase 3 | Complete |
 | RECEP-06 | Phase 3 | Complete |
 | RECEP-07 | Phase 3 | Complete |
-| SORT-01 | Phase 4 | Pending |
+| SORT-01 | Phase 4 | Complete |
 | SORT-02 | Phase 4 | Pending |
 | LIVR-01 | Phase 4 | Pending |
 | LIVR-02 | Phase 4 | Pending |

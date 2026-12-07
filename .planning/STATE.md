@@ -2,15 +2,15 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: verifying
-stopped_at: Phase 4 context gathered
-last_updated: "2026-12-07T12:32:31.357Z"
+status: executing
+stopped_at: Completed 04-01-PLAN.md
+last_updated: "2026-12-07T13:02:47.093Z"
 last_activity: 2026-12-07
 progress:
   total_phases: 4
   completed_phases: 3
-  total_plans: 31
-  completed_plans: 31
+  total_plans: 39
+  completed_plans: 32
   percent: 0
 ---
 
@@ -21,13 +21,13 @@ progress:
 See: .planning/PROJECT.md (updated 2026-12-03)
 
 **Core value:** Une fiche papier photographiÃ©e devient un lot juste dans la base Excel, sans ressaisie et sans quitter Claude.
-**Current focus:** Phase 3 â€” RÃ©ception par photo
+**Current focus:** Phase 4 — Sorties et livraison
 
 ## Current Position
 
-Phase: 4
-Plan: Not started
-Status: Phase complete — ready for verification
+Phase: 4 (Sorties et livraison) — EXECUTING
+Plan: 2 of 8
+Status: Ready to execute
 Last activity: 2026-12-07
 
 Progress: [â–‘â–‘â–‘â–‘â–‘â–‘â–‘â–‘â–‘â–‘] 0%
@@ -78,6 +78,7 @@ Progress: [â–‘â–‘â–‘â–‘â–‘â–‘â–‘â–‘â–
 | Phase 03 P07 | 20min | 2 tasks | 7 files |
 | Phase 03 P08 | 25min | 3 tasks | 10 files |
 | Phase 03 P09 | séance du 2026-12-07 | 3 tasks | 6 files |
+| Phase 04 P01 | 15min | 3 tasks | 9 files |
 
 ### Decisions
 
@@ -111,6 +112,7 @@ Recent decisions affecting current work:
 - [Phase 02]: Signature SIRAS_EMPREINTE conservÃ©e par Excel ; fullCalcOnLoad retirÃ© par Excel, reposÃ© Ã  la restauration (D-10)
 - [Phase ?]: Phase 3 : numero de lot lu sinon propose ; hors listes = candidats puis texte libre ; construire sur CANVA1 et caler sur vraies fiches en differe ; modele standard reglable (Tanguy, 07/12)
 - [Phase ?]: Tanguy 07/12 phase 4 : correction de sortie par ligne de rectification ; sortie bloquee sur lot en double ; guide = ecran Aide + GUIDE.md ; depot reste public sans donnees, LIVR-01 reformule
+- [Phase 04]: Annulation d'une sortie dérivée du classeur (remarque + poids opposé), sans état db
 
 ### Pending Todos
 
@@ -138,6 +140,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-12-07T12:32:31.347Z
-Stopped at: Phase 4 context gathered
-Resume file: .planning/phases/04-sorties-et-livraison/04-CONTEXT.md
+Last session: 2026-12-07T13:02:47.088Z
+Stopped at: Completed 04-01-PLAN.md
+Resume file: None
