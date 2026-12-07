@@ -33,7 +33,7 @@ Les équipes de collecteurs remplissent une fiche papier par lot. Danielle les p
 - [ ] Danielle recherche et consulte un lot (stock restant, historique des sorties, photo de la fiche d'origine).
 - [ ] Danielle télécharge le classeur Excel à jour à tout moment.
 - [ ] Nous livrons une base Excel préparée à partir du classeur du 15 octobre 2026, avec tout l'historique, dans la même structure.
-- [ ] Danielle réinstalle l'app telle quelle depuis un dépôt GitHub privé, avec Claude.
+- [ ] Danielle installe l'app telle quelle depuis le dépôt GitHub public (sans données), avec Claude, sa base lui étant transmise à part.
 - [ ] Phase 2 : Danielle pose des questions en français sur ses données, et Claude répond à partir du classeur.
 - [ ] Phase 2 : tableau de bord et alertes. Stock en nombre de plants possibles, lots jamais comptés, tests de germination anciens.
 
@@ -72,7 +72,7 @@ Les équipes de collecteurs remplissent une fiche papier par lot. Danielle les p
 - **Excel :** écriture chirurgicale dans le XML du `.xlsx` (JSZip), jamais de réécriture complète du classeur. `fullCalcOnLoad` est forcé.
 - **Stack :** socle web_saas ARTHEMIS (Vite, TypeScript, React, Zustand, Vitest), sans backend.
 - **Utilisatrice non développeuse :** l'installation et l'usage doivent être évidents. Interface en français.
-- **Données :** la base de stock de SIRAS est confidentielle. Dépôt GitHub privé uniquement.
+- **Données :** la base de stock de SIRAS est confidentielle. Le dépôt GitHub est public et n'en contient aucune donnée : la base voyage à part et reste rangée dans l'app.
 
 ## Key Decisions
 
@@ -83,7 +83,7 @@ Les équipes de collecteurs remplissent une fiche papier par lot. Danielle les p
 | Tout passe par une Claude App : un seul canal | Limiter au maximum les outils que Danielle doit ouvrir | — Pending |
 | Écriture chirurgicale dans le XML du xlsx | Les bibliothèques qui réécrivent le classeur perdent tableaux, couleurs et validations | — Pending |
 | Nous préparons la base, Danielle n'importe rien | Elle reste en lien avec nous, nous faisons la reprise | — Pending |
-| Livraison par un dépôt GitHub privé | Elle réinstalle tel quel et devient propriétaire de l'app, donc a toutes les capacités | — Pending |
+| Livraison par un dépôt GitHub public, sans données (base transmise à part) | Elle installe en un lien, sans compte GitHub, et devient propriétaire de l'app, donc a toutes les capacités | Retenu (Tanguy, 04/12, confirmé 07/12) |
 | Une seule utilisatrice | Pas de besoin de travail à plusieurs pour l'instant | — Pending |
 
 ## Evolution

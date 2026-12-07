@@ -11,7 +11,7 @@ Granularité : coarse. Le périmètre v1 compte 30 exigences. La phase 2 du proj
 - [x] **Phase 1: Plateforme et noyau classeur** - Spike de publication réel, noyau xlsx prouvé sur le vrai classeur, base préparée et règles métier (completed 2026-12-04)
 - [x] **Phase 2: Base vivante et consultation** - Persistance sûre du classeur, amorçage sans import, recherche, fiche de lot et export (completed 2026-12-07)
 - [x] **Phase 3: Réception par photo** - De la photo d'une fiche au lot validé écrit dans TabStock (completed 2026-12-07)
-- [ ] **Phase 4: Sorties et livraison** - Saisie des sorties, puis dépôt GitHub privé, republication et guide pour Danielle
+- [ ] **Phase 4: Sorties et livraison** - Saisie des sorties, puis dépôt GitHub public sans données, republication et guide pour Danielle
 
 ## Phase Details
 
@@ -94,12 +94,12 @@ Plans:
 **UI hint**: yes
 
 ### Phase 4: Sorties et livraison
-**Goal**: Danielle enregistre ses sorties, et peut réinstaller, mettre à jour et utiliser l'app seule grâce au dépôt privé et au guide.
+**Goal**: Danielle enregistre ses sorties, et peut réinstaller, mettre à jour et utiliser l'app seule grâce au dépôt GitHub public (sans données) et au guide.
 **Depends on**: Phase 3
 **Requirements**: SORT-01, SORT-02, LIVR-01, LIVR-02, LIVR-03
 **Success Criteria** (what must be TRUE):
   1. Danielle saisit une sortie (lot, date, poids en g, destination de la liste, remarque) ; l'app distingue « stock insuffisant » de « stock inconnu », et une sortie validée devient une ligne de `TabSorties` visible dans l'historique du lot.
-  2. En demandant à Claude Code de construire et publier le dépôt GitHub privé sur son compte, Danielle obtient l'app installée dont elle est propriétaire.
+  2. En demandant à Claude de publier l'app depuis le dépôt GitHub public (sans données, base transmise à part) sur son compte, Danielle obtient l'app installée dont elle est propriétaire.
   3. Une mise à jour se republie sur la même URL d'artifact sans perdre la base ni les photos.
   4. Un guide en français, à étapes courtes, couvre l'installation et l'usage quotidien, et Danielle peut le suivre sans aide.
 **Plans**: 8 plans (6 vagues ; aucun checkpoint, recette réelle en items différés 04-D1 à 04-D8)

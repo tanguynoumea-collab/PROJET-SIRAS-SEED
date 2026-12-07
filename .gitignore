@@ -5,7 +5,7 @@ coverage/
 .env
 .env.*
 !.env.example
-# Données de Danielle : hors dépôt tant que le dépôt privé n'est pas confirmé
+# Données de Danielle : jamais dans le dépôt (dépôt public, D-06)
 donnees/source/
 donnees/prepare/
 

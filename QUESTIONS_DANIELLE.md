@@ -18,7 +18,7 @@ Mises à jour le 3 décembre 2026.
 | 2 | Fiche de référence | La version CANVA1 en projet |
 | 3 | Qui remplit la fiche | Les collecteurs, à faire confirmer par Danielle |
 | 4 | Compte Claude | Abonnement Pro (20 $ par mois) |
-| 5 | GitHub | Tanguy lui créera un compte plus tard |
+| 5 | GitHub | Sans objet : le dépôt est public, elle installe en collant un lien, sans compte GitHub |
 | 6 | Classeur complet | Oui, celui du 15 octobre 2026 ; il pourra être modifié après coup |
 | 7 | Autres fichiers à reprendre | Non |
 | 8 | Historique | On reprend tout, depuis 2016 |

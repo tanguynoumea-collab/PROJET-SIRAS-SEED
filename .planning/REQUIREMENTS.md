@@ -65,7 +65,7 @@
 
 ### Livraison (LIVR)
 
-- [ ] **LIVR-01**: Le dépôt GitHub privé contient tout ce qu'il faut pour que Danielle réinstalle l'app telle quelle en demandant à Claude Code de la construire et de la publier sur son compte. Elle devient ainsi propriétaire.
+- [ ] **LIVR-01**: Le dépôt GitHub public, sans aucune donnée de Danielle, contient tout ce qu'il faut pour qu'elle installe l'app telle quelle en demandant à Claude de la publier sur son compte, avec sa base transmise à part. Elle devient ainsi propriétaire.
 - [ ] **LIVR-02**: Une mise à jour de l'app se republie sur la même URL d'artifact, sans perdre la base ni les photos.
 - [ ] **LIVR-03**: Un guide en français, à étapes courtes, explique l'installation et l'usage quotidien.
 

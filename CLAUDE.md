@@ -19,7 +19,7 @@ Questions ouvertes et hypothèses retenues : `QUESTIONS_DANIELLE.md`.
 - Le **fichier Excel est la base de données**. L'app le lit et l'écrit elle-même. La structure du classeur source est conservée (onglets Listes, Stock, Sorties ; tableaux `TabStock` et `TabSorties`).
 - **Écriture chirurgicale** : l'app remplit les cases de saisie de la première ligne vide des tableaux, directement dans le XML du `.xlsx` (JSZip). Elle ne touche jamais aux formules, aux mises en forme conditionnelles ni aux validations, et force `fullCalcOnLoad`. Aucune bibliothèque qui réécrit tout le classeur.
 - **Nous préparons la base** à partir des données de Danielle. Elle n'importe rien elle-même.
-- **Livraison** : un dépôt GitHub privé, que Danielle réinstalle tel quel avec Claude, sur son compte Pro.
+- **Livraison** : un dépôt GitHub public, sans aucune donnée de Danielle, qu'elle installe tel quel avec Claude, sur son compte Pro, en collant un lien (sans compte GitHub). Sa base lui est transmise à part (mail ou clé) et embarquée par le Claude installateur.
 - Une seule utilisatrice : pas de multi-utilisateur pour l'instant.
 
 ## Stack (socle web_saas ARTHEMIS)
@@ -65,7 +65,7 @@ Les équipes de collecteurs remplissent une fiche papier par lot. Danielle les p
 - **Excel :** écriture chirurgicale dans le XML du `.xlsx` (JSZip), jamais de réécriture complète du classeur. `fullCalcOnLoad` est forcé.
 - **Stack :** socle web_saas ARTHEMIS (Vite, TypeScript, React, Zustand, Vitest), sans backend.
 - **Utilisatrice non développeuse :** l'installation et l'usage doivent être évidents. Interface en français.
-- **Données :** la base de stock de SIRAS est confidentielle. Dépôt GitHub privé uniquement.
+- **Données :** la base de stock de SIRAS est confidentielle. Le dépôt GitHub est public et n'en contient aucune donnée : la base voyage à part et reste rangée dans l'app.
 <!-- GSD:project-end -->
 
 <!-- GSD:stack-start source:research/STACK.md -->
