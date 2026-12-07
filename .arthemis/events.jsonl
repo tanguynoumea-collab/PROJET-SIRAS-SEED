@@ -25,3 +25,4 @@
 {"ts":"2026-12-07T08:20:00Z","type":"fermeture","ref":"A1-fullcalc-chargement","commit":"fac4c70","note":"leve par la phase 2 (02-VERIFICATION)"}
 {"ts":"2026-12-07T08:20:00Z","type":"fermeture","ref":"A2-metier-non-cable","commit":"fac4c70","note":"leve pour la phase 2 ; proposerNumeroLot a cabler en phase 3"}
 {"ts":"2026-12-07T08:20:00Z","type":"transition","ref":".planning/phases/02-base-vivante-et-consultation","commit":"926190c","note":"phase 2 verifiee passed 5/5, 6/6 exigences, terminee ; suite phase 3"}
+{"ts":"2026-12-07T09:30:00Z","type":"transition","ref":".planning/phases/03-reception-par-photo","commit":"4fba297","note":"phase 3 planifiee : 9 plans, 5 vagues, plan checker passed iteration 2, horizon 03-09"}

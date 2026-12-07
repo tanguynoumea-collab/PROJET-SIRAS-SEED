@@ -179,7 +179,13 @@
   "livraisons": [],
   "dod": ".arthemis/dod/cycle-1.md",
   "phases_sautees": [],
-  "horizon": null,
+  "horizon": {
+    "phase": "3",
+    "wave_bloquante": 5,
+    "plan": "03-09",
+    "kind": "human-action",
+    "raison": "B3 publication, consentement sample images et photos de fiches d essai par un humain"
+  },
   "pending_bloquant": null,
   "extension": {
     "web_saas": {
@@ -236,7 +242,7 @@
     }
   },
   "maj": {
-    "le": "2026-12-07T08:20:00Z",
+    "le": "2026-12-07T09:30:00Z",
     "commit": null
   }
 }
