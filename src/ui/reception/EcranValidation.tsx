@@ -1,14 +1,511 @@
-// Bouchon de l'écran de validation d'une fiche : remplacé intégralement en 03-08.
+// Écran de validation d'une fiche (RECEP-04, RECEP-06, RECEP-07). Rien n'est enregistré sans le clic
+// « Valider et ajouter au stock » : l'enregistrement passe par receptionStore.valider, sans affichage optimiste.
+import { useMemo, useState } from 'react';
+import type { ReactNode } from 'react';
+import type { ChampListe, ChampSaisie, Probleme, SaisieFiche } from '../../domaine/controles/types';
+import { ZONES_FICHE } from '../../domaine/fiche-papier/gabarit';
+import { ZONE_DU_CHAMP } from '../../domaine/fiche-papier/versSaisie';
+import type { IssueEnregistrement } from '../../base/enregistrerFiche';
+import { useReception, receptionStore } from '../../store/receptionStore';
 import { useUiStore } from '../../store/uiStore';
+import { EtiquetteLot } from '../stock/EtiquetteLot';
+import { ChampFiche } from './ChampFiche';
+import { PhotoZoom } from './PhotoZoom';
+import './validation.css';
+
+interface LigneChamp {
+  champ: ChampSaisie;
+  libelle: string;
+  unite?: 'masseBruteUnite' | 'masseTrieeUnite';
+  multiligne?: boolean;
+  note?: string;
+}
+
+const NON_ENREGISTRE = "non enregistré dans l'Excel";
+
+const GROUPES: readonly { titre: string; lignes: readonly LigneChamp[] }[] = [
+  {
+    titre: 'Identification',
+    lignes: [
+      { champ: 'espece', libelle: 'Espèce' },
+      { champ: 'numeroLot', libelle: 'N° de lot' },
+      { champ: 'dateReception', libelle: 'Date de réception' },
+    ],
+  },
+  {
+    titre: 'Collecte',
+    lignes: [
+      { champ: 'commune', libelle: 'Commune' },
+      { champ: 'site', libelle: 'Site' },
+      { champ: 'client', libelle: 'Client' },
+      { champ: 'collecteur', libelle: 'Collecteur' },
+      { champ: 'masseBrute', libelle: 'Masse brute', unite: 'masseBruteUnite' },
+      { champ: 'nombreSacs', libelle: 'Nombre de sacs', note: NON_ENREGISTRE },
+      { champ: 'masseTriee', libelle: 'Masse triée', unite: 'masseTrieeUnite' },
+    ],
+  },
+  {
+    titre: 'Qualité',
+    lignes: [
+      { champ: 'dateComptage', libelle: 'Date de comptage' },
+      { champ: 'grainesParGramme', libelle: 'Graines par gramme' },
+      { champ: 'dateGermination', libelle: 'Date de mise en germination' },
+      { champ: 'tauxGermination', libelle: 'Taux de germination (%)' },
+    ],
+  },
+  {
+    titre: 'Remarques',
+    lignes: [{ champ: 'remarques', libelle: 'Remarques', multiligne: true }],
+  },
+  {
+    titre: 'Lieu de stockage',
+    lignes: [{ champ: 'lieuStockage', libelle: 'Lieu de stockage', note: NON_ENREGISTRE }],
+  },
+];
+
+const LISTE_DU_CHAMP: Partial<Record<ChampSaisie, ChampListe>> = {
+  espece: 'espece',
+  site: 'lieu',
+  client: 'client',
+  collecteur: 'collecteur',
+};
+
+const CLE_BULLE = 'siras.bulle-ocre-vue';
+let bulleVueEnMemoire = false;
+
+function bulleDejaVue(): boolean {
+  if (bulleVueEnMemoire) return true;
+  try {
+    return localStorage.getItem(CLE_BULLE) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function marquerBulleVue(): void {
+  bulleVueEnMemoire = true;
+  try {
+    localStorage.setItem(CLE_BULLE, '1');
+  } catch {
+    // la mémoire de la session suffit
+  }
+}
+
+type Confirmation = 'rejeter' | 'relire' | null;
 
 export function EcranValidation({ ficheId }: { ficheId: string }) {
   const fermerFiche = useUiStore((s) => s.fermerFiche);
+  const ouvrirFiche = useUiStore((s) => s.ouvrirFiche);
+  const ouvrirLot = useUiStore((s) => s.ouvrirLot);
+  const fiches = useReception((s) => s.fiches);
+  const indices = useReception((s) => s.indices[ficheId]);
+  const enregistrementEnCours = useReception((s) => s.enregistrementEnCours);
+  const lectureEnCours = useReception((s) => s.lectureEnCours);
+  const dispo = useReception((s) => s.disponibilites);
+  const nonSauvegardee = useReception((s) => s.nonSauvegardees.has(ficheId));
+
+  const [champActif, setChampActif] = useState<ChampSaisie | null>(null);
+  const [refus, setRefus] = useState<Extract<IssueEnregistrement, { type: 'refusee' }> | null>(
+    null,
+  );
+  const [ajout, setAjout] = useState<{ numeroLot: string; ligne: number } | null>(null);
+  const [confirmation, setConfirmation] = useState<Confirmation>(null);
+  const [photoOuverte, setPhotoOuverte] = useState(true);
+  const [bulle, setBulle] = useState(() => !bulleDejaVue());
+  const [idVu, setIdVu] = useState(ficheId);
+
+  // Une autre fiche s'ouvre : l'état propre à la fiche repart de zéro, le message « Lot ajouté » reste.
+  if (idVu !== ficheId) {
+    setIdVu(ficheId);
+    setChampActif(null);
+    setRefus(null);
+    setConfirmation(null);
+  }
+
+  const fiche = fiches.find((f) => f.id === ficheId);
+  const controle = useMemo(
+    () => (fiche === undefined ? null : receptionStore.getState().controler(ficheId)),
+    // controler lit l'état courant du store : la saisie et la file en sont les entrées.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [fiche?.saisie, fiches, ficheId],
+  );
+
+  const actions = receptionStore.getState();
+  const bandeauAjout =
+    ajout !== null ? (
+      <p className="validation-succes" role="status">
+        Lot {ajout.numeroLot} ajouté{' '}
+        <button type="button" onClick={() => ouvrirLot(ajout.ligne)}>
+          Voir la fiche du lot
+        </button>
+      </p>
+    ) : null;
+
+  if (fiche === undefined) {
+    return (
+      <section className="validation" aria-label="Validation de la fiche">
+        {bandeauAjout}
+        <p>Cette fiche est introuvable.</p>
+        <button type="button" onClick={fermerFiche}>
+          Retour à la file
+        </button>
+      </section>
+    );
+  }
+
+  const aValider = fiches.filter((f) => f.statut === 'a_valider');
+  const position = aValider.findIndex((f) => f.id === ficheId);
+  const suivante = aValider.find((f) => f.id !== ficheId);
+
+  if (fiche.statut === 'enregistree' || fiche.statut === 'rejetee') {
+    const ligne = ajout?.ligne;
+    return (
+      <section className="validation" aria-label="Validation de la fiche">
+        {bandeauAjout}
+        <p>{fiche.statut === 'rejetee' ? 'Fiche rejetée.' : 'Fiche enregistrée.'}</p>
+        <div className="validation-actions">
+          {ligne !== undefined ? (
+            <button type="button" onClick={() => ouvrirLot(ligne)}>
+              Voir la fiche du lot
+            </button>
+          ) : null}
+          <button type="button" onClick={fermerFiche}>
+            Retour à la file
+          </button>
+        </div>
+      </section>
+    );
+  }
+
+  const manuelle = fiche.source === 'manuelle';
+  const saisie = fiche.saisie;
+  const textes = saisie.textes;
+  const problemes = controle?.problemes ?? [];
+  const problemesFiche = problemes.filter((p) => p.champ === 'fiche');
+
+  const problemesDe = (l: LigneChamp): Probleme[] =>
+    problemes.filter((p) => p.champ === l.champ || (l.unite !== undefined && p.champ === l.unite));
+
+  const douteux = (l: LigneChamp): boolean => {
+    if (manuelle) return false;
+    const confiance = (c: ChampSaisie) => indices?.[c]?.confiance;
+    const doute = (c: ChampSaisie) => confiance(c) === 'a_verifier' || confiance(c) === 'illisible';
+    return (
+      doute(l.champ) ||
+      (l.unite !== undefined && doute(l.unite)) ||
+      problemesDe(l).some((p) => p.gravite !== 'info')
+    );
+  };
+
+  const modifier = (suivant: SaisieFiche): void => actions.modifierSaisie(ficheId, suivant);
+
+  const changerTexte = (champ: ChampSaisie, valeur: string): void => {
+    const liste = LISTE_DU_CHAMP[champ];
+    modifier({
+      ...saisie,
+      textes: { ...textes, [champ]: valeur },
+      origineNumero: champ === 'numeroLot' ? 'saisi' : saisie.origineNumero,
+      horsListe:
+        liste === undefined ? saisie.horsListe : saisie.horsListe.filter((h) => h !== liste),
+    });
+  };
+
+  const garderTexte = (champ: ChampSaisie): void => {
+    const liste = LISTE_DU_CHAMP[champ];
+    if (liste === undefined || saisie.horsListe.includes(liste)) return;
+    modifier({ ...saisie, horsListe: [...saisie.horsListe, liste] });
+  };
+
+  const rendreChamp = (l: LigneChamp): ReactNode => {
+    const liste = LISTE_DU_CHAMP[l.champ];
+    const note =
+      l.note ??
+      (l.champ === 'numeroLot' && (textes.numeroLot ?? '') === '' && controle?.numeroPropose != null
+        ? `Numéro proposé : ${controle.numeroPropose}`
+        : undefined);
+    return (
+      <ChampFiche
+        key={l.champ}
+        champ={l.champ}
+        libelle={l.libelle}
+        valeur={textes[l.champ] ?? ''}
+        {...(indices?.[l.champ] !== undefined ? { indice: indices[l.champ] } : {})}
+        problemes={problemesDe(l)}
+        horsListe={liste !== undefined && saisie.horsListe.includes(liste)}
+        {...(l.multiligne === true ? { multiligne: true } : {})}
+        {...(note !== undefined ? { note } : {})}
+        alerte={refus !== null}
+        {...(l.unite !== undefined
+          ? {
+              unite: {
+                valeur: textes[l.unite],
+                onChange: (u: 'kg' | 'g') => changerTexte(l.unite as ChampSaisie, u),
+              },
+            }
+          : {})}
+        onChange={(v) => changerTexte(l.champ, v)}
+        {...(liste !== undefined ? { onGarderTexte: () => garderTexte(l.champ) } : {})}
+        onCadrer={setChampActif}
+      />
+    );
+  };
+
+  const groupesDe = (garder: (l: LigneChamp) => boolean): ReactNode =>
+    GROUPES.map((g) => {
+      const lignes = g.lignes.filter(garder);
+      if (lignes.length === 0) return null;
+      return (
+        <div className="validation-groupe" key={g.titre}>
+          <h3>{g.titre}</h3>
+          {lignes.map(rendreChamp)}
+        </div>
+      );
+    });
+
+  const toutes = GROUPES.flatMap((g) => g.lignes);
+  const nbDouteux = toutes.filter(douteux).length;
+  const nbSurs = toutes.length - nbDouteux;
+  const photo = fiche.photo;
+  const erreursControle = problemes.filter((p) => p.gravite === 'erreur').length;
+  const enCours = enregistrementEnCours === ficheId;
+  const pret = controle?.pret === true;
+  const permis = dispo.enregistrement.permis;
+  const raisonBloquee = !permis
+    ? (dispo.enregistrement.raison ?? "L'enregistrement n'est pas disponible.")
+    : controle === null
+      ? "Votre base n'est pas encore ouverte."
+      : !pret
+        ? `${erreursControle} ${erreursControle > 1 ? 'erreurs' : 'erreur'} à corriger avant de valider.`
+        : null;
+
+  const apresFiche = (): void => {
+    if (suivante !== undefined) ouvrirFiche(suivante.id);
+    else fermerFiche();
+  };
+
+  const valider = async (): Promise<void> => {
+    setRefus(null);
+    let issue: IssueEnregistrement;
+    try {
+      issue = await actions.valider(ficheId);
+    } catch {
+      setRefus({
+        type: 'refusee',
+        code: 'injoignable',
+        message: "L'enregistrement n'a pas pu être lancé. Réessayez.",
+        fiche,
+      });
+      return;
+    }
+    if (issue.type === 'enregistree') {
+      setAjout({ numeroLot: issue.numeroLot, ligne: issue.ligne });
+      if (suivante !== undefined) ouvrirFiche(suivante.id);
+      return;
+    }
+    setRefus(issue);
+  };
+
+  const rejeter = async (): Promise<void> => {
+    setConfirmation(null);
+    await actions.rejeter(ficheId);
+    apresFiche();
+  };
+
+  const erreurLecture =
+    !manuelle && fiche.erreurLecture !== null && fiche.erreurLecture !== 'manuelle';
+
   return (
-    <section aria-label="Validation de la fiche" data-fiche={ficheId}>
-      <h2>Validation de la fiche</h2>
-      <button type="button" onClick={fermerFiche}>
-        Retour à la file
-      </button>
+    <section className="validation" aria-label="Validation de la fiche" data-fiche={ficheId}>
+      <div className="validation-entete">
+        <button type="button" onClick={fermerFiche}>
+          ← File
+        </button>
+        <h2>{position >= 0 ? `Fiche ${position + 1}/${aValider.length}` : 'Fiche'}</h2>
+        <button type="button" onClick={fermerFiche}>
+          Retour à la file
+        </button>
+      </div>
+
+      {bandeauAjout}
+      {nonSauvegardee ? (
+        <p className="validation-raison">
+          Modifications non sauvegardées : elles seront retentées dans un instant.
+        </p>
+      ) : null}
+
+      {erreurLecture ? (
+        <div className="validation-bandeau" role="status">
+          <p>
+            Claude n'a pas pu lire cette fiche : saisissez-la à la main. La photo est conservée.
+          </p>
+          {confirmation === 'relire' ? (
+            <div className="validation-confirmation">
+              <p>Relire consomme votre quota Claude.</p>
+              <div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setConfirmation(null);
+                    void actions.relire(ficheId);
+                  }}
+                >
+                  Relire quand même
+                </button>
+                <button type="button" onClick={() => setConfirmation(null)}>
+                  Annuler
+                </button>
+              </div>
+            </div>
+          ) : (
+            <button
+              type="button"
+              disabled={lectureEnCours || !dispo.lecture.permis}
+              onClick={() => setConfirmation('relire')}
+            >
+              Relire
+            </button>
+          )}
+        </div>
+      ) : null}
+
+      {bulle && !manuelle && nbDouteux > 0 ? (
+        <div className="validation-bulle" role="note">
+          <p>Les champs en ocre sont à vérifier</p>
+          <button
+            type="button"
+            onClick={() => {
+              marquerBulleVue();
+              setBulle(false);
+            }}
+          >
+            Compris
+          </button>
+        </div>
+      ) : null}
+
+      <div className="validation-grille">
+        {!manuelle ? (
+          <div className="validation-photo">
+            <button
+              type="button"
+              className="validation-bascule-photo"
+              aria-expanded={photoOuverte}
+              onClick={() => setPhotoOuverte((v) => !v)}
+            >
+              {photoOuverte ? 'Masquer la photo' : 'Afficher la photo'}
+            </button>
+            {photoOuverte ? (
+              <PhotoZoom
+                src={photo !== null ? '/_blob/' + photo.assetId : null}
+                cadre={champActif !== null ? ZONES_FICHE[ZONE_DU_CHAMP[champActif]] : null}
+                alt="Photo de la fiche de réception"
+              />
+            ) : null}
+          </div>
+        ) : null}
+
+        <div className="validation-champs">
+          <EtiquetteLot
+            code={null}
+            numeroGroupe={controle?.numeroLot ?? controle?.numeroPropose ?? textes.numeroLot ?? ''}
+            espece={textes.espece != null && textes.espece !== '' ? textes.espece : null}
+            site={textes.site != null && textes.site !== '' ? textes.site : null}
+            dateReception={
+              textes.dateReception != null && textes.dateReception !== ''
+                ? textes.dateReception
+                : null
+            }
+            masseTriee={
+              textes.masseTriee != null && textes.masseTriee !== ''
+                ? `${textes.masseTriee} ${textes.masseTrieeUnite ?? ''}`.trim()
+                : null
+            }
+            variante="fantome"
+          />
+
+          {problemesFiche.map((p) => (
+            <p key={p.code + p.message} className="champ-message-erreur">
+              {p.message}
+            </p>
+          ))}
+
+          {nbDouteux > 0 ? (
+            <p className="validation-compteur">
+              <strong>
+                {nbDouteux} {nbDouteux > 1 ? 'champs' : 'champ'} à vérifier
+              </strong>
+            </p>
+          ) : null}
+
+          {manuelle ? (
+            groupesDe(() => true)
+          ) : (
+            <>
+              {groupesDe(douteux)}
+              {nbSurs > 0 ? (
+                <details className="validation-sur">
+                  <summary>
+                    ▸ {nbSurs} {nbSurs > 1 ? 'champs sûrs' : 'champ sûr'} (déplier)
+                  </summary>
+                  {groupesDe((l) => !douteux(l))}
+                </details>
+              ) : null}
+            </>
+          )}
+
+          {refus !== null ? (
+            <div className="validation-refus" role="alert">
+              <p>{refus.message}</p>
+              {refus.numeroPropose !== undefined ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    changerTexte('numeroLot', refus.numeroPropose as string);
+                    setRefus(null);
+                  }}
+                >
+                  Utiliser {refus.numeroPropose}
+                </button>
+              ) : null}
+            </div>
+          ) : null}
+
+          {confirmation === 'rejeter' ? (
+            <div className="validation-confirmation" role="alertdialog">
+              <p>Rejeter cette fiche ? Elle ne sera pas ajoutée au stock.</p>
+              <div>
+                <button type="button" onClick={() => void rejeter()}>
+                  Rejeter la fiche
+                </button>
+                <button type="button" onClick={() => setConfirmation(null)}>
+                  Annuler
+                </button>
+              </div>
+            </div>
+          ) : null}
+
+          <div className="validation-actions">
+            <button
+              type="button"
+              className="validation-valider"
+              disabled={raisonBloquee !== null || enCours || enregistrementEnCours !== null}
+              aria-busy={enCours}
+              aria-describedby={raisonBloquee !== null ? 'raison-valider' : undefined}
+              onClick={() => void valider()}
+            >
+              {enCours ? 'Enregistrement…' : 'Valider et ajouter au stock'}
+            </button>
+            <button type="button" onClick={() => setConfirmation('rejeter')}>
+              Rejeter
+            </button>
+          </div>
+          {raisonBloquee !== null && !enCours ? (
+            <p id="raison-valider" className="validation-raison">
+              {raisonBloquee}
+            </p>
+          ) : null}
+        </div>
+      </div>
     </section>
   );
 }

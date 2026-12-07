@@ -1,0 +1,282 @@
+// @vitest-environment jsdom
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import type { FicheReception, StatutFiche } from '../../base/reception';
+import type { IssueEnregistrement } from '../../base/enregistrerFiche';
+import type { Probleme, ResultatControle } from '../../domaine/controles/types';
+import { receptionStore } from '../../store/receptionStore';
+import type { ReceptionEtat } from '../../store/receptionStore';
+import { useUiStore } from '../../store/uiStore';
+import { EcranValidation } from './EcranValidation';
+
+const OUI = { permis: true, raison: null };
+const DISPO = {
+  ajoutPhoto: OUI,
+  lecture: OUI,
+  enregistrement: OUI,
+  saisieManuelle: OUI,
+  niveauComplexe: OUI,
+};
+
+function fiche(
+  id: string,
+  statut: StatutFiche = 'a_valider',
+  extra: Partial<FicheReception> = {},
+): FicheReception {
+  return {
+    schema: 1,
+    id,
+    statut,
+    source: 'photo',
+    creeLe: '2026-12-07T08:00:0' + id.slice(-1) + 'Z',
+    majLe: '2026-12-07T08:00:00Z',
+    photo: { assetId: 'asset-' + id, largeur: 10, hauteur: 10, octets: 10 },
+    lecture: null,
+    erreurLecture: null,
+    saisie: {
+      textes: { espece: 'Acacia', numeroLot: '261504', dateReception: '21/11/2026' },
+      origineNumero: 'lu',
+      horsListe: [],
+    },
+    journal: null,
+    resultat: null,
+    ...extra,
+  } as FicheReception;
+}
+
+const controle = (problemes: Probleme[] = []): ResultatControle => ({
+  valeurs: {},
+  problemes,
+  pret: !problemes.some((p) => p.gravite === 'erreur'),
+  numeroLot: '261504',
+  numeroPropose: '264905',
+});
+
+let valider: ReturnType<typeof vi.fn>;
+let rejeter: ReturnType<typeof vi.fn>;
+let relire: ReturnType<typeof vi.fn>;
+let modifierSaisie: ReturnType<typeof vi.fn>;
+
+function poser(etat: Partial<ReceptionEtat>): void {
+  receptionStore.setState({
+    fiches: [],
+    indices: {},
+    enregistrementEnCours: null,
+    lectureEnCours: false,
+    nonSauvegardees: new Set(),
+    disponibilites: DISPO,
+    valider,
+    rejeter,
+    relire,
+    modifierSaisie,
+    controler: () => controle(),
+    ...etat,
+  } as Partial<ReceptionEtat>);
+}
+
+const refusee = (
+  code: 'numero_change' | 'lignes_epuisees' | 'cellule_non_vide',
+  message: string,
+  numeroPropose?: string,
+): IssueEnregistrement => ({
+  type: 'refusee',
+  code,
+  message,
+  fiche: fiche('f1'),
+  ...(numeroPropose !== undefined ? { numeroPropose } : {}),
+});
+
+beforeEach(() => {
+  valider = vi.fn(async () => refusee('lignes_epuisees', 'Toutes les lignes sont remplies.'));
+  rejeter = vi.fn(async () => undefined);
+  relire = vi.fn(async () => undefined);
+  modifierSaisie = vi.fn();
+  localStorage.setItem('siras.bulle-ocre-vue', '1');
+  useUiStore.getState().fermerFiche();
+});
+
+afterEach(() => {
+  cleanup();
+  receptionStore.setState({ fiches: [], indices: {} });
+  useUiStore.getState().fermerFiche();
+});
+
+describe('EcranValidation', () => {
+  it('position, champs à vérifier dépliés, champs sûrs repliés, aucun enregistrement sans clic', () => {
+    poser({
+      fiches: [fiche('f1'), fiche('f2')],
+      indices: { f1: { numeroLot: { confiance: 'a_verifier', brut: '261S04' } } },
+    });
+    render(<EcranValidation ficheId="f1" />);
+    expect(screen.getByText('Fiche 1/2')).toBeTruthy();
+    expect(screen.getByText('1 champ à vérifier')).toBeTruthy();
+    expect(screen.getByText('lu : « 261S04 »')).toBeTruthy();
+    expect(screen.getByText(/champs sûrs \(déplier\)/)).toBeTruthy();
+    expect(valider).not.toHaveBeenCalled();
+  });
+
+  it('saisie manuelle : pas de photo, tous les champs dépliés', () => {
+    poser({ fiches: [fiche('f1', 'a_valider', { source: 'manuelle', photo: null })] });
+    render(<EcranValidation ficheId="f1" />);
+    expect(screen.queryByAltText('Photo de la fiche de réception')).toBeNull();
+    expect(screen.queryByText(/champs sûrs/)).toBeNull();
+    expect(screen.getByLabelText('Espèce')).toBeTruthy();
+    expect(screen.getAllByText("non enregistré dans l'Excel").length).toBe(2);
+  });
+
+  it('toucher un champ cadre la photo', () => {
+    poser({ fiches: [fiche('f1')] });
+    render(<EcranValidation ficheId="f1" />);
+    const style = () => screen.getByAltText('Photo de la fiche de réception').getAttribute('style');
+    const avant = style();
+    fireEvent.focus(screen.getByLabelText('Masse brute'));
+    expect(style()).not.toBe(avant);
+  });
+
+  it('une modification passe par modifierSaisie', () => {
+    poser({ fiches: [fiche('f1')] });
+    render(<EcranValidation ficheId="f1" />);
+    fireEvent.change(screen.getByLabelText('Espèce'), { target: { value: 'Acacia spirorbis' } });
+    expect(modifierSaisie).toHaveBeenCalledTimes(1);
+    expect(modifierSaisie.mock.calls[0]?.[1].textes.espece).toBe('Acacia spirorbis');
+  });
+
+  it('valider désactivé avec la raison tant que le contrôle a des erreurs', () => {
+    const erreur: Probleme = {
+      champ: 'espece',
+      gravite: 'erreur',
+      code: 'x',
+      message: 'Obligatoire',
+    };
+    poser({ fiches: [fiche('f1')], controler: () => controle([erreur]) });
+    render(<EcranValidation ficheId="f1" />);
+    const bouton = screen.getByRole('button', { name: 'Valider et ajouter au stock' });
+    expect((bouton as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.getByText('1 erreur à corriger avant de valider.')).toBeTruthy();
+  });
+
+  it('valider désactivé quand l’enregistrement n’est pas permis', () => {
+    poser({
+      fiches: [fiche('f1')],
+      disponibilites: {
+        ...DISPO,
+        enregistrement: { permis: false, raison: 'Base en lecture seule.' },
+      },
+    });
+    render(<EcranValidation ficheId="f1" />);
+    expect(
+      (screen.getByRole('button', { name: 'Valider et ajouter au stock' }) as HTMLButtonElement)
+        .disabled,
+    ).toBe(true);
+    expect(screen.getByText('Base en lecture seule.')).toBeTruthy();
+  });
+
+  it('pendant l’enregistrement : bouton occupé, pas d’affichage optimiste', () => {
+    poser({ fiches: [fiche('f1')], enregistrementEnCours: 'f1' });
+    render(<EcranValidation ficheId="f1" />);
+    const bouton = screen.getByRole('button', { name: 'Enregistrement…' }) as HTMLButtonElement;
+    expect(bouton.disabled).toBe(true);
+    expect(screen.queryByText(/ajouté/)).toBeNull();
+  });
+
+  it('issue enregistrée : message, fiche du lot et passage à la fiche suivante', async () => {
+    valider = vi.fn(async () => ({
+      type: 'enregistree' as const,
+      fiche: fiche('f1', 'enregistree'),
+      base: {} as never,
+      numeroLot: '264904',
+      ligne: 12,
+      photoAttachee: true,
+    }));
+    poser({ fiches: [fiche('f1'), fiche('f2')] });
+    render(<EcranValidation ficheId="f1" />);
+    fireEvent.click(screen.getByRole('button', { name: 'Valider et ajouter au stock' }));
+    await waitFor(() => expect(useUiStore.getState().ficheOuverte).toBe('f2'));
+    expect(valider).toHaveBeenCalledTimes(1);
+  });
+
+  it('dernière fiche enregistrée : message et lien vers la fiche du lot', async () => {
+    const ouvrirLot = vi.spyOn(useUiStore.getState(), 'ouvrirLot');
+    valider = vi.fn(async () => {
+      receptionStore.setState({ fiches: [fiche('f1', 'enregistree')] });
+      return {
+        type: 'enregistree' as const,
+        fiche: fiche('f1', 'enregistree'),
+        base: {} as never,
+        numeroLot: '264904',
+        ligne: 12,
+        photoAttachee: true,
+      };
+    });
+    poser({ fiches: [fiche('f1')] });
+    render(<EcranValidation ficheId="f1" />);
+    fireEvent.click(screen.getByRole('button', { name: 'Valider et ajouter au stock' }));
+    await screen.findByText(/Lot 264904 ajouté/);
+    fireEvent.click(screen.getAllByRole('button', { name: 'Voir la fiche du lot' })[0] as Element);
+    expect(useUiStore.getState().ligneLot).toBe(12);
+    ouvrirLot.mockRestore();
+  });
+
+  it.each([
+    ['lignes_epuisees', 'Toutes les lignes sont remplies.'],
+    ['cellule_non_vide', 'La cellule B2803 contient déjà une valeur.'],
+  ] as const)('refus %s : message précis, fiche ouverte', async (code, message) => {
+    valider = vi.fn(async () => refusee(code, message));
+    poser({ fiches: [fiche('f1')] });
+    render(<EcranValidation ficheId="f1" />);
+    fireEvent.click(screen.getByRole('button', { name: 'Valider et ajouter au stock' }));
+    expect((await screen.findByRole('alert')).textContent).toContain(message);
+    expect(screen.getByLabelText('Espèce')).toBeTruthy();
+  });
+
+  it('numéro changé : bouton « Utiliser 264905 » applique le numéro', async () => {
+    valider = vi.fn(async () =>
+      refusee('numero_change', 'Le numéro 261504 existe déjà.', '264905'),
+    );
+    poser({ fiches: [fiche('f1')] });
+    render(<EcranValidation ficheId="f1" />);
+    fireEvent.click(screen.getByRole('button', { name: 'Valider et ajouter au stock' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Utiliser 264905' }));
+    expect(modifierSaisie.mock.calls.at(-1)?.[1].textes.numeroLot).toBe('264905');
+  });
+
+  it('rejeter demande confirmation avant d’agir', async () => {
+    poser({ fiches: [fiche('f1')] });
+    render(<EcranValidation ficheId="f1" />);
+    fireEvent.click(screen.getByRole('button', { name: 'Rejeter' }));
+    expect(rejeter).not.toHaveBeenCalled();
+    expect(
+      screen.getByText('Rejeter cette fiche ? Elle ne sera pas ajoutée au stock.'),
+    ).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Rejeter la fiche' }));
+    await waitFor(() => expect(rejeter).toHaveBeenCalledWith('f1'));
+  });
+
+  it('erreur de lecture : bandeau, photo gardée, relire avec confirmation', () => {
+    poser({ fiches: [fiche('f1', 'a_valider', { erreurLecture: 'schema_invalide' })] });
+    render(<EcranValidation ficheId="f1" />);
+    expect(
+      screen.getByText(
+        "Claude n'a pas pu lire cette fiche : saisissez-la à la main. La photo est conservée.",
+      ),
+    ).toBeTruthy();
+    expect(screen.getByAltText('Photo de la fiche de réception')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Relire' }));
+    expect(relire).not.toHaveBeenCalled();
+    expect(screen.getByText('Relire consomme votre quota Claude.')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Relire quand même' }));
+    expect(relire).toHaveBeenCalledWith('f1');
+  });
+
+  it('bulle unique à la première ouverture', () => {
+    localStorage.removeItem('siras.bulle-ocre-vue');
+    poser({
+      fiches: [fiche('f1')],
+      indices: { f1: { espece: { confiance: 'illisible', brut: null } } },
+    });
+    render(<EcranValidation ficheId="f1" />);
+    expect(screen.getByText('Les champs en ocre sont à vérifier')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Compris' }));
+    expect(screen.queryByText('Les champs en ocre sont à vérifier')).toBeNull();
+  });
+});
