@@ -131,10 +131,10 @@ Plans:
 **Goal:** Aucune saisie validée ne peut plus disparaître de la base, et le dépôt public ne porte plus le nom de la cliente. Corrige, selon le triage de Tanguy du 2026-12-08 (`audits/saas-council-2026-12-08.md`) : DATA-001 (repli silencieux de charger sur panne passagère), FIAB-003 et angle mort A1 (fiche à l'issue incertaine revalidable, lot en double), DATA-003 et ARCH-001 et angle mort A2 (sérialiser et relire le pointeur : bail expiré, restauration concurrente), DATA-002 et angle mort A3 (revenir à une version gardée, ou message corrigé), IA-001 (masses, numéro de lot et champs libres toujours à vérifier), anonymisation du nom de la cliente dans les fichiers suivis.
 **Requirements**: DATA-001, DATA-002, DATA-003, FIAB-003, IA-001, A4 (findings de l'audit, hors REQUIREMENTS.md)
 **Depends on:** Phase 4
-**Plans:** 7 plans
+**Plans:** 1/7 plans executed
 
 Plans:
-- [ ] 04.1-01-PLAN.md — Dépôt : charger sans repli sur panne passagère, file d'écriture, pointeur relu après le bail, restaurer/revenirA sous contrôle de seq (DATA-001, DATA-003, DATA-002)
+- [x] 04.1-01-PLAN.md — Dépôt : charger sans repli sur panne passagère, file d'écriture, pointeur relu après le bail, restaurer/revenirA sous contrôle de seq (DATA-001, DATA-003, DATA-002)
 - [ ] 04.1-02-PLAN.md — Masses, numéro de lot et champs libres toujours à vérifier à la validation (IA-001)
 - [ ] 04.1-03-PLAN.md — baseStore : base en repli en lecture seule, base à relire, restaurations et retours de version sous verrou (DATA-001, DATA-002, DATA-003)
 - [ ] 04.1-04-PLAN.md — Fiche à l'issue incertaine jamais revalidée, journal conservé, « Vérifier dans la base » (FIAB-003, DATA-001)
