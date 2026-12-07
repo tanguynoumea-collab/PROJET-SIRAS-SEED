@@ -14,23 +14,23 @@ progress:
   percent: 0
 ---
 
-# État du projet
+# Ã‰tat du projet
 
 ## Project Reference
 
 See: .planning/PROJECT.md (updated 2026-12-03)
 
-**Core value:** Une fiche papier photographiée devient un lot juste dans la base Excel, sans ressaisie et sans quitter Claude.
-**Current focus:** Phase 3 — Réception par photo
+**Core value:** Une fiche papier photographiÃ©e devient un lot juste dans la base Excel, sans ressaisie et sans quitter Claude.
+**Current focus:** Phase 3 â€” RÃ©ception par photo
 
 ## Current Position
 
-Phase: 3 (Réception par photo) — EXECUTING
+Phase: 3 (RÃ©ception par photo) â€” EXECUTING
 Plan: 9 of 9
 Status: Ready to execute
 Last activity: 2026-12-07
 
-Progress: [░░░░░░░░░░] 0%
+Progress: [â–‘â–‘â–‘â–‘â–‘â–‘â–‘â–‘â–‘â–‘] 0%
 
 ## Performance Metrics
 
@@ -58,8 +58,8 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 01 P13 | 10 min | 2 tasks | 4 files |
 | Phase 01 P08 | 25min | 3 tasks | 6 files |
 | Phase 01 P09 | n/a | 3 tasks | 6 files |
-| Phase 01 P10 | séance 2026-12-04 | 3 tasks | 6 files |
-| Phase 01 P11 | séance | 3 tasks | 4 files |
+| Phase 01 P10 | sÃ©ance 2026-12-04 | 3 tasks | 6 files |
+| Phase 01 P11 | sÃ©ance | 3 tasks | 4 files |
 | Phase 02 P01 | 20min | 3 tasks | 11 files |
 | Phase 02 P02 | 20min | 2 tasks | 9 files |
 | Phase 02 P03 | 15min | 2 tasks | 10 files |
@@ -83,22 +83,22 @@ Progress: [░░░░░░░░░░] 0%
 Decisions are logged in PROJECT.md Key Decisions table.
 Recent decisions affecting current work:
 
-- Le spike de publication réel passe avant tout écran (phase 1).
-- Le noyau xlsx est prouvé sur le vrai classeur avant la réception par photo.
-- Classeur rangé en `text/plain` base64 dans `assets`, pointeur courant dans `db`.
-- Écriture chirurgicale par JSZip ; SheetJS en lecture seule.
-- [Phase ?]: Restauration de secours (PLAT-05) retenue par Tanguy : bouton discret, n'accepte qu'un Excel exporté par l'app
-- [Phase ?]: Décisions de cadrage Tanguy 03/12 : fiche CANVA1 conservée, Excel = base, Claude App seul canal, base préparée par nous, livraison GitHub privé, une utilisatrice
-- [Phase 1]: Masse triée 0 : remarque 'Masse triée d origine' ou vide → stock inconnu ; 'Éliminé'/'Entièrement fourni' → épuisé (Tanguy 04/12)
+- Le spike de publication rÃ©el passe avant tout Ã©cran (phase 1).
+- Le noyau xlsx est prouvÃ© sur le vrai classeur avant la rÃ©ception par photo.
+- Classeur rangÃ© en `text/plain` base64 dans `assets`, pointeur courant dans `db`.
+- Ã‰criture chirurgicale par JSZip ; SheetJS en lecture seule.
+- [Phase ?]: Restauration de secours (PLAT-05) retenue par Tanguy : bouton discret, n'accepte qu'un Excel exportÃ© par l'app
+- [Phase ?]: DÃ©cisions de cadrage Tanguy 03/12 : fiche CANVA1 conservÃ©e, Excel = base, Claude App seul canal, base prÃ©parÃ©e par nous, livraison GitHub privÃ©, une utilisatrice
+- [Phase 1]: Masse triÃ©e 0 : remarque 'Masse triÃ©e d origine' ou vide â†’ stock inconnu ; 'Ã‰liminÃ©'/'EntiÃ¨rement fourni' â†’ Ã©puisÃ© (Tanguy 04/12)
 - [Phase 1]: Lecture xlsx : SheetJS 0.20.3 par tarball ; jsdom 26 (Node 24.14.1)
-- [Phase 01]: 01-D2 provisoire : épuisement prioritaire sur masse d'origine
-- [Phase 01]: 01-D3 provisoire : numéro de lot H2 (année ISO, semaine ISO, rang max+1)
-- [Phase 01]: ErreurLecture dans erreurs.ts ; texte en colonne numérique refusé par zod (donnee_invalide avec la ligne)
-- [Phase 01]: Plan 01-08 : plages fixes réécrites par Cells.Replace sur toute la feuille ; contrôle de R en locale à virgule par morceaux de formule
-- [Phase 01]: 01-09 : D-05 tranché CONTINUER, S1 à S5 et C1 à C7 PASS en réel, factice calé (MESURE_LE 2026-12-04)
-- [Phase 1]: Tanguy 04/12 : une nouvelle structure de tableaux peut être proposée, migration faite par nous (décision à prendre)
-- [Phase 1]: Tanguy 04/12 : structure actuelle du classeur conservée ; règle D-17 épuisement prioritaire (01-D2) confirmée
-- [Phase 01]: Lecture des fiches : page entière par défaut, bandeaux en repli (S7 13/13 les deux)
+- [Phase 01]: 01-D2 provisoire : Ã©puisement prioritaire sur masse d'origine
+- [Phase 01]: 01-D3 provisoire : numÃ©ro de lot H2 (annÃ©e ISO, semaine ISO, rang max+1)
+- [Phase 01]: ErreurLecture dans erreurs.ts ; texte en colonne numÃ©rique refusÃ© par zod (donnee_invalide avec la ligne)
+- [Phase 01]: Plan 01-08 : plages fixes rÃ©Ã©crites par Cells.Replace sur toute la feuille ; contrÃ´le de R en locale Ã  virgule par morceaux de formule
+- [Phase 01]: 01-09 : D-05 tranchÃ© CONTINUER, S1 Ã  S5 et C1 Ã  C7 PASS en rÃ©el, factice calÃ© (MESURE_LE 2026-12-04)
+- [Phase 1]: Tanguy 04/12 : une nouvelle structure de tableaux peut Ãªtre proposÃ©e, migration faite par nous (dÃ©cision Ã  prendre)
+- [Phase 1]: Tanguy 04/12 : structure actuelle du classeur conservÃ©e ; rÃ¨gle D-17 Ã©puisement prioritaire (01-D2) confirmÃ©e
+- [Phase 01]: Lecture des fiches : page entiÃ¨re par dÃ©faut, bandeaux en repli (S7 13/13 les deux)
 - [Phase 1]: Tanguy 04/12 : enchainement automatique ; arret seulement pour un geste sur un compte ou une recette humaine
 - [Phase 1]: S9 : si le terminal (CLAUDE_CONFIG_DIR) ne propose pas l outil Artifact, basculer sur l app desktop onglet Code connectee au second compte
 - [Phase 1]: Tanguy 04/12 : depot GitHub cree des maintenant (avance sur LIVR-01), PUBLIC par choix : tanguynoumea-collab/PROJET-SIRAS-SEED ; les donnees de Danielle n y entrent jamais tant qu il est public
@@ -106,8 +106,8 @@ Recent decisions affecting current work:
 - [Phase 1]: Tanguy 04/12 : le dossier local garde son nom PROJET SIRAS ; seuls les noms affiches et le depot GitHub s appellent SIRAS SEED (annule la mention du renommage du dossier)
 - [Phase 2]: Tanguy 04/12 : base preparee transmise a part (mail ou cle), embarquee par le Claude installateur en fichier annexe base64, jamais dans le depot public
 - [Phase 02]: Signature des exports dans docProps/custom.xml (preuve COM Excel positive, pas de repli cp:keywords)
-- [Phase 02]: Lecture de l'annexe par fetch relatif prouvée en réel : repli .js inutile
-- [Phase 02]: Signature SIRAS_EMPREINTE conservée par Excel ; fullCalcOnLoad retiré par Excel, reposé à la restauration (D-10)
+- [Phase 02]: Lecture de l'annexe par fetch relatif prouvÃ©e en rÃ©el : repli .js inutile
+- [Phase 02]: Signature SIRAS_EMPREINTE conservÃ©e par Excel ; fullCalcOnLoad retirÃ© par Excel, reposÃ© Ã  la restauration (D-10)
 - [Phase ?]: Phase 3 : numero de lot lu sinon propose ; hors listes = candidats puis texte libre ; construire sur CANVA1 et caler sur vraies fiches en differe ; modele standard reglable (Tanguy, 07/12)
 
 ### Pending Todos
@@ -116,20 +116,20 @@ None yet.
 
 ### Blockers/Concerns
 
-- Vraies fiches de réception absentes : calibrage sur CANVA1 d'abord, à redemander.
-- Question 9 (masse triée à 0) : en attendant, statut « stock inconnu ».
-- Règle du numéro de lot à faire valider par Danielle.
-- Il ne reste que 193 lignes libres dans `TabStock` : la base livrée doit en avoir plus de 1 000.
-- Node à mettre à jour en 24.15 ou plus (poste en 24.14.1).
-- Coût d'une fiche en quota Pro non mesuré.
+- Vraies fiches de rÃ©ception absentes : calibrage sur CANVA1 d'abord, Ã  redemander.
+- Question 9 (masse triÃ©e Ã  0) : en attendant, statut Â« stock inconnu Â».
+- RÃ¨gle du numÃ©ro de lot Ã  faire valider par Danielle.
+- Il ne reste que 193 lignes libres dans `TabStock` : la base livrÃ©e doit en avoir plus de 1 000.
+- Node Ã  mettre Ã  jour en 24.15 ou plus (poste en 24.14.1).
+- CoÃ»t d'une fiche en quota Pro non mesurÃ©.
 
 ### Quick Tasks Completed
 
 | # | Description | Date | Commit | Status | Directory |
 |---|-------------|------|--------|--------|-----------|
-| 261207-eiu | Boutons illisibles en thème sombre et champs neutres sans lecture de Claude | 2026-12-07 | 850554b | Needs Review (contrôle visuel) | [261207-eiu-corriger-boutons-illisibles-et-champs-vi](./quick/261207-eiu-corriger-boutons-illisibles-et-champs-vi/) |
-| 261204-ku6 | Installation en un lien par Claude Code (publication/ précompilé, INSTALLATION.md) | 2026-12-04 | efa6010 | Needs Review (S9) | [261204-ku6-installation-en-un-lien-par-claude-code](./quick/261204-ku6-installation-en-un-lien-par-claude-code/) |
-| 261204-kkf | Renommage SIRAS SEED et procédure d'installation par clone | 2026-12-04 | 05a33d9 | Verified | [261204-kkf-renommage-siras-seed-et-procedure-d-inst](./quick/261204-kkf-renommage-siras-seed-et-procedure-d-inst/) |
+| 261207-eiu | Boutons illisibles en thÃ¨me sombre et champs neutres sans lecture de Claude | 2026-12-07 | 850554b | Needs Review (contrÃ´le visuel) | [261207-eiu-corriger-boutons-illisibles-et-champs-vi](./quick/261207-eiu-corriger-boutons-illisibles-et-champs-vi/) |
+| 261204-ku6 | Installation en un lien par Claude Code (publication/ prÃ©compilÃ©, INSTALLATION.md) | 2026-12-04 | efa6010 | Needs Review (S9) | [261204-ku6-installation-en-un-lien-par-claude-code](./quick/261204-ku6-installation-en-un-lien-par-claude-code/) |
+| 261204-kkf | Renommage SIRAS SEED et procÃ©dure d'installation par clone | 2026-12-04 | 05a33d9 | Verified | [261204-kkf-renommage-siras-seed-et-procedure-d-inst](./quick/261204-kkf-renommage-siras-seed-et-procedure-d-inst/) |
 
 ## Session Continuity
 
