@@ -39,7 +39,8 @@
     "quick_ids": [
       "261204-kkf",
       "261204-ku6",
-      "261207-eiu"
+      "261207-eiu",
+      "261207-fs2"
     ],
     "config_attendue": {
       "commit_docs": true,
@@ -274,7 +275,7 @@
     }
   },
   "maj": {
-    "le": "2026-12-07T13:30:00Z",
+    "le": "2026-12-07T14:30:00Z",
     "commit": null
   }
 }
