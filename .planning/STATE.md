@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 04.1-03-PLAN.md
-last_updated: "2026-12-07T15:10:34.975Z"
+stopped_at: Completed 04.1-04-PLAN.md
+last_updated: "2026-12-07T15:15:13.842Z"
 last_activity: 2026-12-07
 progress:
   total_phases: 7
   completed_phases: 4
   total_plans: 46
-  completed_plans: 42
+  completed_plans: 43
   percent: 0
 ---
 
@@ -26,7 +26,7 @@ See: .planning/PROJECT.md (updated 2026-12-03)
 ## Current Position
 
 Phase: 04.1 (Corrections audit council 1) — EXECUTING
-Plan: 4 of 7
+Plan: 5 of 7
 Status: Ready to execute
 Last activity: 2026-12-07
 
@@ -89,6 +89,7 @@ Progress: [â–‘â–‘â–‘â–‘â–‘â–‘â–‘â–‘â–
 | Phase 04.1 P01 | 20min | 2 tasks | 11 files |
 | Phase 04.1 P02 | 10min | 1 tasks | 4 files |
 | Phase 04.1 P03 | 15min | 2 tasks | 8 files |
+| Phase 04.1 P04 | 25min | 2 tasks | 4 files |
 
 ### Roadmap Evolution
 
@@ -132,6 +133,7 @@ Recent decisions affecting current work:
 - [Phase 04]: Verrou d'écriture unique par onglet (réception et sorties) dans baseStore
 - [Phase 04]: Écran Sorties : lot choisi par clic sur suggestion, historique par ligne décroissante (20 puis Afficher plus)
 - [Phase ?]: Tanguy 08/12 triage audit 1 : corriger en phase 4.1 DATA-001 (bloquant), DATA-002, DATA-003, FIAB-003 et angles morts A1-A3 ; IA-001 : masses, numero de lot et champs libres toujours a verifier (deplies), autres champs surs replies jusqu a mesure sur vraies fiches ; anonymiser le nom de la cliente dans les fichiers suivis du depot public (historique git conserve) ; porte 6 E2E : renoncement date, la recette reelle tient lieu de test de bout en bout pour le cycle 1 ; mineurs au backlog
+- [Phase 04.1]: Fiche à l'issue incertaine résolue uniquement par la base relue (verifierDansLaBase), jamais par revalidation
 
 ### Pending Todos
 
@@ -160,6 +162,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-12-07T15:10:34.969Z
-Stopped at: Completed 04.1-03-PLAN.md
+Last session: 2026-12-07T15:15:13.836Z
+Stopped at: Completed 04.1-04-PLAN.md
 Resume file: None
