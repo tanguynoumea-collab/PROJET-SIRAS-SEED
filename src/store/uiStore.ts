@@ -14,14 +14,18 @@ const ECRANS: readonly Ecran[] = [
 export interface AdresseUi {
   ecran: Ecran;
   ligneLot: number | null;
+  /** '#reception/f<id>' : fiche de réception ouverte. */
+  ficheOuverte: string | null;
 }
 
-/** '#stock/l2802' -> stock, ligne 2802 ; '#stock' -> stock, aucun lot ; inconnu -> réception. */
+/** '#stock/l2802' -> stock, ligne 2802 ; '#reception/f<id>' -> fiche ouverte ; inconnu -> réception. */
 export function analyserHash(hash: string): AdresseUi {
   const h = hash.replace(/^#/, '');
   const m = /^stock\/l([0-9]+)$/.exec(h);
-  if (m) return { ecran: 'stock', ligneLot: Number(m[1]) };
-  return { ecran: ECRANS.find((e) => e === h) ?? 'reception', ligneLot: null };
+  if (m) return { ecran: 'stock', ligneLot: Number(m[1]), ficheOuverte: null };
+  const f = /^reception\/f([A-Za-z0-9_-]+)$/.exec(h);
+  if (f?.[1] !== undefined) return { ecran: 'reception', ligneLot: null, ficheOuverte: f[1] };
+  return { ecran: ECRANS.find((e) => e === h) ?? 'reception', ligneLot: null, ficheOuverte: null };
 }
 
 const adresseCourante = (): AdresseUi =>
@@ -30,24 +34,35 @@ const adresseCourante = (): AdresseUi =>
 interface UiEtat {
   ecran: Ecran;
   ligneLot: number | null;
+  ficheOuverte: string | null;
   aller: (ecran: Ecran) => void;
   ouvrirLot: (ligne: number) => void;
   fermerLot: () => void;
+  ouvrirFiche: (id: string) => void;
+  fermerFiche: () => void;
 }
 
 export const useUiStore = create<UiEtat>((set) => ({
   ...adresseCourante(),
   aller: (ecran) => {
     if (typeof location !== 'undefined') location.hash = ecran;
-    set({ ecran, ligneLot: null });
+    set({ ecran, ligneLot: null, ficheOuverte: null });
   },
   ouvrirLot: (ligne) => {
     if (typeof location !== 'undefined') location.hash = `stock/l${ligne}`;
-    set({ ecran: 'stock', ligneLot: ligne });
+    set({ ecran: 'stock', ligneLot: ligne, ficheOuverte: null });
   },
   fermerLot: () => {
     if (typeof location !== 'undefined') location.hash = 'stock';
-    set({ ecran: 'stock', ligneLot: null });
+    set({ ecran: 'stock', ligneLot: null, ficheOuverte: null });
+  },
+  ouvrirFiche: (id) => {
+    if (typeof location !== 'undefined') location.hash = `reception/f${id}`;
+    set({ ecran: 'reception', ligneLot: null, ficheOuverte: id });
+  },
+  fermerFiche: () => {
+    if (typeof location !== 'undefined') location.hash = 'reception';
+    set({ ecran: 'reception', ligneLot: null, ficheOuverte: null });
   },
 }));
 
