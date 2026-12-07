@@ -87,7 +87,7 @@ Plans:
 - [x] 03-03-PLAN.md — Plateforme et dépôt : contrat 0.2.103, limites de sample, lireAssetBlob, factice de sample, C11, bail raccourci (vague 1)
 - [x] 03-04-PLAN.md — Lecture : moteur canvas, archive et bandeaux, lireFiche et table des erreurs, pont vers la saisie (vague 2)
 - [x] 03-05-PLAN.md — File persistante db et enregistrement fiche par fiche avec journal d'intention et reprise (vague 2)
-- [ ] 03-06-PLAN.md — Store de la réception, disponibilités, adresse d'une fiche, démarrage de la file (vague 3)
+- [x] 03-06-PLAN.md — Store de la réception, disponibilités, adresse d'une fiche, démarrage de la file (vague 3)
 - [ ] 03-07-PLAN.md — Écran Réception (file vide, file en cours, ajout de photos, états) branché dans le shell (vague 4)
 - [ ] 03-08-PLAN.md — Écran de validation (photo cadrée, champs ocre, candidats, refus précis) et réglage de lecture (vague 4)
 - [ ] 03-09-PLAN.md — BLOQUANT : publication et recette réelle sur claude.ai avec fiches d'essai photographiées (vague 5)
@@ -111,5 +111,5 @@ Plans:
 |-------|----------------|--------|-----------|
 | 1. Plateforme et noyau classeur | 1/13 | Complete    | 2026-12-04 |
 | 2. Base vivante et consultation | 9/9 | Complete    | 2026-12-07 |
-| 3. Réception par photo | 5/9 | In Progress|  |
+| 3. Réception par photo | 6/9 | In Progress|  |
 | 4. Sorties et livraison | 0/TBD | Not started | - |
