@@ -1,4 +1,4 @@
-// Dates de la fiche : analyse J/M/AA, plausibilité avec l'horloge injectée (jamais Date.now()).
+// Dates de la fiche : analyse J/M/AA, plausibilité avec l'horloge injectée (aucune lecture de l'heure système).
 import { dateUtcVersSerie, serieVersDateUtc } from '../dates/serie';
 import type { SerieExcel } from '../modele/types';
 import type { ChampSaisie, Probleme } from './types';
