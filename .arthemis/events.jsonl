@@ -52,3 +52,8 @@
 {"ts":"2026-12-08T02:00:00Z","type":"renonciation","ref":"GATE-1-P6","commit":"ef050ad","note":"2026-12-08 : porte 6 E2E renoncee pour le cycle 1, recette reelle tient lieu de test de bout en bout ; backlog 999.2"}
 {"ts":"2026-12-08T02:00:00Z","type":"fermeture","ref":"triage-audit-1","commit":"ef050ad","note":"triage consigne"}
 {"ts":"2026-12-08T04:40:00Z","type":"gate","ref":".arthemis/reports/gate-1-04.1.log","commit":"3484aab","note":"apres phase 04.1 : portes 1-5 vertes (782 tests), 6 renoncee, 7 sans objet"}
+{"ts":"2026-12-08T05:20:00Z","type":"fermeture","ref":"DATA-001","commit":"63e1ab8","note":"certifie par saas-council-role donnees et fiabilite apres phase 04.1"}
+{"ts":"2026-12-08T05:20:00Z","type":"fermeture","ref":"DATA-002","commit":"63e1ab8","note":"certifie par saas-council-role donnees et fiabilite apres phase 04.1"}
+{"ts":"2026-12-08T05:20:00Z","type":"fermeture","ref":"DATA-003","commit":"63e1ab8","note":"certifie par saas-council-role donnees et fiabilite apres phase 04.1"}
+{"ts":"2026-12-08T05:20:00Z","type":"fermeture","ref":"FIAB-003","commit":"63e1ab8","note":"certifie par saas-council-role donnees et fiabilite apres phase 04.1"}
+{"ts":"2026-12-08T05:20:00Z","type":"rapport","ref":"audits/saas-council-2026-12-08.md","commit":"63e1ab8","note":"re-verification 2/3 : 4 fermes, 2 majeurs nouveaux DATA-R01 et FIAB-009, 3 mineurs"}
