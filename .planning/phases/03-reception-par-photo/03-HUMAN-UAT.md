@@ -3,7 +3,7 @@ status: partial
 phase: 03-reception-par-photo
 source: [03-02-PLAN.md, 03-04-PLAN.md, 03-07-PLAN.md, 03-08-PLAN.md]
 started: 2026-12-07T12:00:00Z
-updated: 2026-12-07T12:00:00Z
+updated: 2026-12-07T13:00:00Z
 queue: deferred
 horizon: 03-09
 overrides_bloquant: []
@@ -11,10 +11,10 @@ overrides_bloquant: []
 
 ## Current Test
 
-number: 5
-name: Écran Réception, thèmes clair et sombre, téléphone et PC
-expected: Étiquette fantôme lisible dans les deux thèmes, ordre des fiches conforme au design, message de quota sans réessai, aucune barre de défilement horizontale à 375 px
-awaiting: user response
+number: 1
+name: Calage de la lecture sur de vraies fiches remplies par les collecteurs (D-03)
+expected: Aucun champ faux marqué « sûr » ; taux de champs justes et corrections du gabarit ou du prompt consignés
+awaiting: 03-D1 à 03-D4 (vraies fiches, iPhone et HEIC)
 
 ## Tests
 
@@ -64,7 +64,8 @@ if_fail: gap, /gsd:plan-phase 3 --gaps
 
 ### 5. Écran Réception, thèmes clair et sombre, téléphone et PC
 expected: Étiquette fantôme lisible dans les deux thèmes, ordre des fiches conforme au design, message de quota sans réessai, aucune barre de défilement horizontale à 375 px
-result: pending
+result: passed
+note: constaté par l'orchestrateur sur npm run dev (thèmes, 375 px, après le correctif quick 261207-eiu), puis par Tanguy sur l'app publiée (2026-12-07)
 id: 03-D5
 kind: verify
 source: 03-07/T1
@@ -75,7 +76,8 @@ if_fail: gap, /gsd:plan-phase 3 --gaps
 
 ### 6. Écran de validation : ocre, champs sûrs repliés, zoom et cadrage, thèmes, téléphone et PC
 expected: La photo se cadre sur la zone du champ touché, ocre lisible dans les deux thèmes, champs sûrs repliés, aucune barre de défilement horizontale à 375 px
-result: pending
+result: passed
+note: constaté par l'orchestrateur sur npm run dev (thèmes, 375 px, après le correctif quick 261207-eiu), puis par Tanguy sur l'app publiée (2026-12-07)
 id: 03-D6
 kind: verify
 source: 03-08/T2
@@ -87,9 +89,9 @@ if_fail: gap, /gsd:plan-phase 3 --gaps
 ## Summary
 
 total: 6
-passed: 0
+passed: 2
 issues: 0
-pending: 6
+pending: 4
 skipped: 0
 blocked: 0
 
