@@ -94,13 +94,13 @@ export function PhotoZoom({ src, cadre, alt }: Props) {
         />
       </div>
       <div className="photo-zoom-boutons">
-        <button type="button" onClick={() => zoomer(PAS)}>
+        <button type="button" className="btn-secondaire" onClick={() => zoomer(PAS)}>
           Zoom +
         </button>
-        <button type="button" onClick={() => zoomer(1 / PAS)}>
+        <button type="button" className="btn-secondaire" onClick={() => zoomer(1 / PAS)}>
           Zoom −
         </button>
-        <button type="button" onClick={() => setFacteur(1 / base)}>
+        <button type="button" className="btn-secondaire" onClick={() => setFacteur(1 / base)}>
           Toute la fiche
         </button>
       </div>

@@ -135,7 +135,7 @@ export function EcranValidation({ ficheId }: { ficheId: string }) {
     ajout !== null ? (
       <p className="validation-succes" role="status">
         Lot {ajout.numeroLot} ajouté{' '}
-        <button type="button" onClick={() => ouvrirLot(ajout.ligne)}>
+        <button type="button" className="btn-secondaire" onClick={() => ouvrirLot(ajout.ligne)}>
           Voir la fiche du lot
         </button>
       </p>
@@ -146,7 +146,7 @@ export function EcranValidation({ ficheId }: { ficheId: string }) {
       <section className="validation" aria-label="Validation de la fiche">
         {bandeauAjout}
         <p>Cette fiche est introuvable.</p>
-        <button type="button" onClick={fermerFiche}>
+        <button type="button" className="btn-secondaire" onClick={fermerFiche}>
           Retour à la file
         </button>
       </section>
@@ -165,11 +165,11 @@ export function EcranValidation({ ficheId }: { ficheId: string }) {
         <p>{fiche.statut === 'rejetee' ? 'Fiche rejetée.' : 'Fiche enregistrée.'}</p>
         <div className="validation-actions">
           {ligne !== undefined ? (
-            <button type="button" onClick={() => ouvrirLot(ligne)}>
+            <button type="button" className="btn-secondaire" onClick={() => ouvrirLot(ligne)}>
               Voir la fiche du lot
             </button>
           ) : null}
-          <button type="button" onClick={fermerFiche}>
+          <button type="button" className="btn-secondaire" onClick={fermerFiche}>
             Retour à la file
           </button>
         </div>
@@ -317,11 +317,11 @@ export function EcranValidation({ ficheId }: { ficheId: string }) {
   return (
     <section className="validation" aria-label="Validation de la fiche" data-fiche={ficheId}>
       <div className="validation-entete">
-        <button type="button" onClick={fermerFiche}>
+        <button type="button" className="btn-secondaire" onClick={fermerFiche}>
           ← File
         </button>
         <h2>{position >= 0 ? `Fiche ${position + 1}/${aValider.length}` : 'Fiche'}</h2>
-        <button type="button" onClick={fermerFiche}>
+        <button type="button" className="btn-secondaire" onClick={fermerFiche}>
           Retour à la file
         </button>
       </div>
@@ -344,6 +344,7 @@ export function EcranValidation({ ficheId }: { ficheId: string }) {
               <div>
                 <button
                   type="button"
+                  className="btn-secondaire"
                   onClick={() => {
                     setConfirmation(null);
                     void actions.relire(ficheId);
@@ -351,7 +352,11 @@ export function EcranValidation({ ficheId }: { ficheId: string }) {
                 >
                   Relire quand même
                 </button>
-                <button type="button" onClick={() => setConfirmation(null)}>
+                <button
+                  type="button"
+                  className="btn-secondaire"
+                  onClick={() => setConfirmation(null)}
+                >
                   Annuler
                 </button>
               </div>
@@ -359,6 +364,7 @@ export function EcranValidation({ ficheId }: { ficheId: string }) {
           ) : (
             <button
               type="button"
+              className="btn-secondaire"
               disabled={lectureEnCours || !dispo.lecture.permis}
               onClick={() => setConfirmation('relire')}
             >
@@ -373,6 +379,7 @@ export function EcranValidation({ ficheId }: { ficheId: string }) {
           <p>Les champs en ocre sont à vérifier</p>
           <button
             type="button"
+            className="btn-secondaire"
             onClick={() => {
               marquerBulleVue();
               setBulle(false);
@@ -388,7 +395,7 @@ export function EcranValidation({ ficheId }: { ficheId: string }) {
           <div className="validation-photo">
             <button
               type="button"
-              className="validation-bascule-photo"
+              className="btn-secondaire validation-bascule-photo"
               aria-expanded={photoOuverte}
               onClick={() => setPhotoOuverte((v) => !v)}
             >
@@ -459,6 +466,7 @@ export function EcranValidation({ ficheId }: { ficheId: string }) {
               {refus.numeroPropose !== undefined ? (
                 <button
                   type="button"
+                  className="btn-secondaire"
                   onClick={() => {
                     changerTexte('numeroLot', refus.numeroPropose as string);
                     setRefus(null);
@@ -474,10 +482,14 @@ export function EcranValidation({ ficheId }: { ficheId: string }) {
             <div className="validation-confirmation" role="alertdialog">
               <p>Rejeter cette fiche ? Elle ne sera pas ajoutée au stock.</p>
               <div>
-                <button type="button" onClick={() => void rejeter()}>
+                <button type="button" className="btn-secondaire" onClick={() => void rejeter()}>
                   Rejeter la fiche
                 </button>
-                <button type="button" onClick={() => setConfirmation(null)}>
+                <button
+                  type="button"
+                  className="btn-secondaire"
+                  onClick={() => setConfirmation(null)}
+                >
                   Annuler
                 </button>
               </div>
@@ -487,7 +499,7 @@ export function EcranValidation({ ficheId }: { ficheId: string }) {
           <div className="validation-actions">
             <button
               type="button"
-              className="validation-valider"
+              className="btn validation-valider"
               disabled={raisonBloquee !== null || enCours || enregistrementEnCours !== null}
               aria-busy={enCours}
               aria-describedby={raisonBloquee !== null ? 'raison-valider' : undefined}
@@ -495,7 +507,11 @@ export function EcranValidation({ ficheId }: { ficheId: string }) {
             >
               {enCours ? 'Enregistrement…' : 'Valider et ajouter au stock'}
             </button>
-            <button type="button" onClick={() => setConfirmation('rejeter')}>
+            <button
+              type="button"
+              className="btn-secondaire"
+              onClick={() => setConfirmation('rejeter')}
+            >
               Rejeter
             </button>
           </div>

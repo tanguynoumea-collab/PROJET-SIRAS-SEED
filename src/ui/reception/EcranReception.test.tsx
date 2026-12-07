@@ -75,6 +75,17 @@ afterEach(() => {
   useUiStore.getState().fermerFiche();
 });
 
+const CLASSES_BOUTON = ['btn', 'btn-secondaire', 'lien-bouton', 'fiche-ligne'];
+
+function attendreClassesBouton(container: HTMLElement): void {
+  const boutons = Array.from(container.querySelectorAll('button'));
+  expect(boutons.length).toBeGreaterThan(0);
+  for (const b of boutons) {
+    const ok = CLASSES_BOUTON.some((c) => b.classList.contains(c));
+    expect(ok, `bouton sans classe de bouton : « ${b.textContent ?? ''} »`).toBe(true);
+  }
+}
+
 describe('EcranReception, file vide', () => {
   it('montre le bouton photo, le lien, le dépôt, l’étiquette fantôme et l’astuce', () => {
     poser({});
@@ -333,5 +344,17 @@ describe('AjoutPhotos', () => {
       dataTransfer: { files: [photo('a.jpg')] },
     });
     expect(ajouterPhotos).not.toHaveBeenCalled();
+  });
+});
+
+describe('EcranReception, boutons', () => {
+  it('chaque bouton de la file porte une classe de bouton', () => {
+    poser({ fiches: [fiche('f1', 'a_lire'), fiche('f2', 'a_valider')] });
+    const rendu = render(<EcranReception />);
+    attendreClassesBouton(rendu.container);
+    rendu.unmount();
+    poser({ fiches: [] });
+    const vide = render(<EcranReception />);
+    attendreClassesBouton(vide.container);
   });
 });

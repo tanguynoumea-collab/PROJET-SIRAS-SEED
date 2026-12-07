@@ -273,6 +273,25 @@ button {
   font-weight: 600;
 }
 
+.btn-secondaire {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 10px var(--esp-4);
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon-champ);
+  background: var(--carte);
+  color: var(--texte);
+  font-weight: 600;
+}
+
+.btn:disabled,
+.btn-secondaire:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
 .table-diag {
   width: 100%;
   margin-top: var(--esp-4);

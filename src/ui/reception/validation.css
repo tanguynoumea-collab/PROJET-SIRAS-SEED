@@ -28,21 +28,6 @@
   gap: var(--esp-2);
 }
 
-.photo-zoom-boutons button,
-.champ-candidats button,
-.validation-actions button,
-.validation-entete button,
-.champ-fiche > button {
-  min-height: 48px;
-  padding: 0 var(--esp-3);
-  border: 1px solid var(--bordure);
-  border-radius: var(--rayon-champ);
-  background: var(--carte);
-  color: var(--texte);
-  font: inherit;
-  cursor: pointer;
-}
-
 .photo-indisponible {
   padding: var(--esp-4);
   border: 1px dashed var(--bordure);
@@ -253,18 +238,6 @@ textarea.champ-entree {
   align-items: center;
 }
 
-.validation-actions .validation-valider {
-  background: var(--accent);
-  color: var(--sur-accent);
-  border-color: var(--accent);
-  font-weight: 600;
-}
-
-.validation-actions button:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
 .validation-raison {
   margin: 0;
   color: var(--texte-doux);
@@ -285,15 +258,4 @@ textarea.champ-entree {
   display: flex;
   gap: var(--esp-2);
   flex-wrap: wrap;
-}
-
-.validation-confirmation button {
-  min-height: 48px;
-  padding: 0 var(--esp-3);
-  border: 1px solid var(--bordure);
-  border-radius: var(--rayon-champ);
-  background: var(--carte);
-  color: var(--texte);
-  font: inherit;
-  cursor: pointer;
 }

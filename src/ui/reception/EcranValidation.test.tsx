@@ -74,6 +74,18 @@ function poser(etat: Partial<ReceptionEtat>): void {
   } as Partial<ReceptionEtat>);
 }
 
+const CLASSES_BOUTON = ['btn', 'btn-secondaire', 'lien-bouton', 'fiche-ligne'];
+
+// Un bouton sans classe prend le style du navigateur : illisible en thème sombre.
+function attendreClassesBouton(container: HTMLElement): void {
+  const boutons = Array.from(container.querySelectorAll('button'));
+  expect(boutons.length).toBeGreaterThan(0);
+  for (const b of boutons) {
+    const ok = CLASSES_BOUTON.some((c) => b.classList.contains(c));
+    expect(ok, `bouton sans classe de bouton : « ${b.textContent ?? ''} »`).toBe(true);
+  }
+}
+
 const refusee = (
   code: 'numero_change' | 'lignes_epuisees' | 'cellule_non_vide',
   message: string,
@@ -266,6 +278,62 @@ describe('EcranValidation', () => {
     expect(screen.getByText('Relire consomme votre quota Claude.')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Relire quand même' }));
     expect(relire).toHaveBeenCalledWith('f1');
+  });
+
+  it('chaque bouton porte une classe de bouton (fiche lue, lecture impossible, introuvable, enregistrée)', () => {
+    // a. fiche lue, avec candidats, action de problème, bulle et confirmation
+    localStorage.removeItem('siras.bulle-ocre-vue');
+    poser({
+      fiches: [fiche('f1')],
+      indices: { f1: { numeroLot: { confiance: 'a_verifier', brut: '261S04' } } },
+      controler: () =>
+        controle([
+          {
+            champ: 'espece',
+            gravite: 'avertissement',
+            code: 'hors_liste',
+            message: 'Espèce inconnue',
+            candidats: ['Acacia spirorbis'],
+          } as Probleme,
+          {
+            champ: 'masseTriee',
+            gravite: 'avertissement',
+            code: 'unite',
+            message: 'Unité douteuse',
+            action: { libelle: 'Mettre en g', valeur: '1250' },
+          } as Probleme,
+        ]),
+    });
+    let rendu = render(<EcranValidation ficheId="f1" />);
+    expect(screen.getByRole('button', { name: 'Compris' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Masquer la photo' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Mettre en g' })).toBeTruthy();
+    attendreClassesBouton(rendu.container);
+    fireEvent.click(screen.getByRole('button', { name: 'Rejeter' }));
+    attendreClassesBouton(rendu.container);
+    rendu.unmount();
+
+    // b. lecture impossible
+    poser({ fiches: [fiche('f1', 'a_valider', { erreurLecture: 'schema_invalide' })] });
+    rendu = render(<EcranValidation ficheId="f1" />);
+    attendreClassesBouton(rendu.container);
+    fireEvent.click(screen.getByRole('button', { name: 'Relire' }));
+    expect(screen.getByRole('button', { name: 'Relire quand même' })).toBeTruthy();
+    attendreClassesBouton(rendu.container);
+    rendu.unmount();
+
+    // c. introuvable
+    poser({ fiches: [] });
+    rendu = render(<EcranValidation ficheId="absente" />);
+    expect(screen.getByRole('button', { name: 'Retour à la file' })).toBeTruthy();
+    attendreClassesBouton(rendu.container);
+    rendu.unmount();
+
+    // d. fiche enregistrée
+    poser({ fiches: [fiche('f1', 'enregistree')] });
+    rendu = render(<EcranValidation ficheId="f1" />);
+    attendreClassesBouton(rendu.container);
+    rendu.unmount();
   });
 
   it('bulle unique à la première ouverture', () => {

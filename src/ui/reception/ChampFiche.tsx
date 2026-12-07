@@ -98,19 +98,33 @@ export function ChampFiche(props: Props) {
       {aCandidats ? (
         <div className="champ-candidats">
           {candidats.map((c) => (
-            <button key={c} type="button" onClick={() => props.onChange(c)}>
+            <button
+              key={c}
+              type="button"
+              className="btn-secondaire"
+              onClick={() => props.onChange(c)}
+            >
               {c}
             </button>
           ))}
           {props.onGarderTexte !== undefined && !horsListe ? (
-            <button type="button" className="champ-garder" onClick={props.onGarderTexte}>
+            <button
+              type="button"
+              className="btn-secondaire champ-garder"
+              onClick={props.onGarderTexte}
+            >
               Garder mon texte
             </button>
           ) : null}
         </div>
       ) : null}
       {actions.map((a) => (
-        <button key={a.libelle} type="button" onClick={() => props.onChange(a.valeur)}>
+        <button
+          key={a.libelle}
+          type="button"
+          className="btn-secondaire"
+          onClick={() => props.onChange(a.valeur)}
+        >
           {a.libelle}
         </button>
       ))}
