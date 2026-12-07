@@ -186,8 +186,14 @@ export function EcranValidation({ ficheId }: { ficheId: string }) {
   const problemesDe = (l: LigneChamp): Probleme[] =>
     problemes.filter((p) => p.champ === l.champ || (l.unite !== undefined && p.champ === l.unite));
 
+  const erreurLecture =
+    !manuelle && fiche.erreurLecture !== null && fiche.erreurLecture !== 'manuelle';
+  // Rien n'a été lu par Claude : pas de confiance, donc ni champ sûr ni champ à vérifier ;
+  // seuls les contrôles parlent. indices n'existe que pour une fiche dont la lecture a réussi.
+  const sansLecture = manuelle || erreurLecture || indices === undefined;
+
   const douteux = (l: LigneChamp): boolean => {
-    if (manuelle) return false;
+    if (sansLecture) return false;
     const confiance = (c: ChampSaisie) => indices?.[c]?.confiance;
     const doute = (c: ChampSaisie) => confiance(c) === 'a_verifier' || confiance(c) === 'illisible';
     return (
@@ -311,9 +317,6 @@ export function EcranValidation({ ficheId }: { ficheId: string }) {
     apresFiche();
   };
 
-  const erreurLecture =
-    !manuelle && fiche.erreurLecture !== null && fiche.erreurLecture !== 'manuelle';
-
   return (
     <section className="validation" aria-label="Validation de la fiche" data-fiche={ficheId}>
       <div className="validation-entete">
@@ -374,7 +377,7 @@ export function EcranValidation({ ficheId }: { ficheId: string }) {
         </div>
       ) : null}
 
-      {bulle && !manuelle && nbDouteux > 0 ? (
+      {bulle && !sansLecture && nbDouteux > 0 ? (
         <div className="validation-bulle" role="note">
           <p>Les champs en ocre sont à vérifier</p>
           <button
@@ -444,7 +447,7 @@ export function EcranValidation({ ficheId }: { ficheId: string }) {
             </p>
           ) : null}
 
-          {manuelle ? (
+          {sansLecture ? (
             groupesDe(() => true)
           ) : (
             <>

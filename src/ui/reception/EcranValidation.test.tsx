@@ -336,6 +336,56 @@ describe('EcranValidation', () => {
     rendu.unmount();
   });
 
+  describe.each([
+    ['lecture impossible', { erreurLecture: 'schema_invalide' }],
+    ['saisie manuelle', { source: 'manuelle', photo: null, erreurLecture: 'manuelle' }],
+  ] as const)('sans lecture de Claude : %s', (_nom, extra) => {
+    it('aucun champ sûr ni à vérifier, tous les champs dépliés, seuls les contrôles parlent', () => {
+      localStorage.removeItem('siras.bulle-ocre-vue');
+      poser({
+        fiches: [
+          fiche('f1', 'a_valider', {
+            ...extra,
+            saisie: { textes: { espece: 'Acacia' }, origineNumero: 'saisi', horsListe: [] },
+          } as Partial<FicheReception>),
+        ],
+        controler: () =>
+          controle([
+            {
+              champ: 'collecteur',
+              gravite: 'erreur',
+              code: 'obligatoire',
+              message: 'Collecteur obligatoire',
+            } as Probleme,
+          ]),
+      });
+      const { container } = render(<EcranValidation ficheId="f1" />);
+      expect(screen.queryByText(/champs? sûrs?/)).toBeNull();
+      expect(container.querySelector('details')).toBeNull();
+      expect(screen.queryByText(/à vérifier/)).toBeNull();
+      expect(screen.getByLabelText('Remarques')).toBeTruthy();
+      expect(screen.getByLabelText('Lieu de stockage')).toBeTruthy();
+      expect(screen.getByLabelText('Taux de germination (%)')).toBeTruthy();
+      expect(container.querySelectorAll('.champ-verifier').length).toBe(0);
+      expect(
+        container.querySelector('[data-champ="collecteur"]')!.classList.contains('champ-erreur'),
+      ).toBe(true);
+      for (const c of container.querySelectorAll('[data-champ]')) {
+        if (c.getAttribute('data-champ') === 'collecteur') continue;
+        expect(c.classList.contains('champ-erreur')).toBe(false);
+        expect(c.classList.contains('champ-verifier')).toBe(false);
+      }
+      if (extra.source !== 'manuelle') {
+        expect(screen.getByAltText('Photo de la fiche de réception')).toBeTruthy();
+        expect(
+          screen.getByText(
+            "Claude n'a pas pu lire cette fiche : saisissez-la à la main. La photo est conservée.",
+          ),
+        ).toBeTruthy();
+      }
+    });
+  });
+
   it('bulle unique à la première ouverture', () => {
     localStorage.removeItem('siras.bulle-ocre-vue');
     poser({
