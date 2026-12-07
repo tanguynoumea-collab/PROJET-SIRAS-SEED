@@ -51,3 +51,4 @@
 {"ts":"2026-12-08T02:00:00Z","type":"checkpoint","ref":"triage","commit":"ef050ad","note":"Tanguy : Bloquant + 3 majeurs ; Quantites toujours a verifier ; Anonymiser les fichiers suivis ; Renoncer, avec une date (porte 6)"}
 {"ts":"2026-12-08T02:00:00Z","type":"renonciation","ref":"GATE-1-P6","commit":"ef050ad","note":"2026-12-08 : porte 6 E2E renoncee pour le cycle 1, recette reelle tient lieu de test de bout en bout ; backlog 999.2"}
 {"ts":"2026-12-08T02:00:00Z","type":"fermeture","ref":"triage-audit-1","commit":"ef050ad","note":"triage consigne"}
+{"ts":"2026-12-08T04:40:00Z","type":"gate","ref":".arthemis/reports/gate-1-04.1.log","commit":"3484aab","note":"apres phase 04.1 : portes 1-5 vertes (782 tests), 6 renoncee, 7 sans objet"}
