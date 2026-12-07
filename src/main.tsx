@@ -3,9 +3,12 @@ import './ui/theme/tokens.css';
 import './ui/theme/base.css';
 import { creerLecteurAnnexe } from './base/annexe';
 import { creerDepot } from './base/depot';
+import { creerDepotReception } from './base/reception';
+import { creerMoteurCanvas } from './plateforme/image/canvasMoteur';
 import { resoudrePlateforme } from './plateforme/resoudrePlateforme';
 import { baseStore } from './store/baseStore';
 import { capacitesStore } from './store/capacitesStore';
+import { receptionStore } from './store/receptionStore';
 import { Application } from './ui/Application';
 
 // Une seule résolution, avant le premier rendu ; le résultat est figé dans le store.
@@ -26,6 +29,26 @@ if (plateforme.mode !== 'hors-claude') {
     lireAnnexe: creerLecteurAnnexe(fetch.bind(globalThis), document.baseURI),
     horloge: () => new Date(),
     idOnglet: crypto.randomUUID(),
+  });
+  // La file de réception démarre une seule fois, quand la base est prête : relecture depuis db,
+  // reprise des fiches « enregistrement », ménage. Aucun appel à sample.
+  const reception = plateforme.db
+    ? creerDepotReception({
+        db: plateforme.db,
+        assets: plateforme.assets,
+        horloge: () => new Date(),
+      })
+    : null;
+  let receptionDemarree = false;
+  baseStore.subscribe((s) => {
+    if (receptionDemarree || s.etat.statut !== 'pret') return;
+    receptionDemarree = true;
+    void receptionStore.getState().demarrer({
+      plateforme,
+      reception,
+      moteur: creerMoteurCanvas(),
+      horloge: () => new Date(),
+    });
   });
   void baseStore.getState().demarrer(depot, plateforme.db);
 }

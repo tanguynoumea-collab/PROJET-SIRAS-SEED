@@ -1,0 +1,529 @@
+// Store de la réception : file persistante, lecture séquentielle sur clic, saisie, validation, rejet.
+// Règles tenues ici : aucun appel à sample hors d'un clic (Pitfall 7), au plus PLAFOND_LECTURE_PAR_CLIC
+// fiches lues par clic, un AbortController neuf par appel, une erreur d'arrêt stoppe la file sans
+// réessai, l'état en mémoire est la vérité de la session (Pitfall 5), rien d'optimiste à l'enregistrement.
+import { create } from 'zustand';
+import type { UseBoundStore, StoreApi } from 'zustand';
+import { controlerFiche } from '../domaine/controles/controlerFiche';
+import type { ChampSaisie, ResultatControle, SaisieFiche } from '../domaine/controles/types';
+import type { NomBandeau } from '../domaine/fiche-papier/gabarit';
+import { MODE_LECTURE_DEFAUT } from '../domaine/fiche-papier/planDecoupe';
+import { saisieDepuisLecture, type IndiceChamp } from '../domaine/fiche-papier/versSaisie';
+import { preparerArchive, preparerImagesLecture } from '../domaine/image/preparer';
+import { ErreurPhoto, type MoteurImage } from '../domaine/image/moteurImage';
+import {
+  reprendreFiches,
+  enregistrerFiche,
+  type IssueEnregistrement,
+} from '../base/enregistrerFiche';
+import type { DepotReception, FicheReception, StatutFiche } from '../base/reception';
+import { lireFiche, type NiveauLecture } from '../plateforme/lireFiche';
+import type { Plateforme } from '../plateforme/types';
+import { baseStore } from './baseStore';
+import { calculerDisponibilites, type Disponibilites } from './disponibilitesReception';
+
+/** D-05 : la file peut contenir plus de fiches, mais un clic n'en lit que 10 au plus. */
+export const PLAFOND_LECTURE_PAR_CLIC = 10;
+const PAUSE_ECRITURE_MS = 600;
+
+export interface DependancesReception {
+  plateforme: Plateforme;
+  reception: DepotReception | null;
+  moteur: MoteurImage;
+  horloge: () => Date;
+}
+
+type Indices = Readonly<Record<string, Partial<Record<ChampSaisie, IndiceChamp>>>>;
+
+export interface ReceptionEtat {
+  statut: 'inactif' | 'chargement' | 'pret' | 'erreur';
+  messageErreur: string | null;
+  /** Ordre : a_valider, a_lire, enregistrement, enregistree, rejetee. */
+  fiches: readonly FicheReception[];
+  indices: Indices;
+  enLecture: string | null;
+  lectureEnCours: boolean;
+  arret: {
+    raison: 'quota' | 'permanent' | 'session' | 'transitoire';
+    message: string;
+  } | null;
+  nonSauvegardees: ReadonlySet<string>;
+  enregistrementEnCours: string | null;
+  niveau: NiveauLecture;
+  disponibilites: Disponibilites;
+  demarrer(deps: DependancesReception): Promise<void>;
+  ajouterPhotos(
+    fichiers: readonly File[],
+  ): Promise<{ ajoutees: number; refus: { nom: string; message: string }[] }>;
+  lireFichesRestantes(): Promise<void>;
+  arreter(): void;
+  relire(id: string): Promise<void>;
+  creerFicheManuelle(): Promise<string>;
+  basculerManuelle(id: string): void;
+  modifierSaisie(id: string, saisie: SaisieFiche): void;
+  sauverMaintenant(id: string): Promise<void>;
+  controler(id: string): ResultatControle | null;
+  valider(id: string): Promise<IssueEnregistrement>;
+  rejeter(id: string): Promise<void>;
+  changerNiveau(n: NiveauLecture): Promise<void>;
+}
+
+const ORDRE: readonly StatutFiche[] = [
+  'a_valider',
+  'a_lire',
+  'enregistrement',
+  'enregistree',
+  'rejetee',
+];
+
+function trier(fiches: readonly FicheReception[]): FicheReception[] {
+  return [...fiches].sort(
+    (a, b) =>
+      ORDRE.indexOf(a.statut) - ORDRE.indexOf(b.statut) ||
+      (a.creeLe < b.creeLe ? -1 : a.creeLe > b.creeLe ? 1 : 0),
+  );
+}
+
+function indicesDe(fiches: readonly FicheReception[]): Indices {
+  const resultat: Record<string, Partial<Record<ChampSaisie, IndiceChamp>>> = {};
+  for (const f of fiches) {
+    if (f.lecture !== null) resultat[f.id] = saisieDepuisLecture(f.lecture.champs).indices;
+  }
+  return resultat;
+}
+
+const messageDe = (e: unknown, defaut: string): string =>
+  e instanceof ErreurPhoto ? e.message : defaut;
+
+function disponibilitesVides(): Disponibilites {
+  const absente = (nom: 'sample' | 'assets' | 'db' | 'downloads') =>
+    ({ nom, statut: 'absente' as const }) as const;
+  return calculerDisponibilites({
+    capacites: {
+      sample: absente('sample'),
+      assets: absente('assets'),
+      db: absente('db'),
+      downloads: absente('downloads'),
+    },
+    limitesSample: null,
+    statutBase: 'chargement',
+  });
+}
+
+export function creerReceptionStore(): UseBoundStore<StoreApi<ReceptionEtat>> {
+  // Éléments d'exécution, hors de l'état affiché.
+  let deps: DependancesReception | null = null;
+  let controleur: AbortController | null = null;
+  let arretDemande = false;
+  let desabonner: (() => void) | null = null;
+  const minuteurs = new Map<string, ReturnType<typeof setTimeout>>();
+
+  return create<ReceptionEtat>((set, get) => {
+    const recalculerDisponibilites = (): void => {
+      if (deps === null) return;
+      set({
+        disponibilites: calculerDisponibilites({
+          capacites: deps.plateforme.capacites,
+          limitesSample: deps.plateforme.limitesSample,
+          statutBase: baseStore.getState().etat.statut,
+        }),
+      });
+    };
+
+    const remplacerFiche = (fiche: FicheReception): void => {
+      const fiches = get().fiches;
+      const existe = fiches.some((f) => f.id === fiche.id);
+      set({
+        fiches: trier(
+          existe ? fiches.map((f) => (f.id === fiche.id ? fiche : f)) : [...fiches, fiche],
+        ),
+      });
+    };
+
+    const ficheDe = (id: string): FicheReception | undefined =>
+      get().fiches.find((f) => f.id === id);
+
+    const marquer = (id: string, sauvegardee: boolean): void => {
+      const suivant = new Set(get().nonSauvegardees);
+      if (sauvegardee) suivant.delete(id);
+      else suivant.add(id);
+      set({ nonSauvegardees: suivant });
+    };
+
+    /** Écriture db d'une fiche déjà en mémoire ; un échec la marque « non sauvegardée ». */
+    const ecrire = async (fiche: FicheReception): Promise<void> => {
+      const reception = deps?.reception ?? null;
+      if (reception === null) return;
+      try {
+        await reception.ecrire(fiche);
+        // Une modification arrivée entre-temps garde son marquage (un minuteur est alors en attente).
+        if (!minuteurs.has(fiche.id)) marquer(fiche.id, true);
+      } catch {
+        marquer(fiche.id, false);
+      }
+    };
+
+    const annulerMinuteur = (id: string): void => {
+      const m = minuteurs.get(id);
+      if (m !== undefined) clearTimeout(m);
+      minuteurs.delete(id);
+    };
+
+    const niveauEffectif = (): NiveauLecture =>
+      get().niveau === 'complex' && get().disponibilites.niveauComplexe.permis
+        ? 'complex'
+        : 'default';
+
+    /** Lit une fiche. Rend true pour continuer la file, false pour s'arrêter. */
+    async function lireUne(fiche: FicheReception): Promise<boolean> {
+      const d = deps;
+      if (d === null || d.plateforme.sample === null || fiche.photo === null) return false;
+      const photo = fiche.photo;
+      const arret = (raison: 'permanent' | 'transitoire', message: string): false => {
+        set({ arret: { raison, message } });
+        return false;
+      };
+      const versManuel = async (code: string): Promise<true> => {
+        const manuelle: FicheReception = {
+          ...fiche,
+          statut: 'a_valider',
+          lecture: null,
+          erreurLecture: code,
+        };
+        remplacerFiche(manuelle);
+        await ecrire(manuelle);
+        return true;
+      };
+
+      let images: Blob[];
+      let noms: NomBandeau[];
+      try {
+        if (d.plateforme.lireAssetBlob === null) {
+          return arret('permanent', "La lecture par Claude n'est pas disponible.");
+        }
+        const blob = await d.plateforme.lireAssetBlob(photo.assetId);
+        const prepare = await preparerImagesLecture(
+          d.moteur,
+          blob,
+          d.plateforme.limitesSample?.imagesMax ?? null,
+        );
+        images = prepare.images;
+        noms = prepare.noms;
+      } catch (e) {
+        if (e instanceof ErreurPhoto) return versManuel('image_illisible');
+        return arret('transitoire', "La photo n'a pas pu être relue. Réessayez.");
+      }
+      if (arretDemande) return false;
+
+      const ctrl = new AbortController();
+      controleur = ctrl;
+      set({ enLecture: fiche.id });
+      const issue = await lireFiche(
+        d.plateforme.sample,
+        { images, noms },
+        { niveau: niveauEffectif(), signal: ctrl.signal },
+      );
+      controleur = null;
+
+      if (issue.type === 'annulee') return false;
+      if (issue.type === 'arret') {
+        set({ arret: { raison: issue.raison, message: issue.message } });
+        return false;
+      }
+      if (issue.type === 'manuelle') return versManuel(issue.code);
+
+      const { saisie, indices } = saisieDepuisLecture(issue.champs);
+      const lue: FicheReception = {
+        ...fiche,
+        statut: 'a_valider',
+        erreurLecture: null,
+        saisie,
+        lecture: {
+          lueLe: d.horloge().toISOString(),
+          niveau: niveauEffectif(),
+          mode: noms.length === 1 && noms[0] === 'page' ? 'page' : MODE_LECTURE_DEFAUT,
+          champs: issue.champs,
+        },
+      };
+      set({ indices: { ...get().indices, [fiche.id]: indices } });
+      remplacerFiche(lue);
+      await ecrire(lue);
+      return true;
+    }
+
+    async function seanceDeLecture(cible: () => FicheReception | undefined): Promise<void> {
+      if (get().lectureEnCours || !get().disponibilites.lecture.permis) return;
+      arretDemande = false;
+      set({ lectureEnCours: true, arret: null });
+      try {
+        for (let n = 0; n < PLAFOND_LECTURE_PAR_CLIC; n++) {
+          if (arretDemande) break;
+          const fiche = cible();
+          if (fiche === undefined) break;
+          if (!(await lireUne(fiche))) break;
+        }
+      } finally {
+        controleur = null;
+        set({ lectureEnCours: false, enLecture: null });
+      }
+    }
+
+    return {
+      statut: 'inactif',
+      messageErreur: null,
+      fiches: [],
+      indices: {},
+      enLecture: null,
+      lectureEnCours: false,
+      arret: null,
+      nonSauvegardees: new Set<string>(),
+      enregistrementEnCours: null,
+      niveau: 'default',
+      disponibilites: disponibilitesVides(),
+
+      async demarrer(dependances) {
+        deps = dependances;
+        desabonner?.();
+        desabonner = baseStore.subscribe(recalculerDisponibilites);
+        set({ statut: 'chargement', messageErreur: null });
+        recalculerDisponibilites();
+        const reception = dependances.reception;
+        if (reception === null) {
+          set({ statut: 'pret', fiches: [], indices: {} });
+          return;
+        }
+        try {
+          let { fiches } = await reception.lister();
+          const etat = baseStore.getState().etat;
+          if (etat.statut === 'pret') {
+            fiches = await reprendreFiches(fiches, etat.base, reception);
+          }
+          const supprimees = await reception.menage(dependances.horloge());
+          if (supprimees > 0) {
+            const relue = await reception.lister();
+            fiches =
+              etat.statut === 'pret'
+                ? await reprendreFiches(relue.fiches, etat.base, reception)
+                : relue.fiches;
+          }
+          const niveau = await reception.lireNiveau();
+          set({ statut: 'pret', fiches: trier(fiches), indices: indicesDe(fiches), niveau });
+        } catch {
+          set({
+            statut: 'erreur',
+            messageErreur: "La file de réception n'a pas pu être relue. Réessayez dans un instant.",
+          });
+        }
+      },
+
+      async ajouterPhotos(fichiers) {
+        const refus: { nom: string; message: string }[] = [];
+        let ajoutees = 0;
+        const d = deps;
+        const permission = get().disponibilites.ajoutPhoto;
+        if (
+          d === null ||
+          d.reception === null ||
+          d.plateforme.assets === null ||
+          !permission.permis
+        ) {
+          const message = permission.raison ?? "L'ajout de photos n'est pas disponible.";
+          return { ajoutees: 0, refus: fichiers.map((f) => ({ nom: f.name, message })) };
+        }
+        for (const fichier of fichiers) {
+          try {
+            const archive = await preparerArchive(d.moteur, fichier);
+            const depose = await d.plateforme.assets.upload(archive.blob, { type: 'image/jpeg' });
+            const fiche = await d.reception.creer({
+              source: 'photo',
+              photo: {
+                assetId: depose.id,
+                largeur: archive.largeur,
+                hauteur: archive.hauteur,
+                octets: archive.octets,
+              },
+            });
+            remplacerFiche(fiche);
+            ajoutees += 1;
+          } catch (e) {
+            refus.push({
+              nom: fichier.name,
+              message: messageDe(e, "Cette photo n'a pas pu être rangée. Réessayez."),
+            });
+          }
+        }
+        return { ajoutees, refus };
+      },
+
+      async lireFichesRestantes() {
+        // Fiches « à lire » dans l'ordre de la file, chacune au plus une fois par clic.
+        const vues = new Set<string>();
+        await seanceDeLecture(() => {
+          const suivante = get()
+            .fiches.filter((f) => f.statut === 'a_lire' && f.photo !== null && !vues.has(f.id))
+            .sort((a, b) => (a.creeLe < b.creeLe ? -1 : 1))[0];
+          if (suivante !== undefined) vues.add(suivante.id);
+          return suivante;
+        });
+      },
+
+      arreter() {
+        arretDemande = true;
+        controleur?.abort();
+      },
+
+      async relire(id) {
+        const fiche = ficheDe(id);
+        if (fiche === undefined || fiche.photo === null) return;
+        if (fiche.statut !== 'a_valider' && fiche.statut !== 'a_lire') return;
+        let donnee = false;
+        await seanceDeLecture(() => {
+          if (donnee) return undefined;
+          donnee = true;
+          return ficheDe(id);
+        });
+      },
+
+      async creerFicheManuelle() {
+        const permission = get().disponibilites.saisieManuelle;
+        const reception = deps?.reception ?? null;
+        if (!permission.permis || reception === null) {
+          throw new Error(permission.raison ?? 'La saisie à la main est indisponible.');
+        }
+        const fiche = await reception.creer({ source: 'manuelle', photo: null });
+        remplacerFiche(fiche);
+        return fiche.id;
+      },
+
+      basculerManuelle(id) {
+        const fiche = ficheDe(id);
+        if (fiche === undefined || fiche.statut !== 'a_lire') return;
+        const manuelle: FicheReception = {
+          ...fiche,
+          statut: 'a_valider',
+          erreurLecture: 'manuelle',
+        };
+        remplacerFiche(manuelle);
+        void ecrire(manuelle);
+      },
+
+      modifierSaisie(id, saisie) {
+        const fiche = ficheDe(id);
+        if (fiche === undefined) return;
+        remplacerFiche({ ...fiche, saisie });
+        marquer(id, false);
+        annulerMinuteur(id);
+        minuteurs.set(
+          id,
+          setTimeout(() => {
+            minuteurs.delete(id);
+            const courante = ficheDe(id);
+            if (courante !== undefined) void ecrire(courante);
+          }, PAUSE_ECRITURE_MS),
+        );
+      },
+
+      async sauverMaintenant(id) {
+        annulerMinuteur(id);
+        const fiche = ficheDe(id);
+        if (fiche !== undefined) await ecrire(fiche);
+      },
+
+      controler(id) {
+        const fiche = ficheDe(id);
+        const etat = baseStore.getState().etat;
+        if (fiche === undefined || etat.statut !== 'pret' || deps === null) return null;
+        const numerosFile = get()
+          .fiches.filter(
+            (f) => f.id !== id && (f.statut === 'a_valider' || f.statut === 'enregistrement'),
+          )
+          .map((f) => (f.saisie.textes.numeroLot ?? '').trim())
+          .filter((n) => n !== '');
+        return controlerFiche(fiche.saisie, {
+          listes: etat.base.classeur.listes,
+          numerosBase: etat.base.classeur.lots.map((l) => l.numeroLot),
+          numerosFile,
+          aujourdhui: deps.horloge(),
+        });
+      },
+
+      async valider(id) {
+        const fiche = ficheDe(id);
+        if (fiche === undefined || deps === null || deps.reception === null) {
+          throw new Error('Fiche introuvable.');
+        }
+        const refus = (
+          code: 'verrou_occupe' | 'capacite_absente',
+          message: string,
+        ): IssueEnregistrement => ({ type: 'refusee', code, message, fiche });
+        if (get().enregistrementEnCours !== null) {
+          return refus('verrou_occupe', 'Un enregistrement est déjà en cours.');
+        }
+        const permission = get().disponibilites.enregistrement;
+        const etat = baseStore.getState().etat;
+        const depot = baseStore.getState().depot;
+        if (!permission.permis || etat.statut !== 'pret' || depot === null) {
+          return refus(
+            'capacite_absente',
+            permission.raison ?? "Votre base n'est pas encore ouverte.",
+          );
+        }
+        set({ enregistrementEnCours: id });
+        try {
+          await get().sauverMaintenant(id);
+          const aValider = ficheDe(id) ?? fiche;
+          const numerosFile = get()
+            .fiches.filter(
+              (f) => f.id !== id && (f.statut === 'a_valider' || f.statut === 'enregistrement'),
+            )
+            .map((f) => (f.saisie.textes.numeroLot ?? '').trim())
+            .filter((n) => n !== '');
+          const issue = await enregistrerFiche(aValider, {
+            depot,
+            reception: deps.reception,
+            base: etat.base,
+            horloge: deps.horloge,
+            numerosFile,
+          });
+          if (issue.type === 'enregistree') {
+            baseStore.getState().remplacer(issue.base);
+            remplacerFiche(issue.fiche);
+            marquer(id, true);
+          } else {
+            remplacerFiche(issue.fiche);
+            if (issue.code === 'numero_change') {
+              // Le nouveau numéro proposé n'est pas encore en db : écriture regroupée.
+              get().modifierSaisie(id, issue.fiche.saisie);
+            }
+          }
+          return issue;
+        } finally {
+          set({ enregistrementEnCours: null });
+        }
+      },
+
+      async rejeter(id) {
+        const fiche = ficheDe(id);
+        if (fiche === undefined) return;
+        annulerMinuteur(id);
+        const rejetee: FicheReception = { ...fiche, statut: 'rejetee' };
+        remplacerFiche(rejetee);
+        await ecrire(rejetee);
+      },
+
+      async changerNiveau(n) {
+        if (n === 'complex' && !get().disponibilites.niveauComplexe.permis) return;
+        set({ niveau: n });
+        try {
+          await deps?.reception?.ecrireNiveau(n);
+        } catch {
+          // le niveau reste valable pour cette session
+        }
+      },
+    };
+  });
+}
+
+export const receptionStore = creerReceptionStore();
+
+export const useReception = <T>(selecteur: (s: ReceptionEtat) => T): T => receptionStore(selecteur);
