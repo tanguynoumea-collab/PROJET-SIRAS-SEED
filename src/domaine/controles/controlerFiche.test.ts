@@ -144,6 +144,25 @@ describe('controlerFiche', () => {
     expect(r.pret).toBe(false);
   });
 
+  it('espèce à une lettre près (terminaison) : jamais remplacée sans rien dire', () => {
+    const l: Listes = {
+      ...listes,
+      especes: [
+        { nomLatin: 'Fictivia pseudoexemplus', code: 'FPS' },
+        { nomLatin: 'Fictivia pseudoexemplar', code: 'FPR' },
+      ],
+    };
+    const r = controlerFiche(
+      fiche({ ...OK, espece: 'Fictivia pseudoexemplum' }),
+      contexte({ listes: l }),
+    );
+    expect(r.valeurs[ENTETES_STOCK.espece]).toBeUndefined();
+    const p = r.problemes.find((x) => x.code === 'choisir_dans_liste');
+    expect(p?.candidats?.[0]).toBe('Fictivia pseudoexemplus');
+    expect(p?.action?.valeur).toBe('Fictivia pseudoexemplus');
+    expect(r.pret).toBe(false);
+  });
+
   it('bloque : espèce ou date absente, unité manquante, triée > brute, doublon', () => {
     expect(controlerFiche(fiche({ ...OK, espece: '' }), contexte()).pret).toBe(false);
     expect(controlerFiche(fiche({ ...OK, dateReception: '' }), contexte()).pret).toBe(false);

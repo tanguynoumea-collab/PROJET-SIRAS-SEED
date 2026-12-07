@@ -27,8 +27,6 @@ export interface ResultatRapprochement {
 }
 
 export const SCORE_MIN_CANDIDAT = 0.6;
-export const SCORE_EXACT = 0.95;
-export const ECART_EXACT = 0.1;
 export const MAX_CANDIDATS = 5;
 
 /** Repli des confusions de lecture manuscrite, pour les codes seulement : 0/O, 1/I/l, 5/S. */
@@ -99,14 +97,22 @@ function scoreEntree(
   return Math.max(score, proche);
 }
 
-/** Rapproche un texte d'une liste préparée. `exact` seulement si le meilleur est net ; sinon candidats. */
+/**
+ * Rapproche un texte d'une liste préparée. `exact` seulement si le texte normalisé (accents, casse,
+ * espaces) est égal à une entrée, ou s'il correspond à un code (avec repli des confusions). Tout
+ * autre cas, même très proche (terminaison différente), rend des candidats sans valeur retenue.
+ */
 export function rapprocher(saisie: string, liste: ListePreparee): ResultatRapprochement {
   const norm = normaliserTexte(saisie);
   if (norm === '') return { statut: 'aucun', candidats: [] };
   const motsSaisie = norm.split(/[^a-z0-9']+/).filter(Boolean);
   const codeSaisie = replierCode(norm);
   const meilleurs = new Map<string, number>();
+  const egalNom = new Set<string>();
+  const egalCode = new Set<string>();
   for (const e of liste) {
+    if (norm === e.normalisee) egalNom.add(e.valeur);
+    else if (e.codeRepli !== null && codeSaisie === e.codeRepli) egalCode.add(e.valeur);
     const s = scoreEntree(norm, motsSaisie, codeSaisie, e);
     if (s < SCORE_MIN_CANDIDAT) continue;
     const avant = meilleurs.get(e.valeur);
@@ -117,10 +123,11 @@ export function rapprocher(saisie: string, liste: ListePreparee): ResultatRappro
     .sort((a, b) => b.score - a.score || a.valeur.localeCompare(b.valeur, 'fr'));
   const candidats = tous.slice(0, MAX_CANDIDATS);
   if (candidats.length === 0) return { statut: 'aucun', candidats: [] };
-  const premier = candidats[0]!;
-  const second = candidats[1];
-  if (premier.score >= SCORE_EXACT && (!second || premier.score - second.score >= ECART_EXACT)) {
-    return { statut: 'exact', valeur: premier.valeur, candidats };
+  // Égalité de nom d'abord, puis code ; une égalité ambiguë (deux valeurs) n'est jamais exacte.
+  const egal = egalNom.size > 0 ? egalNom : egalCode;
+  if (egal.size === 1) {
+    const valeur = [...egal][0]!;
+    return { statut: 'exact', valeur, candidats };
   }
   return { statut: 'candidats', candidats };
 }

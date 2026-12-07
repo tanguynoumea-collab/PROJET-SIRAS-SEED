@@ -62,6 +62,49 @@ describe('rapprocher', () => {
     expect(r.candidats.every((c) => c.score >= 0.6)).toBe(true);
   });
 
+  describe('exact seulement si égalité (défaut 3, recette 03-09)', () => {
+    const proches = preparerListe([
+      { valeur: 'Fictivia exemplus', code: 'FXS' },
+      { valeur: 'Fictivia exemplum', code: 'FXM' },
+      { valeur: 'Fictivia éxemplar' },
+    ]);
+    const seule = preparerListe([{ valeur: 'Fictivia pseudoexemplus' }]);
+
+    it('terminaison différente : candidats, aucun exact', () => {
+      const r = rapprocher('Fictivia pseudoexemplum', seule);
+      expect(r.statut).toBe('candidats');
+      expect(r.valeur).toBeUndefined();
+      expect(r.candidats[0]?.valeur).toBe('Fictivia pseudoexemplus');
+      expect(r.candidats[0]!.score).toBeGreaterThan(0.95);
+    });
+
+    it('nom proche de deux entrées : candidats du plus proche au moins proche', () => {
+      const r = rapprocher('Fictivia exemplux', proches);
+      expect(r.statut).toBe('candidats');
+      expect(r.valeur).toBeUndefined();
+      const scores = r.candidats.map((c) => c.score);
+      expect([...scores].sort((a, b) => b - a)).toEqual(scores);
+    });
+
+    it('égalité sans tenir compte de la casse ni des accents : exact', () => {
+      expect(rapprocher('FICTIVIA  exemplum', proches)).toMatchObject({
+        statut: 'exact',
+        valeur: 'Fictivia exemplum',
+      });
+      expect(rapprocher('fictivia exemplar', proches)).toMatchObject({
+        statut: 'exact',
+        valeur: 'Fictivia éxemplar',
+      });
+    });
+
+    it('code exact : exact', () => {
+      expect(rapprocher('fxm', proches)).toMatchObject({
+        statut: 'exact',
+        valeur: 'Fictivia exemplum',
+      });
+    });
+  });
+
   it('aucune entrée proche : aucun', () => {
     expect(rapprocher('zzzzzzzz', especes).statut).toBe('aucun');
     expect(rapprocher('   ', especes).statut).toBe('aucun');
@@ -74,6 +117,12 @@ describe('rapprocherLieu', () => {
     { valeur: 'Village' },
     { valeur: 'Autre bourg' },
   ]);
+
+  it('un lieu proche mais différent reste en candidats', () => {
+    const r = rapprocherLieu('Vilage', '', sites);
+    expect(r.statut).toBe('candidats');
+    expect(r.candidats[0]?.valeur).toBe('Village');
+  });
 
   it('retrouve la combinaison « Commune (site) »', () => {
     const r = rapprocherLieu('Village', 'Lieu-dit', sites);
