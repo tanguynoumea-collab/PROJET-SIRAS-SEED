@@ -1,8 +1,11 @@
 // Enregistrement d'une sortie ou d'une annulation (ligne de rectification) dans TabSorties.
 // Ordre : contrôle sur la base à jour -> ajouterLigne -> depot.enregistrer -> depot.charger.
 // `ajouterLigne` est le seul chemin d'écriture. Ni photo, ni journal db.
+// Pas de journal : la reprise relit la base. L'appelant bloque la saisie sur une issue 'incertaine'
+// tant que la base n'a pas été relue (Pitfall 6 : un second clic créerait un doublon).
 import { serieDuJourLocal } from '../domaine/dates/serie';
-import type { ValeurCellule } from '../domaine/modele/types';
+import { ENTETES_SORTIES } from '../domaine/modele/colonnes';
+import type { Sortie, ValeurCellule } from '../domaine/modele/types';
 import { indexerLots } from '../domaine/recherche/indexer';
 import {
   controlerSortie,
@@ -74,12 +77,34 @@ export const MESSAGE_NON_ENREGISTREE =
   "La connexion a été interrompue : la sortie n'a pas été enregistrée. Réessayez.";
 
 type Refus = Extract<IssueSortie, { type: 'refusee' }>;
+const texteDe = (v: ValeurCellule | undefined): string | null =>
+  v !== undefined && v.type === 'texte' ? v.valeur : null;
+
+/** La sortie relue à la ligne prévue porte-t-elle exactement ce qui a été écrit ? */
+function ligneConforme(s: Sortie | undefined, valeurs: Record<string, ValeurCellule>): boolean {
+  if (s === undefined) return false;
+  const date = valeurs[ENTETES_SORTIES.dateSortie];
+  const poids = valeurs[ENTETES_SORTIES.poidsFourni];
+  if (date?.type !== 'date' || poids?.type !== 'nombre') return false;
+  return (
+    s.numeroLot === texteDe(valeurs[ENTETES_SORTIES.numeroLot]) &&
+    s.dateSortie === date.serie &&
+    s.poidsFourniG !== null &&
+    Math.abs(s.poidsFourniG - poids.valeur) < 1e-9 &&
+    (s.destination ?? null) === texteDe(valeurs[ENTETES_SORTIES.destination]) &&
+    (s.remarques ?? null) === texteDe(valeurs[ENTETES_SORTIES.remarques])
+  );
+}
+
 const refus = (code: CodeRefusSortie, message: string, extra: Partial<Refus> = {}): Refus => ({
   type: 'refusee',
   code,
   message,
   ...extra,
 });
+
+const sortieDe = (b: BaseChargee, ligne: number): Sortie | undefined =>
+  b.classeur.sorties.find((x) => x.ligne === ligne);
 
 export async function enregistrerSortie(
   demande: DemandeSortie,
@@ -169,8 +194,25 @@ export async function enregistrerSortie(
       return refus('capacite_absente', MESSAGES_DEPOT.capacite_absente);
     }
     if (code === 'verification') return refus('integrite', MESSAGES_DEPOT.verification);
-    // TODO 04-04/T2 : relire la base pour retrouver la ligne.
-    return { type: 'incertaine', message: MESSAGE_INTERROMPU_SORTIE };
+    // Accusé perdu : la base est relue pour savoir si la ligne a été écrite.
+    let relu: BaseChargee;
+    try {
+      relu = await depot.charger();
+    } catch {
+      return { type: 'incertaine', message: MESSAGE_INTERROMPU_SORTIE };
+    }
+    if (relu.seq > base.seq && ligneConforme(sortieDe(relu, ligne), valeurs)) {
+      return {
+        type: 'enregistree',
+        base: relu,
+        ligne,
+        numeroLot,
+        poidsG,
+        rectification,
+        retrouveeApresCoupure: true,
+      };
+    }
+    return refus('injoignable', MESSAGE_NON_ENREGISTREE, { baseRelue: relu });
   }
 
   let nouvelle: BaseChargee;

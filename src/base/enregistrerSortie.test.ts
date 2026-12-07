@@ -273,6 +273,75 @@ describe('enregistrerSortie : lignes épuisées et erreurs d’écriture', () =>
   });
 });
 
-// Constantes de la tâche 2 référencées ici pour garder les imports stables.
-void MESSAGE_INTERROMPU_SORTIE;
-void MESSAGE_NON_ENREGISTREE;
+describe('enregistrerSortie : accusé perdu', () => {
+  const panneUneFois = (apresEffet: boolean): Regle => {
+    let faite = false;
+    return (op, _n, c) => {
+      if (!faite && op === 'db.set' && c === 'base/pointeur') {
+        faite = true;
+        return { code: 'unavailable', apresEffet };
+      }
+      return null;
+    };
+  };
+
+  it('accusé perdu après l’écriture du pointeur : ligne retrouvée, aucun doublon', async () => {
+    const b = await creerBanc();
+    b.etat.regle = panneUneFois(true);
+    const issue = attendue(
+      await lancer(b, { type: 'sortie', saisie: saisie(b, { remarque: 'Test' }) }),
+    );
+    b.etat.regle = null;
+    expect(issue.retrouveeApresCoupure).toBe(true);
+    expect(issue.ligne).toBe(6);
+    const s = sortieDe(issue.base, 6)!;
+    expect(s).toMatchObject({
+      numeroLot: '252401',
+      dateSortie: AUJOURDHUI,
+      poidsFourniG: 12.5,
+      remarques: 'Test',
+    });
+    const relue = await b.depot.charger();
+    expect(relue.seq).toBe(b.base.seq + 1);
+    expect(relue.classeur.sorties.length).toBe(b.base.classeur.sorties.length + 1);
+  });
+
+  it('panne avant l’écriture du pointeur : refus injoignable, base relue au même seq', async () => {
+    const b = await creerBanc();
+    b.etat.regle = panneUneFois(false);
+    const issue = refusee(await lancer(b, { type: 'sortie', saisie: saisie(b) }));
+    b.etat.regle = null;
+    expect(issue.code).toBe('injoignable');
+    expect(issue.message).toBe(MESSAGE_NON_ENREGISTREE);
+    expect(issue.baseRelue!.seq).toBe(b.base.seq);
+    expect(issue.baseRelue!.classeur.sorties.length).toBe(b.base.classeur.sorties.length);
+  });
+
+  it('panne de l’enregistrement puis de la relecture : issue incertaine', async () => {
+    const b = await creerBanc();
+    let coupe = false;
+    b.etat.regle = (op, _n, c) => {
+      if (coupe) return { code: 'unavailable' };
+      if (op === 'db.set' && c === 'base/pointeur') coupe = true;
+      return null;
+    };
+    const issue = await lancer(b, { type: 'sortie', saisie: saisie(b) });
+    b.etat.regle = null;
+    expect(issue).toEqual({ type: 'incertaine', message: MESSAGE_INTERROMPU_SORTIE });
+  });
+
+  it('accusé perdu d’une annulation : rectification retrouvée', async () => {
+    const b = await creerBanc();
+    b.etat.regle = panneUneFois(true);
+    const issue = attendue(await lancer(b, { type: 'annulation', ligneSortie: 2 }));
+    b.etat.regle = null;
+    expect(issue.retrouveeApresCoupure).toBe(true);
+    expect(issue.rectification).toBe(true);
+    const s = sortieDe(issue.base, 6)!;
+    expect(s.poidsFourniG).toBe(-20);
+    expect(s.remarques).toBe('Annule la sortie du ' + formaterDate(46100));
+    expect((await b.depot.charger()).classeur.sorties.length).toBe(
+      b.base.classeur.sorties.length + 1,
+    );
+  });
+});
