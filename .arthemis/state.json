@@ -168,18 +168,6 @@
       "condition_levee": "mise a jour retire l annexe quand base/pointeur existe (phase 4 LIVR-02)"
     },
     {
-      "id": "action-republier-gka-gv9",
-      "type": "action_humaine",
-      "titre": "Republier l app avec les correctifs 261207-gka et 261207-gv9 (propositions d espece, prefixe annee)",
-      "gravite": "majeur",
-      "statut": "corrige_non_certifie",
-      "proprietaire": "humain",
-      "ouvert_le": "2026-12-07T16:30:00Z",
-      "source": ".planning/phases/03-reception-par-photo/03-VERIFICATION.md",
-      "ref": null,
-      "condition_levee": "fiche a espece mal orthographiee revue sur l app publiee (liste de propositions)"
-    },
-    {
       "id": "recette-deux-onglets",
       "type": "porte_non_couverte",
       "titre": "Deux onglets en reel non joue en 03-09 (etape 10 sautee), quota Pro non releve",
@@ -252,7 +240,7 @@
     }
   },
   "maj": {
-    "le": "2026-12-07T17:30:00Z",
+    "le": "2026-12-07T17:45:00Z",
     "commit": null
   }
 }
