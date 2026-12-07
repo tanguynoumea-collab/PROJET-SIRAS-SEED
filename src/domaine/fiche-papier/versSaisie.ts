@@ -34,6 +34,18 @@ export const ZONE_DU_CHAMP: Readonly<Record<ChampSaisie, NomChampPapier>> = {
   lieuStockage: 'lieu_stockage',
 };
 
+/**
+ * D-09 (phase 04.1, IA-001) : la confiance déclarée par Claude n'est pas calibrée. Ces champs restent à
+ * vérifier quelle que soit la confiance, jusqu'à une mesure sur de vraies fiches (IA-004, backlog).
+ */
+export const CHAMPS_TOUJOURS_A_VERIFIER: readonly ChampSaisie[] = [
+  'numeroLot',
+  'masseBrute',
+  'masseTriee',
+  'remarques',
+  'lieuStockage',
+];
+
 const TEXTES: ReadonlyArray<readonly [NomChampPapier, ChampSaisie]> = [
   ['espece', 'espece'],
   ['client', 'client'],

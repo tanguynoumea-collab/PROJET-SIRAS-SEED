@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import type { FicheReception, StatutFiche } from '../../base/reception';
 import type { IssueEnregistrement } from '../../base/enregistrerFiche';
 import type { Probleme, ResultatControle } from '../../domaine/controles/types';
@@ -121,10 +121,61 @@ describe('EcranValidation', () => {
     });
     render(<EcranValidation ficheId="f1" />);
     expect(screen.getByText('Fiche 1/2')).toBeTruthy();
-    expect(screen.getByText('1 champ à vérifier')).toBeTruthy();
+    // D-09 : le numéro douteux compte avec les quatre champs toujours à vérifier (masses, remarques, stockage).
+    expect(screen.getByText('5 champs à vérifier')).toBeTruthy();
     expect(screen.getByText('lu : « 261S04 »')).toBeTruthy();
     expect(screen.getByText(/champs sûrs \(déplier\)/)).toBeTruthy();
     expect(valider).not.toHaveBeenCalled();
+  });
+
+  it('D-09 : masses, numéro et champs libres dépliés même sûrs', () => {
+    const sur = { confiance: 'sur' as const, brut: 'x' };
+    const indices = Object.fromEntries(
+      [
+        'espece',
+        'numeroLot',
+        'dateReception',
+        'commune',
+        'site',
+        'client',
+        'collecteur',
+        'masseBrute',
+        'masseBruteUnite',
+        'masseTriee',
+        'masseTrieeUnite',
+        'nombreSacs',
+        'remarques',
+        'dateComptage',
+        'grainesParGramme',
+        'dateGermination',
+        'tauxGermination',
+        'lieuStockage',
+      ].map((c) => [c, sur]),
+    );
+    poser({ fiches: [fiche('f1')], indices: { f1: indices } as never });
+    render(<EcranValidation ficheId="f1" />);
+    const replie = document.querySelector('details.validation-sur') as HTMLElement;
+    expect(replie).toBeTruthy();
+    for (const l of ['N° de lot', 'Masse brute', 'Masse triée', 'Remarques', 'Lieu de stockage']) {
+      expect(screen.getByLabelText(l)).toBeTruthy();
+      expect(within(replie).queryByLabelText(l)).toBeNull();
+    }
+    for (const l of ['Espèce', 'Date de réception']) {
+      expect(within(replie).getByLabelText(l)).toBeTruthy();
+    }
+    expect(screen.getByText('5 champs à vérifier')).toBeTruthy();
+  });
+
+  it('D-09 : numéro proposé (sans indice) reste hors du repli', () => {
+    poser({
+      fiches: [fiche('f1')],
+      indices: { f1: { espece: { confiance: 'sur', brut: 'Acacia' } } },
+    });
+    render(<EcranValidation ficheId="f1" />);
+    const replie = document.querySelector('details.validation-sur') as HTMLElement;
+    expect(replie).toBeTruthy();
+    expect(within(replie).queryByLabelText('N° de lot')).toBeNull();
+    expect(screen.getByLabelText('N° de lot')).toBeTruthy();
   });
 
   it('saisie manuelle : pas de photo, tous les champs dépliés', () => {

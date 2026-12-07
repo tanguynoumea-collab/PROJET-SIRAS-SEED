@@ -2,7 +2,19 @@ import { describe, expect, it } from 'vitest';
 import { analyserDateFiche } from '../controles/datesFiche';
 import { controlerNumeroLot } from '../controles/numeroLotFiche';
 import { CHAMPS_SAISIE } from '../controles/types';
-import { saisieDepuisLecture, ZONE_DU_CHAMP } from './versSaisie';
+import { CHAMPS_TOUJOURS_A_VERIFIER, saisieDepuisLecture, ZONE_DU_CHAMP } from './versSaisie';
+
+describe('CHAMPS_TOUJOURS_A_VERIFIER (D-09)', () => {
+  it('liste exactement les masses, le numéro de lot et les champs libres', () => {
+    expect([...CHAMPS_TOUJOURS_A_VERIFIER]).toEqual([
+      'numeroLot',
+      'masseBrute',
+      'masseTriee',
+      'remarques',
+      'lieuStockage',
+    ]);
+  });
+});
 
 const ch = (
   brut: string | null,

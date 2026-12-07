@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 import type { ChampListe, ChampSaisie, Probleme, SaisieFiche } from '../../domaine/controles/types';
 import { ZONES_FICHE } from '../../domaine/fiche-papier/gabarit';
-import { ZONE_DU_CHAMP } from '../../domaine/fiche-papier/versSaisie';
+import { CHAMPS_TOUJOURS_A_VERIFIER, ZONE_DU_CHAMP } from '../../domaine/fiche-papier/versSaisie';
 import type { IssueEnregistrement } from '../../base/enregistrerFiche';
 import { useReception, receptionStore } from '../../store/receptionStore';
 import { useUiStore } from '../../store/uiStore';
@@ -194,6 +194,7 @@ export function EcranValidation({ ficheId }: { ficheId: string }) {
 
   const douteux = (l: LigneChamp): boolean => {
     if (sansLecture) return false;
+    if (CHAMPS_TOUJOURS_A_VERIFIER.includes(l.champ)) return true;
     const confiance = (c: ChampSaisie) => indices?.[c]?.confiance;
     const doute = (c: ChampSaisie) => confiance(c) === 'a_verifier' || confiance(c) === 'illisible';
     return (
