@@ -107,11 +107,18 @@ const saisie = (b: Banc, extra: Partial<SaisieSortie> = {}): SaisieSortie => ({
 const lancer = (b: Banc, demande: DemandeSortie, base: BaseChargee = b.base) =>
   enregistrerSortie(demande, { depot: b.depot, base, horloge: () => MAINTENANT });
 
-function attendue(i: IssueSortie): Extract<IssueSortie, { type: 'enregistree' }> {
+type Enregistree = Extract<IssueSortie, { type: 'enregistree' }>;
+function attendueOuNull(i: IssueSortie): Enregistree {
   if (i.type !== 'enregistree') {
     throw new Error('issue inattendue : ' + (i.type === 'refusee' ? i.message : i.type));
   }
   return i;
+}
+// Cas courant : sortie enregistrée et base relue (base non nulle).
+function attendue(i: IssueSortie): Enregistree & { base: BaseChargee } {
+  const e = attendueOuNull(i);
+  if (e.base === null) throw new Error('base relue absente');
+  return { ...e, base: e.base };
 }
 function refusee(i: IssueSortie): Extract<IssueSortie, { type: 'refusee' }> {
   if (i.type !== 'refusee') throw new Error('issue inattendue : ' + i.type);
@@ -328,7 +335,7 @@ describe('enregistrerSortie : accusé perdu', () => {
     };
     const issue = await lancer(b, { type: 'sortie', saisie: saisie(b) });
     b.etat.regle = null;
-    expect(attendue(issue).base).toBeNull();
+    expect(attendueOuNull(issue).base).toBeNull();
   });
 
   it('accusé perdu d’une annulation : rectification retrouvée', async () => {
@@ -419,7 +426,7 @@ describe('enregistrerSortie : base en repli et issues certaines ou incertaines (
 
   it('succès puis relecture en échec ou en repli : enregistrée avec base null', async () => {
     const b = await creerBanc();
-    const issue = attendue(
+    const issue = attendueOuNull(
       await enregistrerSortie(
         { type: 'sortie', saisie: saisie(b) },
         { depot: depotRelisantEnRepli(b), base: b.base, horloge: () => MAINTENANT },
