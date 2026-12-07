@@ -1,0 +1,12 @@
+.aide-section {
+  max-width: 1200px;
+  margin-top: var(--esp-4);
+}
+
+.aide-liste {
+  line-height: 1.5;
+  padding-left: var(--esp-6);
+  display: grid;
+  gap: var(--esp-2);
+  margin: var(--esp-3) 0;
+}
