@@ -78,5 +78,8 @@ export interface Depot {
     octets: Uint8Array,
     opts: { seqCharge: number | null; origine: Origine },
   ): Promise<VersionBase>;
-  restaurer(octets: Uint8Array): Promise<BaseChargee>;
+  restaurer(octets: Uint8Array, opts: { seqAttendu: number | null }): Promise<IssueRestauration>;
+  lireVersion(version: VersionBase): Promise<VersionLue>;
+  revenirA(version: VersionBase, opts: { seqAttendu: number }): Promise<IssueRestauration>;
+  lireSeqCourant(): Promise<number | null>;
 }

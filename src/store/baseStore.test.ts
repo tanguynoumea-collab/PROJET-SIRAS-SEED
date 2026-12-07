@@ -37,6 +37,9 @@ const depotQui = (demarrer: Depot['demarrer']): Depot => ({
   charger: vi.fn(),
   enregistrer: vi.fn(),
   restaurer: vi.fn(),
+  lireVersion: vi.fn(() => Promise.reject(new Error('non utilisé'))),
+  revenirA: vi.fn(() => Promise.reject(new Error('non utilisé'))),
+  lireSeqCourant: vi.fn(() => Promise.reject(new Error('non utilisé'))),
 });
 
 async function dbFactice() {

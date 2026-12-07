@@ -44,6 +44,7 @@ function pret(): EtatBase {
     base: {
       octets: new Uint8Array([1]),
       classeur: { lots: [], sorties: new Array(181) },
+      seqPointeur: 4,
       version: v(4),
       precedentes: [v(3), v(2)],
     },
@@ -100,7 +101,7 @@ describe('Secours', () => {
     poser();
     valider.mockResolvedValue(resumeOk);
     const base = { classeur: { lots: new Array(2801) } };
-    restaurer.mockResolvedValue(base);
+    restaurer.mockResolvedValue({ version: { seq: 5 }, base });
     const remplacer = vi.spyOn(baseStore.getState(), 'remplacer').mockImplementation(() => {});
     render(<Secours lire={lire} />);
     await choisir();
@@ -116,6 +117,7 @@ describe('Secours', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Oui, remplacer ma base par ce fichier' }));
     expect(await screen.findByText('Base restaurée : 2 801 lots.')).toBeTruthy();
     expect(restaurer).toHaveBeenCalledTimes(1);
+    expect(restaurer.mock.calls[0]?.[1]).toEqual({ seqAttendu: 4 });
     expect(remplacer).toHaveBeenCalledWith(base);
   });
 

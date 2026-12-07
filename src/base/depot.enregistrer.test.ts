@@ -91,6 +91,7 @@ describe('enregistrer', () => {
       'assets.upload',
       `lireTexte ${v.assetId}`,
       'db.acquire base/verrou',
+      'db.get base/pointeur',
       'db.set base/pointeur',
       'db.acquire base/verrou',
     ]);
@@ -316,9 +317,16 @@ describe('enregistrer', () => {
         });
         await (await depotSur(cible)).enregistrer(v1, { seqCharge: null, origine: 'amorcage' });
         expect(cible.compterAppels()).toBe(debut);
-        await codeDe(
+        const code = await codeDe(
           (await depotSur(cible)).enregistrer(v2, { seqCharge: 1, origine: 'ecriture' }),
         );
+        const avantSet = cible
+          .journal()
+          .slice(debut)
+          .every((l) => !l.startsWith('db.set'));
+        // Avant set : échec certain ; la panne sur set (ou après) donne issue_inconnue.
+        if (avantSet) expect(['injoignable', 'verification', 'verrou_occupe']).toContain(code);
+        else expect(['issue_inconnue', 'aucune']).toContain(code);
 
         const repris = await (await depotSur(cible, 'onglet-neuf')).charger();
         const lots = await nbLots(repris.octets);
@@ -341,7 +349,7 @@ describe('enregistrer', () => {
     actif = true;
     expect(
       await codeDe((await depotSur(piege)).enregistrer(v2, { seqCharge: 1, origine: 'ecriture' })),
-    ).toBe('injoignable');
+    ).toBe('issue_inconnue');
     const base = await (await depotSur(piege, 'autre')).charger();
     expect(await nbLots(base.octets)).toBe(await nbLots(v2));
     expect(piege.inspecter().assets).toHaveLength(2);

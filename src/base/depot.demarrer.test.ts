@@ -171,10 +171,13 @@ describe('restaurer', () => {
     const claude = creerClaudeFactice();
     const depot = await depotSur(claude);
     await depot.demarrer();
-    const base = await depot.restaurer(signe);
-    expect(base.version.origine).toBe('restauration');
-    expect(base.seq).toBe(2);
-    expect(base.precedentes.map((v) => v.seq)).toEqual([1]);
+    const seqAttendu = await depot.lireSeqCourant();
+    const issue = await depot.restaurer(signe, { seqAttendu });
+    expect(issue.version.origine).toBe('restauration');
+    expect(issue.version.seq).toBe(2);
+    expect(issue.base).not.toBeNull();
+    expect(issue.base?.version.seq).toBe(issue.version.seq);
+    expect(issue.base?.precedentes.map((v) => v.seq)).toEqual([1]);
   });
 
   it('non signé ou modifié : restauration_refusee avec le message, aucun upload', async () => {
@@ -183,7 +186,7 @@ describe('restaurer', () => {
     await depot.demarrer();
     const uploads = claude.journal().filter((l) => l === 'assets.upload').length;
     try {
-      await depot.restaurer(mini);
+      await depot.restaurer(mini, { seqAttendu: await depot.lireSeqCourant() });
       expect.unreachable();
     } catch (e) {
       expect(e).toBeInstanceOf(ErreurDepot);

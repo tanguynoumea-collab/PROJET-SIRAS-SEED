@@ -1,5 +1,6 @@
 // Dépôt de la base : le pointeur `base/pointeur` est la seule vérité. Un enregistrement suit
-// verrou -> contrôle de séquence -> upload -> vérification -> pointeur (un seul set) -> ménage.
+// verrou -> contrôle de séquence -> upload -> vérification -> renouvellement du bail -> relecture
+// du pointeur -> pointeur (un seul set) -> ménage.
 // Une panne à n'importe quel appel laisse l'ancienne ou la nouvelle base, jamais autre chose.
 import { ErreurAnnexe } from '../domaine/base/annexe';
 import { depuisBase64, versBase64 } from '../domaine/base/base64';
@@ -13,8 +14,10 @@ import {
   type Depot,
   type DependancesDepot,
   type Origine,
+  type IssueRestauration,
   type Pointeur,
   type VersionBase,
+  type VersionLue,
 } from './types';
 
 const CHEMIN_POINTEUR = 'base/pointeur';
@@ -108,7 +111,19 @@ export function creerDepot(dep: DependancesDepot): Depot {
     throw new ErreurDepot('base_introuvable');
   }
 
-  async function enregistrer(
+  // Une seule écriture à la fois par dépôt (fiche, sortie, restauration, retour à une version),
+  // en plus du verrou d'onglet de baseStore et du bail db entre onglets.
+  let file: Promise<void> = Promise.resolve();
+  function enFile<T>(travail: () => Promise<T>): Promise<T> {
+    const r = file.then(travail);
+    file = r.then(
+      () => undefined,
+      () => undefined,
+    );
+    return r;
+  }
+
+  async function enregistrerInterne(
     octets: Uint8Array,
     opts: { seqCharge: number | null; origine: Origine },
   ): Promise<VersionBase> {
@@ -130,7 +145,7 @@ export function creerDepot(dep: DependancesDepot): Depot {
       const lu = await db.doc(CHEMIN_POINTEUR).get();
       const analyse = lu.exists ? schemaPointeur.safeParse(lu.data()) : null;
       const p = analyse?.success ? analyse.data : null;
-      if (opts.origine !== 'restauration' && (p?.courant.seq ?? null) !== opts.seqCharge) {
+      if ((p?.courant.seq ?? null) !== opts.seqCharge) {
         throw new ErreurDepot('base_modifiee');
       }
 
@@ -163,6 +178,14 @@ export function creerDepot(dep: DependancesDepot): Depot {
         .doc(CHEMIN_VERROU)
         .acquire({ holder: dep.idOnglet, ttlMs: TTL_ECRITURE_MS });
       if (!renouvele.acquired) throw new ErreurDepot('verrou_occupe');
+      // Le bail a pu expirer pendant un envoi lent : un autre onglet a pu écrire. On relit avant
+      // set (DATA-003).
+      const reluApres = await db.doc(CHEMIN_POINTEUR).get();
+      const analyseApres = reluApres.exists ? schemaPointeur.safeParse(reluApres.data()) : null;
+      const pApres = analyseApres?.success ? analyseApres.data : null;
+      if ((pApres?.courant.seq ?? null) !== (p?.courant.seq ?? null)) {
+        throw new ErreurDepot('base_modifiee');
+      }
       setAppele = true;
       await db.doc(CHEMIN_POINTEUR).set({
         schema: 1,
@@ -179,7 +202,13 @@ export function creerDepot(dep: DependancesDepot): Depot {
     } catch (e) {
       // L'asset téléversé ne se supprime jamais si set a été appelé : issue inconnue (accusé
       // perdu), le pointeur peut très bien avoir basculé sur lui.
-      if (assetId !== null && !setAppele && !bascule) {
+      if (setAppele && !bascule) {
+        const t = traduire(e);
+        throw t.code === 'lecture_seule'
+          ? t
+          : new ErreurDepot('issue_inconnue', undefined, { cause: e });
+      }
+      if (assetId !== null && !bascule) {
         await assets.delete(assetId).catch(() => undefined);
       }
       throw traduire(e);
@@ -194,6 +223,13 @@ export function creerDepot(dep: DependancesDepot): Depot {
         }
       }
     }
+  }
+
+  function enregistrer(
+    octets: Uint8Array,
+    opts: { seqCharge: number | null; origine: Origine },
+  ): Promise<VersionBase> {
+    return enFile(() => enregistrerInterne(octets, opts));
   }
 
   async function demarrer(): Promise<{ base: BaseChargee; amorcee: boolean }> {
@@ -246,14 +282,81 @@ export function creerDepot(dep: DependancesDepot): Depot {
     return { base: await charger(), amorcee: true };
   }
 
-  async function restaurer(octets: Uint8Array): Promise<BaseChargee> {
-    const valide = await validerExportSiras(octets);
-    if (!valide.ok) {
-      throw new ErreurDepot('restauration_refusee', MESSAGES_REFUS[valide.code]);
+  // Relecture après une écriture réussie : jamais de repli (D-03), base = null à relire plus tard.
+  async function chargerApres(): Promise<BaseChargee | null> {
+    try {
+      const b = await charger();
+      return b.repli ? null : b;
+    } catch {
+      return null;
     }
-    await enregistrer(valide.octets, { seqCharge: null, origine: 'restauration' });
-    return charger();
   }
 
-  return { demarrer, charger, enregistrer, restaurer };
+  async function lireVersionInterne(version: VersionBase): Promise<VersionLue> {
+    if (dep.lireAssetTexte === null) throw new ErreurDepot('capacite_absente');
+    let texte: string;
+    try {
+      texte = await dep.lireAssetTexte(version.assetId);
+    } catch (e) {
+      const code = codeDe(e);
+      if (code !== undefined && CODES_ABSENT.has(code)) {
+        throw new ErreurDepot('version_illisible', undefined, { cause: e });
+      }
+      throw new ErreurDepot('injoignable', undefined, { cause: e });
+    }
+    try {
+      const octets = depuisBase64(texte);
+      if ((await sha256Hex(octets)) !== version.sha256) throw new Error('empreinte');
+      return { version, octets, classeur: await lireClasseur(octets) };
+    } catch (e) {
+      throw new ErreurDepot('version_illisible', undefined, { cause: e });
+    }
+  }
+
+  function restaurer(
+    octets: Uint8Array,
+    opts: { seqAttendu: number | null },
+  ): Promise<IssueRestauration> {
+    return enFile(async () => {
+      const valide = await validerExportSiras(octets);
+      if (!valide.ok) {
+        throw new ErreurDepot('restauration_refusee', MESSAGES_REFUS[valide.code]);
+      }
+      const version = await enregistrerInterne(valide.octets, {
+        seqCharge: opts.seqAttendu,
+        origine: 'restauration',
+      });
+      return { version, base: await chargerApres() };
+    });
+  }
+
+  // Toujours un nouvel upload : réutiliser l'assetId laisserait le ménage supprimer l'asset du
+  // nouveau courant.
+  function revenirA(
+    version: VersionBase,
+    opts: { seqAttendu: number },
+  ): Promise<IssueRestauration> {
+    return enFile(async () => {
+      const lue = await lireVersionInterne(version);
+      const nouvelle = await enregistrerInterne(lue.octets, {
+        seqCharge: opts.seqAttendu,
+        origine: 'restauration',
+      });
+      return { version: nouvelle, base: await chargerApres() };
+    });
+  }
+
+  async function lireSeqCourant(): Promise<number | null> {
+    return (await lirePointeur()).pointeur?.courant.seq ?? null;
+  }
+
+  return {
+    demarrer,
+    charger,
+    enregistrer,
+    restaurer,
+    lireVersion: lireVersionInterne,
+    revenirA,
+    lireSeqCourant,
+  };
 }

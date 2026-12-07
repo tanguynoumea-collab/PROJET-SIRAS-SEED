@@ -64,9 +64,11 @@ export function Secours({ lire = lireOctets }: { lire?: (f: File) => Promise<Uin
     }
     setEtape({ nom: 'restauration' });
     try {
-      const base = await depot.restaurer(octets);
-      baseStore.getState().remplacer(base);
-      setEtape({ nom: 'fini', lots: base.classeur.lots.length });
+      const seqAttendu =
+        etat.statut === 'pret' ? etat.base.seqPointeur : await depot.lireSeqCourant();
+      const issue = await depot.restaurer(octets, { seqAttendu });
+      if (issue.base !== null) baseStore.getState().remplacer(issue.base);
+      setEtape({ nom: 'fini', lots: issue.base?.classeur.lots.length ?? 0 });
     } catch (e) {
       const message = e instanceof ErreurDepot ? e.message : MESSAGES_DEPOT.injoignable;
       setEtape({ nom: 'echec', message });
