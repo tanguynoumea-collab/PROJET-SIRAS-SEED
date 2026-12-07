@@ -375,7 +375,7 @@ describe('EcranValidation', () => {
         expect(c.classList.contains('champ-erreur')).toBe(false);
         expect(c.classList.contains('champ-verifier')).toBe(false);
       }
-      if (extra.source !== 'manuelle') {
+      if (!('source' in extra)) {
         expect(screen.getByAltText('Photo de la fiche de réception')).toBeTruthy();
         expect(
           screen.getByText(
