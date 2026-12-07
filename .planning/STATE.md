@@ -4,7 +4,7 @@ milestone: v1.0
 milestone_name: milestone
 status: verifying
 stopped_at: Completed 02-09-PLAN.md
-last_updated: "2026-12-07T08:05:09.696Z"
+last_updated: "2026-12-07T08:11:51.649Z"
 last_activity: 2026-12-07
 progress:
   total_phases: 4
@@ -100,6 +100,7 @@ Recent decisions affecting current work:
 - [Phase 02]: Signature des exports dans docProps/custom.xml (preuve COM Excel positive, pas de repli cp:keywords)
 - [Phase 02]: Lecture de l'annexe par fetch relatif prouvée en réel : repli .js inutile
 - [Phase 02]: Signature SIRAS_EMPREINTE conservée par Excel ; fullCalcOnLoad retiré par Excel, reposé à la restauration (D-10)
+- [Phase ?]: Phase 3 : numero de lot lu sinon propose ; hors listes = candidats puis texte libre ; construire sur CANVA1 et caler sur vraies fiches en differe ; modele standard reglable (Tanguy, 07/12)
 
 ### Pending Todos
 
