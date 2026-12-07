@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 04-02-PLAN.md
-last_updated: "2026-12-07T13:08:57.243Z"
+stopped_at: Completed 04-03-PLAN.md
+last_updated: "2026-12-07T13:11:57.233Z"
 last_activity: 2026-12-07
 progress:
   total_phases: 4
   completed_phases: 3
   total_plans: 39
-  completed_plans: 33
+  completed_plans: 34
   percent: 0
 ---
 
@@ -26,7 +26,7 @@ See: .planning/PROJECT.md (updated 2026-12-03)
 ## Current Position
 
 Phase: 4 (Sorties et livraison) — EXECUTING
-Plan: 3 of 8
+Plan: 4 of 8
 Status: Ready to execute
 Last activity: 2026-12-07
 
@@ -80,6 +80,7 @@ Progress: [â–‘â–‘â–‘â–‘â–‘â–‘â–‘â–‘â–
 | Phase 03 P09 | séance du 2026-12-07 | 3 tasks | 6 files |
 | Phase 04 P01 | 15min | 3 tasks | 9 files |
 | Phase 04 P02 | 15min | 2 tasks | 11 files |
+| Phase 04 P03 | court | 2 tasks | 10 files |
 
 ### Decisions
 
@@ -114,6 +115,7 @@ Recent decisions affecting current work:
 - [Phase ?]: Phase 3 : numero de lot lu sinon propose ; hors listes = candidats puis texte libre ; construire sur CANVA1 et caler sur vraies fiches en differe ; modele standard reglable (Tanguy, 07/12)
 - [Phase ?]: Tanguy 07/12 phase 4 : correction de sortie par ligne de rectification ; sortie bloquee sur lot en double ; guide = ecran Aide + GUIDE.md ; depot reste public sans donnees, LIVR-01 reformule
 - [Phase 04]: Annulation d'une sortie dérivée du classeur (remarque + poids opposé), sans état db
+- [Phase 04]: Mise à jour : annexe retirée seulement après preuve de base/pointeur ; dépôt public sans données
 
 ### Pending Todos
 
@@ -141,6 +143,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-12-07T13:08:57.235Z
-Stopped at: Completed 04-02-PLAN.md
+Last session: 2026-12-07T13:11:57.226Z
+Stopped at: Completed 04-03-PLAN.md
 Resume file: None
