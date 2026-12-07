@@ -146,3 +146,31 @@ Aucun finding n'a été invalidé par le sceptique. Les fusions sont : FIAB-001 
 
 - Spécialiste non activé devenu pertinent : **saas-conformite**, pour l'angle mort A4 (nom de la cliente dans le dépôt public). Commande : `/saas-council-role conformite`.
 - Suite ARTHEMIS : triage par Tanguy (checkpoint `triage`). DATA-001 (Bloquant de catégorie 4) bloque le triage et ne peut pas être reporté. Les findings retenus partent en phase insérée, puis le gate est relancé, puis `/saas-council-role` vérifie les IDs corrigés.
+
+---
+
+## Re-vérification ciblée après la phase 04.1 (2026-12-08)
+
+Rôles relancés : saas-donnees, saas-fiabilite (`/saas-council-role`), sur le commit 29c29f0, gate vert (782 tests).
+
+| ID | Statut | Preuve |
+|---|---|---|
+| DATA-001 / FIAB-001 | FERMÉ | `src/base/depot.ts:79-98` (repli sur corruption avérée seulement), seq de la version chargée (l.104), refus en amont (`enregistrerFiche.ts:109`, `enregistrerSortie.ts:118`, `receptionStore.ts:500`) ; tests `depot.enregistrer.test.ts:400,416,436`, `receptionStore.test.ts:699` |
+| DATA-002 | FERMÉ (code) ; réel en attente (04.1-D2) | `depot.ts:335-347` `revenirA`, `VersionsBase.tsx:29-57`, `Secours.tsx:138-139` ; tests `depot.concurrence.test.ts:216-265`, `VersionsBase.test.tsx` |
+| DATA-003 / FIAB-002 | FERMÉ | `depot.ts:177-188` (pointeur relu après le bail), `enFile` l.116-124 ; tests `depot.concurrence.test.ts:107,308` |
+| FIAB-003 | FERMÉ (fiche déjà « enregistrement ») | `receptionStore.ts:478,542`, `EcranValidation.tsx:290,572,582` ; tests `receptionStore.test.ts:579-634` |
+| A2 | FERMÉ | verrou d'onglet, file du dépôt, seq lu au choix du fichier ; tests `depot.concurrence.test.ts:144,155` |
+| A1 | PARTIEL | chemin direct fermé ; reste par DATA-R01 et FIAB-009 |
+| A3 | PARTIEL | plus d'écriture silencieuse en repli ; limite de 3 versions non dite (DATA-R03) |
+
+### Nouveaux findings
+
+- **DATA-R01 = FIAB-010 (Majeur, catégorie 4 conditionnelle)** : `depot.charger` (`depot.ts:71-74`) et `enregistrerInterne` (l.145, 183) ignorent `fromCache` et `hasPendingWrites`, alors que le contrat (`src/types/claude/db.d.ts:308-314`) admet une copie non confirmée pendant une coupure. Les chemins qui tranchent une issue incertaine (`reprendreFiches`, `enregistrerFiche.ts:334-354` ; `enregistrerSortie.ts:206-225`) peuvent conclure « absent » sur un pointeur périmé : fiche remise à valider, puis lot ou sortie écrits deux fois. Correction : `fromCache` ou `hasPendingWrites` vaut « incertain » ; `reprendreFiches` compare `base.seq` à `journal.seqAvant` ; avant d'écrire une fiche qui porte un journal, chercher son lot dans la base.
+- **FIAB-009 (Majeur, catégorie 4 possible)** : pendant l'enregistrement, la fiche en mémoire reste « a_valider ». `modifierSaisie` (`receptionStore.ts:426-440`) et `rejeter` (`:540-547`) ne sont pas gardés, et les champs et Rejeter restent actifs (`EcranValidation.tsx:582`). Une écriture de la fiche écrase alors le document « enregistrement » et son journal, la reprise l'ignore, et le lot peut être écrit deux fois. Correction : garde `enregistrementEnCours === id`, champs et Rejeter désactivés.
+- **FIAB-011 (Mineur)** : une issue `issue_inconnue` ne marque pas la base « à relire » (`receptionStore.ts:521-532`, `baseStore.ts:184-188`), et Secours dit « Vérifiez dans la base » sans bouton.
+- **DATA-R02 (Mineur)** : `lireAssetTexteReel` sans test direct (503, 404, 200 html, 200 texte).
+- **DATA-R03 (Mineur)** : messages « restera récupérable » sans la limite de 3 versions (`Secours.tsx:138`, `VersionsBase.tsx:99`).
+- **DATA-R04 (Info)** : en repli, `VersionsBase` compte une version de trop.
+- **FIAB-007 aggravé (Mineur, déjà au backlog 999.2)** : sans délai sur db et assets, un appel qui ne répond pas bloque toutes les écritures (file et verrou) jusqu'au rechargement.
+
+Verdict de la re-vérification : 0 Bloquant, 2 Majeurs nouveaux (DATA-R01/FIAB-010, FIAB-009), même famille que A1. Itération d'audit 2/3.
