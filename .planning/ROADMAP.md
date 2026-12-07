@@ -99,6 +99,6 @@ Plans:
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Plateforme et noyau classeur | 1/13 | Complete    | 2026-12-04 |
-| 2. Base vivante et consultation | 9/9 | Complete   | 2026-12-07 |
+| 2. Base vivante et consultation | 9/9 | Complete    | 2026-12-07 |
 | 3. Réception par photo | 0/TBD | Not started | - |
 | 4. Sorties et livraison | 0/TBD | Not started | - |
