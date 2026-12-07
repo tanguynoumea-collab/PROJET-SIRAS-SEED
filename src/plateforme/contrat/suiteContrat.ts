@@ -210,6 +210,28 @@ export const casContrat: readonly CasContrat[] = [
       }
     },
   },
+  {
+    id: 'C11',
+    titre: 'Le même détenteur raccourcit son bail (ttl 1 000 ms)',
+    async executer(claude) {
+      const db = await exiger(claude, 'db');
+      const ref = db.doc('diagnostic/contrat-c11');
+      try {
+        const a = await ref.acquire({ holder: 'c11', ttlMs: 60_000 });
+        verifier(a.acquired === true, 'Premier bail refusé.');
+        const b = await ref.acquire({ holder: 'c11', ttlMs: 1_000 });
+        verifier(b.acquired === true, 'Le raccourcissement par le même holder a été refusé.');
+        await new Promise<void>((r) => setTimeout(r, 1_500));
+        const c = await ref.acquire({ holder: 'c11-autre', ttlMs: 1_000 });
+        verifier(
+          c.acquired === true,
+          "Le raccourcissement n'est pas appliqué par la plateforme : le bail expire seul (60 s au plus).",
+        );
+      } finally {
+        await ref.delete();
+      }
+    },
+  },
 ];
 
 export async function executerSuite(

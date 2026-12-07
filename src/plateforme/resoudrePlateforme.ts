@@ -145,7 +145,8 @@ export async function resoudreAvec(env: EnvResolution): Promise<Plateforme> {
     const lecteur = (c as { lireTexte?: (url: string) => Promise<string> }).lireTexte;
     if (lecteur) sortie.lireAssetTexte = (id) => lecteur('/_blob/' + id);
     const lecteurBlob = (c as { lireBlob?: (url: string) => Promise<Blob> }).lireBlob;
-    if (typeof lecteurBlob === 'function') sortie.lireAssetBlob = (id) => lecteurBlob('/_blob/' + id);
+    if (typeof lecteurBlob === 'function')
+      sortie.lireAssetBlob = (id) => lecteurBlob('/_blob/' + id);
   }
 
   sortie.assets = await resoudre('assets', (a) => sonder('assets', () => a.list()));

@@ -93,6 +93,93 @@ describe('sample', () => {
   });
 });
 
+describe('sample : erreurs, délai, annulation, appels', () => {
+  const image = () => new Blob(['i'], { type: 'image/jpeg' });
+
+  it.each([
+    'not_granted',
+    'session_expired',
+    'upstream_error',
+    'refused',
+    'image_rejected',
+  ] as const)('erreurs.sample = %s : json rejette avec ce code', async (code) => {
+    const { objet } = await capacite({ erreurs: { sample: code } }, 'sample');
+    await expect(objet.json('x')).rejects.toMatchObject({ code });
+  });
+
+  it('délai simulé puis abandon du signal : cancelled', async () => {
+    const { objet } = await capacite({ delaiSampleMs: 200 }, 'sample');
+    const c = new AbortController();
+    const t0 = Date.now();
+    const p = objet.json('x', { signal: c.signal });
+    setTimeout(() => c.abort(), 50);
+    await expect(p).rejects.toMatchObject({ code: 'cancelled' });
+    expect(Date.now() - t0).toBeLessThan(180);
+  });
+
+  it('un signal déjà abandonné rejette tout de suite', async () => {
+    const { objet } = await capacite({ delaiSampleMs: 200 }, 'sample');
+    const c = new AbortController();
+    c.abort();
+    await expect(objet.json('x', { signal: c.signal })).rejects.toMatchObject({
+      code: 'cancelled',
+    });
+  });
+
+  it('sans abandon, le délai est respecté puis la réponse rendue', async () => {
+    const { objet } = await capacite(
+      { delaiSampleMs: 30, reponsesSample: () => ({ ok: true }) },
+      'sample',
+    );
+    expect(await objet.json('x')).toEqual({ ok: true });
+  });
+
+  it('reponsesSample reçoit images et modelTier ; appelsSample les relève', async () => {
+    const vus: unknown[] = [];
+    const { f, objet } = await capacite(
+      {
+        reponsesSample: (_i, o) => {
+          vus.push({ n: o?.images?.length, tier: o?.modelTier });
+          return {};
+        },
+      },
+      'sample',
+    );
+    await objet.json('x', { images: [image(), image()], modelTier: 'complex', cache: false });
+    await objet.json('y');
+    expect(vus).toEqual([
+      { n: 2, tier: 'complex' },
+      { n: 0, tier: undefined },
+    ]);
+    expect(f.appelsSample()).toEqual([
+      { images: 2, modelTier: 'complex', cache: false },
+      { images: 0 },
+    ]);
+  });
+
+  it('limits().modelTiers : défaut, personnalisé, absent', async () => {
+    const a = await capacite(undefined, 'sample');
+    expect((await a.objet.limits()).modelTiers).toEqual(['default', 'complex', 'quick']);
+    const b = await capacite({ modelTiers: ['default'] }, 'sample');
+    expect((await b.objet.limits()).modelTiers).toEqual(['default']);
+    const c = await capacite({ modelTiers: null }, 'sample');
+    expect((await c.objet.limits()).modelTiers).toBeUndefined();
+  });
+
+  it('lireBlob rend le Blob téléversé', async () => {
+    const { f, objet } = await capacite(undefined, 'assets');
+    const r = await objet.upload(new Blob(['pixels'], { type: 'image/jpeg' }));
+    expect(await (await f.lireBlob(r.url)).text()).toBe('pixels');
+  });
+
+  it("?erreur=session_expired configure l'erreur de sample", () => {
+    expect(optionsDepuisUrl('?erreur=session_expired').erreurs).toEqual({
+      sample: 'session_expired',
+    });
+    expect(optionsDepuisUrl('?erreur=inconnue').erreurs).toBeUndefined();
+  });
+});
+
 describe('capacités absentes ou refusées', () => {
   it('db en mode null : use() résout null', async () => {
     const f = creerClaudeFactice({ capacites: { db: 'null' } });

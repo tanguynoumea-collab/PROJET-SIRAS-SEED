@@ -36,6 +36,41 @@ export type ClaudeFactice = Claude & {
   journal(): readonly string[];
   inspecter(): EtatFactice;
   compterAppels(): number;
+  appelsSample(): readonly AppelSample[];
+};
+
+export interface AppelSample {
+  images: number;
+  modelTier?: string;
+  cache?: boolean;
+}
+
+export type ErreurSampleFactice =
+  | 'rate_limited'
+  | 'invalid_json'
+  | 'not_granted'
+  | 'session_expired'
+  | 'upstream_error'
+  | 'refused'
+  | 'image_rejected';
+
+const ERREURS_SAMPLE: readonly ErreurSampleFactice[] = [
+  'rate_limited',
+  'invalid_json',
+  'not_granted',
+  'session_expired',
+  'upstream_error',
+  'refused',
+  'image_rejected',
+];
+
+const MESSAGES_SAMPLE: Record<Exclude<ErreurSampleFactice, 'invalid_json'>, string> = {
+  rate_limited: 'Trop de demandes : réessayez dans un instant.',
+  not_granted: "La capacité « sample » n'a pas été autorisée.",
+  session_expired: "La session a expiré : rouvrez l'app.",
+  upstream_error: 'Erreur côté Claude : réessayez plus tard.',
+  refused: 'Claude a refusé de répondre.',
+  image_rejected: 'Image refusée.',
 };
 
 export interface OptionsFactice {
@@ -46,9 +81,16 @@ export interface OptionsFactice {
   fromCache?: (chemin: string) => boolean;
   refusTelechargement?: 'declined' | 'host_unavailable' | 'rate_limited' | 'unavailable';
   capacites?: Partial<Record<NomCapacite, ModeCapaciteFactice>>;
-  erreurs?: { sample?: 'rate_limited' | 'invalid_json' };
+  erreurs?: { sample?: ErreurSampleFactice };
+  /** Délai simulé de sample ; un signal abandonné rejette en 'cancelled'. */
+  delaiSampleMs?: number;
+  /** null = modelTiers absent de limits(). Défaut : default, complex, quick. */
+  modelTiers?: readonly string[] | null;
   maintenant?: () => number;
-  reponsesSample?: (prompt: unknown) => unknown;
+  reponsesSample?: (
+    input: unknown,
+    opts?: { images?: readonly Blob[]; modelTier?: string },
+  ) => unknown;
 }
 
 const TYPES_ASSETS = new Set([
@@ -408,10 +450,45 @@ export function creerClaudeFactice(options: OptionsFactice = {}): ClaudeFactice 
   // ---- sample ----
   const sansImages = mode('sample') === 'sans-images';
 
-  async function appelSample(input: Claude.sample.SampleInput, opts?: Claude.sample.SampleOptions) {
+  const appelsSampleVus: AppelSample[] = [];
+
+  function attendreSample(signal: AbortSignal | undefined): Promise<void> {
+    const delai = options.delaiSampleMs ?? 0;
+    if (delai <= 0) return Promise.resolve();
+    return new Promise<void>((resolve, reject) => {
+      const fin = () => {
+        clearTimeout(minuteur);
+        reject(erreur('cancelled', 'Appel annulé.'));
+      };
+      const minuteur = setTimeout(() => {
+        signal?.removeEventListener('abort', fin);
+        resolve();
+      }, delai);
+      signal?.addEventListener('abort', fin, { once: true });
+    });
+  }
+
+  async function appelSample(
+    input: Claude.sample.SampleInput,
+    opts?: Claude.sample.SampleOptions,
+  ): Promise<{ images: Blob[]; modelTier?: string }> {
     garde('sample');
-    if (options.erreurs?.sample === 'rate_limited') {
-      throw erreur('rate_limited', 'Trop de demandes : réessayez dans un instant.');
+    const images =
+      opts?.images === undefined
+        ? []
+        : opts.images instanceof Blob
+          ? [opts.images]
+          : [...opts.images];
+    appelsSampleVus.push({
+      images: images.length,
+      ...(opts?.modelTier !== undefined ? { modelTier: opts.modelTier } : {}),
+      ...(typeof opts?.cache === 'boolean' ? { cache: opts.cache } : {}),
+    });
+    if (opts?.signal?.aborted) throw erreur('cancelled', 'Appel annulé.');
+    await attendreSample(opts?.signal);
+    const configuree = options.erreurs?.sample;
+    if (configuree !== undefined && configuree !== 'invalid_json') {
+      throw erreur(configuree, MESSAGES_SAMPLE[configuree]);
     }
     if (octetsTexte(input) > L.sampleMaxPromptBytes) {
       throw erreur('prompt_too_large', 'La demande dépasse la taille maximale.');
@@ -420,22 +497,22 @@ export function creerClaudeFactice(options: OptionsFactice = {}): ClaudeFactice 
       if (sansImages) {
         throw erreur('images_unavailable', "La lecture d'images n'est pas disponible.");
       }
-      const nombre = opts.images instanceof Blob ? 1 : opts.images.length;
-      if (nombre > L.imagesMaxCount) {
+      if (images.length > L.imagesMaxCount) {
         throw erreur('image_rejected', `Trop d'images (maximum ${L.imagesMaxCount}).`);
       }
     }
-    if (options.erreurs?.sample === 'invalid_json') {
+    if (configuree === 'invalid_json') {
       throw erreur('invalid_json', "La réponse n'est pas un JSON valide.");
     }
+    return { images, ...(opts?.modelTier !== undefined ? { modelTier: opts.modelTier } : {}) };
   }
 
   const sampleBase = async (
     input: Claude.sample.SampleInput,
     opts?: Claude.sample.SampleOptions,
   ) => {
-    await appelSample(input, opts);
-    const reponse = options.reponsesSample ? options.reponsesSample(input) : {};
+    const vu = await appelSample(input, opts);
+    const reponse = options.reponsesSample ? options.reponsesSample(input, vu) : {};
     return {
       text: typeof reponse === 'string' ? reponse : JSON.stringify(reponse),
       truncated: false,
@@ -444,8 +521,8 @@ export function creerClaudeFactice(options: OptionsFactice = {}): ClaudeFactice 
   };
   const sampleApi = Object.assign(sampleBase, {
     json: async (input: Claude.sample.SampleInput, opts?: Claude.sample.SampleOptions) => {
-      await appelSample(input, opts);
-      return (options.reponsesSample ? options.reponsesSample(input) : {}) as unknown;
+      const vu = await appelSample(input, opts);
+      return (options.reponsesSample ? options.reponsesSample(input, vu) : {}) as unknown;
     },
     limits: enAsync('sample', async (): Promise<Claude.sample.SampleLimits> => ({
       maxPromptBytes: L.sampleMaxPromptBytes,
@@ -457,6 +534,13 @@ export function creerClaudeFactice(options: OptionsFactice = {}): ClaudeFactice 
               maxInputBytes: L.imagesMaxInputBytes,
               mediaTypes: ['image/jpeg', 'image/png', 'image/webp', 'image/gif'],
             },
+          }),
+      ...(options.modelTiers === null
+        ? {}
+        : {
+            modelTiers: [...(options.modelTiers ?? ['default', 'complex', 'quick'])] as NonNullable<
+              Claude.sample.SampleLimits['modelTiers']
+            >,
           }),
     })),
   });
@@ -507,6 +591,7 @@ export function creerClaudeFactice(options: OptionsFactice = {}): ClaudeFactice 
       }),
     journal: (): readonly string[] => [...lignes],
     compterAppels: (): number => appels,
+    appelsSample: (): readonly AppelSample[] => [...appelsSampleVus],
     inspecter: (): EtatFactice => ({
       assets: [...assets].map(([id, a]) => ({
         id,
@@ -545,8 +630,8 @@ export function optionsDepuisUrl(recherche: string): OptionsFactice {
     for (const nom of ['sample', 'assets', 'db', 'downloads'] as const) {
       capacites[nom] = 'not_granted';
     }
-  } else if (err === 'rate_limited' || err === 'invalid_json') {
-    options.erreurs = { sample: err };
+  } else if (err !== null && (ERREURS_SAMPLE as readonly string[]).includes(err)) {
+    options.erreurs = { sample: err as ErreurSampleFactice };
   }
   if (Object.keys(capacites).length > 0) options.capacites = capacites;
   return options;
