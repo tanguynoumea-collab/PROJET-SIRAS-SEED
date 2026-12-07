@@ -18,6 +18,10 @@ export interface ResultatCas {
   message?: string;
 }
 
+/** Plancher de durée d'un bail côté plateforme, et tolérance d'horloge entre serveur et page (C8). */
+export const PLANCHER_BAIL_MS = 1_000;
+export const TOLERANCE_HORLOGE_MS = 300;
+
 function verifier(condition: boolean, message: string): void {
   if (!condition) throw new Error(message);
 }
@@ -164,11 +168,17 @@ export const casContrat: readonly CasContrat[] = [
       const db = await exiger(claude, 'db');
       const ref = db.doc('diagnostic/contrat-c8');
       try {
+        // Mesuré depuis l'appel (t0), pas après l'aller-retour : l'heure du serveur peut différer
+        // un peu de l'heure locale. Plancher 1 000 ms, tolérance d'horloge 300 ms.
+        const t0 = Date.now();
         const a = await ref.acquire({ holder: 'c8', ttlMs: 500 });
         verifier(a.acquired === true, 'Le bail aurait dû être accordé.');
         if (a.acquired && a.expiresAt) {
-          const reste = new Date(a.expiresAt).getTime() - Date.now();
-          verifier(reste >= 900, `Échéance trop proche : ${reste} ms.`);
+          const duree = new Date(a.expiresAt).getTime() - t0;
+          verifier(
+            duree >= PLANCHER_BAIL_MS - TOLERANCE_HORLOGE_MS,
+            `Échéance trop proche : ${duree} ms depuis l'appel (plancher ${PLANCHER_BAIL_MS} ms).`,
+          );
         }
       } finally {
         await ref.delete();
