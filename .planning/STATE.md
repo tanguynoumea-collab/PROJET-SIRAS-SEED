@@ -2,15 +2,15 @@
 gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
-status: executing
-stopped_at: Completed 02-08-PLAN.md
-last_updated: "2026-12-04T16:56:13.784Z"
-last_activity: 2026-12-04
+status: verifying
+stopped_at: Completed 02-09-PLAN.md
+last_updated: "2026-12-07T08:00:13.130Z"
+last_activity: 2026-12-07
 progress:
   total_phases: 4
-  completed_phases: 1
+  completed_phases: 2
   total_plans: 22
-  completed_plans: 21
+  completed_plans: 22
   percent: 0
 ---
 
@@ -27,8 +27,8 @@ See: .planning/PROJECT.md (updated 2026-12-03)
 
 Phase: 2 (Base vivante et consultation) — EXECUTING
 Plan: 9 of 9
-Status: Ready to execute
-Last activity: 2026-12-04
+Status: Phase complete — ready for verification
+Last activity: 2026-12-07
 
 Progress: [░░░░░░░░░░] 0%
 
@@ -68,6 +68,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 02 P06 | 12min | 2 tasks | 11 files |
 | Phase 02 P07 | 12min | 2 tasks | 11 files |
 | Phase 02 P08 | 20min | 2 tasks | 8 files |
+| Phase 02 P09 | recette 2026-12-07 | 3 tasks | 5 files |
 
 ### Decisions
 
@@ -97,6 +98,8 @@ Recent decisions affecting current work:
 - [Phase 1]: Tanguy 04/12 : le dossier local garde son nom PROJET SIRAS ; seuls les noms affiches et le depot GitHub s appellent SIRAS SEED (annule la mention du renommage du dossier)
 - [Phase 2]: Tanguy 04/12 : base preparee transmise a part (mail ou cle), embarquee par le Claude installateur en fichier annexe base64, jamais dans le depot public
 - [Phase 02]: Signature des exports dans docProps/custom.xml (preuve COM Excel positive, pas de repli cp:keywords)
+- [Phase 02]: Lecture de l'annexe par fetch relatif prouvée en réel : repli .js inutile
+- [Phase 02]: Signature SIRAS_EMPREINTE conservée par Excel ; fullCalcOnLoad retiré par Excel, reposé à la restauration (D-10)
 
 ### Pending Todos
 
@@ -120,6 +123,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-12-04T16:56:13.780Z
-Stopped at: Completed 02-08-PLAN.md
+Last session: 2026-12-07T08:00:13.126Z
+Stopped at: Completed 02-09-PLAN.md
 Resume file: None

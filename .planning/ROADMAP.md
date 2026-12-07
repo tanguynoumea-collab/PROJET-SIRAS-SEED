@@ -9,7 +9,7 @@ Granularité : coarse. Le périmètre v1 compte 30 exigences. La phase 2 du proj
 ## Phases
 
 - [x] **Phase 1: Plateforme et noyau classeur** - Spike de publication réel, noyau xlsx prouvé sur le vrai classeur, base préparée et règles métier (completed 2026-12-04)
-- [ ] **Phase 2: Base vivante et consultation** - Persistance sûre du classeur, amorçage sans import, recherche, fiche de lot et export
+- [x] **Phase 2: Base vivante et consultation** - Persistance sûre du classeur, amorçage sans import, recherche, fiche de lot et export (completed 2026-12-07)
 - [ ] **Phase 3: Réception par photo** - De la photo d'une fiche au lot validé écrit dans TabStock
 - [ ] **Phase 4: Sorties et livraison** - Saisie des sorties, puis dépôt GitHub privé, republication et guide pour Danielle
 
@@ -65,7 +65,7 @@ Plans:
 - [x] 02-06-PLAN.md — Store de la base, démarrage, état de la base dans le shell, écrans dédiés (vague 3)
 - [x] 02-07-PLAN.md — Écran Stock : recherche, liste paginée, fiche du lot avec étiquette kraft et photo (vague 4)
 - [x] 02-08-PLAN.md — Export d'un clic, versions gardées et Secours en deux temps (vague 4)
-- [ ] 02-09-PLAN.md — BLOQUANT : publication avec annexe et recette réelle sur claude.ai (vague 5)
+- [x] 02-09-PLAN.md — BLOQUANT : publication avec annexe et recette réelle sur claude.ai (vague 5)
 **UI hint**: yes
 
 ### Phase 3: Réception par photo
@@ -99,6 +99,6 @@ Plans:
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Plateforme et noyau classeur | 1/13 | Complete    | 2026-12-04 |
-| 2. Base vivante et consultation | 0/9 | Planned | - |
+| 2. Base vivante et consultation | 9/9 | Complete   | 2026-12-07 |
 | 3. Réception par photo | 0/TBD | Not started | - |
 | 4. Sorties et livraison | 0/TBD | Not started | - |
