@@ -10,7 +10,6 @@ export const TITRES: Record<Ecran, string> = {
 };
 
 const ANNONCES: Partial<Record<Ecran, string>> = {
-  reception: 'La lecture des fiches photographiées arrive dans une prochaine version.',
   sorties: 'La saisie des sorties arrive dans une prochaine version.',
   stock: 'La consultation du stock arrive dans une prochaine version.',
   export: "Le téléchargement de l'Excel arrive dans une prochaine version.",

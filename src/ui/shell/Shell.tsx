@@ -8,6 +8,7 @@ import { Diagnostic } from '../diagnostic/Diagnostic';
 import { PageReglages } from '../reglages/PageReglages';
 import { EcranExport } from '../export/EcranExport';
 import { EcranStock } from '../stock/EcranStock';
+import { EcranReception } from '../reception/EcranReception';
 
 function Pastille() {
   const manquantes = useNombreManquantes();
@@ -47,6 +48,8 @@ export function Shell() {
             <EcranStock />
           ) : ecran === 'export' ? (
             <EcranExport />
+          ) : ecran === 'reception' ? (
+            <EcranReception />
           ) : ecran === 'diagnostic' ? (
             <Diagnostic />
           ) : (

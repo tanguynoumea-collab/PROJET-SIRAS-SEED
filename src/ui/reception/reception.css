@@ -1,0 +1,186 @@
+/* Écran Réception : couleurs par variables uniquement (deux thèmes). */
+.reception {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-4);
+  max-width: 900px;
+}
+
+.reception-vide {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.reception-vide-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--esp-3);
+}
+
+.reception-photo {
+  width: 100%;
+  max-width: 360px;
+  min-height: 64px;
+  font-size: 18px;
+}
+
+.reception-glisser {
+  display: none;
+}
+
+@media (min-width: 900px) {
+  .reception-vide {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: var(--esp-6);
+  }
+  .reception-glisser {
+    display: block;
+  }
+}
+
+.reception-fantome {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-2);
+  min-width: 0;
+}
+
+.reception-entete {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--esp-3);
+  flex-wrap: wrap;
+}
+
+.reception-entete h3 {
+  font-size: 20px;
+}
+
+.btn-secondaire {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 10px var(--esp-4);
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon-champ);
+  background: var(--carte);
+  color: var(--texte);
+  font-weight: 600;
+}
+
+.btn:disabled,
+.btn-secondaire:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.reception-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-3);
+}
+
+.reception-arret {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--esp-3);
+  padding: var(--esp-4);
+  border: 1px solid var(--a-verifier);
+  border-radius: var(--rayon-carte);
+  background: var(--carte);
+}
+
+.reception-erreur,
+.fiche-alerte {
+  color: var(--erreur);
+  font-size: 14px;
+}
+
+.fiches-liste {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-2);
+}
+
+.fiche-ligne {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-3);
+  width: 100%;
+  min-height: 56px;
+  padding: var(--esp-2) var(--esp-3);
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon-carte);
+  background: var(--carte);
+  color: var(--texte);
+  text-align: left;
+}
+
+.fiche-a-valider {
+  border-left: 4px solid var(--a-verifier);
+}
+
+.fiche-vignette {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--rayon-champ);
+  object-fit: cover;
+  background: var(--kraft);
+}
+
+.fiche-vignette-vide {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--texte-doux);
+}
+
+.fiche-corps {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.fiche-statut {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--esp-1);
+  font-weight: 600;
+}
+
+.fiche-douteux {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--esp-1);
+  color: var(--a-verifier);
+  font-weight: 700;
+}
+
+.fiches-repliees summary {
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  color: var(--texte-doux);
+}
+
+.reception-zone-depot {
+  border: 2px dashed transparent;
+  border-radius: var(--rayon-carte);
+}
+
+.reception-zone-depot-active {
+  border-color: var(--accent);
+}
