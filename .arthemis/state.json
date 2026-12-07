@@ -18,7 +18,7 @@
   },
   "route": "full",
   "phase": "IMPLEMENTATION",
-  "phase_status": "attente_humaine",
+  "phase_status": "en_cours",
   "cycle": {
     "numero": 1,
     "demarre_le": "2026-12-03T20:55:00Z",
@@ -41,7 +41,8 @@
       "261204-ku6",
       "261207-eiu",
       "261207-fs2",
-      "261207-gka"
+      "261207-gka",
+      "261207-gv9"
     ],
     "config_attendue": {
       "commit_docs": true,
@@ -167,60 +168,35 @@
       "condition_levee": "mise a jour retire l annexe quand base/pointeur existe (phase 4 LIVR-02)"
     },
     {
-      "id": "bail-non-relache",
-      "type": "finding",
-      "titre": "depot.enregistrer ne relache pas base/verrou apres succes (expire en 60 s)",
-      "gravite": "mineur",
-      "statut": "ouvert",
-      "proprietaire": "ia",
-      "ouvert_le": "2026-12-07T08:20:00Z",
-      "source": ".planning/phases/02-base-vivante-et-consultation/02-VERIFICATION.md",
-      "ref": null,
-      "condition_levee": "bail relache ou attente geree avant les ecritures de la phase 3"
-    },
-    {
-      "id": "action-03-09-recette",
+      "id": "action-republier-gka-gv9",
       "type": "action_humaine",
-      "titre": "Recette reelle de la reception par photo (plan 03-09) sur le compte de Tanguy",
+      "titre": "Republier l app avec les correctifs 261207-gka et 261207-gv9 (propositions d espece, prefixe annee)",
       "gravite": "majeur",
       "statut": "ouvert",
       "proprietaire": "humain",
-      "ouvert_le": "2026-12-07T13:30:00Z",
-      "source": ".planning/phases/03-reception-par-photo/03-09-PLAN.md",
+      "ouvert_le": "2026-12-07T16:30:00Z",
+      "source": ".planning/phases/03-reception-par-photo/03-VERIFICATION.md",
       "ref": null,
-      "condition_levee": "plan 03-09 execute"
+      "condition_levee": "artifact a jour et fiche a espece mal orthographiee revue"
+    },
+    {
+      "id": "recette-deux-onglets",
+      "type": "porte_non_couverte",
+      "titre": "Deux onglets en reel non joue en 03-09 (etape 10 sautee), quota Pro non releve",
+      "gravite": "mineur",
+      "statut": "ouvert",
+      "proprietaire": "humain",
+      "ouvert_le": "2026-12-07T16:30:00Z",
+      "source": ".arthemis/reports/recette-reception-3.md",
+      "ref": null,
+      "condition_levee": "rejoue a la recette de la phase 4"
     }
   ],
   "livraisons": [],
   "dod": ".arthemis/dod/cycle-1.md",
   "phases_sautees": [],
-  "horizon": {
-    "phase": "3",
-    "wave_bloquante": 5,
-    "plan": "03-09",
-    "kind": "human-action",
-    "raison": "B3 publication, consentement sample images et photos de fiches d essai par un humain"
-  },
-  "pending_bloquant": {
-    "plan": "03-09",
-    "task": 2,
-    "kind": "human-action",
-    "resume_signal": "adresse, diagnostic C1-C11, maxCount, reception/*, durees, quota, base/pointeur, etats, export Excel, deux onglets, restauration",
-    "completed_tasks": [
-      {
-        "task": 1,
-        "nom": "Preparer la recette (bundle, lignesAjoutees, anonymat)",
-        "commit": "916d953",
-        "fichiers": [
-          "publication/A_PUBLIER.json",
-          "scripts/recette/verifier-anonymat.ts"
-        ]
-      }
-    ],
-    "current_task": "Recette reelle de la reception par photo dans claude.ai",
-    "checkpoint_details": "B3 : mise a jour de l artifact, consentement sample images, 3 fiches d essai photographiees par Tanguy",
-    "reponse": null
-  },
+  "horizon": null,
+  "pending_bloquant": null,
   "extension": {
     "web_saas": {
       "contexte_saas": {
@@ -276,7 +252,7 @@
     }
   },
   "maj": {
-    "le": "2026-12-07T15:30:00Z",
+    "le": "2026-12-07T16:30:00Z",
     "commit": null
   }
 }
