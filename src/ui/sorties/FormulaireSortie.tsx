@@ -7,19 +7,56 @@ import { sortiesStore, useSorties } from '../../store/sortiesStore';
 import { useUiStore } from '../../store/uiStore';
 import { ChampLot } from './ChampLot';
 
+/** Id stable du message d'un problème : sortie-<champ>-erreur ou sortie-<champ>-avertissement. */
+function idProbleme(p: ProblemeSortie): string {
+  return `sortie-${p.champ}-${p.gravite === 'erreur' ? 'erreur' : 'avertissement'}`;
+}
+
+/** Regroupe les problèmes de même id (un seul message par id, messages concaténés). */
+function regrouper(liste: ProblemeSortie[]): { id: string; gravite: string; message: string }[] {
+  const groupes = new Map<string, { id: string; gravite: string; message: string }>();
+  for (const p of liste) {
+    const id = idProbleme(p);
+    const existant = groupes.get(id);
+    if (existant) existant.message += ` ${p.message}`;
+    else groupes.set(id, { id, gravite: p.gravite, message: p.message });
+  }
+  return [...groupes.values()];
+}
+
+/** Ids des messages d'une liste, erreurs d'abord, puis avertissements. */
+function idsDe(liste: ProblemeSortie[]): string | undefined {
+  const ids = regrouper([
+    ...liste.filter((p) => p.gravite === 'erreur'),
+    ...liste.filter((p) => p.gravite !== 'erreur'),
+  ]).map((g) => g.id);
+  return ids.length > 0 ? ids.join(' ') : undefined;
+}
+
+/** Attributs d'accessibilité d'un champ : invalide s'il y a une erreur, relié à ses messages. */
+function aria(liste: ProblemeSortie[]): {
+  'aria-invalid': true | undefined;
+  'aria-describedby': string | undefined;
+} {
+  return {
+    'aria-invalid': liste.some((p) => p.gravite === 'erreur') ? true : undefined,
+    'aria-describedby': idsDe(liste),
+  };
+}
+
 function Problemes({ liste }: { liste: ProblemeSortie[] }) {
   return (
     <>
-      {liste.map((p) =>
-        p.gravite === 'erreur' ? (
-          <p key={p.code} className="sortie-erreur">
+      {regrouper(liste).map((g) =>
+        g.gravite === 'erreur' ? (
+          <p key={g.id} id={g.id} className="sortie-erreur">
             <AlertTriangle size={18} strokeWidth={1.75} aria-hidden="true" />
-            <span>{p.message}</span>
+            <span>{g.message}</span>
           </p>
         ) : (
-          <p key={p.code} className="sortie-avertissement">
+          <p key={g.id} id={g.id} className="sortie-avertissement">
             <Info size={18} strokeWidth={1.75} aria-hidden="true" />
-            <span>{p.message}</span>
+            <span>{g.message}</span>
           </p>
         ),
       )}
@@ -47,6 +84,10 @@ export function FormulaireSortie() {
   const problemes = controle?.problemes ?? [];
   const de = (...champs: ProblemeSortie['champ'][]): ProblemeSortie[] =>
     problemes.filter((p) => champs.includes(p.champ));
+  const problemesLot = de('lot');
+  const problemesDate = de('date');
+  const problemesPoids = de('poids', 'stock');
+  const problemesDestination = de('destination');
 
   const destinations = etat.statut === 'pret' ? etat.base.classeur.listes.destinations : [];
   const texteDestination = formulaire.destination.trim();
@@ -63,11 +104,12 @@ export function FormulaireSortie() {
   const peutEnregistrer =
     controle?.pret === true && enCours === null && !bloque && permission.permis;
 
+  let succes: ReactNode = null;
   let bandeau: ReactNode = null;
   if (resultat?.type === 'succes') {
     const ligne = ligneDuLotSucces(resultat.numeroLot);
-    bandeau = (
-      <div className="sortie-bandeau" role="status">
+    succes = (
+      <div className="sortie-bandeau">
         <p className="sortie-succes">
           <CheckCircle2 size={18} strokeWidth={1.75} aria-hidden="true" />
           <span>{resultat.message}</span>
@@ -103,6 +145,9 @@ export function FormulaireSortie() {
       {desactive ? (
         <p className="sortie-etat">{permission.raison ?? "Votre base n'est pas encore ouverte."}</p>
       ) : null}
+      <div role="status" className="sortie-annonce">
+        {succes}
+      </div>
       {bandeau}
       {bloque ? (
         <div className="sortie-bandeau" role="alert">
@@ -126,9 +171,11 @@ export function FormulaireSortie() {
           <ChampLot
             valeur={formulaire.numeroLot}
             desactive={desactive}
+            invalide={problemesLot.some((p) => p.gravite === 'erreur')}
+            decritPar={idsDe(problemesLot)}
             onChange={(numeroLot) => modifier({ numeroLot })}
           />
-          <Problemes liste={de('lot')} />
+          <Problemes liste={problemesLot} />
         </div>
         <div className="sortie-champ">
           <label htmlFor="sortie-date">Date de sortie</label>
@@ -137,9 +184,10 @@ export function FormulaireSortie() {
             type="date"
             value={formulaire.dateIso}
             disabled={desactive}
+            {...aria(problemesDate)}
             onChange={(e) => modifier({ dateIso: e.target.value })}
           />
-          <Problemes liste={de('date')} />
+          <Problemes liste={problemesDate} />
         </div>
         <div className="sortie-champ">
           <label htmlFor="sortie-poids">Poids (g)</label>
@@ -149,9 +197,10 @@ export function FormulaireSortie() {
             inputMode="decimal"
             value={formulaire.poidsTexte}
             disabled={desactive}
+            {...aria(problemesPoids)}
             onChange={(e) => modifier({ poidsTexte: e.target.value })}
           />
-          <Problemes liste={de('poids', 'stock')} />
+          <Problemes liste={problemesPoids} />
         </div>
         <div className="sortie-champ">
           <label htmlFor="sortie-destination">Destination</label>
@@ -161,6 +210,7 @@ export function FormulaireSortie() {
             list="sortie-destinations"
             value={formulaire.destination}
             disabled={desactive}
+            {...aria(problemesDestination)}
             onChange={(e) => modifier({ destination: e.target.value })}
           />
           <datalist id="sortie-destinations">
@@ -168,7 +218,7 @@ export function FormulaireSortie() {
               <option key={d} value={d} />
             ))}
           </datalist>
-          <Problemes liste={de('destination')} />
+          <Problemes liste={problemesDestination} />
           {candidats.length > 0 ? (
             <div className="sortie-actions">
               {candidats.map((c) => (

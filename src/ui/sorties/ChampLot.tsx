@@ -6,10 +6,17 @@ interface Props {
   valeur: string;
   onChange: (numero: string) => void;
   desactive: boolean;
+  /** Vrai quand le lot est en erreur : pose aria-invalid. */
+  invalide?: boolean;
+  /** Ids des messages liés au champ : pose aria-describedby. */
+  decritPar?: string;
 }
 
-/** Champ Lot : le numéro se tape, les suggestions se choisissent par un clic (jamais de choix silencieux). */
-export function ChampLot({ valeur, onChange, desactive }: Props) {
+/**
+ * Champ Lot : le numéro se tape, les suggestions se choisissent par un clic (jamais de choix silencieux).
+ * Annonce son état aux technologies d'assistance (aria-invalid, aria-describedby).
+ */
+export function ChampLot({ valeur, onChange, desactive, invalide, decritPar }: Props) {
   const etat = useEtatBase();
   const suggestions = useMemo(() => {
     if (etat.statut !== 'pret') return [];
@@ -29,6 +36,8 @@ export function ChampLot({ valeur, onChange, desactive }: Props) {
         placeholder="Numéro ou espèce"
         value={valeur}
         disabled={desactive}
+        aria-invalid={invalide === true ? true : undefined}
+        aria-describedby={decritPar}
         onChange={(e) => onChange(e.target.value)}
       />
       {suggestions.length > 0 ? (
