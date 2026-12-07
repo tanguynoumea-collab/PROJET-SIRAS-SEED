@@ -128,6 +128,7 @@ None yet.
 
 | # | Description | Date | Commit | Status | Directory |
 |---|-------------|------|--------|--------|-----------|
+| 261207-gka | Rapprochement exact seulement si égalité (défaut 3, recette 03-09) et cas C8 robuste à l'horloge | 2026-12-07 | 87d8f94 | Needs Review (recette réelle) | [261207-gka-rapprochement-exact-seulement-si-egalite](./quick/261207-gka-rapprochement-exact-seulement-si-egalite/) |
 | 261207-fs2 | Numéro pré-imprimé « 26 » proposé au lieu d'être lu, archives de photos sous 900 Ko | 2026-12-07 | aa58518 | Needs Review (recette réelle) | [261207-fs2-numero-pre-imprime-26-et-compression-des](./quick/261207-fs2-numero-pre-imprime-26-et-compression-des/) |
 | 261207-eiu | Boutons illisibles en thÃ¨me sombre et champs neutres sans lecture de Claude | 2026-12-07 | 850554b | Needs Review (contrÃ´le visuel) | [261207-eiu-corriger-boutons-illisibles-et-champs-vi](./quick/261207-eiu-corriger-boutons-illisibles-et-champs-vi/) |
 | 261204-ku6 | Installation en un lien par Claude Code (publication/ prÃ©compilÃ©, INSTALLATION.md) | 2026-12-04 | efa6010 | Needs Review (S9) | [261204-ku6-installation-en-un-lien-par-claude-code](./quick/261204-ku6-installation-en-un-lien-par-claude-code/) |
