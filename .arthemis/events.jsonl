@@ -28,3 +28,4 @@
 {"ts":"2026-12-07T09:30:00Z","type":"transition","ref":".planning/phases/03-reception-par-photo","commit":"4fba297","note":"phase 3 planifiee : 9 plans, 5 vagues, plan checker passed iteration 2, horizon 03-09"}
 {"ts":"2026-12-07T13:00:00Z","type":"transition","ref":"quick-261207-eiu","commit":"850554b","note":"vagues 1-4 phase 3 executees (549 tests) ; correctif visuel boutons et saisie manuelle verifie a l ecran"}
 {"ts":"2026-12-07T13:30:00Z","type":"transition","ref":"03-09","commit":"916d953","note":"plans 03-01 a 03-08 executes, 555 tests ; horizon 03-09 atteint, attente recette humaine"}
+{"ts":"2026-12-07T15:30:00Z","type":"reprise","ref":"03-09","commit":"4dc99f2","note":"recette reelle 03-09 consignee ; defauts 1-2 corriges (261207-fs2), defaut 3 corrige (261207-gka) ; etape 10 non prouvee"}
