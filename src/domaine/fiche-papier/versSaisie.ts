@@ -2,6 +2,8 @@
 import { analyserDateFiche } from '../controles/datesFiche';
 import { analyserMasse } from '../controles/masses';
 import type { ChampSaisie, SaisieFiche } from '../controles/types';
+import { serieVersDateUtc } from '../dates/serie';
+import { semaineIso } from '../lot/semaineIso';
 import type { NomChampPapier } from './gabarit';
 import type { ChampLu, ChampsLus, Confiance } from './schemaLecture';
 
@@ -62,22 +64,48 @@ const plein = (s: string | null | undefined): s is string => (s ?? '').trim() !=
 const nombre = (s: string): number | null =>
   /^[0-9]+([.,][0-9]+)?$/.test(s.trim()) ? Number(s.trim().replace(',', '.')) : null;
 
-/** Préfixe d'année imprimé devant les cases du numéro sur la fiche CANVA1 (`26 _ _ _ _`). */
-export const PREFIXE_NUMERO_IMPRIME = '26';
+/**
+ * Préfixe d'année imprimé devant les cases du numéro sur la fiche CANVA1 (`26 _ _ _ _`).
+ * Il change avec l'année (27 en 2027…) : 2 chiffres quelconques seuls valent une case vide.
+ */
+const PREFIXE_SEUL = /^[0-9]{2}$/;
 
 const nettoyerNumero = (s: string | null | undefined): string => (s ?? '').replace(/[ _-]/g, '');
 
-/** 4 chiffres seuls : ce sont les cases écrites après le « 26 » imprimé. */
-function normaliserNumero(s: string): string {
-  return /^[0-9]{4}$/.test(s) ? PREFIXE_NUMERO_IMPRIME + s : s;
+/** Année ISO sur 2 chiffres (règle D-15) de la date de réception lue, si valeur et brut ne se contredisent pas. */
+function anneeIsoReception(c: ChampLu | undefined): string | null {
+  if (!lisible(c)) return null;
+  const series = new Set<number>();
+  for (const s of [c.valeur, c.brut]) {
+    if (!plein(s)) continue;
+    const serie = analyserDateFiche(s, 'dateReception').serie;
+    if (serie !== null) series.add(serie);
+  }
+  if (series.size !== 1) return null;
+  const [serie] = [...series];
+  return String(semaineIso(serieVersDateUtc(serie!)).annee % 100).padStart(2, '0');
 }
 
-/** Numéro réellement écrit (valeur, sinon brut), ou null si seul le « 26 » imprimé apparaît. */
-function numeroEcrit(c: ChampLu): string | null {
+/** Préfixe imprimé effectivement lu : 2 chiffres seuls, ou les 2 premiers d'une lecture à 6 chiffres. */
+function prefixeLu(c: ChampLu): string | null {
   for (const s of [c.valeur, c.brut]) {
     const net = nettoyerNumero(s);
-    if (net === '' || net === PREFIXE_NUMERO_IMPRIME) continue;
-    return /^[0-9]+$/.test(net) ? normaliserNumero(net) : (s ?? '').trim();
+    if (PREFIXE_SEUL.test(net) || /^[0-9]{6}$/.test(net)) return net.slice(0, 2);
+  }
+  return null;
+}
+
+/** 4 chiffres seuls : ce sont les cases écrites après le préfixe imprimé, complétées si on le connaît. */
+function normaliserNumero(s: string, prefixe: string | null): string {
+  return prefixe !== null && /^[0-9]{4}$/.test(s) ? prefixe + s : s;
+}
+
+/** Numéro réellement écrit (valeur, sinon brut), ou null si seul le préfixe imprimé apparaît. */
+function numeroEcrit(c: ChampLu, prefixe: string | null): string | null {
+  for (const s of [c.valeur, c.brut]) {
+    const net = nettoyerNumero(s);
+    if (net === '' || PREFIXE_SEUL.test(net)) continue;
+    return /^[0-9]+$/.test(net) ? normaliserNumero(net, prefixe) : (s ?? '').trim();
   }
   return null;
 }
@@ -104,13 +132,17 @@ export function saisieDepuisLecture(champs: ChampsLus): {
 
   const lot = champs.numero_lot;
   let origineNumero: SaisieFiche['origineNumero'] = 'propose';
-  // Seul le « 26 » imprimé, ou rien : case vide, le numéro sera proposé, sans indice d'erreur.
-  const numero = lot ? numeroEcrit(lot) : null;
+  // Seul le préfixe imprimé (26, 27…), ou rien : case vide, le numéro sera proposé, sans indice d'erreur.
+  // 4 chiffres seuls : année ISO de la réception (D-15), sinon préfixe imprimé lu, sinon laissés à vérifier.
+  const prefixe = lot ? (anneeIsoReception(champs.date_reception) ?? prefixeLu(lot)) : null;
+  const numero = lot ? numeroEcrit(lot, prefixe) : null;
   if (lisible(lot) && numero !== null) {
     const vu = nettoyerNumero(lot.valeur);
     const brut = nettoyerNumero(lot.brut);
-    const accord = vu === '' || brut === '' || normaliserNumero(vu) === normaliserNumero(brut);
-    poser('numeroLot', lot, numero, rabattre(lot.confiance, accord));
+    const accord =
+      vu === '' || brut === '' || normaliserNumero(vu, prefixe) === normaliserNumero(brut, prefixe);
+    const complet = /^[0-9]{6}$/.test(numero);
+    poser('numeroLot', lot, numero, rabattre(lot.confiance, accord && complet));
     origineNumero = 'lu';
   } else if (numero !== null) illisible('numeroLot', lot);
 

@@ -116,8 +116,9 @@ describe('construirePrompt', () => {
     for (const n of NOMS_CHAMPS_PAPIER) expect(p).toContain(n);
     expect(p).toContain('Ne devine JAMAIS');
     expect(p).toContain('UN SEUL objet JSON');
-    expect(p).toContain('« 26 » est IMPRIMÉ');
-    expect(p).toContain('ne rends jamais "26" seul');
+    expect(p).toContain("IMPRIMÉS devant les cases du numéro sont l'année sur 2 chiffres");
+    expect(p).toContain('27 _ _ _ _');
+    expect(p).toContain("ne rends jamais l'année imprimée seule");
     expect(p).toMatch(
       /1 = colonne de gauche.*2 = colonne de droite.*3 = bandeau qualité.*4 = page entière/,
     );
