@@ -123,3 +123,14 @@ Plans:
 | 2. Base vivante et consultation | 9/9 | Complete    | 2026-12-07 |
 | 3. Réception par photo | 9/9 | Complete    | 2026-12-07 |
 | 4. Sorties et livraison | 0/8 | Complete    | 2026-12-07 |
+
+## Backlog
+
+### Phase 999.1: Finitions de l'interface relevées en design review 1 (BACKLOG)
+
+**Goal:** [Captured for future planning] DR1-M1 n'afficher les erreurs du formulaire des sorties (et de la saisie manuelle) qu'après la première modification ou tentative d'enregistrement ; DR1-M2 afficher « Stock restant : X g » sous le champ Lot dès que le lot est reconnu ; DR1-M3 retirer le repère « LOT 26 » codé en dur de l'étiquette fantôme de la Réception. Source : `.arthemis/reports/design-review-1-1.md`.
+**Requirements:** TBD
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (promote with /gsd:review-backlog when ready)
