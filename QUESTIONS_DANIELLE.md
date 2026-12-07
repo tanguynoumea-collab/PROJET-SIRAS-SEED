@@ -40,12 +40,14 @@ Mises à jour le 3 décembre 2026.
     Fait-on la liste et c'est elle qui décide ?
 11. **Clients combinés** (« NMC/Routine », « routine » en minuscule) : quelle règle appliquer ?
 12. **Plusieurs comptages ou tests de germination pour un même lot :** faut-il garder tout l'historique ?
-13. **Masse brute, nombre de sacs et lieu de stockage** figurent sur la fiche mais pas dans l'Excel. Faut-il ajouter des colonnes, les mettre dans les Remarques, ou les laisser de côté ?
+13. **Nombre de sacs et lieu de stockage** figurent sur la fiche mais pas dans l'Excel (la masse brute a bien sa colonne « Masse brute (g) »). Faut-il ajouter des colonnes, les mettre dans les Remarques, ou les laisser de côté ?
 14. **Espèces hors liste** (`sp.`, `cf.`, « À VÉRIFIER », 19 valeurs) : faut-il les ajouter à la liste des espèces ?
 
 21. **Colonne « Pépinière / Ventes » (R) du Stock :** sa formule utilise `TEXT(…;"0.00")`, qui affiche `#VALEUR!` dans un Excel réglé en français (constaté le 04/12 sur le PC de Tanguy). Voit-elle bien des valeurs dans cette colonne sur son Excel ? Si non, on corrige la formule dans la base préparée.
 
 22. **Numéros de lot portés par plusieurs lots :** 21 numéros sont portés par plusieurs lots (18 par deux lots, 3 par trois), et l'un d'eux a des sorties. L'app ne peut pas savoir à quel lot rattacher ces sorties. En attendant, la fiche affiche un avertissement et le stock restant « à vérifier ». Faut-il renuméroter certains de ces lots, et lequel a reçu les sorties ?
+
+23. **Lieu de collecte :** la fiche a deux cases (commune, site) et l'Excel une seule colonne. L'app écrit « Commune (site) » quand la valeur n'est pas dans la liste, et la commune seule si le site est vide. Est-ce la bonne forme ?
 
 ## C. Suggestions sur la fiche (à valider, rien n'est imposé)
 
