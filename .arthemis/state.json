@@ -18,7 +18,7 @@
   },
   "route": "full",
   "phase": "DESIGN_REVIEW",
-  "phase_status": "retour_gsd",
+  "phase_status": "en_cours",
   "cycle": {
     "numero": 1,
     "demarre_le": "2026-12-03T20:55:00Z",
@@ -42,7 +42,8 @@
       "261207-eiu",
       "261207-fs2",
       "261207-gka",
-      "261207-gv9"
+      "261207-gv9",
+      "261207-l25"
     ],
     "config_attendue": {
       "commit_docs": true,
@@ -252,7 +253,7 @@
     }
   },
   "maj": {
-    "le": "2026-12-07T23:40:00Z",
+    "le": "2026-12-08T00:10:00Z",
     "commit": "05ef954"
   }
 }
