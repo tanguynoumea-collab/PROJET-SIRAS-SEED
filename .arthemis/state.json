@@ -98,14 +98,14 @@
   },
   "items_ouverts": [
     {
-      "id": "action-mail-danielle",
+      "id": "action-mail-utilisatrice",
       "type": "action_humaine",
-      "titre": "Brouillon Gmail a Danielle (fil du 7 nov.) non envoye : questions 1, 3, 9 a 20 ; question 21 (colonne R) a ajouter",
+      "titre": "Brouillon Gmail a l utilisatrice (fil du 7 nov.) non envoye : questions 1, 3, 9 a 20 ; question 21 (colonne R) a ajouter",
       "gravite": "mineur",
       "statut": "ouvert",
       "proprietaire": "humain",
       "ouvert_le": "2026-12-04T11:00:00Z",
-      "source": "QUESTIONS_DANIELLE.md",
+      "source": "QUESTIONS_UTILISATRICE.md",
       "ref": null,
       "condition_levee": "question 21 ajoutee au brouillon et mail envoye par Tanguy"
     },
@@ -265,7 +265,7 @@
         "tenancy": "mono-tenant : une seule utilisatrice, proprietaire de l artifact",
         "authentification": "identite claude.ai de la proprietaire, aucun role ni auth maison",
         "donnees_personnelles": "quasi nulles : prenoms de collecteurs sur les photos de fiches ; base confidentielle",
-        "facturation": "aucune ; quota Claude Pro de Danielle limite les lectures, saisie manuelle de secours",
+        "facturation": "aucune ; quota Claude Pro de l utilisatrice limite les lectures, saisie manuelle de secours",
         "stade": "prototype, une utilisatrice, aucune donnee de production dans l app",
         "source": ".arthemis/reports/cadrage-1.md"
       },
@@ -290,7 +290,7 @@
           "url": null
         },
         {
-          "nom": "artifact final (compte Danielle)",
+          "nom": "artifact final (compte de l utilisatrice)",
           "base_distincte": true,
           "secrets_distincts": true,
           "url": null
@@ -314,7 +314,7 @@
     }
   },
   "maj": {
-    "le": "2026-12-08T02:10:00Z",
+    "le": "2026-12-08T02:40:00Z",
     "commit": "05ef954"
   }
 }
