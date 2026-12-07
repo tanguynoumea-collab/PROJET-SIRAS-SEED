@@ -36,3 +36,7 @@
 {"ts":"2026-12-07T17:45:00Z","type":"fermeture","ref":"action-republier-gka-gv9","commit":"6044e0b","note":"fiche B relue sur l app publiee : liste de propositions affichee (Tanguy)"}
 {"ts":"2026-12-07T19:00:00Z","type":"transition","ref":".planning/phases/04-sorties-et-livraison","commit":"f0b882c","note":"phase 4 discutee et planifiee (8 plans, 6 vagues), verification des plans passed"}
 {"ts":"2026-12-07T20:35:00Z","type":"transition","ref":".planning/phases/04-sorties-et-livraison","commit":"c724a71","note":"8 plans executes, 683 tests ; horizon atteint 04-08 (recette reelle)"}
+{"ts":"2026-12-07T22:45:00Z","type":"publication","ref":"EeucsgD4FJNneXsUhXuh7P","commit":"255f7c3","note":"version 1796651883-4af5, phase 4 publiee, annexe retiree, pointeur seq 5 inchange"}
+{"ts":"2026-12-07T22:45:00Z","type":"fermeture","ref":"R1-annexe-servie","commit":"845c08c","note":"annexe base/SIRAS_base.json retiree apres preuve du pointeur (04-D4)"}
+{"ts":"2026-12-07T22:45:00Z","type":"fermeture","ref":"recette-deux-onglets","commit":"223797b","note":"deux onglets joues en reel sur le second compte (04-D5) ; quota reporte dans quota-lecture-fiche"}
+{"ts":"2026-12-07T22:45:00Z","type":"transition","ref":".planning/phases/04-sorties-et-livraison","commit":"845c08c","note":"phase 4 verifiee passed 4/4, SORT-01/02 LIVR-01 a 03 ; 4 phases sur 4 closes, suite GATE"}

@@ -18,7 +18,7 @@
   },
   "route": "full",
   "phase": "IMPLEMENTATION",
-  "phase_status": "attente_humaine",
+  "phase_status": "terminee",
   "cycle": {
     "numero": 1,
     "demarre_le": "2026-12-03T20:55:00Z",
@@ -156,40 +156,22 @@
       "condition_levee": "fichier original remis et tests reels verts"
     },
     {
-      "id": "R1-annexe-servie",
-      "type": "finding",
-      "titre": "Annexe base/SIRAS_base.json toujours servie par l artifact apres amorcage",
-      "gravite": "mineur",
-      "statut": "ouvert",
-      "proprietaire": "ia",
-      "ouvert_le": "2026-12-07T08:20:00Z",
-      "source": ".planning/phases/02-base-vivante-et-consultation/02-VERIFICATION.md",
-      "ref": null,
-      "condition_levee": "mise a jour retire l annexe quand base/pointeur existe (phase 4 LIVR-02)"
-    },
-    {
-      "id": "recette-deux-onglets",
+      "id": "quota-lecture-fiche",
       "type": "porte_non_couverte",
-      "titre": "Deux onglets en reel non joue en 03-09 (etape 10 sautee), quota Pro non releve",
+      "titre": "Quota Pro consomme par une lecture de fiche non releve (04-D6, ex 03-D3)",
       "gravite": "mineur",
       "statut": "ouvert",
       "proprietaire": "humain",
-      "ouvert_le": "2026-12-07T16:30:00Z",
-      "source": ".arthemis/reports/recette-reception-3.md",
+      "ouvert_le": "2026-12-07T22:45:00Z",
+      "source": ".planning/phases/04-sorties-et-livraison/04-HUMAN-UAT.md",
       "ref": null,
-      "condition_levee": "rejoue a la recette de la phase 4"
+      "condition_levee": "deux releves de quota (avant, apres) consignes"
     }
   ],
   "livraisons": [],
   "dod": ".arthemis/dod/cycle-1.md",
   "phases_sautees": [],
-  "horizon": {
-    "phase": "4",
-    "wave_bloquante": 6,
-    "plan": "04-08",
-    "kind": "human-verify",
-    "raison": "recette reelle second compte et republication (04-D1 a D4, D7, blocks publication)"
-  },
+  "horizon": null,
   "pending_bloquant": null,
   "extension": {
     "web_saas": {
@@ -246,7 +228,7 @@
     }
   },
   "maj": {
-    "le": "2026-12-07T20:35:00Z",
-    "commit": null
+    "le": "2026-12-07T22:45:00Z",
+    "commit": "28ff4f8"
   }
 }
