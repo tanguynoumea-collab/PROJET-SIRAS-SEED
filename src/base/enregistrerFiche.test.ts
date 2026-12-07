@@ -1,0 +1,587 @@
+import { readFileSync } from 'node:fs';
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { CHEMIN_MINI } from '../../tests/fixtures/chemins';
+import type { ValeurCellule } from '../domaine/modele/types';
+import { ErreurEcriture, type CodeErreurEcriture } from '../domaine/xlsx/ecriture';
+import { lireClasseur } from '../domaine/xlsx/lecture';
+import {
+  creerClaudeFactice,
+  type ClaudeFactice,
+  type OperationFactice,
+  type PanneFactice,
+} from '../plateforme/factice/creerClaudeFactice';
+import { creerDepot } from './depot';
+import { enregistrerFiche, reprendreFiches, type IssueEnregistrement } from './enregistrerFiche';
+import { creerDepotReception, type DepotReception, type FicheReception } from './reception';
+import type { AnnexeLue, BaseChargee, Depot } from './types';
+
+// ajouterLigne réel, sauf si un test force une erreur d'écriture typée.
+const forcage = vi.hoisted(() => ({ erreur: null as { code: string; message: string } | null }));
+vi.mock('../domaine/xlsx/ajouterLigne', async (original) => {
+  const reel = await original<typeof import('../domaine/xlsx/ajouterLigne')>();
+  const { ErreurEcriture: Erreur } = await import('../domaine/xlsx/ecriture');
+  return {
+    ...reel,
+    ajouterLigne: async (...args: Parameters<typeof reel.ajouterLigne>) => {
+      if (forcage.erreur !== null) {
+        throw new Erreur(forcage.erreur.code as CodeErreurEcriture, forcage.erreur.message);
+      }
+      return reel.ajouterLigne(...args);
+    },
+  };
+});
+
+const MAINTENANT = new Date('2026-12-07T09:00:00Z');
+
+type Regle = (op: OperationFactice, n: number, chemin?: string) => PanneFactice | null;
+
+interface Banc {
+  claude: ClaudeFactice;
+  depot: Depot;
+  reception: DepotReception;
+  base: BaseChargee;
+  horloge: { t: Date };
+  etat: { regle: Regle | null; temps: number };
+  depotAutreOnglet(): Promise<Depot>;
+}
+
+let mini: Uint8Array;
+beforeAll(() => {
+  mini = new Uint8Array(readFileSync(CHEMIN_MINI));
+});
+beforeEach(() => {
+  forcage.erreur = null;
+});
+
+async function creerBanc(): Promise<Banc> {
+  const etat: Banc['etat'] = { regle: null, temps: Date.parse('2026-12-07T09:00:00Z') };
+  const claude = creerClaudeFactice({
+    maintenant: () => etat.temps,
+    pannes: { sur: (op, n, chemin) => etat.regle?.(op, n, chemin) ?? null },
+  });
+  const db = (await claude.use('db'))!;
+  const assets = (await claude.use('assets'))!;
+  const horloge = { t: MAINTENANT };
+  const absente = async (): Promise<AnnexeLue> => 'absente';
+  const fabriquer = (idOnglet: string): Depot =>
+    creerDepot({
+      db,
+      assets,
+      lireAssetTexte: (id) => claude.lireTexte(id),
+      lireAnnexe: absente,
+      horloge: () => horloge.t,
+      idOnglet,
+      attendre: async () => undefined,
+    });
+  const depot = fabriquer('onglet-A');
+  await depot.enregistrer(mini, { seqCharge: null, origine: 'amorcage' });
+  const base = await depot.charger();
+  const reception = creerDepotReception({ db, assets, horloge: () => horloge.t });
+  return {
+    claude,
+    depot,
+    reception,
+    base,
+    horloge,
+    etat,
+    depotAutreOnglet: async () => fabriquer('onglet-B'),
+  };
+}
+
+const SAISIE_OK = {
+  espece: 'ASP',
+  dateReception: '03/12/26',
+  commune: '',
+  site: '',
+  client: 'Client A',
+  collecteur: 'Équipe 1',
+  masseBrute: '1,25',
+  masseBruteUnite: 'kg',
+  masseTriee: '900',
+  masseTrieeUnite: 'g',
+  remarques: 'Fiche fictive',
+} as const;
+
+async function fichePrete(
+  b: Banc,
+  textes: FicheReception['saisie']['textes'] = {},
+  extra: Partial<FicheReception['saisie']> = {},
+  avecPhoto = true,
+): Promise<FicheReception> {
+  let photo = null;
+  if (avecPhoto) {
+    const assets = (await b.claude.use('assets'))!;
+    const dep = await assets.upload(new Blob(['x'], { type: 'image/jpeg' }), {
+      type: 'image/jpeg',
+    });
+    photo = { assetId: dep.id, largeur: 1000, hauteur: 1400, octets: 1 };
+  }
+  const f = await b.reception.creer({ source: avecPhoto ? 'photo' : 'manuelle', photo });
+  const prete: FicheReception = {
+    ...f,
+    statut: 'a_valider',
+    saisie: {
+      textes: { ...SAISIE_OK, ...textes },
+      origineNumero: 'propose',
+      horsListe: [],
+      ...extra,
+    },
+  };
+  await b.reception.ecrire(prete);
+  return prete;
+}
+
+const lancer = (b: Banc, f: FicheReception, numerosFile: readonly string[] = []) =>
+  enregistrerFiche(f, {
+    depot: b.depot,
+    reception: b.reception,
+    base: b.base,
+    horloge: () => b.horloge.t,
+    numerosFile,
+  });
+
+const docDe = (b: Banc, id: string) =>
+  b.claude.inspecter().docs[`reception/${id}`] as FicheReception;
+
+function attendue(i: IssueEnregistrement): Extract<IssueEnregistrement, { type: 'enregistree' }> {
+  if (i.type !== 'enregistree') throw new Error('refus inattendu : ' + i.message);
+  return i;
+}
+
+function refusee(i: IssueEnregistrement): Extract<IssueEnregistrement, { type: 'refusee' }> {
+  if (i.type !== 'refusee') throw new Error('enregistrement inattendu');
+  return i;
+}
+
+async function nbLignesNumero(b: Banc, numero: string): Promise<number> {
+  const courante = await b.depot.charger();
+  return courante.classeur.lots.filter((l) => l.numeroLot === numero).length;
+}
+
+describe('enregistrerFiche : séquence nominale', () => {
+  it('journal, ligne, base, rechargement, photo, statut final, dans cet ordre', async () => {
+    const b = await creerBanc();
+    const f = await fichePrete(b);
+    const avant = b.claude.journal().length;
+    const issue = attendue(await lancer(b, f));
+    const appels = b.claude.journal().slice(avant);
+    const place = (motif: string, depuis = 0) => {
+      const i = appels.findIndex((l, k) => k >= depuis && l === motif);
+      expect(i, motif).toBeGreaterThanOrEqual(0);
+      return i;
+    };
+    const journal = place(`db.set reception/${f.id}`);
+    const upload = place('assets.upload');
+    const pointeur = place('db.set base/pointeur', upload);
+    const rechargement = place('db.get base/pointeur', pointeur);
+    const photo = place(`db.set photos/${issue.numeroLot}`, rechargement);
+    const final = place(`db.set reception/${f.id}`, photo);
+    expect(journal).toBeLessThan(upload);
+    expect(final).toBeGreaterThan(photo);
+
+    expect(issue.base.seq).toBe(b.base.seq + 1);
+    expect(issue.photoAttachee).toBe(true);
+    const doc = docDe(b, f.id);
+    expect(doc.statut).toBe('enregistree');
+    expect(doc.resultat).toMatchObject({
+      numeroLot: issue.numeroLot,
+      ligne: issue.ligne,
+      seqBase: b.base.seq + 1,
+      photoAttachee: true,
+    });
+    expect(b.claude.inspecter().docs[`photos/${issue.numeroLot}`]).toMatchObject({
+      assetId: f.photo!.assetId,
+      ficheId: f.id,
+    });
+  });
+
+  it('la ligne écrite est celle de la fiche, avec un numéro en texte', async () => {
+    const b = await creerBanc();
+    const f = await fichePrete(b);
+    const issue = attendue(await lancer(b, f));
+    const lot = issue.base.classeur.lots.find((l) => l.numeroLot === issue.numeroLot)!;
+    expect(typeof lot.numeroLot).toBe('string');
+    expect(lot.espece).toBe('Acacia spirorbis');
+    expect(lot.masseBruteG).toBe(1250);
+    expect(lot.masseTrieeG).toBe(900);
+    expect(lot.client).toBe('Client A');
+    expect(lot.ligne).toBe(issue.ligne);
+    expect(issue.base.classeur.lots.length).toBe(b.base.classeur.lots.length + 1);
+  });
+
+  it('le journal consigne ce qui est écrit : numéro proposé, nom d’espèce, série de la date', async () => {
+    const b = await creerBanc();
+    const f = await fichePrete(b, {}, {}, false);
+    // Panne sur le tout premier appel de la base : le journal est déjà dans db.
+    b.etat.regle = (op, _n, c) =>
+      op === 'db.acquire' && c === 'base/verrou' ? { code: 'unavailable' } : null;
+    const issue = refusee(await lancer(b, f));
+    expect(issue.code).toBe('injoignable');
+    const doc = docDe(b, f.id);
+    expect(doc.statut).toBe('enregistrement');
+    expect(doc.journal).toMatchObject({
+      especeEcrite: 'Acacia spirorbis',
+      dateReceptionSerie: 46359,
+      seqAvant: b.base.seq,
+    });
+    expect(doc.journal!.numeroRetenu).toMatch(/^[0-9]{6}$/);
+    expect(doc.saisie.textes.numeroLot).toBeUndefined();
+  });
+
+  it('deux fiches de la même semaine reçoivent des rangs consécutifs', async () => {
+    const b = await creerBanc();
+    const a = await fichePrete(b, {}, {}, false);
+    const ia = attendue(await lancer(b, a));
+    b.base = ia.base;
+    const c = await fichePrete(b, {}, {}, false);
+    const ic = attendue(await lancer(b, c));
+    expect(Number(ic.numeroLot)).toBe(Number(ia.numeroLot) + 1);
+    expect(ic.base.classeur.lots.length).toBe(b.base.classeur.lots.length + 1);
+  });
+
+  it('numerosFile compte : une fiche en attente décale le rang proposé', async () => {
+    const b = await creerBanc();
+    const a = await fichePrete(b, {}, {}, false);
+    const sans = attendue(await lancer(b, a));
+    const b2 = await creerBanc();
+    const c = await fichePrete(b2, {}, {}, false);
+    const avec = attendue(await lancer(b2, c, [sans.numeroLot]));
+    expect(Number(avec.numeroLot)).toBe(Number(sans.numeroLot) + 1);
+  });
+});
+
+describe('enregistrerFiche : refus', () => {
+  it('numéro proposé devenu pris : numero_change, rien n’est écrit', async () => {
+    const b = await creerBanc();
+    const proposeAvant = '264901';
+    const f = await fichePrete(b, { numeroLot: proposeAvant });
+    const appels = b.claude.compterAppels();
+    const issue = refusee(await lancer(b, f, [proposeAvant]));
+    expect(issue.code).toBe('numero_change');
+    expect(issue.numeroPropose).toBe('264902');
+    expect(issue.fiche.saisie.textes.numeroLot).toBe('264902');
+    expect(issue.message).toContain('264902');
+    expect(b.claude.compterAppels()).toBe(appels);
+    expect(docDe(b, f.id).statut).toBe('a_valider');
+  });
+
+  it('fiche non prête : controle, aucun appel, statut inchangé', async () => {
+    const b = await creerBanc();
+    const f = await fichePrete(b, { dateReception: '' });
+    const appels = b.claude.compterAppels();
+    const issue = refusee(await lancer(b, f));
+    expect(issue.code).toBe('controle');
+    expect(b.claude.compterAppels()).toBe(appels);
+    expect(docDe(b, f.id).statut).toBe('a_valider');
+  });
+
+  it('numéro saisi déjà en base : controle', async () => {
+    const b = await creerBanc();
+    const f = await fichePrete(b, { numeroLot: '265301' }, { origineNumero: 'saisi' });
+    const issue = refusee(await lancer(b, f));
+    expect(issue.code).toBe('controle');
+  });
+
+  it('lignes préparées épuisées : message précis', async () => {
+    const b = await creerBanc();
+    b.base = {
+      ...b.base,
+      classeur: { ...b.base.classeur, premiereLigneLibre: { stock: null, sorties: 6 } },
+    };
+    const f = await fichePrete(b);
+    const issue = refusee(await lancer(b, f));
+    expect(issue.code).toBe('lignes_epuisees');
+    expect(issue.message).toBe(
+      "Toutes les lignes préparées du Stock sont remplies : demandez à Tanguy d'en ajouter.",
+    );
+  });
+
+  it.each(['cellule_non_vide', 'colonne_formule', 'integrite', 'relecture'] as const)(
+    'ErreurEcriture %s : refus du même code, fiche remise à valider',
+    async (code) => {
+      const b = await creerBanc();
+      const f = await fichePrete(b);
+      forcage.erreur = { code, message: `Message précis ${code}` };
+      const issue = refusee(await lancer(b, f));
+      expect(issue.code).toBe(code);
+      expect(issue.message).toBe(`Message précis ${code}`);
+      expect(issue.fiche.statut).toBe('a_valider');
+      expect(docDe(b, f.id)).toMatchObject({ statut: 'a_valider', journal: null });
+      expect((await b.depot.charger()).seq).toBe(b.base.seq);
+    },
+  );
+
+  it('ErreurEcriture lignes_epuisees : refus lignes_epuisees', async () => {
+    const b = await creerBanc();
+    const f = await fichePrete(b);
+    forcage.erreur = { code: 'lignes_epuisees', message: 'plein' };
+    expect(refusee(await lancer(b, f)).code).toBe('lignes_epuisees');
+  });
+
+  it('base modifiée ailleurs : base_modifiee, fiche à valider, une seule ligne ajoutée au total', async () => {
+    const b = await creerBanc();
+    const f = await fichePrete(b);
+    b.etat.temps += 10_000; // bail raccourci du premier enregistrement échu
+    const autre = await b.depotAutreOnglet();
+    const { ajouterLigne } = await import('../domaine/xlsx/ajouterLigne');
+    const v2 = await ajouterLigne(b.base.octets, 'TabStock', {
+      'Numéro de lot': { type: 'texte', valeur: '269999' } satisfies ValeurCellule,
+      Espèce: { type: 'texte', valeur: 'Acacia simplex' },
+      'Date de réception': { type: 'date', serie: 46360 },
+    });
+    await autre.enregistrer(v2.bytes, { seqCharge: b.base.seq, origine: 'ecriture' });
+    b.etat.temps += 10_000; // le bail raccourci de l'autre onglet est échu
+    const issue = refusee(await lancer(b, f));
+    expect(issue.code).toBe('base_modifiee');
+    expect(docDe(b, f.id).statut).toBe('a_valider');
+    expect((await b.depot.charger()).classeur.lots.length).toBe(b.base.classeur.lots.length + 1);
+  });
+
+  it('autre onglet en cours d’enregistrement : verrou_occupe', async () => {
+    const b = await creerBanc();
+    const f = await fichePrete(b);
+    b.etat.temps += 10_000;
+    const db = (await b.claude.use('db'))!;
+    await db.doc('base/verrou').acquire({ holder: 'onglet-B', ttlMs: 30_000 });
+    const issue = refusee(await lancer(b, f));
+    expect(issue.code).toBe('verrou_occupe');
+    expect(issue.message).toBe('Un autre onglet enregistre, réessayez dans une minute.');
+    expect(docDe(b, f.id).statut).toBe('a_valider');
+  });
+
+  it('écriture refusée par la plateforme : lecture_seule, fiche à valider', async () => {
+    const b = await creerBanc();
+    const f = await fichePrete(b);
+    b.etat.regle = (op) => (op === 'assets.upload' ? { code: 'not_granted' } : null);
+    const issue = refusee(await lancer(b, f));
+    expect(issue.code).toBe('lecture_seule');
+    expect(docDe(b, f.id).statut).toBe('a_valider');
+  });
+
+  it('journal impossible à écrire : rien n’est téléversé, injoignable', async () => {
+    const b = await creerBanc();
+    const f = await fichePrete(b);
+    b.etat.regle = (op, _n, c) =>
+      op === 'db.set' && c === `reception/${f.id}` ? { code: 'unavailable' } : null;
+    const avant = b.claude.journal().length;
+    const issue = refusee(await lancer(b, f));
+    expect(issue.code).toBe('injoignable');
+    expect(
+      b.claude
+        .journal()
+        .slice(avant)
+        .some((l) => l.startsWith('assets.upload')),
+    ).toBe(false);
+  });
+});
+
+describe('enregistrerFiche : pannes après effet', () => {
+  it('panne au rattachement de la photo : enregistree sans photo, fiche laissée en enregistrement, rattrapée', async () => {
+    const b = await creerBanc();
+    const f = await fichePrete(b);
+    b.etat.regle = (op, _n, c) =>
+      op === 'db.set' && c?.startsWith('photos/') ? { code: 'unavailable' } : null;
+    const issue = attendue(await lancer(b, f));
+    expect(issue.photoAttachee).toBe(false);
+    expect(docDe(b, f.id).statut).toBe('enregistrement');
+    b.etat.regle = null;
+    const { fiches } = await b.reception.lister();
+    const base = await b.depot.charger();
+    const [repris] = await reprendreFiches(
+      fiches.filter((x) => x.id === f.id),
+      base,
+      b.reception,
+    );
+    expect(repris!.statut).toBe('enregistree');
+    expect(repris!.resultat?.photoAttachee).toBe(true);
+    expect(b.claude.inspecter().docs[`photos/${issue.numeroLot}`]).toBeDefined();
+    expect(await nbLignesNumero(b, issue.numeroLot)).toBe(1);
+  });
+
+  it('panne sur le dernier ecrire : enregistree, document laissé en enregistrement, rattrapé', async () => {
+    const b = await creerBanc();
+    const f = await fichePrete(b);
+    let sets = 0;
+    b.etat.regle = (op, _n, c) => {
+      if (op === 'db.set' && c === `reception/${f.id}`) {
+        sets += 1;
+        return sets === 2 ? { code: 'unavailable' } : null;
+      }
+      return null;
+    };
+    const issue = attendue(await lancer(b, f));
+    expect(docDe(b, f.id).statut).toBe('enregistrement');
+    b.etat.regle = null;
+    const { fiches } = await b.reception.lister();
+    const [repris] = await reprendreFiches(fiches, await b.depot.charger(), b.reception);
+    expect(repris!.statut).toBe('enregistree');
+    expect(repris!.resultat?.numeroLot).toBe(issue.numeroLot);
+    expect(await nbLignesNumero(b, issue.numeroLot)).toBe(1);
+  });
+});
+
+/** Coupe tout appel plateforme dès que le pointeur de la base a basculé. */
+function coupureApresPointeur(b: Banc): void {
+  let coupe = false;
+  b.etat.regle = (op, _n, c) => {
+    if (coupe) return { code: 'unavailable' };
+    if (op === 'db.set' && c === 'base/pointeur') coupe = true;
+    return null;
+  };
+}
+
+describe('reprise au démarrage', () => {
+  it('fermeture après upload, numéro proposé, reprise : une seule ligne', async () => {
+    const b = await creerBanc();
+    const f = await fichePrete(b);
+    expect(f.saisie.origineNumero).toBe('propose');
+    expect(f.saisie.textes.numeroLot).toBeUndefined();
+    coupureApresPointeur(b);
+    const issue = refusee(await lancer(b, f));
+    expect(issue.code).toBe('injoignable');
+    b.etat.regle = null;
+
+    // Démarrage suivant : base rechargée, fiches relues.
+    const base = await b.depot.charger();
+    expect(base.classeur.lots.length).toBe(b.base.classeur.lots.length + 1);
+    const { fiches } = await b.reception.lister();
+    const enCours = fiches.find((x) => x.id === f.id)!;
+    expect(enCours.statut).toBe('enregistrement');
+    const retenu = enCours.journal!.numeroRetenu;
+
+    const repris = await reprendreFiches(fiches, base, b.reception);
+    const finale = repris.find((x) => x.id === f.id)!;
+    expect(finale.statut).toBe('enregistree');
+    expect(finale.resultat?.numeroLot).toBe(retenu);
+    expect(finale.resultat?.photoAttachee).toBe(true);
+    expect(base.classeur.lots.filter((l) => l.numeroLot === retenu)).toHaveLength(1);
+    expect(docDe(b, f.id).statut).toBe('enregistree');
+    // Une seconde reprise ne change rien.
+    const encore = await reprendreFiches(repris, base, b.reception);
+    expect(encore.find((x) => x.id === f.id)!.statut).toBe('enregistree');
+  });
+
+  it('espèce saisie en code, reprise retrouvée', async () => {
+    const b = await creerBanc();
+    const f = await fichePrete(b, { espece: 'ASP' });
+    coupureApresPointeur(b);
+    await lancer(b, f);
+    b.etat.regle = null;
+    const base = await b.depot.charger();
+    const { fiches } = await b.reception.lister();
+    const enCours = fiches.find((x) => x.id === f.id)!;
+    // Le texte saisi (« ASP ») n'est pas la valeur écrite en colonne D.
+    expect(enCours.saisie.textes.espece).toBe('ASP');
+    expect(enCours.journal!.especeEcrite).toBe('Acacia spirorbis');
+    const finale = (await reprendreFiches(fiches, base, b.reception)).find((x) => x.id === f.id)!;
+    expect(finale.statut).toBe('enregistree');
+    expect(
+      base.classeur.lots.filter((l) => l.numeroLot === finale.resultat!.numeroLot),
+    ).toHaveLength(1);
+  });
+
+  it('la reprise ne lit jamais le texte saisi : journal sur le code, lot absent, remise à valider', async () => {
+    const b = await creerBanc();
+    const f = await fichePrete(b, { espece: 'ASP' });
+    coupureApresPointeur(b);
+    await lancer(b, f);
+    b.etat.regle = null;
+    const base = await b.depot.charger();
+    const { fiches } = await b.reception.lister();
+    const trafiquee = fiches.map((x) =>
+      x.id === f.id ? { ...x, journal: { ...x.journal!, especeEcrite: 'ASP' } } : x,
+    );
+    const [repris] = await reprendreFiches(trafiquee, base, b.reception);
+    expect(repris!.statut).toBe('a_valider');
+    expect(repris!.journal).toBeNull();
+  });
+
+  it('aucun lot correspondant : remise à valider, journal effacé, document mis à jour', async () => {
+    const b = await creerBanc();
+    const f = await fichePrete(b);
+    b.etat.regle = (op, _n, c) =>
+      op === 'db.acquire' && c === 'base/verrou' ? { code: 'unavailable' } : null;
+    await lancer(b, f);
+    b.etat.regle = null;
+    const { fiches } = await b.reception.lister();
+    const [repris] = await reprendreFiches(
+      fiches.filter((x) => x.id === f.id),
+      await b.depot.charger(),
+      b.reception,
+    );
+    expect(repris).toMatchObject({ statut: 'a_valider', journal: null });
+    expect(docDe(b, f.id)).toMatchObject({ statut: 'a_valider', journal: null });
+  });
+
+  it('fiche en enregistrement sans journal : remise à valider ; les autres statuts sont inchangés', async () => {
+    const b = await creerBanc();
+    const f = await fichePrete(b);
+    const sansJournal: FicheReception = { ...f, statut: 'enregistrement', journal: null };
+    const rejetee: FicheReception = { ...f, id: 'autre', statut: 'rejetee' };
+    const aLire: FicheReception = { ...f, id: 'a-lire', statut: 'a_lire' };
+    const sortie = await reprendreFiches([sansJournal, rejetee, aLire], b.base, b.reception);
+    expect(sortie.map((x) => x.statut)).toEqual(['a_valider', 'rejetee', 'a_lire']);
+  });
+
+  it('boucle : une panne à chaque appel de la séquence, avant et après effet', async () => {
+    // Mesure : nombre d'appels plateforme de la séquence complète.
+    const mesure = await creerBanc();
+    const fm = await fichePrete(mesure);
+    const debut = mesure.claude.compterAppels();
+    attendue(await lancer(mesure, fm));
+    const fin = mesure.claude.compterAppels();
+    expect(fin - debut).toBeGreaterThan(10);
+
+    for (let cible = debut + 1; cible <= fin; cible += 1) {
+      for (const apresEffet of [false, true]) {
+        const b = await creerBanc();
+        const f = await fichePrete(b);
+        expect(b.claude.compterAppels()).toBe(debut);
+        b.etat.regle = (_op, n) => (n === cible ? { code: 'unavailable', apresEffet } : null);
+        const issue = await lancer(b, f);
+        b.etat.regle = null;
+
+        // Démarrage suivant.
+        const base = await b.depot.charger();
+        expect(base.classeur.lots.length).toBeGreaterThanOrEqual(b.base.classeur.lots.length);
+        expect(base.classeur.lots.length).toBeLessThanOrEqual(b.base.classeur.lots.length + 1);
+        const { fiches } = await b.reception.lister();
+        const apres = (await reprendreFiches(fiches, base, b.reception)).find(
+          (x) => x.id === f.id,
+        )!;
+        const ecrites = base.classeur.lots.length - b.base.classeur.lots.length;
+        const contexte = `appel ${cible - debut} apresEffet=${apresEffet} issue=${issue.type}`;
+
+        if (apres.statut === 'enregistree') {
+          expect(ecrites, contexte).toBe(1);
+          expect(
+            base.classeur.lots.filter((l) => l.numeroLot === apres.resultat!.numeroLot),
+            contexte,
+          ).toHaveLength(1);
+        } else {
+          // Jamais « enregistrement » après la reprise : soit écrite, soit à valider sans ligne.
+          expect(apres.statut, contexte).toBe('a_valider');
+          expect(ecrites, contexte).toBe(0);
+          // Revalider ne doit jamais produire une seconde ligne pour cette fiche.
+          b.base = base;
+          const reprise = attendue(await lancer(b, apres));
+          expect(reprise.base.classeur.lots.length, contexte).toBe(b.base.classeur.lots.length + 1);
+        }
+        // Une base valide dans tous les cas.
+        await lireClasseur((await b.depot.charger()).octets);
+      }
+    }
+  }, 120_000);
+});
+
+describe('hors parcours', () => {
+  it('une fiche déjà enregistrée n’est pas retraitée par la reprise', async () => {
+    const b = await creerBanc();
+    const f = await fichePrete(b);
+    const issue = attendue(await lancer(b, f));
+    const { fiches } = await b.reception.lister();
+    const repris = await reprendreFiches(fiches, issue.base, b.reception);
+    expect(repris.find((x) => x.id === f.id)).toMatchObject({ statut: 'enregistree' });
+    expect(ErreurEcriture).toBeDefined();
+  });
+});
