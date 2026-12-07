@@ -18,7 +18,7 @@
   },
   "route": "full",
   "phase": "IMPLEMENTATION",
-  "phase_status": "attente_humaine",
+  "phase_status": "en_cours",
   "cycle": {
     "numero": 1,
     "demarre_le": "2026-12-03T20:55:00Z",
@@ -140,72 +140,47 @@
       "condition_levee": "corrige dans la preparation de la base, recette Excel refaite"
     },
     {
-      "type": "finding",
-      "gravite": "mineur",
-      "statut": "ouvert",
-      "proprietaire": "ia",
-      "ouvert_le": "2026-12-04T16:00:00Z",
-      "source": ".planning/phases/01-plateforme-et-noyau-classeur/01-VERIFICATION.md",
-      "ref": null,
-      "id": "A1-fullcalc-chargement",
-      "titre": "fullCalcOnLoad garanti par la base preparee seulement : a verifier ou poser au chargement d un classeur (phase 2, PLAT-05)",
-      "condition_levee": "controle ou pose de fullCalcOnLoad au chargement, teste"
-    },
-    {
-      "type": "finding",
-      "gravite": "mineur",
-      "statut": "ouvert",
-      "proprietaire": "ia",
-      "ouvert_le": "2026-12-04T16:00:00Z",
-      "source": ".planning/phases/01-plateforme-et-noyau-classeur/01-VERIFICATION.md",
-      "ref": null,
-      "id": "A2-metier-non-cable",
-      "titre": "numero de lot, calcul du stock et libelle non appeles par les ecrans (D-18) : a cabler en phases 2 et 3",
-      "condition_levee": "fonctions appelees par les ecrans de consultation et de reception"
-    },
-    {
-      "id": "action-02-09-recette",
+      "id": "action-source-ecrasee",
       "type": "action_humaine",
-      "titre": "Recette reelle de la base vivante (plan 02-09) sur le compte Claude de Tanguy",
+      "titre": "Remettre l original de donnees/source/Stock_graines_15 oct 2026.xlsx (ecrase pendant la recette 02-09)",
       "gravite": "majeur",
       "statut": "ouvert",
       "proprietaire": "humain",
-      "ouvert_le": "2026-12-04T19:30:00Z",
-      "source": ".planning/phases/02-base-vivante-et-consultation/02-09-PLAN.md",
+      "ouvert_le": "2026-12-07T08:20:00Z",
+      "source": ".arthemis/reports/recette-base-2.md",
       "ref": null,
-      "condition_levee": "plan 02-09 execute"
+      "condition_levee": "fichier original remis et tests reels verts"
+    },
+    {
+      "id": "R1-annexe-servie",
+      "type": "finding",
+      "titre": "Annexe base/SIRAS_base.json toujours servie par l artifact apres amorcage",
+      "gravite": "mineur",
+      "statut": "ouvert",
+      "proprietaire": "ia",
+      "ouvert_le": "2026-12-07T08:20:00Z",
+      "source": ".planning/phases/02-base-vivante-et-consultation/02-VERIFICATION.md",
+      "ref": null,
+      "condition_levee": "mise a jour retire l annexe quand base/pointeur existe (phase 4 LIVR-02)"
+    },
+    {
+      "id": "bail-non-relache",
+      "type": "finding",
+      "titre": "depot.enregistrer ne relache pas base/verrou apres succes (expire en 60 s)",
+      "gravite": "mineur",
+      "statut": "ouvert",
+      "proprietaire": "ia",
+      "ouvert_le": "2026-12-07T08:20:00Z",
+      "source": ".planning/phases/02-base-vivante-et-consultation/02-VERIFICATION.md",
+      "ref": null,
+      "condition_levee": "bail relache ou attente geree avant les ecritures de la phase 3"
     }
   ],
   "livraisons": [],
   "dod": ".arthemis/dod/cycle-1.md",
   "phases_sautees": [],
-  "horizon": {
-    "phase": "2",
-    "wave_bloquante": 5,
-    "plan": "02-09",
-    "kind": "human-action",
-    "raison": "B1+B3 recette reelle de la base vivante dans claude.ai sur le compte de Tanguy"
-  },
-  "pending_bloquant": {
-    "plan": "02-09",
-    "task": 2,
-    "kind": "human-action",
-    "resume_signal": "adresse, message etape 3, JSON base/pointeur etapes 4 5 6 9, export et copie Excel, Secours, deux onglets, contrat C1-C10",
-    "completed_tasks": [
-      {
-        "task": 1,
-        "nom": "Preparer la recette (bundle, controleur, annexe hors depot)",
-        "commit": "f835073",
-        "fichiers": [
-          "scripts/recette/verifier-export.ts",
-          "publication/A_PUBLIER.json"
-        ]
-      }
-    ],
-    "current_task": "Recette reelle de la base vivante dans claude.ai",
-    "checkpoint_details": "B1+B3 : publication avec annexe de base sur le compte de Tanguy puis seance de recette en 11 etapes",
-    "reponse": null
-  },
+  "horizon": null,
+  "pending_bloquant": null,
   "extension": {
     "web_saas": {
       "contexte_saas": {
@@ -261,7 +236,7 @@
     }
   },
   "maj": {
-    "le": "2026-12-04T19:30:00Z",
+    "le": "2026-12-07T08:20:00Z",
     "commit": null
   }
 }

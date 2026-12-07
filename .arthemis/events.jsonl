@@ -20,3 +20,8 @@
 {"ts":"2026-12-04T16:00:00Z","type":"rapport","ref":".planning/phases/01-plateforme-et-noyau-classeur/01-VERIFICATION.md","commit":"04709de","note":"phase 1 verifiee passed 5/5, 12/12 exigences ; A1 et A2 ouverts pour la phase 2"}
 {"ts":"2026-12-04T17:30:00Z","type":"transition","ref":".planning/phases/02-base-vivante-et-consultation","commit":null,"note":"phase 2 planifiee : 9 plans, 5 vagues, plan checker passed iteration 2, horizon 02-09"}
 {"ts":"2026-12-04T19:30:00Z","type":"transition","ref":"02-09","commit":"f835073","note":"plans 02-01 a 02-08 executes, 273 tests verts ; horizon 02-09 atteint, attente recette humaine"}
+{"ts":"2026-12-07T08:20:00Z","type":"reprise","ref":"02-09","commit":"23f9c67","note":"recette reelle 02-09 PASS : installation en une phrase, C1-C10 PASS, mise a jour sans reamorcage"}
+{"ts":"2026-12-07T08:20:00Z","type":"fermeture","ref":"action-02-09-recette","commit":"83dd3ca","note":"recette consignee dans .arthemis/reports/recette-base-2.md"}
+{"ts":"2026-12-07T08:20:00Z","type":"fermeture","ref":"A1-fullcalc-chargement","commit":"fac4c70","note":"leve par la phase 2 (02-VERIFICATION)"}
+{"ts":"2026-12-07T08:20:00Z","type":"fermeture","ref":"A2-metier-non-cable","commit":"fac4c70","note":"leve pour la phase 2 ; proposerNumeroLot a cabler en phase 3"}
+{"ts":"2026-12-07T08:20:00Z","type":"transition","ref":".planning/phases/02-base-vivante-et-consultation","commit":"926190c","note":"phase 2 verifiee passed 5/5, 6/6 exigences, terminee ; suite phase 3"}
