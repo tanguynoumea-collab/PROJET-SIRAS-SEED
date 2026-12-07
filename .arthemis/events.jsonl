@@ -43,3 +43,4 @@
 {"ts":"2026-12-07T23:05:00Z","type":"gate","ref":".arthemis/reports/gate-1-4.log","commit":"415399a","note":"partiel : portes 1-5 vertes, 6 E2E non couverte, 7 sans objet, 8 informative"}
 {"ts":"2026-12-07T23:05:00Z","type":"transition","ref":"DESIGN_REVIEW","commit":"415399a","note":"GATE partiel -> DESIGN_REVIEW (impact_ui)"}
 {"ts":"2026-12-07T23:40:00Z","type":"rapport","ref":".arthemis/reports/design-review-1-1.md","commit":"173a937","note":"design review 1/3 : 1 bloquant DR1-B1, 3 mineurs ; retour GSD par quick"}
+{"ts":"2026-12-08T00:15:00Z","type":"gate","ref":".arthemis/reports/gate-1-4.log","commit":"7ee10ba","note":"passage 2 apres quick 261207-l25 : portes 1-5 vertes (690 tests), 6 non couverte"}
