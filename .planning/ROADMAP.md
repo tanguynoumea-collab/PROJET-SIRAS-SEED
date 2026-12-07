@@ -84,7 +84,7 @@ Plans:
 Plans:
 - [x] 03-01-PLAN.md — Contrôles purs : rapprochement des listes, masses kg vers g, dates, numéro lu sinon proposé, controlerFiche (vague 1)
 - [x] 03-02-PLAN.md — Fiche papier : gabarit CANVA1, plan de découpe, schéma zod, prompt, calcul d'image et faux moteur (vague 1)
-- [ ] 03-03-PLAN.md — Plateforme et dépôt : contrat 0.2.103, limites de sample, lireAssetBlob, factice de sample, C11, bail raccourci (vague 1)
+- [x] 03-03-PLAN.md — Plateforme et dépôt : contrat 0.2.103, limites de sample, lireAssetBlob, factice de sample, C11, bail raccourci (vague 1)
 - [ ] 03-04-PLAN.md — Lecture : moteur canvas, archive et bandeaux, lireFiche et table des erreurs, pont vers la saisie (vague 2)
 - [ ] 03-05-PLAN.md — File persistante db et enregistrement fiche par fiche avec journal d'intention et reprise (vague 2)
 - [ ] 03-06-PLAN.md — Store de la réception, disponibilités, adresse d'une fiche, démarrage de la file (vague 3)
@@ -111,5 +111,5 @@ Plans:
 |-------|----------------|--------|-----------|
 | 1. Plateforme et noyau classeur | 1/13 | Complete    | 2026-12-04 |
 | 2. Base vivante et consultation | 9/9 | Complete    | 2026-12-07 |
-| 3. Réception par photo | 2/9 | In Progress|  |
+| 3. Réception par photo | 3/9 | In Progress|  |
 | 4. Sorties et livraison | 0/TBD | Not started | - |
