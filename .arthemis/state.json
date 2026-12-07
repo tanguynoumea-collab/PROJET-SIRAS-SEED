@@ -18,7 +18,7 @@
   },
   "route": "full",
   "phase": "AUDIT_COUNCIL",
-  "phase_status": "attente_humaine",
+  "phase_status": "retour_gsd",
   "cycle": {
     "numero": 1,
     "demarre_le": "2026-12-03T20:55:00Z",
@@ -74,10 +74,10 @@
       "differe": false
     },
     "triage": {
-      "valide": false,
-      "le": null,
-      "commit": null,
-      "preuve": null,
+      "valide": true,
+      "le": "2026-12-08T02:00:00Z",
+      "commit": "ef050ad",
+      "preuve": "audits/saas-council-2026-12-08.md ; reponses de Tanguy consignees dans events.jsonl",
       "differe": false
     },
     "go_publication": {
@@ -173,7 +173,7 @@
       "type": "porte_non_couverte",
       "titre": "porte 6 tests E2E non couverte",
       "gravite": "majeur",
-      "statut": "ouvert",
+      "statut": "renonce",
       "proprietaire": "humain",
       "ouvert_le": "2026-12-07T23:05:00Z",
       "source": "gate cycle 1",
@@ -229,16 +229,28 @@
       "condition_levee": "corrige en phase inseree, re-gate, saas-council-role"
     },
     {
-      "id": "triage-audit-1",
-      "type": "decision",
-      "titre": "triage a faire : 1 bloquant, 3 majeurs ; IA-001, nom de la cliente dans le depot public, porte 6 E2E",
-      "gravite": "bloquant",
+      "id": "IA-001",
+      "type": "finding",
+      "titre": "Masses, numero de lot et champs libres toujours a verifier (deplies) a l ecran de validation",
+      "gravite": "mineur",
       "statut": "ouvert",
-      "proprietaire": "humain",
-      "ouvert_le": "2026-12-08T01:30:00Z",
+      "proprietaire": "ia",
+      "ouvert_le": "2026-12-08T02:00:00Z",
       "source": "audits/saas-council-2026-12-08.md",
-      "ref": null,
-      "condition_levee": "triage de Tanguy consigne"
+      "ref": "IA-001",
+      "condition_levee": "corrige en phase 4.1, re-gate, saas-council-role"
+    },
+    {
+      "id": "A4-nom-public",
+      "type": "finding",
+      "titre": "Anonymiser le nom de la cliente dans les fichiers suivis du depot public",
+      "gravite": "majeur",
+      "statut": "ouvert",
+      "proprietaire": "ia",
+      "ouvert_le": "2026-12-08T02:00:00Z",
+      "source": "audits/saas-council-2026-12-08.md",
+      "ref": "A4-nom-public",
+      "condition_levee": "corrige en phase 4.1, re-gate, saas-council-role"
     }
   ],
   "livraisons": [],
@@ -301,7 +313,7 @@
     }
   },
   "maj": {
-    "le": "2026-12-08T01:30:00Z",
+    "le": "2026-12-08T02:00:00Z",
     "commit": "05ef954"
   }
 }
