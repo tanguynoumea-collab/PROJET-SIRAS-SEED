@@ -18,7 +18,7 @@
   },
   "route": "full",
   "phase": "IMPLEMENTATION",
-  "phase_status": "retour_gsd",
+  "phase_status": "en_cours",
   "cycle": {
     "numero": 1,
     "demarre_le": "2026-12-03T20:55:00Z",
@@ -257,7 +257,13 @@
   "livraisons": [],
   "dod": ".arthemis/dod/cycle-1.md",
   "phases_sautees": [],
-  "horizon": null,
+  "horizon": {
+    "phase": "04.1",
+    "wave_bloquante": 4,
+    "plan": "04.1-06",
+    "kind": "human-verify",
+    "raison": "04.1-D1 et D2 sur l artifact de test (blocks publication)"
+  },
   "pending_bloquant": null,
   "extension": {
     "web_saas": {
@@ -314,7 +320,7 @@
     }
   },
   "maj": {
-    "le": "2026-12-08T02:40:00Z",
+    "le": "2026-12-08T02:50:00Z",
     "commit": "05ef954"
   }
 }
