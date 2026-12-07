@@ -233,3 +233,105 @@ describe('EcranReception, file en cours', () => {
     expect(screen.getByText('non sauvegardée')).toBeTruthy();
   });
 });
+
+describe('AjoutPhotos', () => {
+  let ajouterPhotos: ReceptionEtat['ajouterPhotos'] & ReturnType<typeof vi.fn>;
+  const photo = (nom: string) => new File(['x'], nom, { type: 'image/jpeg' });
+
+  beforeEach(() => {
+    ajouterPhotos = vi.fn(async () => ({ ajoutees: 1, refus: [] })) as typeof ajouterPhotos;
+  });
+
+  it('deux champs : capture sans multiple, fichiers multiples, formats limités', () => {
+    poser({ ajouterPhotos });
+    render(<EcranReception />);
+    const capture = screen.getByTestId('champ-capture') as HTMLInputElement;
+    const fichiers = screen.getByTestId('champ-fichiers') as HTMLInputElement;
+    expect(capture.getAttribute('capture')).toBe('environment');
+    expect(capture.multiple).toBe(false);
+    expect(fichiers.multiple).toBe(true);
+    expect(capture.accept).toBe('image/jpeg,image/png,image/webp');
+    expect(fichiers.accept).toBe('image/jpeg,image/png,image/webp');
+  });
+
+  it('12 photos choisies d’un coup : ajouterPhotos reçoit les 12, sans plafond', async () => {
+    poser({ ajouterPhotos });
+    render(<EcranReception />);
+    const files = Array.from({ length: 12 }, (_, i) => photo(`p${i}.jpg`));
+    fireEvent.change(screen.getByTestId('champ-fichiers'), { target: { files } });
+    await waitFor(() => expect(ajouterPhotos).toHaveBeenCalledTimes(1));
+    expect(ajouterPhotos.mock.calls[0]![0]).toHaveLength(12);
+  });
+
+  it('dépôt de fichiers sur la zone', async () => {
+    poser({ ajouterPhotos });
+    const { container } = render(<EcranReception />);
+    const zone = container.querySelector('.reception-zone-depot')!;
+    fireEvent.drop(zone, { dataTransfer: { files: [photo('a.jpg'), photo('b.png')] } });
+    await waitFor(() => expect(ajouterPhotos).toHaveBeenCalledTimes(1));
+    expect(ajouterPhotos.mock.calls[0]![0]).toHaveLength(2);
+  });
+
+  it('occupé pendant l’ajout, puis refus rendus un par un', async () => {
+    let fin: (v: { ajoutees: number; refus: { nom: string; message: string }[] }) => void = () =>
+      undefined;
+    ajouterPhotos = vi.fn(
+      () =>
+        new Promise<{ ajoutees: number; refus: { nom: string; message: string }[] }>((resolve) => {
+          fin = resolve;
+        }),
+    );
+    poser({ ajouterPhotos });
+    const { container } = render(<EcranReception />);
+    fireEvent.change(screen.getByTestId('champ-capture'), { target: { files: [photo('a.heic')] } });
+    expect(await screen.findByText('Préparation des photos…')).toBeTruthy();
+    expect(container.querySelector('[aria-busy="true"]')).toBeTruthy();
+    expect(
+      (screen.getByRole('button', { name: 'Photographier une fiche' }) as HTMLButtonElement)
+        .disabled,
+    ).toBe(true);
+    fin({
+      ajoutees: 0,
+      refus: [
+        {
+          nom: 'a.heic',
+          message: 'Cette photo est au format HEIC. Reprenez la photo depuis l’application.',
+        },
+        { nom: 'b.gif', message: 'Ce fichier n’est pas une photo.' },
+      ],
+    });
+    expect(await screen.findByText(/a\.heic : Cette photo est au format HEIC/)).toBeTruthy();
+    expect(screen.getByText(/b\.gif : Ce fichier/)).toBeTruthy();
+    expect(container.querySelector('[aria-live="polite"]')?.textContent).toContain('b.gif');
+  });
+
+  it('le champ est vidé après chaque ajout', async () => {
+    poser({ ajouterPhotos });
+    render(<EcranReception />);
+    const champ = screen.getByTestId('champ-capture') as HTMLInputElement;
+    const valeur = vi.spyOn(champ, 'value', 'set');
+    fireEvent.change(champ, { target: { files: [photo('a.jpg')] } });
+    await waitFor(() => expect(ajouterPhotos).toHaveBeenCalled());
+    expect(valeur).toHaveBeenCalledWith('');
+  });
+
+  it('ajout indisponible : champs désactivés, raison visible, dépôt sans effet', () => {
+    poser({
+      ajouterPhotos,
+      disponibilites: {
+        ...DISPO,
+        ajoutPhoto: { permis: false, raison: 'Le stockage est indisponible.' },
+      },
+    });
+    const { container } = render(<EcranReception />);
+    expect((screen.getByTestId('champ-capture') as HTMLInputElement).disabled).toBe(true);
+    expect(
+      (screen.getByRole('button', { name: 'Choisir des photos' }) as HTMLButtonElement).disabled,
+    ).toBe(true);
+    expect(screen.getByText('Le stockage est indisponible.')).toBeTruthy();
+    fireEvent.drop(container.querySelector('.reception-zone-depot')!, {
+      dataTransfer: { files: [photo('a.jpg')] },
+    });
+    expect(ajouterPhotos).not.toHaveBeenCalled();
+  });
+});
