@@ -106,7 +106,7 @@ Plans:
 
 Plans:
 - [x] 04-01-PLAN.md — Domaine des sorties : poids, date du jour locale, controlerSortie (insuffisant ≠ inconnu, D-03, destination), rectification et annulations (vague 1)
-- [ ] 04-02-PLAN.md — Écran Aide et navigation (entrée Aide, #sorties/l<ligne>, ouvrirSortie) (vague 1)
+- [x] 04-02-PLAN.md — Écran Aide et navigation (entrée Aide, #sorties/l<ligne>, ouvrirSortie) (vague 1)
 - [ ] 04-03-PLAN.md — GUIDE.md, INSTALLATION §6 (retrait de l'annexe après preuve du pointeur), « dépôt GitHub public sans données » partout, test de livraison (vague 1)
 - [ ] 04-04-PLAN.md — enregistrerSortie : sortie et annulation dans TabSorties par le dépôt, accusé perdu sans doublon (vague 2)
 - [ ] 04-05-PLAN.md — Verrou d'écriture commun de l'onglet et sortiesStore (vague 3)
