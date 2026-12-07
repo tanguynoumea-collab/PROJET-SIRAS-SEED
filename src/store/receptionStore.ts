@@ -50,6 +50,8 @@ export interface ReceptionEtat {
   nonSauvegardees: ReadonlySet<string>;
   enregistrementEnCours: string | null;
   niveau: NiveauLecture;
+  /** Vrai quand l'écriture du niveau a échoué : il ne vaut que pour la visite. */
+  reglageNonSauvegarde: boolean;
   disponibilites: Disponibilites;
   demarrer(deps: DependancesReception): Promise<void>;
   ajouterPhotos(
@@ -279,6 +281,7 @@ export function creerReceptionStore(): UseBoundStore<StoreApi<ReceptionEtat>> {
       nonSauvegardees: new Set<string>(),
       enregistrementEnCours: null,
       niveau: 'default',
+      reglageNonSauvegarde: false,
       disponibilites: disponibilitesVides(),
 
       async demarrer(dependances) {
@@ -513,11 +516,12 @@ export function creerReceptionStore(): UseBoundStore<StoreApi<ReceptionEtat>> {
 
       async changerNiveau(n) {
         if (n === 'complex' && !get().disponibilites.niveauComplexe.permis) return;
-        set({ niveau: n });
+        set({ niveau: n, reglageNonSauvegarde: false });
         try {
           await deps?.reception?.ecrireNiveau(n);
         } catch {
           // le niveau reste valable pour cette session
+          set({ reglageNonSauvegarde: true });
         }
       },
     };
