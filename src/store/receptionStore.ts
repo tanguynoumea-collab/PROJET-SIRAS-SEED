@@ -14,8 +14,11 @@ import { ErreurPhoto, type MoteurImage } from '../domaine/image/moteurImage';
 import {
   reprendreFiches,
   enregistrerFiche,
+  MESSAGE_A_VERIFIER,
+  type CodeRefus,
   type IssueEnregistrement,
 } from '../base/enregistrerFiche';
+import { MESSAGES_DEPOT, MESSAGE_BASE_EN_REPLI } from '../base/erreurs';
 import type { DepotReception, FicheReception, StatutFiche } from '../base/reception';
 import { lireFiche, type NiveauLecture } from '../plateforme/lireFiche';
 import type { Plateforme } from '../plateforme/types';
@@ -32,6 +35,12 @@ export interface DependancesReception {
   moteur: MoteurImage;
   horloge: () => Date;
 }
+
+/** Résultat de « Vérifier dans la base » : la base relue tranche (D-05). */
+export type IssueVerification =
+  | { statut: 'enregistree'; numeroLot: string; ligne: number }
+  | { statut: 'a_valider' }
+  | { statut: 'incertaine'; message: string };
 
 type Indices = Readonly<Record<string, Partial<Record<ChampSaisie, IndiceChamp>>>>;
 
@@ -67,6 +76,7 @@ export interface ReceptionEtat {
   controler(id: string): ResultatControle | null;
   valider(id: string): Promise<IssueEnregistrement>;
   rejeter(id: string): Promise<void>;
+  verifierDansLaBase(id: string): Promise<IssueVerification>;
   changerNiveau(n: NiveauLecture): Promise<void>;
 }
 
@@ -458,17 +468,23 @@ export function creerReceptionStore(): UseBoundStore<StoreApi<ReceptionEtat>> {
         if (fiche === undefined || deps === null || deps.reception === null) {
           throw new Error('Fiche introuvable.');
         }
-        const refus = (
-          code: 'verrou_occupe' | 'capacite_absente',
-          message: string,
-        ): IssueEnregistrement => ({ type: 'refusee', code, message, fiche });
+        const refus = (code: CodeRefus, message: string): IssueEnregistrement => ({
+          type: 'refusee',
+          code,
+          message,
+          fiche,
+        });
+        // D-05 : une fiche à l'issue incertaine ne se revalide jamais, seule la base relue la résout.
+        if (fiche.statut === 'enregistrement') {
+          return refus('a_verifier', MESSAGE_A_VERIFIER);
+        }
         if (get().enregistrementEnCours !== null) {
           return refus('verrou_occupe', 'Un enregistrement est déjà en cours.');
         }
         const permission = get().disponibilites.enregistrement;
-        const etat = baseStore.getState().etat;
+        const etatInitial = baseStore.getState().etat;
         const depot = baseStore.getState().depot;
-        if (!permission.permis || etat.statut !== 'pret' || depot === null) {
+        if (!permission.permis || etatInitial.statut !== 'pret' || depot === null) {
           return refus(
             'capacite_absente',
             permission.raison ?? "Votre base n'est pas encore ouverte.",
@@ -479,6 +495,14 @@ export function creerReceptionStore(): UseBoundStore<StoreApi<ReceptionEtat>> {
         }
         set({ enregistrementEnCours: id });
         try {
+          // D-03 : une base marquée « à relire » est relue avant toute écriture.
+          const ajour = await baseStore.getState().assurerBaseAJour();
+          if (ajour === 'repli') return refus('base_en_repli', MESSAGE_BASE_EN_REPLI);
+          if (ajour === 'echec') return refus('injoignable', MESSAGES_DEPOT.injoignable);
+          const etat = baseStore.getState().etat;
+          if (etat.statut !== 'pret') {
+            return refus('capacite_absente', "Votre base n'est pas encore ouverte.");
+          }
           await get().sauverMaintenant(id);
           const aValider = ficheDe(id) ?? fiche;
           const numerosFile = get()
@@ -495,7 +519,8 @@ export function creerReceptionStore(): UseBoundStore<StoreApi<ReceptionEtat>> {
             numerosFile,
           });
           if (issue.type === 'enregistree') {
-            baseStore.getState().remplacer(issue.base);
+            if (issue.base !== null) baseStore.getState().remplacer(issue.base);
+            else baseStore.getState().marquerARelire();
             remplacerFiche(issue.fiche);
             marquer(id, true);
           } else {
@@ -514,11 +539,70 @@ export function creerReceptionStore(): UseBoundStore<StoreApi<ReceptionEtat>> {
 
       async rejeter(id) {
         const fiche = ficheDe(id);
-        if (fiche === undefined) return;
+        if (fiche === undefined || fiche.statut === 'enregistrement') return;
         annulerMinuteur(id);
         const rejetee: FicheReception = { ...fiche, statut: 'rejetee' };
         remplacerFiche(rejetee);
         await ecrire(rejetee);
+      },
+
+      // D-05 : seule la base relue tranche, jamais une nouvelle validation.
+      async verifierDansLaBase(id) {
+        const fiche = ficheDe(id);
+        if (fiche === undefined) return { statut: 'incertaine', message: 'Fiche introuvable.' };
+        if (fiche.statut === 'a_valider') return { statut: 'a_valider' };
+        if (fiche.statut === 'enregistree') {
+          return {
+            statut: 'enregistree',
+            numeroLot: fiche.resultat?.numeroLot ?? '',
+            ligne: fiche.resultat?.ligne ?? 0,
+          };
+        }
+        if (fiche.statut !== 'enregistrement') {
+          return { statut: 'incertaine', message: "Cette fiche n'est pas à vérifier." };
+        }
+        const reception = deps?.reception ?? null;
+        if (reception === null) {
+          return { statut: 'incertaine', message: MESSAGES_DEPOT.capacite_absente };
+        }
+        if (!baseStore.getState().prendreEcriture('reception')) {
+          return { statut: 'incertaine', message: MESSAGE_ECRITURE_EN_COURS };
+        }
+        set({ enregistrementEnCours: id });
+        try {
+          const relecture = await baseStore.getState().relire();
+          if (relecture === 'echec') {
+            return { statut: 'incertaine', message: MESSAGES_DEPOT.injoignable };
+          }
+          if (relecture === 'repli') {
+            return { statut: 'incertaine', message: MESSAGE_BASE_EN_REPLI };
+          }
+          // La base relue vient du store, jamais d'une variable capturée avant la relecture.
+          const etat = baseStore.getState().etat;
+          if (etat.statut !== 'pret') {
+            return { statut: 'incertaine', message: MESSAGES_DEPOT.injoignable };
+          }
+          const [resolue] = await reprendreFiches([fiche], etat.base, reception);
+          if (resolue === undefined) {
+            return { statut: 'incertaine', message: MESSAGES_DEPOT.injoignable };
+          }
+          remplacerFiche(resolue);
+          if (resolue.statut === 'enregistree' && resolue.resultat !== null) {
+            return {
+              statut: 'enregistree',
+              numeroLot: resolue.resultat.numeroLot,
+              ligne: resolue.resultat.ligne,
+            };
+          }
+          if (resolue.statut === 'a_valider') return { statut: 'a_valider' };
+          return {
+            statut: 'incertaine',
+            message: "La vérification n'a pas pu aboutir : réessayez dans un instant.",
+          };
+        } finally {
+          set({ enregistrementEnCours: null });
+          baseStore.getState().libererEcriture('reception');
+        }
       },
 
       async changerNiveau(n) {

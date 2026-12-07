@@ -259,7 +259,7 @@ export async function enregistrerFiche(
 
   // 5. Base relue : le prochain seqCharge, l'index et les compteurs en dépendent.
   // D-03 : une relecture ratée ou repliée ne remplace jamais la base du store.
-  let nouvelle: BaseChargee | null = null;
+  let nouvelle: BaseChargee | null;
   try {
     const relue = await depot.charger();
     nouvelle = relue.repli ? null : relue;

@@ -14,6 +14,10 @@ import {
 import type { EtatCapacite, NomCapacite, Plateforme } from '../plateforme/types';
 import { baseStore, MESSAGE_ECRITURE_EN_COURS } from './baseStore';
 import { creerReceptionStore, PLAFOND_LECTURE_PAR_CLIC } from './receptionStore';
+import { MESSAGE_A_VERIFIER } from '../base/enregistrerFiche';
+import { MESSAGES_DEPOT } from '../base/erreurs';
+import type { FicheReception } from '../base/reception';
+import type { PanneFactice, OperationFactice } from '../plateforme/factice/creerClaudeFactice';
 
 const MAINTENANT = new Date('2026-12-07T09:00:00Z');
 const LUE = {
@@ -156,7 +160,8 @@ describe('receptionStore : démarrage', () => {
     expect(s.statut).toBe('pret');
     expect(s.fiches).toHaveLength(1);
     expect(s.fiches[0]?.statut).toBe('a_valider');
-    expect(s.fiches[0]?.journal).toBeNull();
+    // D-06 : le journal est conservé à la remise à valider (test adapté, il attendait null).
+    expect(s.fiches[0]?.journal).not.toBeNull();
     expect(b.claude.appelsSample()).toHaveLength(0);
   });
 
@@ -542,5 +547,182 @@ describe('receptionStore : saisie, validation, rejet', () => {
       permis: false,
       raison: MESSAGE_BASE_EN_REPLI,
     });
+  });
+});
+
+type Regle = (op: OperationFactice, n: number, chemin?: string) => PanneFactice | null;
+
+/** Banc dont les pannes se pilotent après le démarrage. */
+async function bancAvecPannes() {
+  const etat: { regle: Regle | null } = { regle: null };
+  const b = await creerBanc({ pannes: { sur: (op, n, c) => etat.regle?.(op, n, c) ?? null } });
+  await b.demarrer();
+  const id = await b.store.getState().creerFicheManuelle();
+  const saisie = b.store.getState().fiches[0]!.saisie;
+  b.store.getState().modifierSaisie(id, { ...saisie, textes: { ...SAISIE_OK } });
+  const uploads = () => b.claude.journal().filter((l) => l.startsWith('assets.upload')).length;
+  const doc = () => b.claude.inspecter().docs[`reception/${id}`] as FicheReception;
+  const lots = (numero: string) => {
+    const e = baseStore.getState().etat;
+    if (e.statut !== 'pret') throw new Error('base attendue prête');
+    return e.base.classeur.lots.filter((l) => l.numeroLot === numero).length;
+  };
+  return { b, etat, id, uploads, doc, lots };
+}
+
+const surPointeur =
+  (apresEffet: boolean): Regle =>
+  (op, _n, c) =>
+    op === 'db.set' && c === 'base/pointeur' ? { code: 'unavailable', apresEffet } : null;
+
+describe('receptionStore : fiche à l’issue incertaine (D-05)', () => {
+  it('accusé perdu, puis nouveau clic sur Valider : aucun doublon, journal intact, vérification conclut', async () => {
+    const { b, etat, id, uploads, doc, lots } = await bancAvecPannes();
+    etat.regle = surPointeur(true);
+    const premiere = await b.store.getState().valider(id);
+    etat.regle = null;
+    expect(premiere).toMatchObject({ type: 'refusee', code: 'injoignable' });
+    expect(doc().statut).toBe('enregistrement');
+    const journal = doc().journal;
+    expect(journal).not.toBeNull();
+
+    const envois = uploads();
+    const seconde = await b.store.getState().valider(id);
+    expect(seconde).toMatchObject({
+      type: 'refusee',
+      code: 'a_verifier',
+      message: MESSAGE_A_VERIFIER,
+    });
+    expect(uploads()).toBe(envois);
+    expect(doc().statut).toBe('enregistrement');
+    expect(doc().journal).toEqual(journal);
+
+    const verdict = await b.store.getState().verifierDansLaBase(id);
+    expect(verdict).toMatchObject({ statut: 'enregistree', numeroLot: journal!.numeroRetenu });
+    expect(b.store.getState().fiches.find((f) => f.id === id)?.statut).toBe('enregistree');
+    expect(lots(journal!.numeroRetenu)).toBe(1);
+    expect(baseStore.getState().ecritureEnCours).toBeNull();
+  });
+
+  it('panne sans effet : vérification renvoie a_valider, journal conservé, une seule écriture au final', async () => {
+    const { b, etat, id, doc, lots } = await bancAvecPannes();
+    etat.regle = surPointeur(false);
+    await b.store.getState().valider(id);
+    etat.regle = null;
+    expect(doc().statut).toBe('enregistrement');
+    const journal = doc().journal;
+    expect(await b.store.getState().verifierDansLaBase(id)).toEqual({ statut: 'a_valider' });
+    expect(doc().statut).toBe('a_valider');
+    expect(doc().journal).toEqual(journal);
+    const issue = await b.store.getState().valider(id);
+    expect(issue.type).toBe('enregistree');
+    if (issue.type === 'enregistree') expect(lots(issue.numeroLot)).toBe(1);
+  });
+
+  it('rejeter sur une fiche « enregistrement » : aucun changement, aucune écriture', async () => {
+    const { b, etat, id, doc } = await bancAvecPannes();
+    etat.regle = surPointeur(true);
+    await b.store.getState().valider(id);
+    etat.regle = null;
+    const avant = b.claude.journal().length;
+    await b.store.getState().rejeter(id);
+    expect(b.store.getState().fiches.find((f) => f.id === id)?.statut).toBe('enregistrement');
+    expect(doc().statut).toBe('enregistrement');
+    expect(b.claude.journal().length).toBe(avant);
+  });
+
+  it('vérification : relecture en échec, en repli, verrou pris', async () => {
+    const { b, etat, id } = await bancAvecPannes();
+    etat.regle = surPointeur(true);
+    await b.store.getState().valider(id);
+
+    etat.regle = (op, _n, c) =>
+      op === 'db.get' && c === 'base/pointeur' ? { code: 'unavailable' } : null;
+    expect(await b.store.getState().verifierDansLaBase(id)).toEqual({
+      statut: 'incertaine',
+      message: MESSAGES_DEPOT.injoignable,
+    });
+    expect(b.store.getState().fiches.find((f) => f.id === id)?.statut).toBe('enregistrement');
+    etat.regle = null;
+
+    baseStore.setState({ ecritureEnCours: 'sortie' });
+    expect(await b.store.getState().verifierDansLaBase(id)).toEqual({
+      statut: 'incertaine',
+      message: MESSAGE_ECRITURE_EN_COURS,
+    });
+    baseStore.setState({ ecritureEnCours: null });
+
+    const depot = baseStore.getState().depot!;
+    vi.spyOn(depot, 'charger').mockResolvedValue({
+      ...(await depot.charger()),
+      repli: true,
+    });
+    expect(await b.store.getState().verifierDansLaBase(id)).toEqual({
+      statut: 'incertaine',
+      message: MESSAGE_BASE_EN_REPLI,
+    });
+    vi.restoreAllMocks();
+  });
+});
+
+describe('receptionStore : base à relire et repli (D-03, DATA-001)', () => {
+  it('issue enregistree sans base : base du store inchangée et marquée à relire, relue à la validation suivante', async () => {
+    const { b, etat, id } = await bancAvecPannes();
+    const avant = baseStore.getState().etat;
+    // Panne sur la relecture seulement, après l'écriture du pointeur.
+    let ecrit = false;
+    etat.regle = (op, _n, c) => {
+      if (op === 'db.set' && c === 'base/pointeur') ecrit = true;
+      return ecrit && op === 'db.get' && c === 'base/pointeur' ? { code: 'unavailable' } : null;
+    };
+    const issue = await b.store.getState().valider(id);
+    expect(issue).toMatchObject({ type: 'enregistree', base: null });
+    expect(baseStore.getState().baseARelire).toBe(true);
+    expect(baseStore.getState().etat).toBe(avant);
+
+    // Relecture encore impossible : refus sans upload.
+    const id2 = await b.store.getState().creerFicheManuelle();
+    const saisie = b.store.getState().fiches.find((f) => f.id === id2)!.saisie;
+    b.store.getState().modifierSaisie(id2, { ...saisie, textes: { ...SAISIE_OK } });
+    const envois = b.claude.journal().filter((l) => l.startsWith('assets.upload')).length;
+    const refus = await b.store.getState().valider(id2);
+    expect(refus).toMatchObject({ type: 'refusee', code: 'injoignable' });
+    expect(b.claude.journal().filter((l) => l.startsWith('assets.upload')).length).toBe(envois);
+
+    // Relecture revenue : la validation passe sur la base à jour.
+    etat.regle = null;
+    const suite = await b.store.getState().valider(id2);
+    expect(suite.type).toBe('enregistree');
+    expect(baseStore.getState().baseARelire).toBe(false);
+  });
+
+  it('relecture en repli avant validation : refus base_en_repli sans upload', async () => {
+    const { b, id } = await bancAvecPannes();
+    baseStore.getState().marquerARelire();
+    const depot = baseStore.getState().depot!;
+    vi.spyOn(depot, 'charger').mockResolvedValue({
+      ...(await depot.charger()),
+      repli: true,
+    });
+    const envois = b.claude.journal().filter((l) => l.startsWith('assets.upload')).length;
+    const issue = await b.store.getState().valider(id);
+    expect(issue).toMatchObject({ type: 'refusee', code: 'base_en_repli' });
+    expect(b.claude.journal().filter((l) => l.startsWith('assets.upload')).length).toBe(envois);
+    vi.restoreAllMocks();
+  });
+
+  it('base du store en repli : valider refusé, aucun upload', async () => {
+    const { b, id } = await bancAvecPannes();
+    const etat = baseStore.getState().etat;
+    if (etat.statut !== 'pret') throw new Error('base attendue prête');
+    baseStore.setState({ etat: { ...etat, base: { ...etat.base, repli: true } } });
+    const envois = b.claude.journal().filter((l) => l.startsWith('assets.upload')).length;
+    const issue = await b.store.getState().valider(id);
+    expect(issue).toMatchObject({
+      type: 'refusee',
+      code: 'capacite_absente',
+      message: MESSAGE_BASE_EN_REPLI,
+    });
+    expect(b.claude.journal().filter((l) => l.startsWith('assets.upload')).length).toBe(envois);
   });
 });
