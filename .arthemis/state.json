@@ -18,7 +18,7 @@
   },
   "route": "full",
   "phase": "DESIGN_REVIEW",
-  "phase_status": "en_cours",
+  "phase_status": "retour_gsd",
   "cycle": {
     "numero": 1,
     "demarre_le": "2026-12-03T20:55:00Z",
@@ -53,7 +53,7 @@
   },
   "iterations": {
     "cadrage_tours": 1,
-    "design_review": 0,
+    "design_review": 1,
     "audit_council": 0,
     "max": 3
   },
@@ -178,6 +178,18 @@
       "source": "gate cycle 1",
       "ref": ".arthemis/reports/gate-1-4.log",
       "condition_levee": "outillage ajoute ou renoncement date au go"
+    },
+    {
+      "id": "DR1-B1",
+      "type": "finding",
+      "titre": "Formulaire des sorties : erreurs et succes non annonces (aria-invalid, aria-describedby, role status)",
+      "gravite": "bloquant",
+      "statut": "ouvert",
+      "proprietaire": "ia",
+      "ouvert_le": "2026-12-07T23:40:00Z",
+      "source": ".arthemis/reports/design-review-1-1.md",
+      "ref": null,
+      "condition_levee": "quick corrige, gate vert, revue ciblee"
     }
   ],
   "livraisons": [],
@@ -240,7 +252,7 @@
     }
   },
   "maj": {
-    "le": "2026-12-07T23:05:00Z",
+    "le": "2026-12-07T23:40:00Z",
     "commit": "05ef954"
   }
 }
