@@ -108,7 +108,16 @@ export function EcranValidation({ ficheId }: { ficheId: string }) {
   const [refus, setRefus] = useState<Extract<IssueEnregistrement, { type: 'refusee' }> | null>(
     null,
   );
-  const [ajout, setAjout] = useState<{ numeroLot: string; ligne: number } | null>(null);
+  const [ajout, setAjout] = useState<{
+    numeroLot: string;
+    ligne: number;
+    retrouve?: boolean;
+  } | null>(null);
+  const [verification, setVerification] = useState(false);
+  const [messageVerification, setMessageVerification] = useState<{
+    role: 'status' | 'alert';
+    texte: string;
+  } | null>(null);
   const [confirmation, setConfirmation] = useState<Confirmation>(null);
   const [photoOuverte, setPhotoOuverte] = useState(true);
   const [bulle, setBulle] = useState(() => !bulleDejaVue());
@@ -120,6 +129,7 @@ export function EcranValidation({ ficheId }: { ficheId: string }) {
     setChampActif(null);
     setRefus(null);
     setConfirmation(null);
+    setMessageVerification(null);
   }
 
   const fiche = fiches.find((f) => f.id === ficheId);
@@ -134,7 +144,7 @@ export function EcranValidation({ ficheId }: { ficheId: string }) {
   const bandeauAjout =
     ajout !== null ? (
       <p className="validation-succes" role="status">
-        Lot {ajout.numeroLot} ajouté{' '}
+        Lot {ajout.numeroLot} {ajout.retrouve === true ? 'retrouvé dans la base' : 'ajouté'}{' '}
         <button type="button" className="btn-secondaire" onClick={() => ouvrirLot(ajout.ligne)}>
           Voir la fiche du lot
         </button>
@@ -277,13 +287,41 @@ export function EcranValidation({ ficheId }: { ficheId: string }) {
   const enCours = enregistrementEnCours === ficheId;
   const pret = controle?.pret === true;
   const permis = dispo.enregistrement.permis;
-  const raisonBloquee = !permis
-    ? (dispo.enregistrement.raison ?? "L'enregistrement n'est pas disponible.")
-    : controle === null
-      ? "Votre base n'est pas encore ouverte."
-      : !pret
-        ? `${erreursControle} ${erreursControle > 1 ? 'erreurs' : 'erreur'} à corriger avant de valider.`
-        : null;
+  const aVerifier = fiche.statut === 'enregistrement' && enregistrementEnCours !== ficheId;
+  const raisonBloquee = aVerifier
+    ? "Vérifiez d'abord dans la base."
+    : !permis
+      ? (dispo.enregistrement.raison ?? "L'enregistrement n'est pas disponible.")
+      : controle === null
+        ? "Votre base n'est pas encore ouverte."
+        : !pret
+          ? `${erreursControle} ${erreursControle > 1 ? 'erreurs' : 'erreur'} à corriger avant de valider.`
+          : null;
+
+  const verifier = async (): Promise<void> => {
+    setVerification(true);
+    setMessageVerification(null);
+    try {
+      const issue = await actions.verifierDansLaBase(ficheId);
+      if (issue.statut === 'enregistree') {
+        setAjout({ numeroLot: issue.numeroLot, ligne: issue.ligne, retrouve: true });
+      } else if (issue.statut === 'a_valider') {
+        setMessageVerification({
+          role: 'status',
+          texte: "Le lot n'est pas dans la base : vous pouvez valider la fiche à nouveau.",
+        });
+      } else {
+        setMessageVerification({ role: 'alert', texte: issue.message });
+      }
+    } catch {
+      setMessageVerification({
+        role: 'alert',
+        texte: "La vérification n'a pas pu être lancée. Réessayez.",
+      });
+    } finally {
+      setVerification(false);
+    }
+  };
 
   const apresFiche = (): void => {
     if (suivante !== undefined) ouvrirFiche(suivante.id);
@@ -331,6 +369,33 @@ export function EcranValidation({ ficheId }: { ficheId: string }) {
       </div>
 
       {bandeauAjout}
+      {aVerifier ? (
+        <div className="validation-bandeau" role="alert">
+          <p>
+            L&apos;enregistrement de cette fiche n&apos;a pas pu être confirmé : elle est peut-être
+            déjà dans le stock. Vérifiez dans la base avant toute autre action.
+          </p>
+          <button
+            type="button"
+            className="btn"
+            aria-busy={verification}
+            disabled={verification}
+            onClick={() => void verifier()}
+          >
+            Vérifier dans la base
+          </button>
+        </div>
+      ) : null}
+      {messageVerification !== null && messageVerification.role === 'status' ? (
+        <p className="validation-raison" role="status">
+          {messageVerification.texte}
+        </p>
+      ) : null}
+      {messageVerification !== null && messageVerification.role === 'alert' ? (
+        <p className="validation-raison" role="alert">
+          {messageVerification.texte}
+        </p>
+      ) : null}
       {nonSauvegardee ? (
         <p className="validation-raison">
           Modifications non sauvegardées : elles seront retentées dans un instant.
@@ -514,6 +579,8 @@ export function EcranValidation({ ficheId }: { ficheId: string }) {
             <button
               type="button"
               className="btn-secondaire"
+              disabled={aVerifier}
+              aria-describedby={aVerifier ? 'raison-valider' : undefined}
               onClick={() => setConfirmation('rejeter')}
             >
               Rejeter

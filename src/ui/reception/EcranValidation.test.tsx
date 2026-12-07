@@ -448,4 +448,76 @@ describe('EcranValidation', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Compris' }));
     expect(screen.queryByText('Les champs en ocre sont à vérifier')).toBeNull();
   });
+
+  describe('fiche à l’issue incertaine (D-05)', () => {
+    let verifier: ReturnType<typeof vi.fn>;
+    const poserIncertaine = (): void => {
+      verifier = vi.fn(async () => ({ statut: 'enregistree', numeroLot: '265304', ligne: 12 }));
+      poser({
+        fiches: [fiche('f1', 'enregistrement')],
+        verifierDansLaBase: verifier,
+      } as Partial<ReceptionEtat>);
+    };
+
+    it('bandeau, Valider et Rejeter désactivés avec leur raison', () => {
+      poserIncertaine();
+      const { container } = render(<EcranValidation ficheId="f1" />);
+      expect(screen.getByRole('alert').textContent).toContain(
+        "L'enregistrement de cette fiche n'a pas pu être confirmé",
+      );
+      const valider = screen.getByRole('button', { name: 'Valider et ajouter au stock' });
+      const rejeter = screen.getByRole('button', { name: 'Rejeter' });
+      expect((valider as HTMLButtonElement).disabled).toBe(true);
+      expect((rejeter as HTMLButtonElement).disabled).toBe(true);
+      expect(valider.getAttribute('aria-describedby')).toBe('raison-valider');
+      expect(document.getElementById('raison-valider')?.textContent).toBe(
+        "Vérifiez d'abord dans la base.",
+      );
+      attendreClassesBouton(container);
+    });
+
+    it('lot retrouvé : verifierDansLaBase une fois, annonce et Voir la fiche du lot', async () => {
+      poserIncertaine();
+      render(<EcranValidation ficheId="f1" />);
+      fireEvent.click(screen.getByRole('button', { name: 'Vérifier dans la base' }));
+      expect(await screen.findByText(/Lot 265304 retrouvé dans la base/)).toBeTruthy();
+      expect(screen.getByRole('button', { name: 'Voir la fiche du lot' })).toBeTruthy();
+      expect(verifier).toHaveBeenCalledTimes(1);
+      expect(verifier).toHaveBeenCalledWith('f1');
+    });
+
+    it('lot absent : message à valider à nouveau', async () => {
+      poserIncertaine();
+      receptionStore.setState({
+        verifierDansLaBase: vi.fn(async () => ({ statut: 'a_valider' })),
+      } as Partial<ReceptionEtat>);
+      render(<EcranValidation ficheId="f1" />);
+      fireEvent.click(screen.getByRole('button', { name: 'Vérifier dans la base' }));
+      const msg = await screen.findByText(/Le lot n'est pas dans la base/);
+      expect(msg.getAttribute('role')).toBe('status');
+    });
+
+    it('issue incertaine : message en alerte ; bouton occupé pendant l’appel', async () => {
+      poserIncertaine();
+      let fin: (v: unknown) => void = () => undefined;
+      receptionStore.setState({
+        verifierDansLaBase: vi.fn(() => new Promise((r) => (fin = r))),
+      } as Partial<ReceptionEtat>);
+      render(<EcranValidation ficheId="f1" />);
+      const bouton = screen.getByRole('button', { name: 'Vérifier dans la base' });
+      fireEvent.click(bouton);
+      await waitFor(() => expect(bouton.getAttribute('aria-busy')).toBe('true'));
+      expect((bouton as HTMLButtonElement).disabled).toBe(true);
+      fin({ statut: 'incertaine', message: 'Base injoignable.' });
+      const msg = await screen.findByText('Base injoignable.');
+      expect(msg.getAttribute('role')).toBe('alert');
+    });
+
+    it('enregistrement en cours pour cette fiche : affichage habituel', () => {
+      poser({ fiches: [fiche('f1', 'enregistrement')], enregistrementEnCours: 'f1' });
+      render(<EcranValidation ficheId="f1" />);
+      expect(screen.queryByRole('button', { name: 'Vérifier dans la base' })).toBeNull();
+      expect(screen.getByRole('button', { name: 'Enregistrement…' })).toBeTruthy();
+    });
+  });
 });
