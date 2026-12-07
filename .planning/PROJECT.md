@@ -18,22 +18,22 @@ Les équipes de collecteurs remplissent une fiche papier par lot. Danielle les p
 
 ### Active
 
-- [ ] Danielle ouvre l'app sur claude.ai et retrouve sa base Excel préparée, rangée dans l'app.
-- [ ] Danielle photographie une ou plusieurs fiches de réception, et Claude en extrait chaque champ avec un niveau de confiance.
-- [ ] L'app contrôle chaque fiche lue :
+- [x] Danielle ouvre l'app sur claude.ai et retrouve sa base Excel préparée, rangée dans l'app.
+- [x] Danielle photographie une ou plusieurs fiches de réception, et Claude en extrait chaque champ avec un niveau de confiance.
+- [x] L'app contrôle chaque fiche lue :
   - code espèce → nom latin ;
   - format du numéro de lot et cohérence avec la date ;
   - doublon avec un lot existant ;
   - site et client rapprochés des listes ;
   - conversion des kg en g ;
   - masse triée inférieure ou égale à la masse brute.
-- [ ] Danielle valide ou corrige chaque fiche sur un écran qui montre la photo à côté des champs.
-- [ ] Les lots validés s'écrivent dans `TabStock` de façon chirurgicale. Formules, mises en forme conditionnelles et validations restent intactes.
-- [ ] Danielle saisit une sortie (lot, date, poids, destination) avec un contrôle du stock disponible.
-- [ ] Danielle recherche et consulte un lot (stock restant, historique des sorties, photo de la fiche d'origine).
-- [ ] Danielle télécharge le classeur Excel à jour à tout moment.
-- [ ] Nous livrons une base Excel préparée à partir du classeur du 15 octobre 2026, avec tout l'historique, dans la même structure.
-- [ ] Danielle installe l'app telle quelle depuis le dépôt GitHub public (sans données), avec Claude, sa base lui étant transmise à part.
+- [x] Danielle valide ou corrige chaque fiche sur un écran qui montre la photo à côté des champs.
+- [x] Les lots validés s'écrivent dans `TabStock` de façon chirurgicale. Formules, mises en forme conditionnelles et validations restent intactes.
+- [x] Danielle saisit une sortie (lot, date, poids, destination) avec un contrôle du stock disponible.
+- [x] Danielle recherche et consulte un lot (stock restant, historique des sorties, photo de la fiche d'origine).
+- [x] Danielle télécharge le classeur Excel à jour à tout moment.
+- [x] Nous livrons une base Excel préparée à partir du classeur du 15 octobre 2026, avec tout l'historique, dans la même structure.
+- [x] Danielle installe l'app telle quelle depuis le dépôt GitHub public (sans données), avec Claude, sa base lui étant transmise à part.
 - [ ] Phase 2 : Danielle pose des questions en français sur ses données, et Claude répond à partir du classeur.
 - [ ] Phase 2 : tableau de bord et alertes. Stock en nombre de plants possibles, lots jamais comptés, tests de germination anciens.
 
@@ -104,4 +104,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-12-03 after initialization*
+*Last updated: 2026-12-07 after phase 4 (exigences v1 livrées et validées en phases 1 à 4)*
