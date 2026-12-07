@@ -11,7 +11,7 @@ import {
   type OptionsFactice,
 } from '../plateforme/factice/creerClaudeFactice';
 import type { EtatCapacite, NomCapacite, Plateforme } from '../plateforme/types';
-import { baseStore } from './baseStore';
+import { baseStore, MESSAGE_ECRITURE_EN_COURS } from './baseStore';
 import { creerReceptionStore, PLAFOND_LECTURE_PAR_CLIC } from './receptionStore';
 
 const MAINTENANT = new Date('2026-12-07T09:00:00Z');
@@ -42,6 +42,7 @@ beforeAll(() => {
 });
 afterEach(() => {
   vi.useRealTimers();
+  baseStore.setState({ ecritureEnCours: null });
 });
 
 const jpeg = (nom: string): File =>
@@ -474,6 +475,40 @@ describe('receptionStore : saisie, validation, rejet', () => {
     ]);
     expect(r1.type).toBe('enregistree');
     expect(r2).toMatchObject({ type: 'refusee', code: 'verrou_occupe' });
+  });
+
+  it('valider pendant une sortie : refus verrou_occupe, base inchangée', async () => {
+    const b = await creerBanc();
+    await b.demarrer();
+    const id = await b.store.getState().creerFicheManuelle();
+    const base = b.store.getState().fiches[0]!.saisie;
+    b.store.getState().modifierSaisie(id, { ...base, textes: { ...SAISIE_OK } });
+    const seq = (baseStore.getState().etat as { base: { seq: number } }).base.seq;
+    baseStore.setState({ ecritureEnCours: 'sortie' });
+    const issue = await b.store.getState().valider(id);
+    expect(issue).toMatchObject({
+      type: 'refusee',
+      code: 'verrou_occupe',
+      message: MESSAGE_ECRITURE_EN_COURS,
+    });
+    expect((baseStore.getState().etat as { base: { seq: number } }).base.seq).toBe(seq);
+    expect(baseStore.getState().ecritureEnCours).toBe('sortie');
+  });
+
+  it('valider libère le verrou commun après succès, refus et exception', async () => {
+    const b = await creerBanc();
+    await b.demarrer();
+    const id = await b.store.getState().creerFicheManuelle();
+    await b.store.getState().valider(id); // refus de contrôle
+    expect(baseStore.getState().ecritureEnCours).toBeNull();
+    const base = b.store.getState().fiches[0]!.saisie;
+    b.store.getState().modifierSaisie(id, { ...base, textes: { ...SAISIE_OK } });
+    await b.store.getState().valider(id); // succès
+    expect(baseStore.getState().ecritureEnCours).toBeNull();
+    b.store.setState({ sauverMaintenant: () => Promise.reject(new Error('boum')) });
+    await expect(b.store.getState().valider(id)).rejects.toThrow('boum');
+    expect(baseStore.getState().ecritureEnCours).toBeNull();
+    expect(b.store.getState().enregistrementEnCours).toBeNull();
   });
 
   it('rejeter : statut « rejetée » en mémoire et en db', async () => {

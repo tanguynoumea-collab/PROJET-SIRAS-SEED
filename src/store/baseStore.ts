@@ -26,10 +26,20 @@ export type EtatBase =
     }
   | { statut: 'erreur'; code: CodeErreurDepot; message: string };
 
+export const MESSAGE_ECRITURE_EN_COURS =
+  'Un autre enregistrement est en cours dans cet onglet : réessayez dans un instant.';
+
+export type DetenteurEcriture = 'reception' | 'sortie';
+
 interface BaseEtat {
   etat: EtatBase;
   depot: Depot | null;
   db: Db | null;
+  ecritureEnCours: DetenteurEcriture | null;
+  /** Une seule écriture du classeur à la fois dans l'onglet (réception et sorties). Rend false si déjà prise. */
+  prendreEcriture(qui: DetenteurEcriture): boolean;
+  /** Libère seulement si `qui` détient le verrou. */
+  libererEcriture(qui: DetenteurEcriture): void;
   demarrer(depot: Depot, db: Db | null): Promise<void>;
   remplacer(base: BaseChargee): void;
   masquerBienvenue(): Promise<void>;
@@ -64,6 +74,15 @@ export const baseStore: UseBoundStore<StoreApi<BaseEtat>> = create<BaseEtat>((se
   etat: { statut: 'chargement' },
   depot: null,
   db: null,
+  ecritureEnCours: null,
+  prendreEcriture(qui) {
+    if (get().ecritureEnCours !== null) return false;
+    set({ ecritureEnCours: qui });
+    return true;
+  },
+  libererEcriture(qui) {
+    if (get().ecritureEnCours === qui) set({ ecritureEnCours: null });
+  },
   async demarrer(depot, db) {
     set({ etat: { statut: 'chargement' }, depot, db });
     try {

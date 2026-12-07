@@ -19,7 +19,7 @@ import {
 import type { DepotReception, FicheReception, StatutFiche } from '../base/reception';
 import { lireFiche, type NiveauLecture } from '../plateforme/lireFiche';
 import type { Plateforme } from '../plateforme/types';
-import { baseStore } from './baseStore';
+import { baseStore, MESSAGE_ECRITURE_EN_COURS } from './baseStore';
 import { calculerDisponibilites, type Disponibilites } from './disponibilitesReception';
 
 /** D-05 : la file peut contenir plus de fiches, mais un clic n'en lit que 10 au plus. */
@@ -471,6 +471,9 @@ export function creerReceptionStore(): UseBoundStore<StoreApi<ReceptionEtat>> {
             permission.raison ?? "Votre base n'est pas encore ouverte.",
           );
         }
+        if (!baseStore.getState().prendreEcriture('reception')) {
+          return refus('verrou_occupe', MESSAGE_ECRITURE_EN_COURS);
+        }
         set({ enregistrementEnCours: id });
         try {
           await get().sauverMaintenant(id);
@@ -502,6 +505,7 @@ export function creerReceptionStore(): UseBoundStore<StoreApi<ReceptionEtat>> {
           return issue;
         } finally {
           set({ enregistrementEnCours: null });
+          baseStore.getState().libererEcriture('reception');
         }
       },
 

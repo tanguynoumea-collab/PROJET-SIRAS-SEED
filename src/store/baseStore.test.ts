@@ -24,7 +24,12 @@ beforeAll(async () => {
 });
 
 beforeEach(() => {
-  baseStore.setState({ etat: { statut: 'chargement' }, depot: null, db: null });
+  baseStore.setState({
+    etat: { statut: 'chargement' },
+    depot: null,
+    db: null,
+    ecritureEnCours: null,
+  });
 });
 
 const depotQui = (demarrer: Depot['demarrer']): Depot => ({
@@ -130,5 +135,16 @@ describe('baseStore', () => {
     const e = baseStore.getState().etat;
     expect(e.statut).toBe('pret');
     expect(e.statut === 'pret' && e.bienvenue).toBe(false);
+  });
+
+  it('verrou d’écriture : un seul détenteur, libération réservée au détenteur', () => {
+    const s = baseStore.getState();
+    expect(s.ecritureEnCours).toBeNull();
+    expect(s.prendreEcriture('sortie')).toBe(true);
+    expect(baseStore.getState().prendreEcriture('reception')).toBe(false);
+    baseStore.getState().libererEcriture('reception');
+    expect(baseStore.getState().ecritureEnCours).toBe('sortie');
+    baseStore.getState().libererEcriture('sortie');
+    expect(baseStore.getState().ecritureEnCours).toBeNull();
   });
 });
