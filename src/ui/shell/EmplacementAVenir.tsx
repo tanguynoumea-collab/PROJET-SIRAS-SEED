@@ -7,10 +7,10 @@ export const TITRES: Record<Ecran, string> = {
   export: "Exporter l'Excel",
   reglages: 'Réglages',
   diagnostic: 'Diagnostic',
+  aide: 'Aide',
 };
 
 const ANNONCES: Partial<Record<Ecran, string>> = {
-  sorties: 'La saisie des sorties arrive dans une prochaine version.',
   stock: 'La consultation du stock arrive dans une prochaine version.',
   export: "Le téléchargement de l'Excel arrive dans une prochaine version.",
 };

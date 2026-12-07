@@ -1,4 +1,12 @@
-import { ArrowUpRight, Download, Inbox, MoreHorizontal, Package, Settings } from 'lucide-react';
+import {
+  ArrowUpRight,
+  CircleHelp,
+  Download,
+  Inbox,
+  MoreHorizontal,
+  Package,
+  Settings,
+} from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { useEcran, useUiStore } from '../../store/uiStore';
 import type { Ecran } from '../../store/uiStore';
@@ -26,6 +34,7 @@ const ENTREES: readonly Entree[] = [
   { ecran: 'sorties', libelle: 'Sorties', Icone: ArrowUpRight },
   { ecran: 'stock', libelle: 'Stock', Icone: Package },
   { ecran: 'export', libelle: "Exporter l'Excel", Icone: Download },
+  { ecran: 'aide', libelle: 'Aide', Icone: CircleHelp },
   { ecran: 'reglages', libelle: 'Réglages', Icone: Settings },
 ];
 

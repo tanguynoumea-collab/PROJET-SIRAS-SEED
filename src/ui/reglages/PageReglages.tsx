@@ -1,11 +1,18 @@
+import { useUiStore } from '../../store/uiStore';
 import { EtatApp } from './EtatApp';
 import { ReglageLecture } from './ReglageLecture';
 import { Secours } from './Secours';
 import { VersionsBase } from './VersionsBase';
 
 export function PageReglages() {
+  const aller = useUiStore((s) => s.aller);
   return (
     <>
+      <section className="carte" aria-label="Aide">
+        <button type="button" className="btn btn-secondaire" onClick={() => aller('aide')}>
+          Aide et guide
+        </button>
+      </section>
       <EtatApp />
       <ReglageLecture />
       <VersionsBase />

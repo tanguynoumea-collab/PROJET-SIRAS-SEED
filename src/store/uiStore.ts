@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 
-export type Ecran = 'reception' | 'sorties' | 'stock' | 'export' | 'reglages' | 'diagnostic';
+export type Ecran =
+  'reception' | 'sorties' | 'stock' | 'export' | 'reglages' | 'diagnostic' | 'aide';
 
 const ECRANS: readonly Ecran[] = [
   'reception',
@@ -9,6 +10,7 @@ const ECRANS: readonly Ecran[] = [
   'export',
   'reglages',
   'diagnostic',
+  'aide',
 ];
 
 export interface AdresseUi {
@@ -23,6 +25,8 @@ export function analyserHash(hash: string): AdresseUi {
   const h = hash.replace(/^#/, '');
   const m = /^stock\/l([0-9]+)$/.exec(h);
   if (m) return { ecran: 'stock', ligneLot: Number(m[1]), ficheOuverte: null };
+  const s = /^sorties\/l([0-9]+)$/.exec(h);
+  if (s) return { ecran: 'sorties', ligneLot: Number(s[1]), ficheOuverte: null };
   const f = /^reception\/f([A-Za-z0-9_-]+)$/.exec(h);
   if (f?.[1] !== undefined) return { ecran: 'reception', ligneLot: null, ficheOuverte: f[1] };
   return { ecran: ECRANS.find((e) => e === h) ?? 'reception', ligneLot: null, ficheOuverte: null };
@@ -37,6 +41,7 @@ interface UiEtat {
   ficheOuverte: string | null;
   aller: (ecran: Ecran) => void;
   ouvrirLot: (ligne: number) => void;
+  ouvrirSortie: (ligne: number) => void;
   fermerLot: () => void;
   ouvrirFiche: (id: string) => void;
   fermerFiche: () => void;
@@ -51,6 +56,11 @@ export const useUiStore = create<UiEtat>((set) => ({
   ouvrirLot: (ligne) => {
     if (typeof location !== 'undefined') location.hash = `stock/l${ligne}`;
     set({ ecran: 'stock', ligneLot: ligne, ficheOuverte: null });
+  },
+  // La fiche du lot n'appelle jamais aller('sorties') : aller remet ligneLot à null.
+  ouvrirSortie: (ligne) => {
+    if (typeof location !== 'undefined') location.hash = `sorties/l${ligne}`;
+    set({ ecran: 'sorties', ligneLot: ligne, ficheOuverte: null });
   },
   fermerLot: () => {
     if (typeof location !== 'undefined') location.hash = 'stock';

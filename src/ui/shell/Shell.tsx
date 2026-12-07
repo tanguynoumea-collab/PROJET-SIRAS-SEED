@@ -8,6 +8,7 @@ import { Diagnostic } from '../diagnostic/Diagnostic';
 import { PageReglages } from '../reglages/PageReglages';
 import { EcranExport } from '../export/EcranExport';
 import { EcranStock } from '../stock/EcranStock';
+import { EcranAide } from '../aide/EcranAide';
 import { EcranReception } from '../reception/EcranReception';
 
 function Pastille() {
@@ -52,6 +53,8 @@ export function Shell() {
             <EcranReception />
           ) : ecran === 'diagnostic' ? (
             <Diagnostic />
+          ) : ecran === 'aide' ? (
+            <EcranAide />
           ) : (
             <EmplacementAVenir ecran={ecran} />
           )}

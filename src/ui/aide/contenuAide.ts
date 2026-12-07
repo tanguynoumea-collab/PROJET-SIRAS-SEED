@@ -43,7 +43,7 @@ export const SECTIONS_AIDE: readonly SectionAide[] = [
     liste: 'numerotee',
     lignes: [
       'Dans Réception, cliquez « Saisir à la main ».',
-      'Remplissez les champs comme sur la fiche papier : les mêmes contrôles s\'appliquent.',
+      "Remplissez les champs comme sur la fiche papier : les mêmes contrôles s'appliquent.",
       'Cliquez « Valider et ajouter au stock ».',
     ],
     note: 'Utile quand Claude ne peut plus lire (quota atteint) ou quand la photo est floue.',
@@ -55,7 +55,7 @@ export const SECTIONS_AIDE: readonly SectionAide[] = [
     lignes: [
       "Ouvrez Sorties, ou cliquez « Enregistrer une sortie » sur la fiche d'un lot.",
       "Choisissez le lot : tapez son numéro ou le nom de l'espèce, puis cliquez sur le bon lot.",
-      'Vérifiez la date (aujourd\'hui par défaut), indiquez le poids en grammes et choisissez la destination dans la liste.',
+      "Vérifiez la date (aujourd'hui par défaut), indiquez le poids en grammes et choisissez la destination dans la liste.",
       'Ajoutez une remarque si besoin, puis cliquez « Enregistrer la sortie ».',
     ],
     note: "« Stock insuffisant » bloque la sortie. « Stock inconnu » prévient seulement : la masse de ce lot n'est pas suivie.",
@@ -65,7 +65,7 @@ export const SECTIONS_AIDE: readonly SectionAide[] = [
     titre: 'Corriger une sortie',
     liste: 'numerotee',
     lignes: [
-      "Retrouvez la sortie dans « Dernières sorties » ou sur la fiche du lot.",
+      'Retrouvez la sortie dans « Dernières sorties » ou sur la fiche du lot.',
       "Cliquez « Annuler cette sortie », puis « Confirmer l'annulation ».",
       "L'app ajoute une ligne qui remet ce poids au stock, avec la remarque « Annule la sortie du JJ/MM/AAAA ».",
       'Saisissez ensuite la bonne sortie.',
@@ -79,7 +79,7 @@ export const SECTIONS_AIDE: readonly SectionAide[] = [
     lignes: [
       'Ouvrez Stock.',
       'Tapez un numéro de lot, une espèce (nom ou code), un site, un client ou une année.',
-      'Cliquez sur le lot : sa fiche montre le stock restant, les sorties, la qualité et la photo de la fiche d\'origine.',
+      "Cliquez sur le lot : sa fiche montre le stock restant, les sorties, la qualité et la photo de la fiche d'origine.",
     ],
   },
   {
@@ -90,7 +90,7 @@ export const SECTIONS_AIDE: readonly SectionAide[] = [
       "Ouvrez « Exporter l'Excel ».",
       'Cliquez « Télécharger le classeur Excel » : le fichier arrive dans vos téléchargements.',
     ],
-    note: "Gardez une copie de temps en temps : elle sert aussi de secours.",
+    note: 'Gardez une copie de temps en temps : elle sert aussi de secours.',
   },
   {
     id: 'secours',
@@ -120,9 +120,9 @@ export const SECTIONS_AIDE: readonly SectionAide[] = [
     lignes: [
       '« Stock insuffisant : il reste … g. » : le poids demandé dépasse le stock du lot.',
       '« Ce numéro est porté par plusieurs lots : la sortie ne peut pas être rattachée. » : attendez que Tanguy renumérote ces lots.',
-      '« Toutes les lignes préparées des Sorties sont remplies » (ou du Stock) : demandez à Tanguy d\'en ajouter.',
+      "« Toutes les lignes préparées des Sorties sont remplies » (ou du Stock) : demandez à Tanguy d'en ajouter.",
       "« Un autre onglet enregistre » : l'app est ouverte deux fois ; attendez un instant puis réessayez.",
-      '« Claude ne peut plus lire pour l\'instant » : saisissez la fiche à la main.',
+      "« Claude ne peut plus lire pour l'instant » : saisissez la fiche à la main.",
     ],
   },
   {

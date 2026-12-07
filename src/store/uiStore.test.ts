@@ -9,6 +9,32 @@ describe('analyserHash', () => {
       ficheOuverte: null,
     });
   });
+  it('#sorties/l2802 ouvre les sorties avec ce lot, #aide ouvre l’aide', () => {
+    expect(analyserHash('#sorties/l2802')).toEqual({
+      ecran: 'sorties',
+      ligneLot: 2802,
+      ficheOuverte: null,
+    });
+    expect(analyserHash('#aide')).toEqual({ ecran: 'aide', ligneLot: null, ficheOuverte: null });
+    expect(analyserHash('#sorties')).toEqual({
+      ecran: 'sorties',
+      ligneLot: null,
+      ficheOuverte: null,
+    });
+    expect(analyserHash('#sorties/lx').ecran).toBe('reception');
+  });
+  it('ouvrirSortie écrit l’adresse et pose le lot ; aller remet le lot à null', () => {
+    vi.stubGlobal('location', { hash: '' });
+    try {
+      useUiStore.getState().ouvrirSortie(2802);
+      expect(location.hash).toBe('sorties/l2802');
+    } finally {
+      vi.unstubAllGlobals();
+    }
+    expect(useUiStore.getState()).toMatchObject({ ecran: 'sorties', ligneLot: 2802 });
+    useUiStore.getState().aller('sorties');
+    expect(useUiStore.getState().ligneLot).toBeNull();
+  });
   it('#stock sans lot', () => {
     expect(analyserHash('#stock')).toEqual({ ecran: 'stock', ligneLot: null, ficheOuverte: null });
   });

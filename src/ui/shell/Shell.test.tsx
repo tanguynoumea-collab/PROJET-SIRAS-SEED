@@ -31,6 +31,18 @@ describe('Shell', () => {
     }
   });
 
+  it('rend l’écran Aide avec son titre et son contenu', () => {
+    useUiStore.setState({ ecran: 'aide', ligneLot: null, ficheOuverte: null });
+    render(<Shell />);
+    expect(screen.getByRole('heading', { level: 2, name: 'Aide' })).toBeTruthy();
+    expect(screen.getByText('Ajouter des fiches par photo')).toBeTruthy();
+  });
+
+  it('le rail contient un bouton Aide', () => {
+    render(<Shell />);
+    expect(screen.getAllByRole('button', { name: 'Aide' }).length).toBeGreaterThan(0);
+  });
+
   it('cliquer Réglages met location.hash à #reglages', () => {
     render(<Shell />);
     const rail = screen.getByRole('navigation', { name: 'Navigation principale' });

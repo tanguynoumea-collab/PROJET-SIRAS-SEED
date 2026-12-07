@@ -14,7 +14,7 @@ const MOTIFS_INTERDITS = [
 afterEach(cleanup);
 
 describe('EcranAide', () => {
-  it('rend un titre par section, dans l\'ordre', () => {
+  it("rend un titre par section, dans l'ordre", () => {
     const { container } = render(<EcranAide />);
     const titres = [...container.querySelectorAll('h3')].map((h) => h.textContent);
     expect(titres).toEqual(SECTIONS_AIDE.map((s) => s.titre));
