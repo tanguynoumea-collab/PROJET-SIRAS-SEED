@@ -27,7 +27,7 @@ export function pret(lots: Lot[], sorties: Sortie[] = []): EtatBase {
   const classeur = {
     lots,
     sorties,
-    listes: { especes: [], sites: [], clients: [] },
+    listes: { especes: [], sites: [], clients: [], collecteurs: [], destinations: [] },
   } as unknown as Classeur;
   return {
     statut: 'pret',

@@ -4,6 +4,7 @@ import { cleanup, fireEvent, render, screen, within } from '@testing-library/rea
 import { baseStore } from '../../store/baseStore';
 import type { EtatBase } from '../../store/baseStore';
 import { useUiStore } from '../../store/uiStore';
+import { lot, pret as pretAvecLots } from '../stock/baseDeTest';
 import { Shell } from './Shell';
 
 afterEach(() => {
@@ -48,6 +49,15 @@ describe('Shell', () => {
     const rail = screen.getByRole('navigation', { name: 'Navigation principale' });
     fireEvent.click(within(rail).getByRole('button', { name: 'Réglages' }));
     expect(location.hash).toBe('#reglages');
+  });
+
+  it('rend l’écran Sorties à la place de l’annonce « prochaine version »', () => {
+    baseStore.setState({ etat: pretAvecLots([lot(1)]) });
+    useUiStore.setState({ ecran: 'sorties', ligneLot: null, ficheOuverte: null });
+    render(<Shell />);
+    expect(screen.getByRole('heading', { level: 2, name: 'Sorties' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Nouvelle sortie' })).toBeTruthy();
+    expect(screen.queryByText(/prochaine version/)).toBeNull();
   });
 
   it('chargement : « Ouverture de votre base… » dans un status', () => {
