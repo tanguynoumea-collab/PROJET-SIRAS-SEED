@@ -172,12 +172,12 @@
       "type": "action_humaine",
       "titre": "Republier l app avec les correctifs 261207-gka et 261207-gv9 (propositions d espece, prefixe annee)",
       "gravite": "majeur",
-      "statut": "ouvert",
+      "statut": "corrige_non_certifie",
       "proprietaire": "humain",
       "ouvert_le": "2026-12-07T16:30:00Z",
       "source": ".planning/phases/03-reception-par-photo/03-VERIFICATION.md",
       "ref": null,
-      "condition_levee": "artifact a jour et fiche a espece mal orthographiee revue"
+      "condition_levee": "fiche a espece mal orthographiee revue sur l app publiee (liste de propositions)"
     },
     {
       "id": "recette-deux-onglets",
@@ -252,7 +252,7 @@
     }
   },
   "maj": {
-    "le": "2026-12-07T16:30:00Z",
+    "le": "2026-12-07T17:30:00Z",
     "commit": null
   }
 }

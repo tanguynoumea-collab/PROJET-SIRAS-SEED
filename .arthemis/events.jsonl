@@ -32,3 +32,4 @@
 {"ts":"2026-12-07T16:30:00Z","type":"fermeture","ref":"action-03-09-recette","commit":"704c7c7","note":"recette consignee dans .arthemis/reports/recette-reception-3.md"}
 {"ts":"2026-12-07T16:30:00Z","type":"fermeture","ref":"bail-non-relache","commit":"3c5c20c","note":"bail renouvele puis raccourci (03-03), C11 PASS en reel"}
 {"ts":"2026-12-07T16:30:00Z","type":"transition","ref":".planning/phases/03-reception-par-photo","commit":"1d882c2","note":"phase 3 verifiee passed 5/5, RECEP-01 a 07 ; correctifs 261207-gka et gv9 a republier ; suite phase 4"}
+{"ts":"2026-12-07T17:30:00Z","type":"publication","ref":"EeucsgD4FJNneXsUhXuh7P","commit":"eac12b1","note":"version 1796646334-05cd, index-lVFsw-pl.js (gka+gv9), pointeur inchange seq 5"}
