@@ -1,9 +1,9 @@
 ---
 created: 2026-12-03T21:28:55Z
-title: Intégrer les réponses de Danielle aux questions 10 à 20
+title: Intégrer les réponses de l'utilisatrice aux questions 10 à 20
 area: cadrage
 files:
-  - QUESTIONS_DANIELLE.md
+  - QUESTIONS_UTILISATRICE.md
   - .arthemis/reports/cadrage-1.md
 ---
 

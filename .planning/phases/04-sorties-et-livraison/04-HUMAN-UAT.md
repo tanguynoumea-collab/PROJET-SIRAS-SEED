@@ -97,7 +97,7 @@ id: 04-D7
 kind: verify
 source: 04-03/T1
 where: GUIDE.md du dépôt et écran Aide de l'app installée
-do: Lire le guide et l'Aide comme Danielle, suivre l'installation et la mise à jour avec eux seuls
+do: Lire le guide et l'Aide comme l'utilisatrice, suivre l'installation et la mise à jour avec eux seuls
 blocks: publication
 if_fail: gap, /gsd:plan-phase 4 --gaps
 

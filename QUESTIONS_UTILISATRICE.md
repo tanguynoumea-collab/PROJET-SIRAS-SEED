@@ -1,4 +1,4 @@
-# Questions à poser à Danielle
+# Questions à poser à l'utilisatrice
 
 Mises à jour le 3 décembre 2026.
 
@@ -14,16 +14,16 @@ Mises à jour le 3 décembre 2026.
 
 | N° | Question | Hypothèse retenue |
 |---|---|---|
-| 1 | Fiches réelles | Le zip WeTransfer est introuvable sur le PC : on les redemande à Danielle |
+| 1 | Fiches réelles | Le zip WeTransfer est introuvable sur le PC : on les redemande à l'utilisatrice |
 | 2 | Fiche de référence | La version CANVA1 en projet |
-| 3 | Qui remplit la fiche | Les collecteurs, à faire confirmer par Danielle |
+| 3 | Qui remplit la fiche | Les collecteurs, à faire confirmer par l'utilisatrice |
 | 4 | Compte Claude | Abonnement Pro (20 $ par mois) |
 | 5 | GitHub | Sans objet : le dépôt est public, elle installe en collant un lien, sans compte GitHub |
 | 6 | Classeur complet | Oui, celui du 15 octobre 2026 ; il pourra être modifié après coup |
 | 7 | Autres fichiers à reprendre | Non |
 | 8 | Historique | On reprend tout, depuis 2016 |
 
-## Questions encore ouvertes, envoyées à Danielle
+## Questions encore ouvertes, envoyées à l'utilisatrice
 
 - 1 : renvoyer les fiches réelles.
 - 3 : confirmer que ce sont les collecteurs qui remplissent la fiche.

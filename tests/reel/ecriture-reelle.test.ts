@@ -15,7 +15,7 @@ const PARTIES_IDENTIQUES = [
   'xl/workbook.xml',
 ];
 
-// Tout se passe en mémoire : le vrai classeur de Danielle n'est jamais écrit.
+// Tout se passe en mémoire : le vrai classeur de l'utilisatrice n'est jamais écrit.
 describe.skipIf(!vraiClasseurPresent())('écriture sur le vrai classeur', () => {
   let bytes: Uint8Array;
   let zipOriginal: ZipClasseur;

@@ -44,7 +44,7 @@ describe('dépôt public (D-06)', () => {
   it.skipIf(!planningPresent)('les textes de .planning/ non plus', () => {
     for (const f of planning) expect(/dépôt (GitHub )?privé/i.test(lire(f)), f).toBe(false);
   });
-  it('git ne suit aucune donnée de Danielle', () => {
+  it("git ne suit aucune donnée de l'utilisatrice", () => {
     let liste: string;
     try {
       liste = execFileSync('git', ['ls-files'], { cwd: racine, encoding: 'utf8' });

@@ -8,7 +8,7 @@ re_verification: false
 
 # Phase 2 : Base vivante et consultation, rapport de vérification
 
-**Objectif de la phase :** Danielle ouvre l'app et y retrouve sa base, qui s'amorce seule, ne peut jamais être perdue, se consulte et se télécharge.
+**Objectif de la phase :** l'utilisatrice ouvre l'app et y retrouve sa base, qui s'amorce seule, ne peut jamais être perdue, se consulte et se télécharge.
 **Vérifié le :** 2026-12-07T10:30:00Z
 **Statut :** passed
 **Re-vérification :** non (vérification initiale)

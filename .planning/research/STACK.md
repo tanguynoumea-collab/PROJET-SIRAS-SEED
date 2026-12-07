@@ -62,7 +62,7 @@ Faits tirés des `.d.ts` (HAUTE) :
 - Le manifeste déclare les capacités : `capabilities: { sample: { images: true }, assets: {}, db: {}, downloads: {} }`. Sans `images: true`, `sample.limits()` ne signale aucune image et tout appel avec images est rejeté (`images_unavailable`). `downloads` n'a pas besoin de déclaration particulière dans les `.d.ts` lus : à confirmer à la publication.
 - Les capacités sont `null` si absentes : `await claude.use("sample")` etc. L'absence ne doit **jamais** produire l'état le plus permissif (règle CLAUDE.md).
 - `window.claude` peut ne **pas exister du tout** hors viewer (fichier sauvegardé) : toujours `window.claude?.use(...)`.
-- Un viewer sans droit d'édition obtient `null` pour `assets` : Danielle est propriétaire, donc OK ; les futurs lecteurs n'écriront pas.
+- Un viewer sans droit d'édition obtient `null` pour `assets` : l'utilisatrice est propriétaire, donc OK ; les futurs lecteurs n'écriront pas.
 
 Configuration Vite recommandée :
 - `base: './'` (chemins relatifs, `index.html` + `assets/*.js|css` hachés).
@@ -70,7 +70,7 @@ Configuration Vite recommandée :
 - Pas de `vite-plugin-singlefile` : le besoin déclaré est multi-fichiers, et un `index.html` unique de plusieurs centaines de Ko complique le diff Git. À reconsidérer seulement si la publication multi-fichiers pose problème (voir lacune ci-dessous).
 - Polices : système (`system-ui`) ou `woff2` locale importée par CSS. Variables CSS pour les deux thèmes (règle projet).
 
-**Lacune (LOW) :** les `.d.ts` décrivent le contrat runtime, pas la procédure pour publier un dossier `dist/` comme artifact multi-fichiers (outil de publication, manifeste, limite de nombre de fichiers : `PublishError.limit.max`, non chiffrée). À traiter par une recherche dédiée en phase de publication ; prévoir un script `npm run build` + une consigne de publication pour Danielle.
+**Lacune (LOW) :** les `.d.ts` décrivent le contrat runtime, pas la procédure pour publier un dossier `dist/` comme artifact multi-fichiers (outil de publication, manifeste, limite de nombre de fichiers : `PublishError.limit.max`, non chiffrée). À traiter par une recherche dédiée en phase de publication ; prévoir un script `npm run build` + une consigne de publication pour l'utilisatrice.
 
 **Limites chiffrées utiles (HAUTE, `.d.ts`) :** prompt `sample` ≤ 256 Kio ; document `db` ≤ 256 Kio et 25 000 documents ; asset ≤ 20 Mio (SVG 2 Mio) ; `downloads.save` accepte `xlsx` (liste blanche : `... docx pptx epub csv ttf html svg pdf xlsx zip fig`), sans limite de taille pour un enregistrement ordinaire.
 
@@ -136,7 +136,7 @@ Verdict : **SheetJS CE et ExcelJS sont éliminés pour l'écriture.** SheetJS CE
 - **Seulement 193 lignes libres** dans `TabStock` (2 801 lots saisis, préformaté jusqu'à 2994, soit environ 8 à 9 mois au rythme historique de 280 lots/an). Les formules de Sorties (`Sorties!$C$2:$C$3025`), les validations (`E2:E2994`...) et les mises en forme conditionnelles sont bornées à ces lignes. **Quand les lignes sont épuisées, l'app doit refuser proprement ("préparer de nouvelles lignes") ; l'extension du tableau est un travail à part** (table `ref`, `autoFilter`, `sortState`, `dimension`, plages de validation et de formules). Tanguy prépare la base : livrer avec une marge confortable de lignes préformatées (par exemple 1 000+), et prévoir un outil d'extension pour plus tard.
 - Mêmes règles pour `TabSorties` (`A1:G3025`, 181 sorties : 2 844 lignes libres).
 - Le fichier "Stock" a une `sortState` sur la couleur de cellule et une mise en forme conditionnelle **par ligne** (631 blocs, dont seulement quelques lignes) : l'app n'ajoute pas de mise en forme conditionnelle ; la ligne neuve prend le style préformaté.
-- Écriture du classeur vers `assets` : voir §0 (base64 `text/plain`) ; téléchargement vers Danielle : `downloads.save({filename:'Stock_graines_AAAA-MM-JJ.xlsx', data: Blob})`, appelé depuis un clic (la confirmation peut être ignorée dans ce cas).
+- Écriture du classeur vers `assets` : voir §0 (base64 `text/plain`) ; téléchargement vers l'utilisatrice : `downloads.save({filename:'Stock_graines_AAAA-MM-JJ.xlsx', data: Blob})`, appelé depuis un clic (la confirmation peut être ignorée dans ce cas).
 
 ---
 
@@ -144,7 +144,7 @@ Verdict : **SheetJS CE et ExcelJS sont éliminés pour l'écriture.** SheetJS CE
 
 Contraintes (HAUTE, `sample.d.ts` / `assets.d.ts`) :
 - `sample` accepte JPEG, PNG, WebP, GIF en `Blob`/`File`, **la plateforme les ramène à environ 1,2 Mpx**, applique l'orientation EXIF et retire les métadonnées. Rejet au-delà de 20 Mo, 10 000 px par côté, 64 Mpx. `limits().images.maxCount` donne le nombre d'images par appel (non chiffré dans le contrat : le lire, ne pas le supposer).
-- Les images repassent à **chaque tour** si on utilise `tools` : l'appel est plus lent et plus coûteux (quota Pro de Danielle).
+- Les images repassent à **chaque tour** si on utilise `tools` : l'appel est plus lent et plus coûteux (quota Pro de l'utilisatrice).
 - `assets` : JPEG/WebP jusqu'à 20 Mio pièce.
 
 Recommandation (MOYENNE : seuils à valider avec de vraies fiches) :

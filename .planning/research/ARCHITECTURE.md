@@ -14,7 +14,7 @@
 | C4 | **`db` : pas de transaction, dernier écrivain gagne, 256 Kio par document.** `acquire()` offre un bail coopératif (30 s par défaut). | db.d.ts | Le classeur ne peut pas vivre dans `db` (trop gros). `db` ne porte que de petits documents : pointeur, journal, liens photo. Les écritures du classeur passent sous bail. |
 | C5 | **`sample` : 256 Kio de texte par appel, images downsizées à ~1,2 mégapixel, `images: true` à déclarer au manifeste, cache 5 min, consentement à la première utilisation, jamais en boucle.** `sample.json()` pour la lecture structurée. `tools` = fonctions de la page appelables par Claude (résultat ≤ 32 Kio, quelques tours seulement). | sample.d.ts | (a) Lire une fiche = une photo par appel, `cache:false`, sur clic. (b) 2 801 lots ≈ 400 Kio de texte : **ne tient pas dans un prompt**, donc « Demander à Claude » passe par des `tools` qui interrogent le domaine, jamais par un envoi du classeur. (c) 1,2 MP sur une fiche manuscrite A4 peut dégrader la lecture : prévoir recadrage par zones côté page (canvas.toBlob). |
 | C6 | **`downloads.save` exige le geste de l'utilisatrice** (appelé dans le gestionnaire de clic), `xlsx` est dans la liste autorisée, confirmation de nom + taille. Aucun téléchargement direct (`<a download>`, `blob:`) n'est possible. | downloads.d.ts, doc artifacts | Export = un bouton, pas d'export automatique. `null`/`unavailable` = cacher l'export, jamais de repli permissif. |
-| C7 | **Une capacité s'obtient par `await claude.use("x")` et peut valoir `null`** ; `assets` n'est donné qu'aux éditeurs/propriétaires. Danielle publie sur son compte : elle est propriétaire, donc `assets`, `db` (écriture) et `artifact` lui sont acquis. | claude.d.ts, assets.d.ts, db.d.ts | Un seul point d'entrée `ports.ts` résout les capacités une fois ; chaque `null` devient un état explicite « indisponible » (invariant §2.7). |
+| C7 | **Une capacité s'obtient par `await claude.use("x")` et peut valoir `null`** ; `assets` n'est donné qu'aux éditeurs/propriétaires. L'utilisatrice publie sur son compte : elle est propriétaire, donc `assets`, `db` (écriture) et `artifact` lui sont acquis. | claude.d.ts, assets.d.ts, db.d.ts | Un seul point d'entrée `ports.ts` résout les capacités une fois ; chaque `null` devient un état explicite « indisponible » (invariant §2.7). |
 | C8 | **Assets et `db` appartiennent à l'artifact, pas au dépôt.** Ils survivent aux republications du **même** artifact, mais une réinstallation qui crée un **nouvel** artifact repart à vide. | assets.d.ts, db.d.ts, doc Claude Code « Update an artifact » | La mise à jour de l'app se fait en republiant **vers l'URL existante**. Une réinstallation à neuf doit pouvoir **réamorcer** la base (voir « Amorçage et reprise »). |
 | C9 | **Publication : la doc Claude Code décrit un artifact comme une page unique** (`.html`, `.htm`, `.md`, UTF-8, ≤ 16 Mio rendus, CSP : scripts externes seulement cdnjs/unpkg/jsdelivr/tailwind/jquery, `fetch` limité à l'origine de la page). Le runtime connaît une publication « par fichiers » (`artifact.publish({chemin: contenu})`), mais **rien ne dit que Claude Code sait publier un `dist/` multi-fichiers**. | doc code.claude.com/docs/en/artifacts, artifact.d.ts | **Chemin garanti = un seul `index.html` autonome** (JS et CSS inlinés, vite-plugin-singlefile). Le multi-fichiers est une option à vérifier par un test de publication en phase 0, pas une hypothèse. |
 
@@ -105,7 +105,7 @@ ouverture
 ### Écriture (jamais optimiste, §2.1)
 
 ```
-validation par Danielle (lots ou sortie)
+validation par l'utilisatrice (lots ou sortie)
   1. bail : db.doc("meta/classeur").acquire({owner: sessionId, ttlMs: 30000})
        └─ acquired:false -> « Une autre fenêtre enregistre », on s'arrête
   2. relire le pointeur (il a pu changer) ; si version ≠ celle en mémoire -> recharger, rejouer le lot validé
@@ -133,12 +133,12 @@ Ordre voulu : l'asset est téléversé **avant** le pointeur. Un échec entre 7 
 | Atomicité | Un seul `set` | Aucune : « plus récent » = `createdAt`, ambigu en cas d'orphelin |
 | Historique/rollback | `precedent` chaîné | À reconstruire |
 
-Secours (pointeur absent ou asset 404) : `assets.list()` → garder `contentType === "text/plain"` → trier par `createdAt` décroissant → télécharger les 3 plus récents → garder le premier dont l'en-tête `SIRAS-XLSX-B64 v1` et l'empreinte sont valides → proposer à Danielle de **réparer le pointeur** (action explicite, pas automatique). C'est ce qui rend l'app robuste à la perte du document `db`.
+Secours (pointeur absent ou asset 404) : `assets.list()` → garder `contentType === "text/plain"` → trier par `createdAt` décroissant → télécharger les 3 plus récents → garder le premier dont l'en-tête `SIRAS-XLSX-B64 v1` et l'empreinte sont valides → proposer à l'utilisatrice de **réparer le pointeur** (action explicite, pas automatique). C'est ce qui rend l'app robuste à la perte du document `db`.
 
 ### Amorçage et reprise (réinstallation)
 
-- **Premier lancement d'un nouvel artifact** : `meta/classeur` absent et `assets.list()` vide → `amorcage` lit `seed/classeur-v0.xlsx.b64.txt` (livré dans le build, `fetch` same-origin ou module inliné), le téléverse, écrit le pointeur. Danielle n'importe rien (invariant du projet respecté).
-- **Réinstallation = nouvel artifact = base repartie du seed**, donc **en retard sur la vraie base**. Deux parades, à trancher avec Tanguy : (1) procédure `PUBLICATION.md` « mettre à jour l'artifact existant par son URL » (c'est le cas normal, la base survit, C8) ; (2) écran de **reprise** minimal « Restaurer depuis un classeur téléchargé » (sélecteur de fichier, validé par `lecture`, réservé au cas de sinistre). La parade 2 contredit « Danielle n'importe rien » : à écrire comme décision explicite, pas à glisser.
+- **Premier lancement d'un nouvel artifact** : `meta/classeur` absent et `assets.list()` vide → `amorcage` lit `seed/classeur-v0.xlsx.b64.txt` (livré dans le build, `fetch` same-origin ou module inliné), le téléverse, écrit le pointeur. L'utilisatrice n'importe rien (invariant du projet respecté).
+- **Réinstallation = nouvel artifact = base repartie du seed**, donc **en retard sur la vraie base**. Deux parades, à trancher avec Tanguy : (1) procédure `PUBLICATION.md` « mettre à jour l'artifact existant par son URL » (c'est le cas normal, la base survit, C8) ; (2) écran de **reprise** minimal « Restaurer depuis un classeur téléchargé » (sélecteur de fichier, validé par `lecture`, réservé au cas de sinistre). La parade 2 contredit « l'utilisatrice n'importe rien » : à écrire comme décision explicite, pas à glisser.
 
 ### Lecture de fiche
 
@@ -148,10 +148,10 @@ photo(s) (input file / drop) -> recadrage par zones (canvas.toBlob) si 1,2 MP in
   -> domaine/fiche.valider(réponse)  # chaque champ {valeur, confiance}; hors schéma = rejet
   -> domaine/controles.* + rapprochement listes
   -> écran de validation : photo à côté des champs, champs à confiance basse mis en avant
-  -> Danielle valide -> chemin d'écriture ci-dessus
+  -> l'utilisatrice valide -> chemin d'écriture ci-dessus
 ```
 
-Une fiche = un appel (ne pas empiler plusieurs fiches dans une même image). File d'attente séquentielle (2 appels simultanés max côté plateforme), bouton Stop (AbortController neuf par appel), `rate_limited` = laisser Danielle relancer, jamais de boucle. `images_unavailable` → cacher la photo, garder la saisie manuelle.
+Une fiche = un appel (ne pas empiler plusieurs fiches dans une même image). File d'attente séquentielle (2 appels simultanés max côté plateforme), bouton Stop (AbortController neuf par appel), `rate_limited` = laisser l'utilisatrice relancer, jamais de boucle. `images_unavailable` → cacher la photo, garder la saisie manuelle.
 
 ### Demander à Claude (phase 2)
 
@@ -200,7 +200,7 @@ Semaine ISO testée sur des dates connues (31 déc., 1er janv., semaine 53) et s
 | Stocker l'`url` d'un asset | Elle dépend de la vue | Stocker l'`id`, afficher `"/_blob/" + id` |
 | Mise à jour optimiste du stock affiché | Viole §2.1, divergence avec le classeur | Recharger depuis l'asset après écriture |
 | Envoyer tout le classeur à `sample` | 256 Kio max, coût sur le quota Pro | `tools` en lecture seule sur le domaine |
-| Appeler `sample` au chargement ou en boucle | Consomme le quota de Danielle, `rate_limited` | Clic explicite, un appel par fiche |
+| Appeler `sample` au chargement ou en boucle | Consomme le quota de l'utilisatrice, `rate_limited` | Clic explicite, un appel par fiche |
 | Copier un lot validé dans `db` « au cas où » | Deux sources de vérité (§2.3) | Le classeur est l'unique source ; `db` ne tient que pointeur et liens photo |
 | Supprimer l'ancien asset avant d'avoir écrit le pointeur | `delete` est irréversible et global | Pointeur d'abord, ménage ensuite, 3 versions gardées |
 | Sélecteur Zustand qui construit un objet | Re-rendu en boucle (§2.4) | Sélecteurs primitifs, `useShallow` si besoin |
@@ -213,20 +213,20 @@ Semaine ISO testée sur des dates connues (31 déc., 1er janv., semaine 53) et s
 **Capacités à déclarer** (`capabilities.json`, versionné dans le dépôt, repris par Claude à la publication) :
 `{ "sample": {"images": true}, "assets": {}, "downloads": {}, "db": {} }`. Ne pas déclarer `assets.upload: "interact"` (aucun besoin, élargit la surface), ne pas déclarer `artifact.publish` autre que par défaut (l'app ne se republie pas elle-même ; envisager `{artifact: {publish: false}}`). Une publication qui déclare des capacités déclenche une demande d'approbation dans Claude Code : à anticiper dans le mode d'emploi.
 
-**Réinstallation par Danielle** (`PUBLICATION.md`, rédigé pour être collé tel quel dans Claude Code) :
+**Réinstallation par l'utilisatrice** (`PUBLICATION.md`, rédigé pour être collé tel quel dans Claude Code) :
 1. Cloner le dépôt privé, `npm ci`, `npm run build`.
 2. Demander à Claude : « Publie `dist/index.html` comme artifact avec les capacités de `capabilities.json` » (première fois : nouvel artifact, privé à elle).
 3. **Mises à jour** : « Mets à jour https://claude.ai/code/artifact/<id> avec le nouveau `dist/index.html` » : même artifact, donc base et photos conservées (C8). Noter l'URL dans `PUBLICATION.md` dès la première publication.
 4. Ne jamais partager l'artifact publiquement (données confidentielles) : l'écrire dans le mode d'emploi.
 
-Pro : les artifacts sont disponibles, privés par défaut. **Hypothèse non vérifiée** : que l'abonnement Pro de Danielle donne bien `sample` avec images, `assets` et `db` sur ses artifacts de Claude Code (la doc dit « disponible Pro »; les capacités par compte sont « enabled per account »). Test de phase 0 sur son compte.
+Pro : les artifacts sont disponibles, privés par défaut. **Hypothèse non vérifiée** : que l'abonnement Pro de l'utilisatrice donne bien `sample` avec images, `assets` et `db` sur ses artifacts de Claude Code (la doc dit « disponible Pro »; les capacités par compte sont « enabled per account »). Test de phase 0 sur son compte.
 
 ## Ordre de construction (dépendances)
 
 ```
 0. Spike de publication (blocant)   : artifact minimal -> use("assets"/"db"/"sample"/"downloads"),
                                       publier un index.html unique ; tester un dist/ multi-fichiers ;
-                                      upload d'un text/plain base64 ; sur le compte de Danielle si possible
+                                      upload d'un text/plain base64 ; sur le compte de l'utilisatrice si possible
 1. Domaine xlsx (lecture + conteneur): sur le vrai classeur, fixtures anonymisées
 2. Domaine écriture + intégrité      : test « parties non touchées identiques », ouverture réelle dans Excel
 3. Domaine lot/contrôles/stock       : numéro AASSII, 6 contrôles, stock restant, vérités extérieures
@@ -237,7 +237,7 @@ Pro : les artifacts sont disponibles, privés par défaut. **Hypothèse non vér
 8. Phase 2 : Demander à Claude (tools), tableau de bord, alertes
 ```
 
-Les étapes 1 à 3 ne dépendent d'aucune plateforme et se font hors claude.ai. L'étape 0 vient en premier parce qu'elle peut invalider C1/C9 : si `assets` refuse même le `text/plain` base64, ou si `db`/`assets` manquent chez Danielle, le stockage du classeur est à repenser avant d'écrire une ligne de plus.
+Les étapes 1 à 3 ne dépendent d'aucune plateforme et se font hors claude.ai. L'étape 0 vient en premier parce qu'elle peut invalider C1/C9 : si `assets` refuse même le `text/plain` base64, ou si `db`/`assets` manquent chez l'utilisatrice, le stockage du classeur est à repenser avant d'écrire une ligne de plus.
 
 ## Considérations d'échelle
 

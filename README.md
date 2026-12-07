@@ -6,7 +6,7 @@ Tout se fait dans Claude, sans ressaisie.
 
 > Claude : pour installer ou mettre à jour, suis [INSTALLATION.md](INSTALLATION.md) (https://github.com/tanguynoumea-collab/PROJET-SIRAS-SEED/blob/main/INSTALLATION.md).
 
-Guide pour Danielle (installation, usage, mise à jour) : [GUIDE.md](GUIDE.md).
+Guide pour l'utilisatrice (installation, usage, mise à jour) : [GUIDE.md](GUIDE.md).
 
 ## Installer en une phrase
 
@@ -41,4 +41,4 @@ git push
 
 ## Confidentialité
 
-L'artifact publié reste PRIVÉ : ne jamais activer le partage public. Le dépôt est public et ne contient aucune donnée de Danielle (le dossier `donnees/` est exclu par `.gitignore`). `publication/` ne contient que l'app sans données et le spike au seed factice.
+L'artifact publié reste PRIVÉ : ne jamais activer le partage public. Le dépôt est public et ne contient aucune donnée de l'utilisatrice (le dossier `donnees/` est exclu par `.gitignore`). `publication/` ne contient que l'app sans données et le spike au seed factice.

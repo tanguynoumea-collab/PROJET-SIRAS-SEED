@@ -18,14 +18,14 @@ deferred:
     test: "Photo HEIC depuis un iPhone et depuis un PC Windows"
     blocks: none
 reserves_non_bloquantes:
-  - "Défaut 3 corrigé dans le code (quick 261207-gka, commits c13fe54 et 87d8f94) et prouvé par tests ; l'artifact publié chez claude.ai ne le contient pas encore : republier avant tout usage par Danielle."
+  - "Défaut 3 corrigé dans le code (quick 261207-gka, commits c13fe54 et 87d8f94) et prouvé par tests ; l'artifact publié chez claude.ai ne le contient pas encore : republier avant tout usage par l'utilisatrice."
   - "Étape 10 (deux onglets) non rejouée en réel en phase 3 : hors critères de succès, couverte par le contrôle de seq prouvé en phase 2 et par C11 PASS."
   - "Arrêt de la file, réouverture de l'app et quota épuisé non provoqués en réel : couverts par tests du store."
 ---
 
 # Phase 3 : Réception par photo, rapport de vérification
 
-**Objectif de la phase :** Danielle photographie ses fiches de réception, Claude les lit, elle valide ou corrige, et chaque fiche validée devient un lot juste dans TabStock.
+**Objectif de la phase :** l'utilisatrice photographie ses fiches de réception, Claude les lit, elle valide ou corrige, et chaque fiche validée devient un lot juste dans TabStock.
 **Vérifié le :** 2026-12-07T11:06:52Z
 **Statut :** passed (avec réserves non bloquantes et 4 éléments différés `blocks: none`)
 **Re-vérification :** non, vérification initiale
@@ -148,7 +148,7 @@ Le dépôt GitHub est **public** (`gh repo view` : `PUBLIC`), alors que CLAUDE.m
 
 La correction tient entièrement dans une fonction pure et déterministe (`rapprocher`). Les nouveaux tests rejouent exactement le cas de la recette : une terminaison différente avec un score au-dessus de l'ancien seuil 0,95 donne des candidats et aucun `exact`. Ils couvrent aussi les noms proches, l'égalité aux accents près, le code et le lieu. Le chemin d'écran que prend la fiche corrigée (`choisir_dans_liste` puis candidats et « Garder mon texte ») n'a pas changé. Il est déjà vu en réel (03-D6) et c'est une erreur bloquante, donc une espèce non choisie ne peut plus partir silencieusement dans `TabStock`.
 
-Le seul point ouvert est la livraison : l'artifact publié sur claude.ai ne contient pas encore le commit 87d8f94. Il faut republier, ce qui demande un geste sur le compte, avant que Danielle ne s'en serve. Pendant cette publication, un coup d'œil sur une fiche à espèce mal orthographiée suffit, sans recette complète.
+Le seul point ouvert est la livraison : l'artifact publié sur claude.ai ne contient pas encore le commit 87d8f94. Il faut republier, ce qui demande un geste sur le compte, avant que l'utilisatrice ne s'en serve. Pendant cette publication, un coup d'œil sur une fiche à espèce mal orthographiée suffit, sans recette complète.
 
 ### Étape 10 (deux onglets) : aucun impact sur les critères
 

@@ -50,7 +50,7 @@ Le classeur de recette s'ouvre dans le vrai Excel 16 sans réparation (XLSX-05 v
 - La recette A1 à A6 a été réalisée par l'orchestrateur par captures d'écran, sur décision de Tanguy (qui ne maîtrise pas le contenu métier). Consigné dans le rapport.
 
 **2. [Adaptation] S7 sur fiche factice**
-- Fiche CANVA1 factice en police manuscrite photographiée sur écran, au lieu d'une fiche imprimée remplie à la main. Réserve : plus facile qu'une vraie écriture ; calibrage final sur les vraies fiches de Danielle.
+- Fiche CANVA1 factice en police manuscrite photographiée sur écran, au lieu d'une fiche imprimée remplie à la main. Réserve : plus facile qu'une vraie écriture ; calibrage final sur les vraies fiches de l'utilisatrice.
 
 **3. [Rule 1 - Bug] Lint `no-irregular-whitespace` dans comparer-s7.mjs**
 - Regex BOM remplacée par un test `charCodeAt`, formatage Prettier (8825c52).
@@ -58,7 +58,7 @@ Le classeur de recette s'ouvre dans le vrai Excel 16 sans réparation (XLSX-05 v
 ## Findings (non bloquants, hors noyau)
 
 - F1 : colonne Q affiche `#VALEUR!` sur les lignes vides préformatées (pas de garde IF).
-- F2 : colonne R `#VALEUR!` en locale française (formule `TEXT(…;"0.00")`, question 21 à Danielle).
+- F2 : colonne R `#VALEUR!` en locale française (formule `TEXT(…;"0.00")`, question 21 à l'utilisatrice).
 - F3 : entrées vides en fin de liste déroulante Espèce.
 - Correction proposée pour une phase ultérieure, dans la préparation de la base.
 

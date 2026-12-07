@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { lireClasseur } from '../../src/domaine/xlsx/lecture';
 import { CHEMIN_VRAI_CLASSEUR, vraiClasseurPresent } from '../fixtures/chemins';
 
-// Lecture seule : le vrai classeur de Danielle n'est jamais modifié ni commité.
+// Lecture seule : le vrai classeur de l'utilisatrice n'est jamais modifié ni commité.
 describe.skipIf(!vraiClasseurPresent())('lecture du vrai classeur', () => {
   it('lit 2801 lots, 181 sorties et les listes par nom d’en-tête', async () => {
     const c = await lireClasseur(new Uint8Array(readFileSync(CHEMIN_VRAI_CLASSEUR)));

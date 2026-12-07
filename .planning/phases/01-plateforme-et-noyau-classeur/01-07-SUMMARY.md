@@ -68,7 +68,7 @@ Détection pure et testée des anomalies de la base (11 catégories) et CLI qui 
 
 ## Items manuels
 
-- différé : 01-D4 (lisibilité du rapport pour Danielle : CSV ouvert dans Excel, rapport Markdown). Fichiers dans `donnees/prepare/`, hors git.
+- différé : 01-D4 (lisibilité du rapport pour l'utilisatrice : CSV ouvert dans Excel, rapport Markdown). Fichiers dans `donnees/prepare/`, hors git.
 
 ## Known Stubs
 

@@ -1,4 +1,4 @@
-// Produit le fichier unique à transmettre à Danielle : la base préparée, signée.
+// Produit le fichier unique à transmettre à l'utilisatrice : la base préparée, signée.
 // Usage : npx tsx scripts/base/preparer-transmission.ts [source.xlsx]
 // Sortie : donnees/prepare/transmission/SIRAS_base_AAAAMMJJ.xlsx (hors git : donnees/).
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -36,7 +36,7 @@ async function principal(): Promise<void> {
   console.log(`SHA256: ${await sha256Hex(octets)}`);
   console.log(`LOTS: ${relu.resume.lots}`);
   console.log(
-    'À envoyer à Danielle par mail ou clé USB. Ne jamais le committer ni le déposer dans le dépôt.',
+    "À envoyer à l'utilisatrice par mail ou clé USB. Ne jamais le committer ni le déposer dans le dépôt.",
   );
 }
 

@@ -93,7 +93,7 @@ Node local 24.14.1 (jsdom épinglé en 26.1.0 en conséquence, décision consign
 | XLSX-05 | 01-08, 01-10 | Ouverture dans Excel sans réparation (recette humaine) | ✓ SATISFAITE | recette-excel-1.md, A1 à A6 ok |
 | BASE-01 | 01-08 | Base préparée, tout l'historique, ≥ 1 000 lignes libres | ✓ SATISFAITE | `base-preparee.test.ts` (3994, 1 192 lignes libres) |
 | BASE-02 | 01-07 | Rapport d'anomalies sans correction silencieuse | ✓ SATISFAITE | `RAPPORT_ANOMALIES.md`, `anomalies.csv`, SHA de la source inchangé |
-| METIER-01 | 01-03 | Numéro `AASSII` cohérent, rang max + 1 | ✓ SATISFAITE (règle H2 à valider par Danielle) | `numeroLot.ts`, tests aux dates charnières |
+| METIER-01 | 01-03 | Numéro `AASSII` cohérent, rang max + 1 | ✓ SATISFAITE (règle H2 à valider par l'utilisatrice) | `numeroLot.ts`, tests aux dates charnières |
 | METIER-02 | 01-03 | Stock restant et graines calculés par l'app | ✓ SATISFAITE | `stock.ts` `calculerStock` |
 | METIER-03 | 01-03 | « Stock inconnu », jamais nul | ✓ SATISFAITE | `stock.ts`, `libelleStock` |
 
@@ -116,9 +116,9 @@ Aucune en attente. Les tests humains de la phase sont faits et consignés : S1 �
 - **A1 (avertissement) : fullCalcOnLoad.** Il n'est garanti que par la base préparée (D-06). Pour la phase 2 (amorçage et restauration de secours PLAT-05), il faut contrôler la présence de `fullCalcOnLoad="1"` au chargement ou à la restauration d'un classeur, ou la poser à ce moment-là. Sinon, un classeur sans l'attribut serait écrit sans forcer le recalcul.
 - **A2 (info) : critère 5 tenu au niveau du domaine.** `proposerNumeroLot`, `calculerStock` et `libelleStock` ne sont appelés par aucun écran. C'est voulu par D-18. Les phases 2 (fiche de lot, STOCK-02) et 3 (réception) doivent les câbler, et non réécrire la règle.
 - **A3 (info) : findings F1 à F3 de la recette Excel.** `#VALEUR!` en colonne Q sur les lignes vides, colonne R dépendante de la locale, entrées vides en fin de liste Espèce. Ils sont connus, préexistants et reportés volontairement à la préparation de la base, sans toucher au noyau.
-- **A4 (info) : hypothèses provisoires.** La règle H2 du numéro de lot (01-D3) et la règle d'épuisement prioritaire D-17 (01-D2, confirmée par Tanguy) restent à valider par Danielle.
+- **A4 (info) : hypothèses provisoires.** La règle H2 du numéro de lot (01-D3) et la règle d'épuisement prioritaire D-17 (01-D2, confirmée par Tanguy) restent à valider par l'utilisatrice.
 - **A5 (info) : suivi.** Dans `ROADMAP.md`, le tableau Progress indique « 1/13 », et la barre de STATE.md affiche 0 %. Les deux sont périmés. C'est à corriger par les commandes GSD à la clôture de la phase, pas par le vérificateur.
-- **A6 (info) : dépôt public.** `donnees/source/` et `donnees/prepare/` sont exclus par `.gitignore`. Aucun `.xlsx` ni `.csv` suivi, à part la fixture synthétique `tests/fixtures/mini-classeur.xlsx`. `publication/spike_v1` n'embarque qu'un seed factice. Conforme à la décision « les données de Danielle n'y entrent jamais tant qu'il est public ».
+- **A6 (info) : dépôt public.** `donnees/source/` et `donnees/prepare/` sont exclus par `.gitignore`. Aucun `.xlsx` ni `.csv` suivi, à part la fixture synthétique `tests/fixtures/mini-classeur.xlsx`. `publication/spike_v1` n'embarque qu'un seed factice. Conforme à la décision « les données de l'utilisatrice n'y entrent jamais tant qu'il est public ».
 
 ---
 

@@ -12,7 +12,7 @@ Le parcours critique reste : photo → lecture → contrôles → validation →
 
 ## Indispensables (table stakes)
 
-Sans elles, l'outil est incomplet pour Danielle.
+Sans elles, l'outil est incomplet pour l'utilisatrice.
 
 ### A. Parcours de saisie par photo (valeur centrale)
 
@@ -21,9 +21,9 @@ Sans elles, l'outil est incomplet pour Danielle.
 | Import d'une ou plusieurs photos de fiches (lot de fiches) | Les collecteurs remettent plusieurs fiches à la fois | Moyenne | Une fiche = une photo, ou plusieurs fiches par envoi ; traiter en file, une à une, pour ménager le quota Pro |
 | Extraction champ par champ avec valeur brute transcrite + niveau de confiance | Standard de tous les outils d'OCR/IDP : jamais une fiche « en bloc » | Moyenne | Voir « Gestion de la confiance » ci-dessous |
 | Écran de validation photo à côté des champs | Pratique universelle de validation humaine (human-in-the-loop) ; la photo doit rester visible pendant la correction | Moyenne | Zoom sur la photo ; navigation clavier entre champs douteux |
-| Mise en évidence des champs douteux et des champs en erreur de contrôle | Sans cela, Danielle relit tout et perd le gain de temps | Faible | Trois états : lu avec confiance / à vérifier / illisible ou vide |
+| Mise en évidence des champs douteux et des champs en erreur de contrôle | Sans cela, l'utilisatrice relit tout et perd le gain de temps | Faible | Trois états : lu avec confiance / à vérifier / illisible ou vide |
 | Correction libre de chaque champ avant enregistrement | Jamais d'écriture automatique sans validation | Faible | Décision de principe : aucune fiche n'entre en base sans validation explicite |
-| Statut par fiche : à valider, validée, rejetée, enregistrée | Évite les pertes et les doubles saisies si Danielle interrompt sa session | Faible | Doit survivre à la fermeture de l'app (stockage `db`/`assets`, à confirmer en phase technique) |
+| Statut par fiche : à valider, validée, rejetée, enregistrée | Évite les pertes et les doubles saisies si l'utilisatrice interrompt sa session | Faible | Doit survivre à la fermeture de l'app (stockage `db`/`assets`, à confirmer en phase technique) |
 | Conservation de la photo d'origine, liée au lot | Preuve et relecture ultérieure (déjà dans les besoins : « photo de la fiche d'origine ») | Moyenne | Dépend de la capacité `assets` ; limite de taille à vérifier (compresser la photo) |
 
 ### B. Contrôles automatiques (déterministes, hors IA)
@@ -34,12 +34,12 @@ Les contrôles portent la fiabilité. La confiance auto-déclarée d'un modèle 
 |---|---|---|---|
 | Code espèce → nom latin (liste de 591 espèces) | Une erreur de code = lot attribué à la mauvaise espèce, erreur invisible ensuite | Faible | Si code illisible : proposer les 3 codes les plus proches (distance d'édition) plutôt que d'en choisir un |
 | Format du numéro de lot `AASSII` + cohérence avec la date | 26 lots hors format et 30 incohérents dans l'existant | Moyenne | Corriger le bug connu (année civile vs semaine ISO) : règle explicite à fixer, avec cas de bord des changements d'année |
-| Détection de doublon de numéro de lot | 21 doublons existants | Faible | Bloquant tant que Danielle n'a pas tranché |
+| Détection de doublon de numéro de lot | 21 doublons existants | Faible | Bloquant tant que l'utilisatrice n'a pas tranché |
 | Rapprochement site et client avec les listes (66 sites, 15 clients) | Évite « routine », « NMC/Routine », fautes de frappe | Faible | Rapprochement approché + proposition ; ne jamais créer silencieusement une valeur |
 | Conversion kg → g, stockage toujours en grammes | Erreur d'unité = facteur 1 000 | Faible | Alerte si masse hors plage plausible pour l'espèce ou pour la distribution historique |
 | Masse triée ≤ masse brute (si brute présente) | Incohérence physique | Faible | La masse brute est vide à 98 % dans l'existant : contrôle conditionnel |
 | Contrôle de plausibilité des dates (pas dans le futur, pas avant 2016, ordre collecte < réception) | Les chiffres manuscrits se confondent (1/7, 0/6, 3/8) | Faible | |
-| Champs obligatoires minimaux avant enregistrement | Pas de ligne incomplète en base | Faible | Liste des obligatoires à fixer avec Danielle |
+| Champs obligatoires minimaux avant enregistrement | Pas de ligne incomplète en base | Faible | Liste des obligatoires à fixer avec l'utilisatrice |
 
 ### C. Écriture dans Excel
 
@@ -70,7 +70,7 @@ Les contrôles portent la fiabilité. La confiance auto-déclarée d'un modèle 
 
 ## Fonctionnalités différenciantes
 
-Non attendues au premier jour, mais très utiles à Danielle ; plusieurs sont déjà en phase 2.
+Non attendues au premier jour, mais très utiles à l'utilisatrice ; plusieurs sont déjà en phase 2.
 
 | Fonctionnalité | Valeur | Complexité | Notes |
 |---|---|---|---|
@@ -79,12 +79,12 @@ Non attendues au premier jour, mais très utiles à Danielle ; plusieurs sont d�
 | Calibrage de la lecture sur les vraies fiches (jeu d'essai avec vérité terrain) | Mesurer le taux de champs corrects avant mise en service | Moyenne | Bloqué tant que les vraies fiches ne sont pas reçues (question 1) |
 | Stock en « nombre de plants possibles » (masse × graines/g × taux de germination × taux de levée) | Le chiffre qui compte pour une pépinière de restauration (équivalent du « pure live seed » des semenciers) | Moyenne | Phase 2. Dépend de graines/g et du taux de germination renseignés (voir qualité des données) |
 | Alerte « lots jamais comptés » (pas de graines/g) | Dans les besoins phase 2 ; comble une lacune réelle | Faible | |
-| Alerte « test de germination ancien ou absent » | Pratique des banques (re-test périodique) ; adaptée ici au stock de production | Faible | Seuil à fixer avec Danielle, **et par espèce** : la durée de vie des graines natives varie fortement (graines récalcitrantes ou de courte viabilité) |
+| Alerte « test de germination ancien ou absent » | Pratique des banques (re-test périodique) ; adaptée ici au stock de production | Faible | Seuil à fixer avec l'utilisatrice, **et par espèce** : la durée de vie des graines natives varie fortement (graines récalcitrantes ou de courte viabilité) |
 | Alerte de vieillissement du lot (âge depuis la réception, par espèce) | Le FIFO n'a de sens que si on voit ce qui vieillit | Faible | |
-| Historique des comptages et des tests de germination d'un même lot | Question 12 | Moyenne | Dépend de la réponse de Danielle ; implique une structure Excel supplémentaire (onglet ou colonnes) |
+| Historique des comptages et des tests de germination d'un même lot | Question 12 | Moyenne | Dépend de la réponse de l'utilisatrice ; implique une structure Excel supplémentaire (onglet ou colonnes) |
 | Questions en français sur les données (« combien de grammes de X en stock ? ») | Phase 2 | Moyenne | Pour les chiffres, calculer dans le code (modules purs) et laisser Claude formuler ; éviter qu'il calcule de tête |
 | Tableau de bord (stock par espèce, par site, entrées/sorties par année) | Vue d'ensemble | Moyenne | |
-| Liste de nettoyage des données historiques (doublons, hors format, année incohérente, clients combinés) avec décision lot par lot | Reprise de l'historique 2016-2026 | Moyenne | Plutôt un outil de préparation côté Tanguy qu'une fonction pour Danielle (« elle n'importe rien ») |
+| Liste de nettoyage des données historiques (doublons, hors format, année incohérente, clients combinés) avec décision lot par lot | Reprise de l'historique 2016-2026 | Moyenne | Plutôt un outil de préparation côté Tanguy qu'une fonction pour l'utilisatrice (« elle n'importe rien ») |
 | Journal des modifications (qui/quand/quoi : lot créé, sortie saisie) | Trace et audit simple | Faible à moyenne | Dans un onglet dédié ; attention à ne pas casser la structure du classeur |
 | Étiquettes pépinière / vente imprimables | Fiche papier prévoit ces blocs | Moyenne | À décider avec la question 20 ; probablement phase 3 |
 
@@ -94,17 +94,17 @@ Non attendues au premier jour, mais très utiles à Danielle ; plusieurs sont d�
 |---|---|---|
 | Enregistrement automatique sans validation humaine, même pour une confiance « haute » | Une erreur d'espèce ou de masse passe en base sans trace. Risque supérieur au gain de temps | Validation obligatoire ; gain de temps obtenu par la mise en évidence des seuls champs douteux, et par une validation « tout est bon » en un geste pour les fiches sans alerte |
 | Seuil de confiance fixe « auto-accepté » fondé sur la confiance déclarée par le modèle | Cette confiance est mal calibrée sur de l'écriture manuscrite | Combiner confiance + contrôles déterministes ; seuil réglé après essai sur vraies fiches |
-| Remplir à la place de Danielle un champ illisible par déduction | Invente des données (ex. deviner un code espèce) | Laisser vide, marqué « illisible », proposer des candidats |
+| Remplir à la place de l'utilisatrice un champ illisible par déduction | Invente des données (ex. deviner un code espèce) | Laisser vide, marqué « illisible », proposer des candidats |
 | Réécriture complète du classeur par une bibliothèque Excel | Perte des formules, mises en forme, validations (décision déjà prise) | Édition chirurgicale du XML |
-| Suppression ou modification silencieuse de lots existants (doublons, hors format) | Données historiques sensibles, décision à prendre par Danielle | Liste signalée, décision explicite |
+| Suppression ou modification silencieuse de lots existants (doublons, hors format) | Données historiques sensibles, décision à prendre par l'utilisatrice | Liste signalée, décision explicite |
 | Multi-utilisateur, comptes, droits, synchronisation | Hors périmètre ; une seule utilisatrice | À revoir plus tard |
-| Application de collecte mobile pour les équipes terrain | Hors périmètre (papier conservé) | Suggestions de fiche = questions à Danielle |
+| Application de collecte mobile pour les équipes terrain | Hors périmètre (papier conservé) | Suggestions de fiche = questions à l'utilisatrice |
 | Fonctions de banque de conservation à long terme (cryoconservation, accessions, emplacements en chambre froide à plusieurs niveaux, cycles de re-test décennaux, échanges entre institutions, standards Darwin Core/ABCD) | SIRAS fait de la production, pas de la conservation. Complexité sans usage | Garder seulement lieu de stockage (question 13) et alerte de test ancien |
 | Reconnaissance d'espèce sur photo de la plante ou des graines | Hors sujet, fiabilité faible | Code espèce écrit sur la fiche |
 | Gestion de commandes, facturation, prix, comptabilité | Hors besoin exprimé | Excel/outils existants |
 | Calcul des plants possibles avec des paramètres inventés | Résultat faux présenté comme certain | N'afficher que si graines/g et germination sont renseignés ; sinon « non calculable » |
-| Création automatique d'espèces, sites ou clients hors liste | Pollue les listes (19 valeurs hors liste déjà : `sp.`, `cf.`, « À VÉRIFIER ») | Statut « hors liste, à ajouter » ; ajout après décision de Danielle (question 14) |
-| Import de classeur par Danielle | Décision prise : Tanguy prépare la base | Reprise côté développement |
+| Création automatique d'espèces, sites ou clients hors liste | Pollue les listes (19 valeurs hors liste déjà : `sp.`, `cf.`, « À VÉRIFIER ») | Statut « hors liste, à ajouter » ; ajout après décision de l'utilisatrice (question 14) |
+| Import de classeur par l'utilisatrice | Décision prise : Tanguy prépare la base | Reprise côté développement |
 
 ## Gestion de la confiance et des champs douteux (spécifique)
 
@@ -150,7 +150,7 @@ Différer :
 - Dictionnaire d'alias appris : après quelques dizaines de fiches validées.
 - Étiquettes imprimables et journal des modifications.
 
-## Points à trancher avec Danielle (impact sur les exigences)
+## Points à trancher avec l'utilisatrice (impact sur les exigences)
 
 - Question 9 : sans réponse, le contrôle de stock et le calcul des plants possibles restent faux pour 2 031 lots sur 2 801 (73 %).
 - Question 12 : conditionne la structure des tests de germination.
@@ -169,5 +169,5 @@ Différer :
 
 ## Sources
 
-- `.planning/PROJECT.md`, `CLAUDE.md`, `QUESTIONS_DANIELLE.md` (données réelles : colonnes, volumes, anomalies) : HAUTE
+- `.planning/PROJECT.md`, `CLAUDE.md`, `QUESTIONS_UTILISATRICE.md` (données réelles : colonnes, volumes, anomalies) : HAUTE
 - Connaissances générales sur les pratiques des banques de semences (accessions, viabilité, re-test, graines par gramme, FIFO, notion de pure live seed) et sur le traitement documentaire intelligent (confiance par champ, file de revue, validation humaine) : MOYENNE, non revérifiées en ligne. À valider si une exigence en dépend, notamment les seuils de re-test par espèce.

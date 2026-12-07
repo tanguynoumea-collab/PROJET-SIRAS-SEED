@@ -24,21 +24,21 @@ Légende : **Phase** renvoie à la roadmap à venir (P-LECTURE, P-XLSX, P-LOT, P
 
 ### Piège 2 : assets immuables, l'id perdu = classeur perdu
 **Ce qui se passe :** un asset a un id opaque non modifiable. Chaque sauvegarde crée un nouvel asset. Le `list()` ne donne ni nom ni sens : « l'index est le document `db` ». Si l'id courant n'est pas dans `db`, il est perdu au rechargement. Le .d.ts demande de déclarer `db` avec `assets`.
-**Conséquences :** après un rechargement, Danielle retrouve l'ancien classeur ou aucun. Les saisies faites depuis sont invisibles. Entre l'`upload` du nouveau et la mise à jour du pointeur `db`, un plantage laisse un asset orphelin.
+**Conséquences :** après un rechargement, l'utilisatrice retrouve l'ancien classeur ou aucun. Les saisies faites depuis sont invisibles. Entre l'`upload` du nouveau et la mise à jour du pointeur `db`, un plantage laisse un asset orphelin.
 **Prévention :**
 - Déclarer `capabilities: {assets: {}, db: {}}`. `db` n'est donc plus « éventuel » : il est obligatoire.
 - Ordre d'écriture : `upload` nouveau → écrire le pointeur `db` → seulement ensuite `delete` de l'ancien. Jamais l'inverse.
 - Garder les N dernières versions (journal des versions dans `db` : id, date, taille, hash, auteur de l'action) et ne purger que celles que plus aucune ligne ne référence. Le .d.ts déconseille la suppression spéculative ou en masse.
 - Surveiller `quota_or_state` (quota octets et nombre de fichiers) : chaque photo de fiche + chaque version du classeur consomme le quota. Afficher le compteur `list().usage`.
-- Un « Télécharger le classeur » visible en permanence = sauvegarde de Danielle. Rappeler une sauvegarde après chaque session de saisie.
+- Un « Télécharger le classeur » visible en permanence = sauvegarde de l'utilisatrice. Rappeler une sauvegarde après chaque session de saisie.
 **Détection :** classeur « revenu en arrière » après rechargement ; `quota_or_state` à l'upload.
 **Phase :** P-STOCKAGE.
 
 ### Piège 3 : artifact publié depuis un autre compte, capacités refusées
 **Ce qui se passe :** `assets` n'est accordé qu'aux personnes qui peuvent ÉDITER l'artifact (Editor ou Owner), et un éditeur invité de l'extérieur de l'organisation « peut se voir refuser un asset ». Les `use()` renvoient `null` sur une vue qui ne peut pas. Les modèles : « si la page vient de hors de l'organisation du viewer, seul un modèle publié répond ». `sample` consomme l'usage Claude du VIEWER, pas du publieur. `db` : seuls le propriétaire et les invités en écriture écrivent.
-**Conséquences :** si Tanguy publie depuis son compte et partage à Danielle, elle est viewer ou éditeur externe : pas de stockage, pas d'écriture `db`, parcours cassé, sans erreur claire.
+**Conséquences :** si Tanguy publie depuis son compte et partage à l'utilisatrice, elle est viewer ou éditeur externe : pas de stockage, pas d'écriture `db`, parcours cassé, sans erreur claire.
 **Prévention :**
-- Décision déjà prise (réinstallation par Danielle depuis GitHub sur son compte, elle est propriétaire) : la tenir comme règle, pas comme option. Tester le parcours complet sur un compte propriétaire distinct de celui de dev AVANT livraison.
+- Décision déjà prise (réinstallation par l'utilisatrice depuis GitHub sur son compte, elle est propriétaire) : la tenir comme règle, pas comme option. Tester le parcours complet sur un compte propriétaire distinct de celui de dev AVANT livraison.
 - Chaque `claude.use(x)` qui renvoie `null` ou rejette `not_granted` affiche un message en français qui dit quoi faire, jamais un écran vide. Pas d'état « permissif » par défaut (déjà acté dans CLAUDE.md).
 - Ne pas déclarer `upload: "interact"` (inutile, une seule utilisatrice).
 - Écrire un guide de réinstallation à étapes courtes, avec capture d'écran de la boîte « autoriser Claude » et de celle des images.
@@ -83,7 +83,7 @@ Légende : **Phase** renvoie à la roadmap à venir (P-LECTURE, P-XLSX, P-LOT, P
 - Forcer `<calcPr calcId="191029" fullCalcOnLoad="1"/>` à chaque écriture (déjà acté).
 - Calculer aussi, dans l'app, les valeurs dérivées (reste, graines dispo) depuis les données : l'app ne doit PAS dépendre du cache du fichier pour son propre affichage (modules purs). Le classeur sert de stockage, l'app recalcule.
 - Optionnel : réécrire proprement le cache de la ligne touchée (`t` retiré, `<v>` calculé) pour que les aperçus soient justes, sans toucher à `<f>`.
-- Avertir que `fullCalcOnLoad` fait demander « enregistrer les modifications ? » à la fermeture d'Excel : comportement normal, à expliquer à Danielle.
+- Avertir que `fullCalcOnLoad` fait demander « enregistrer les modifications ? » à la fermeture d'Excel : comportement normal, à expliquer à l'utilisatrice.
 **Détection :** valeurs affichées différentes entre Excel et l'app ; `#VALUE!` dans les aperçus.
 **Phase :** P-XLSX.
 
@@ -93,7 +93,7 @@ Légende : **Phase** renvoie à la roadmap à venir (P-LECTURE, P-XLSX, P-LOT, P
 - au-delà de 99 lots par semaine, `II` passe à 3 chiffres et casse le format ;
 - le numéro est stocké en texte (shared string) : l'écrire en nombre fait perdre un zéro de tête (années 2000 à 2009, « 0x »).
 **Prévention :**
-- Décider AVEC Danielle la règle (année ISO de la semaine, ou année civile avec semaine « année civile ») avant de coder, et la consigner dans `QUESTIONS_DANIELLE.md`. Recommandation : année ISO (`getISOWeekYear` équivalent) pour que AA et SS soient cohérents. Tests unitaires obligatoires sur les dates charnières : 2026-12-28 à 2027-01-04, 2020-12-31/2021-01-01 (2020 a 53 semaines), 2024-12-30 (S01 de 2025).
+- Décider AVEC l'utilisatrice la règle (année ISO de la semaine, ou année civile avec semaine « année civile ») avant de coder, et la consigner dans `QUESTIONS_UTILISATRICE.md`. Recommandation : année ISO (`getISOWeekYear` équivalent) pour que AA et SS soient cohérents. Tests unitaires obligatoires sur les dates charnières : 2026-12-28 à 2027-01-04, 2020-12-31/2021-01-01 (2020 a 53 semaines), 2024-12-30 (S01 de 2025).
 - Rang = maximum existant pour le préfixe + 1 (pas un comptage), en lisant les lots existants ET ceux du lot de fiches en cours de validation (deux fiches du même lot de saisie ne doivent pas obtenir le même rang).
 - Vérifier le doublon exact sur `Numéro de lot` ET sur l'identifiant complet (code espèce + lot), et refuser l'écriture si doublon. Le numéro écrit en texte.
 - Ne jamais renuméroter un lot existant : les 26 hors format et 30 incohérents sont signalés, pas corrigés automatiquement.
@@ -109,7 +109,7 @@ Légende : **Phase** renvoie à la roadmap à venir (P-LECTURE, P-XLSX, P-LOT, P
 - Sortie JSON strictement typée (`sample.json`), validée côté app avec un schéma (Zod ou équivalent) : valeur hors schéma = champ rejeté, jamais « corrigé ».
 - Ne pas faire confiance à la confiance déclarée : la confiance finale de l'app combine (a) la confiance du modèle, (b) les contrôles métier (code ∈ liste, date plausible, masse triée ≤ brute, site/client ∈ listes), (c) un accord entre deux lectures indépendantes pour les champs critiques (voir ci-dessous).
 - Double lecture sur les champs à fort enjeu (masses, date, code) : deux appels indépendants (`cache: false` pour le second, avec une formulation différente ou l'image d'une autre zone) ; tout désaccord = champ marqué « à vérifier » en rouge. Coût : quota (piège 10), à réserver aux champs critiques.
-- Aucun champ n'est écrit tant qu'il n'a pas été vu par Danielle ; les champs en doute sont mis en évidence et la validation est bloquée tant qu'ils ne sont pas confirmés (pas de « tout valider » automatique en un clic quand il y a des doutes).
+- Aucun champ n'est écrit tant qu'il n'a pas été vu par l'utilisatrice ; les champs en doute sont mis en évidence et la validation est bloquée tant qu'ils ne sont pas confirmés (pas de « tout valider » automatique en un clic quand il y a des doutes).
 - Écran de validation : photo (zone zoomable) à côté de chaque champ, c'est le garde-fou principal.
 - Corpus d'évaluation : constituer dès les premières vraies fiches un jeu de référence (fiche + saisie correcte) et mesurer l'exactitude par champ. Accepter un seuil, sinon durcir le prompt.
 **Détection :** champs « pleins » sur des fiches volontairement incomplètes ; accord parfait suspect sur des zones floues.
@@ -133,7 +133,7 @@ Légende : **Phase** renvoie à la roadmap à venir (P-LECTURE, P-XLSX, P-LOT, P
 ## Pièges modérés
 
 ### Piège 10 : quota Pro consommé vite, limites de débit
-**Ce qui se passe :** chaque appel `sample` dépense l'usage de Danielle (abonnement Pro, fenêtres d'usage glissantes). Avec images, une lecture double de dix fiches avec zones multiples peut épuiser la fenêtre. Plusieurs appels simultanés limités (« un couple à la fois, quelques-uns en attente, un déluge rejette `rate_limited` »). Le cache replay 5 minutes (même entrée) ; `rate_limited` avec `reason: "usage_limit"` peut interrompre une réponse en cours.
+**Ce qui se passe :** chaque appel `sample` dépense l'usage de l'utilisatrice (abonnement Pro, fenêtres d'usage glissantes). Avec images, une lecture double de dix fiches avec zones multiples peut épuiser la fenêtre. Plusieurs appels simultanés limités (« un couple à la fois, quelques-uns en attente, un déluge rejette `rate_limited` »). Le cache replay 5 minutes (même entrée) ; `rate_limited` avec `reason: "usage_limit"` peut interrompre une réponse en cours.
 **Prévention :**
 - Jamais d'appel dans une boucle ou un minuteur : une file séquentielle, déclenchée par un clic « Lire les fiches », avec un compteur visible (« fiche 3 sur 8 »), un bouton Arrêter (`signal`), un nombre maximum de fiches par lot.
 - Une lecture avec reprise : les fiches déjà lues sont conservées (`db` ou état persistant) ; en cas de `rate_limited`, l'app s'arrête, dit « Votre limite d'usage Claude est atteinte, réessayez plus tard, rien n'est perdu » et propose de reprendre. Ne jamais réessayer automatiquement.
@@ -182,7 +182,7 @@ L'adaptateur factice rend tout disponible et instantané : les rejets de platefo
 Noms avec accents, `N°` dans le nom d'onglet (« Assistant N° de lot »), noms de colonnes avec saut de ligne. JSON écrit sans BOM, UTF-8 partout, comparaison de chaînes normalisée (NFC) pour le rapprochement, mais écriture dans le XML sans normalisation.
 
 ### Piège 19 : fiche plusieurs lots ou plusieurs pages
-Une photo = une fiche est l'hypothèse. Prévoir le cas d'une fiche à deux lots, d'une fiche recto/verso, d'une photo contenant deux fiches : détecter (nombre de zones remplies) et demander à Danielle plutôt que deviner.
+Une photo = une fiche est l'hypothèse. Prévoir le cas d'une fiche à deux lots, d'une fiche recto/verso, d'une photo contenant deux fiches : détecter (nombre de zones remplies) et demander à l'utilisatrice plutôt que deviner.
 
 ---
 
@@ -193,7 +193,7 @@ Une photo = une fiche est l'hypothèse. Prévoir le cas d'une fiche à deux lots
 | Spike stockage publié | `.xlsx` refusé par `assets` (1), `use()` `null` (3) | Spike : upload base64 `text/plain`, pointeur `db`, rechargement, sur un compte propriétaire |
 | Lecture des fiches | Résolution 1,2 Mpx (4), hallucination (8), chiffres et unités (9), quota (10) | Découpage par zones, JSON validé, double lecture sur champs critiques, file avec arrêt et reprise |
 | Écriture xlsx | Corruption silencieuse (5), caches périmés (6), dates (11), listes (12) | Diff octet par octet des fichiers inchangés, édition textuelle ciblée, `fullCalcOnLoad`, recette dans Excel réel |
-| Numéro de lot | ISO contre civil, doublons, rang (7) | Règle validée par Danielle, rang = max + 1, tests de dates charnières |
+| Numéro de lot | ISO contre civil, doublons, rang (7) | Règle validée par l'utilisatrice, rang = max + 1, tests de dates charnières |
 | Sorties et stock | Masse triée à 0 (13) | Statut « stock inconnu », décision sur la question 9 |
 | Persistance | Perte de version, écrasement (2, 14) | Journal des versions, ordre upload → pointeur → suppression, file d'écriture unique |
 | Publication / réinstallation | Compte propriétaire (3), absence silencieuse (17) | Test sur second compte, messages d'absence en français, guide à étapes courtes |
@@ -203,7 +203,7 @@ Une photo = une fiche est l'hypothèse. Prévoir le cas d'une fiche à deux lots
 
 - **Spike stockage (P-STOCKAGE) : à valider avant tout.** Le contournement base64 en `text/plain` est déduit du .d.ts, pas testé (MOYENNE). Vérifier aussi les quotas d'octets et de fichiers réels (`list().usage.maxBytes`, `maxFiles`), non indiqués dans le .d.ts.
 - **Lecture (P-LECTURE) : attend les vraies fiches** : gabarit de découpage, calibrage des seuils de confiance, taux d'erreur réel par champ.
-- **Quota Pro réel** : coût en usage d'une fiche (images + double lecture) à mesurer sur le compte de Danielle ; les plafonds Pro ne sont pas publiés de façon fixe (BASSE).
+- **Quota Pro réel** : coût en usage d'une fiche (images + double lecture) à mesurer sur le compte de l'utilisatrice ; les plafonds Pro ne sont pas publiés de façon fixe (BASSE).
 - **Écriture xlsx** : prévoir la procédure d'extension de tableau au-delà de la ligne 2994 (rare mais irréversible si mal faite) et un cas de test sur copie du classeur réel.
 
 ## Sources

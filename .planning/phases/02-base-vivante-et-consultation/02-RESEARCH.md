@@ -9,11 +9,11 @@
 
 ### Locked Decisions
 
-- **D-01 :** le dépôt GitHub est PUBLIC (décision de Tanguy). La base préparée de Danielle n'entre JAMAIS dans le dépôt, ni dans `publication/`, ni dans un commit. `donnees/` reste exclu par `.gitignore`.
-- **D-02 :** la base est **transmise à part** : Tanguy envoie le classeur préparé à Danielle (mail ou clé). Elle le laisse dans Téléchargements ou le pose dans le dossier de travail de l'installation.
+- **D-01 :** le dépôt GitHub est PUBLIC (décision de Tanguy). La base préparée de l'utilisatrice n'entre JAMAIS dans le dépôt, ni dans `publication/`, ni dans un commit. `donnees/` reste exclu par `.gitignore`.
+- **D-02 :** la base est **transmise à part** : Tanguy envoie le classeur préparé à l'utilisatrice (mail ou clé). Elle le laisse dans Téléchargements ou le pose dans le dossier de travail de l'installation.
 - **D-03 :** c'est le Claude installateur (INSTALLATION.md) qui l'embarque : il cherche le classeur préparé (nom attendu à fixer par le planner, par ex. `SIRAS_base_*.xlsx`, dans le dossier de travail puis dans Téléchargements), le convertit en fichier texte base64 (un `.xlsx` brut est refusé par la publication et par `assets`), et le publie comme fichier annexe de l'artifact `app`, sans jamais le committer ni le copier dans le dossier du dépôt téléchargé. Sans fichier trouvé, il demande à l'utilisatrice où elle l'a mis ; il ne publie jamais une app sans base lors d'une première installation.
 - **D-04 :** au premier lancement, l'app s'amorce une seule fois depuis ce fichier annexe : contrôle de l'empreinte SHA-256 (attendue fournie avec le fichier, par ex. dans un petit manifeste écrit par l'installateur ou par le script de préparation de la base), validation par le noyau xlsx, puis rangement en asset texte base64 et pointeur dans `db` (PLAT-02). Une fois amorcée, la base rangée fait foi : une republication (mise à jour de l'app) ne réamorce jamais et n'écrase jamais la base vivante, même si le fichier annexe est encore présent.
-- **D-05 :** le critère 1 de la phase (« base préparée livrée dans le build ») se lit désormais « base préparée livrée avec la publication, transmise à part ». Danielle n'importe toujours rien elle-même dans l'app.
+- **D-05 :** le critère 1 de la phase (« base préparée livrée dans le build ») se lit désormais « base préparée livrée avec la publication, transmise à part ». L'utilisatrice n'importe toujours rien elle-même dans l'app.
 - **D-06 :** côté développeur, un script prépare le fichier à transmettre (classeur préparé + empreinte), à partir de `donnees/prepare/`, hors git.
 - **D-07 :** écrans, navigation et états non nominaux : ceux du plan de design validé (`docs/design/DESIGN_PLAN.md` §5 « Stock, fiche d'un lot », §6 carte de navigation, §7 états). Recherche par une seule zone de saisie (numéro, espèce nom ou code, site, client, année ; ex. « agathis 2019 »), bouton « Effacer les filtres » si aucun résultat ; fiche du lot avec étiquette kraft, stock restant (ou « Stock inconnu »), graines disponibles, sorties, qualité, photo d'origine ou « Pas de photo pour ce lot (saisi avant l'app) ».
 - **D-08 :** règles métier de la phase 1 : stock restant et graines disponibles recalculés par `src/domaine/stock` (jamais le cache des formules) ; règle D-17 masse triée 0 (« Stock inconnu ») ; numéro de lot D-15. Ce câblage lève l'écart A2 de la vérification de la phase 1.
@@ -34,8 +34,8 @@
 
 - Confirmer le support de prise de photo : phase 3.
 - Confirmer qui remplit la fiche de réception : phase 3.
-- Intégrer les réponses de Danielle aux questions 10 à 20 : en attente.
-- Trancher le cas des 2 031 lots à masse triée 0 : règle provisoire D-17 déjà appliquée, réponse de Danielle attendue.
+- Intégrer les réponses de l'utilisatrice aux questions 10 à 20 : en attente.
+- Trancher le cas des 2 031 lots à masse triée 0 : règle provisoire D-17 déjà appliquée, réponse de l'utilisatrice attendue.
 - Valider la règle du numéro de lot AASSII : règle D-15 provisoire (sert en phase 3).
 - Caler la lecture sur les vraies fiches : phase 3.
 
@@ -48,7 +48,7 @@ Hors périmètre : réception par photo (phase 3), saisie des sorties (phase 4 ;
 | ID | Description | Research Support |
 |----|-------------|------------------|
 | PLAT-02 | Classeur rangé en asset texte base64 + empreinte, pointeur dans `db`, jamais sans classeur valide (upload → pointeur → ménage, 3 versions) | §Protocole atomique, §Modèle `db`, §Tests d'atomicité par panne injectée, §Verrou |
-| PLAT-03 | Amorçage seul au premier lancement avec la base préparée, sans import par Danielle | §Fichier annexe, §Amorçage, §Installateur, §Piège réinstallation sur un nouvel artifact |
+| PLAT-03 | Amorçage seul au premier lancement avec la base préparée, sans import par l'utilisatrice | §Fichier annexe, §Amorçage, §Installateur, §Piège réinstallation sur un nouvel artifact |
 | PLAT-05 | Restauration de secours depuis un Excel exporté par l'app (empreinte vérifiée), refus de tout autre fichier | §Signature des exports (custom.xml + empreinte de contenu), §Restauration |
 | STOCK-01 | Recherche par numéro, espèce (nom ou code), site, client ou année | §Recherche en mémoire |
 | STOCK-02 | Fiche du lot : réception, stock restant, sorties, qualité, photo d'origine | §Fiche du lot, §Photo d'origine, §Doublons de numéros de lot |
@@ -73,7 +73,7 @@ Deux inconnues réelles restent à lever par une recette sur le vrai claude.ai :
 - Couleurs uniquement par variables CSS (garde `verifier-tokens`), deux thèmes.
 - Le factice n'est jamais dans le build de production (garde `verifier-dist`) ; l'absence d'une capacité ne donne jamais l'état le plus permissif.
 - Pas de réseau côté page (zéro CDN) ; masses en grammes.
-- Dépôt PUBLIC (D-01) : aucune donnée de Danielle dans le dépôt, `publication/` ni dans un commit.
+- Dépôt PUBLIC (D-01) : aucune donnée de l'utilisatrice dans le dépôt, `publication/` ni dans un commit.
 - Workflow : toute édition passe par une commande GSD ; commandes à taper par l'utilisatrice en un bloc PowerShell qui commence par `Set-Location`.
 - Node local 24.14.1, jsdom épinglé en 26.1.0 (D-20) ; ne pas relever sans décision.
 - Shell Windows : script de plus de 3 lignes écrit avec Write puis exécuté ; JSON sans BOM.
@@ -122,7 +122,7 @@ Aucune nouvelle dépendance n'est nécessaire. Tout se fait avec l'existant.
 | Taille max d'un asset mesurée | **Non mesurée** (20 Mio du contrat). Nos 0,9 Mio sont 22 fois en dessous : sans risque | spike-1.md | HAUTE (marge) |
 | `db.doc(chemin)` | Chemin à **nombre pair** de segments, sinon `TypeError` synchrone (C4 PASS) ; segments `[A-Za-z0-9_\-.~:@+]`, 200 octets max ; `set` = remplacement complet ; `update` exige l'existence ; dernier écrivain gagne, pas de transaction ; une écriture à la fois par document | db.d.ts | HAUTE |
 | Document `db` | 256 Kio sérialisé, 32 niveaux ; 25 000 documents par base. **Non mesuré** en réel (provisoire) : le pointeur (< 1 Kio) est loin de la limite | db.d.ts, spike-1.md | HAUTE (marge) |
-| Écriture `db` | « Seul le propriétaire écrit » (plus les éditeurs invités). Danielle est propriétaire ; un autre lecteur aurait une lecture seule → `invalid_argument` à l'écriture | db.d.ts | HAUTE |
+| Écriture `db` | « Seul le propriétaire écrit » (plus les éditeurs invités). L'utilisatrice est propriétaire ; un autre lecteur aurait une lecture seule → `invalid_argument` à l'écriture | db.d.ts | HAUTE |
 | `get()` | Absence ≠ erreur : `exists:false` couvre aussi « document non visible » ; `metadata.fromCache` = non confirmé par le store | db.d.ts | HAUTE |
 | `acquire({holder, ttlMs})` | Bail coopératif ; **ttl borné à [1 000 ; 600 000] ms** (défaut 30 000) ; pas de `release` : le bail expire seul ; même `holder` = renouvellement ; occupé = `{acquired:false}` (jamais une erreur) ; S4b : A acquis, B refusé (PASS réel) | db.d.ts, S4b | HAUTE |
 | `downloads.save({filename, data})` | Extension `xlsx` autorisée ; Blob accepté (préféré pour les gros fichiers) ; le type MIME vient de l'extension ; confirmation montrée sauf petit fichier sur clic (« appeler depuis le gestionnaire de clic ») ; codes : `declined` (jamais de réessai automatique), `rate_limited`, `host_unavailable`, `unavailable`, `too_large`, `rejected_extension`, `bad_request`… ; S6 réel : `saved`, ouvert dans Excel sans réparation | downloads.d.ts, S6 | HAUTE |
@@ -135,13 +135,13 @@ Conséquence de conception : une capacité (`assets`, `db`) refusée ou absente 
 
 ### Recommandation : un seul fichier transmis, signé ; l'installateur le convertit en annexe JSON
 
-1. **Ce que Tanguy envoie à Danielle :** un seul fichier, `SIRAS_base_AAAAMMJJ.xlsx`, produit par un script de préparation (D-06, nouveau `scripts/base/preparer-transmission.ts`) à partir de `donnees/prepare/Stock_graines_base_v1.xlsx`. Le script **signe** la base avec le même signataire que l'export (propriété `docProps/custom.xml`, voir §Signature) et vérifie `fullCalcOnLoad`. L'empreinte attendue (D-04) est ainsi **dans** le fichier (contrôle d'authenticité et d'intégrité du contenu), et le script affiche aussi le SHA-256 du fichier pour que Tanguy puisse le dicter en cas de doute. Pas de second fichier « manifeste » à transmettre (moins de cas d'erreur pour Danielle ; D-04 dit « par ex. », l'emplacement de l'empreinte est de la discrétion).
+1. **Ce que Tanguy envoie à l'utilisatrice :** un seul fichier, `SIRAS_base_AAAAMMJJ.xlsx`, produit par un script de préparation (D-06, nouveau `scripts/base/preparer-transmission.ts`) à partir de `donnees/prepare/Stock_graines_base_v1.xlsx`. Le script **signe** la base avec le même signataire que l'export (propriété `docProps/custom.xml`, voir §Signature) et vérifie `fullCalcOnLoad`. L'empreinte attendue (D-04) est ainsi **dans** le fichier (contrôle d'authenticité et d'intégrité du contenu), et le script affiche aussi le SHA-256 du fichier pour que Tanguy puisse le dicter en cas de doute. Pas de second fichier « manifeste » à transmettre (moins de cas d'erreur pour l'utilisatrice ; D-04 dit « par ex. », l'emplacement de l'empreinte est de la discrétion).
 2. **Ce que l'installateur publie :** `base/SIRAS_base.json`, UTF-8 sans BOM, contenu :
    ```json
    { "format": "siras-base-v1", "nom": "SIRAS_base_20261204.xlsx", "octets": 683852, "sha256": "<hex minuscule du .xlsx>", "b64": "<base64>" }
    ```
    `sha256` est calculé par l'installateur sur les octets du `.xlsx` d'origine (`Get-FileHash -Algorithm SHA256`) : il garde contre une corruption à la conversion/publication ; la signature interne garde contre un mauvais fichier. L'app valide l'annexe par zod, recalcule le SHA-256 des octets décodés, puis passe la signature et `lireClasseur`.
-3. **Publication :** chemin publié `base/SIRAS_base.json` (relatif au dossier de `index.html`), source = fichier généré dans le **dossier de travail de la session**, à côté de DOSSIER (par ex. `<dossier de travail>/SIRAS_ANNEXE/base/SIRAS_base.json`), jamais dans DOSSIER, jamais committé. L'outil Artifact n'accepte que des fichiers sous le dossier de travail : le classeur laissé dans Téléchargements doit donc être **converti** vers ce dossier, pas référencé là où il est. Suppression du fichier généré après publication réussie (le classeur d'origine, lui, reste chez Danielle).
+3. **Publication :** chemin publié `base/SIRAS_base.json` (relatif au dossier de `index.html`), source = fichier généré dans le **dossier de travail de la session**, à côté de DOSSIER (par ex. `<dossier de travail>/SIRAS_ANNEXE/base/SIRAS_base.json`), jamais dans DOSSIER, jamais committé. L'outil Artifact n'accepte que des fichiers sous le dossier de travail : le classeur laissé dans Téléchargements doit donc être **converti** vers ce dossier, pas référencé là où il est. Suppression du fichier généré après publication réussie (le classeur d'origine, lui, reste chez l'utilisatrice).
 4. **Conversion sans Node** (INSTALLATION.md §0 interdit npm/node) : PowerShell 5.1 (version du poste : 5.1.26100) suffit : `[Convert]::ToBase64String([IO.File]::ReadAllBytes($f))`, `(Get-FileHash $f -Algorithm SHA256).Hash.ToLower()`, écriture par `[IO.File]::WriteAllText($p, $json, (New-Object Text.UTF8Encoding $false))` (pas de `Set-Content -Encoding UTF8`, qui écrit un BOM en 5.1). Le JSON se construit par `ConvertTo-Json -Compress` ; un base64 de 0,9 Mo tient sans problème. Fournir le bloc PowerShell complet dans INSTALLATION.md.
 5. **Recherche du classeur par l'installateur :** `SIRAS_base_*.xlsx` dans le dossier de travail, puis `$env:USERPROFILE\Downloads`. Plusieurs candidats : prendre le plus récent par date de dernière écriture et **le dire** à l'utilisatrice (un « (1) » de navigateur est fréquent) ; aucun : demander où il est, ne **jamais** publier sans base lors d'une première installation (D-03). Lors d'une mise à jour (adresse déjà dans `SIRAS_ADRESSE.txt`), l'annexe n'est pas nécessaire : le pointeur `db` fait foi.
 6. **Garde de dépôt :** ajouter `SIRAS_ANNEXE/`, `SIRAS_base_*.xlsx`, `*.siras-base.json` à `.gitignore`, et un test (`tests/publication.test.ts`) qui échoue si `publication/` ou `dist/` contient `base/`, un `.xlsx`, ou une chaîne base64 de plus de 100 Ko ; `verifier-dist.mjs` y gagne la même garde.
@@ -215,7 +215,7 @@ Ménage d'orphelins (optionnel, à faire à l'amorçage de session) : supprimer 
 
 ### Constat qui tranche la discrétion
 
-Enregistrer l'empreinte de chaque export **dans `db`** ne sert pas : PLAT-05 est un secours **de sinistre** (artifact recréé, `db` perdue) ; c'est précisément là que le registre est absent. Le fichier doit donc porter lui-même sa preuve. De plus Excel ré-enregistre en changeant les octets : une empreinte du fichier entier ne survit pas à une réouverture-enregistrement de Danielle.
+Enregistrer l'empreinte de chaque export **dans `db`** ne sert pas : PLAT-05 est un secours **de sinistre** (artifact recréé, `db` perdue) ; c'est précisément là que le registre est absent. Le fichier doit donc porter lui-même sa preuve. De plus Excel ré-enregistre en changeant les octets : une empreinte du fichier entier ne survit pas à une réouverture-enregistrement de l'utilisatrice.
 
 ### Recommandation : propriété personnalisée `docProps/custom.xml` + empreinte du contenu
 
@@ -240,7 +240,7 @@ Enregistrer l'empreinte de chaque export **dans `db`** ne sert pas : PLAT-05 est
 
 Parcours UI : Plus › Secours (discret) → choix du fichier (`<input type="file" accept=".xlsx">`, `file.arrayBuffer()`) → résumé comparé à la base actuelle (« exporté le …, N lots, M sorties ; votre base actuelle : …») → confirmation en deux temps (case ou second bouton « Oui, restaurer ») → `enregistrer(…, origine:'restauration')`, l'ancienne version restant dans `precedentes` (« votre version actuelle reste récupérable parmi les 3 gardées » : une restauration ratée n'est pas une perte). Tout autre fichier : refus avec la raison, rien n'est écrit.
 
-**Limite connue à documenter :** un export retouché à la main dans Excel (valeurs de saisie modifiées) sera refusé ; Danielle ne retouche pas l'Excel pour son travail courant, et le message l'explique. À faire valider par Tanguy (voir Questions ouvertes).
+**Limite connue à documenter :** un export retouché à la main dans Excel (valeurs de saisie modifiées) sera refusé ; l'utilisatrice ne retouche pas l'Excel pour son travail courant, et le message l'explique. À faire valider par Tanguy (voir Questions ouvertes).
 
 ## `fullCalcOnLoad` (écart A1, D-10, D-11)
 
@@ -366,7 +366,7 @@ Ajouter à `Plateforme` un champ `lireAssetTexte(id): Promise<string>` : en rée
 **Signe :** `seq` retombé à 1 alors que la base avait déjà servi.
 
 ### Pitfall 2 : Réinstallation sur un NOUVEL artifact
-**Ce qui casse :** `db` et `assets` sont liés à l'adresse (INSTALLATION.md §6). Si Danielle (ou l'installateur) crée un nouvel artifact, la base repart du fichier annexe : ses saisies depuis l'amorçage sont perdues.
+**Ce qui casse :** `db` et `assets` sont liés à l'adresse (INSTALLATION.md §6). Si l'utilisatrice (ou l'installateur) crée un nouvel artifact, la base repart du fichier annexe : ses saisies depuis l'amorçage sont perdues.
 **Prévention :** l'installateur ne crée jamais un nouvel artifact quand `SIRAS_ADRESSE.txt` existe (déjà écrit) ; le texte de l'écran Export rappelle de télécharger régulièrement ; le Secours (PLAT-05) est la voie de retour. Ajouter une phrase explicite dans INSTALLATION.md : « base transmise = première installation seulement ».
 
 ### Pitfall 3 : Annexe perdue ou servie en HTML
@@ -387,7 +387,7 @@ Ajouter à `Plateforme` un champ `lireAssetTexte(id): Promise<string>` : en rée
 
 ### Pitfall 7 : Doublons de numéros de lot et jointure Stock ↔ Sorties
 **Ce qui casse :** `indexerSortiesParLot` clé = numéro : un numéro porté par 2 lots attribue les sorties aux deux (2 cas dans la base réelle).
-**Prévention :** drapeau `numeroEnDouble` + bandeau ; identifier par ligne ; ne pas « deviner » l'attribution ; consigner la question pour Danielle dans `QUESTIONS_DANIELLE.md`.
+**Prévention :** drapeau `numeroEnDouble` + bandeau ; identifier par ligne ; ne pas « deviner » l'attribution ; consigner la question pour l'utilisatrice dans `QUESTIONS_UTILISATRICE.md`.
 
 ### Pitfall 8 : « Stock inconnu » traité comme une erreur
 **Ce qui casse :** 64 % des lots portent cet état ; un rouge/alerte partout rend l'app anxiogène et masque les vraies erreurs.
@@ -487,7 +487,7 @@ const ref = creerClaudeFactice({ journaliser: true });
 | 2 | 02-04 | `src/base/` dépôt (charger, amorcer, enregistrer, restaurer, ménage, verrou, photos) + `baseStore` + câblage `main.tsx` | 02-01, 02-03 | **Atomicité par panne à chaque appel**, courses, repli, amorçage seul, `get` en panne ⇒ pas d'amorçage |
 | 3 | 02-05 | UI Stock : recherche, liste paginée, fiche du lot, états (chargement, aucun résultat, photo absente, stock inconnu), en-tête (nombre de lots, état de la base) | 02-02, 02-04 | jsdom (`@testing-library/react`), parcours « agathis 2019 » |
 | 3 | 02-06 | UI Export et Secours (+ « État de l'app » : version de la base, 3 versions gardées) | 02-01, 02-04 | jsdom avec factice : refus `declined`, `host_unavailable`, mauvais fichier, deux temps |
-| 4 | 02-07 | Livraison : `scripts/base/preparer-transmission.ts` (signe + SHA), mise à jour d'`INSTALLATION.md` (étape annexe, bloc PowerShell), `.gitignore`, gardes (`verifier-dist`, `publication.test.ts`), `QUESTIONS_DANIELLE.md` | 02-01 | tests de garde ; relecture du texte d'installation |
+| 4 | 02-07 | Livraison : `scripts/base/preparer-transmission.ts` (signe + SHA), mise à jour d'`INSTALLATION.md` (étape annexe, bloc PowerShell), `.gitignore`, gardes (`verifier-dist`, `publication.test.ts`), `QUESTIONS_UTILISATRICE.md` | 02-01 | tests de garde ; relecture du texte d'installation |
 | 5 | 02-08 | **Recette réelle** (checkpoint humain) : publier avec annexe, amorçage, rechargement, republication sans réamorçage, export ouvert dans Excel puis ré-enregistré (propriété conservée), restauration, test des deux onglets | tout | Rapport `.arthemis/reports/recette-base-2.md` |
 
 Les trois plans de la vague 1 sont parallélisables (fichiers disjoints). 02-05 et 02-06 touchent tous deux `Shell.tsx`/`uiStore.ts` : leur faire modifier ces fichiers dans des tâches ordonnées, ou confier le câblage du Shell à 02-05 et laisser 02-06 ajouter ses écrans dans leurs propres dossiers.
@@ -508,7 +508,7 @@ Scriptables sur le poste (Excel 365 présent, version Office16 ; PowerShell 5.1)
 
 | Ancienne approche | Approche retenue | Quand | Impact |
 |-------------------|------------------|-------|--------|
-| Classeur embarqué dans le build (critère initial) | Fichier annexe transmis à part, publié par l'installateur (D-05) | 2026-12-04 | Le dépôt public ne contient aucune donnée de Danielle ; la base n'est pas dans `dist/` |
+| Classeur embarqué dans le build (critère initial) | Fichier annexe transmis à part, publié par l'installateur (D-05) | 2026-12-04 | Le dépôt public ne contient aucune donnée de l'utilisatrice ; la base n'est pas dans `dist/` |
 | `Uint8Array.toBase64` | `btoa` par morceaux | — | Non disponible sous Node 24.14.1 |
 | Pointeur + bail dans un seul document (spike S3/S4b) | Documents séparés `base/pointeur` / `base/verrou` | cette phase | `set` remplace tout le document ; le spike mélangeait volontairement pour un test jetable |
 | Signature par registre `db` | Propriété personnalisée du classeur | cette phase | Fonctionne quand `db` est perdue |
@@ -541,8 +541,8 @@ Section omise : `workflow.nyquist_validation` vaut `false` dans `.planning/confi
 
 1. **Numéros de lot en double dans la fiche (24 numéros, 2 lots avec sorties).**
    - Ce que l'on sait : la jointure par numéro attribue les sorties aux deux homonymes ; BASE-02 interdit la correction silencieuse.
-   - Ce qui manque : le comportement attendu par Danielle (afficher le restant avec avertissement, ou « Stock inconnu » pour ces lots).
-   - Recommandation : avertissement + restant calculé marqué « à vérifier » ; poser la question dans `QUESTIONS_DANIELLE.md` (pas à Tanguy).
+   - Ce qui manque : le comportement attendu par l'utilisatrice (afficher le restant avec avertissement, ou « Stock inconnu » pour ces lots).
+   - Recommandation : avertissement + restant calculé marqué « à vérifier » ; poser la question dans `QUESTIONS_UTILISATRICE.md` (pas à Tanguy).
 2. **Un export modifié à la main dans Excel est refusé par la restauration.**
    - Ce que l'on sait : l'empreinte porte sur les valeurs saisies ; toute retouche la casse.
    - Recommandation : accepter ce compromis (le secours restaure un état exporté connu) et l'écrire dans l'aide ; à confirmer par Tanguy à la revue du plan (décision qui défait éventuellement « un Excel exporté »).

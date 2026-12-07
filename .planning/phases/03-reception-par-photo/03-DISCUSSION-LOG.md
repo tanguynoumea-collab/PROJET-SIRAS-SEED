@@ -39,4 +39,4 @@
 - Bandeaux, prompt et schéma de sortie ; structure db de la file ; rapprochement des listes ; emplacement du réglage du modèle.
 
 ## Deferred Ideas
-- Calage sur vraies fiches (vérification différée) ; ajout aux listes ; todos de cadrage en attente de Danielle.
+- Calage sur vraies fiches (vérification différée) ; ajout aux listes ; todos de cadrage en attente de l'utilisatrice.

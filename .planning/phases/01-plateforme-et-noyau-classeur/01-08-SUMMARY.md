@@ -79,7 +79,7 @@ Version d'Excel : 16.0 (locale française, séparateur décimal virgule). Excel 
 
 ## Points d'attention
 
-- La base préparée porte un cache de calcul produit par cet Excel : la colonne R des lots avec sorties y vaut `#VALEUR!` (locale à virgule). Sans conséquence pour l'app (les colonnes à formule ne sont jamais lues, D-09) ni pour Danielle (`fullCalcOnLoad` force le recalcul à l'ouverture), mais à garder en tête pour la porte 2 (01-10) : la formule R du classeur d'origine dépend de la locale décimale de l'Excel qui l'ouvre.
+- La base préparée porte un cache de calcul produit par cet Excel : la colonne R des lots avec sorties y vaut `#VALEUR!` (locale à virgule). Sans conséquence pour l'app (les colonnes à formule ne sont jamais lues, D-09) ni pour l'utilisatrice (`fullCalcOnLoad` force le recalcul à l'ouverture), mais à garder en tête pour la porte 2 (01-10) : la formule R du classeur d'origine dépend de la locale décimale de l'Excel qui l'ouvre.
 - Les listes déroulantes pointent désormais sur `Listes!$X$2:$X$1000` : elles proposeront des lignes vides au-delà des 591 espèces (borne retenue par le plan pour accueillir de nouvelles espèces).
 - Tout ce qui est sous `donnees/` reste hors git (D-14) ; `git status --porcelain donnees` est vide.
 

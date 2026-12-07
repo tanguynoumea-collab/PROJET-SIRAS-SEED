@@ -80,7 +80,7 @@ Le plan 03-06 ne contient aucun bloc `<manual-items>` : rien à recopier. Reste 
 <manual-items>
   <item id="03-D1" kind="verify" source="03-04/T2" blocks="none">
     <titre>Calage de la lecture sur de vraies fiches remplies par les collecteurs (D-03)</titre>
-    <where>App publiée sur claude.ai, photos de vraies fiches reçues de Danielle</where>
+    <where>App publiée sur claude.ai, photos de vraies fiches reçues de l'utilisatrice</where>
     <do>Lire au moins 5 vraies fiches, compter par champ les valeurs justes, à vérifier et fausses ; noter les zones du gabarit mal cadrées</do>
     <expected>Aucun champ faux marqué « sûr » ; taux de champs justes et corrections du gabarit ou du prompt consignés</expected>
     <if_fail>gap, /gsd:plan-phase 3 --gaps</if_fail>

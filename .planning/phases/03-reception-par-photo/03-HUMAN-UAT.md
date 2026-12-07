@@ -24,7 +24,7 @@ result: pending
 id: 03-D1
 kind: verify
 source: 03-04/T2
-where: App publiée sur claude.ai, photos de vraies fiches reçues de Danielle
+where: App publiée sur claude.ai, photos de vraies fiches reçues de l'utilisatrice
 do: Lire au moins 5 vraies fiches, compter par champ les valeurs justes, à vérifier et fausses ; noter les zones du gabarit mal cadrées
 blocks: none
 if_fail: gap, /gsd:plan-phase 3 --gaps
@@ -46,7 +46,7 @@ result: pending
 id: 03-D3
 kind: verify
 source: 03-08/T3
-where: App publiée sur claude.ai, Réglages › Lecture des fiches, vraies fiches de Danielle
+where: App publiée sur claude.ai, Réglages › Lecture des fiches, vraies fiches de l'utilisatrice
 do: Lire 3 fiches mal lues en Standard après être passé en Approfondie ; noter les champs corrigés, la durée et le quota
 blocks: none
 if_fail: gap, /gsd:plan-phase 3 --gaps

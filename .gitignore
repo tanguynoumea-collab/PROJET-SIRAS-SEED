@@ -5,7 +5,7 @@ coverage/
 .env
 .env.*
 !.env.example
-# Données de Danielle : jamais dans le dépôt (dépôt public, D-06)
+# Données de l'utilisatrice : jamais dans le dépôt (dépôt public, D-06)
 donnees/source/
 donnees/prepare/
 
@@ -14,7 +14,7 @@ spike/dist-*/
 spike/src/seed/
 spike/resultats/*.tmp
 
-# Base de Danielle transmise à part (D-01) : jamais dans le dépôt
+# Base de l'utilisatrice transmise à part (D-01) : jamais dans le dépôt
 SIRAS_ANNEXE/
 SIRAS_base_*.xlsx
 **/base/SIRAS_base.json

@@ -38,7 +38,7 @@
   "human_actions_pending": [
     {
       "action": "Jouer S9 selon docs/PUBLICATION_BROUILLON.md (section S9) et renvoyer URL, JSON spike/resultats, frictions, durée",
-      "context": "prouver que Danielle pourra réinstaller seule",
+      "context": "prouver que l'utilisatrice pourra réinstaller seule",
       "blocking": true
     }
   ],

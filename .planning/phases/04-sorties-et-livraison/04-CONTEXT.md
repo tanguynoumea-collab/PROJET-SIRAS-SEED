@@ -8,16 +8,16 @@
 
 La phase livre deux choses.
 
-1. **Sorties (SORT-01, SORT-02).** Danielle saisit une sortie de graines : lot, date, poids en grammes, destination prise dans la liste, remarque. L'app contrôle le stock, distingue « stock insuffisant » de « stock inconnu », écrit la sortie validée comme une ligne de `TabSorties`, et la montre dans l'historique du lot.
+1. **Sorties (SORT-01, SORT-02).** l'utilisatrice saisit une sortie de graines : lot, date, poids en grammes, destination prise dans la liste, remarque. L'app contrôle le stock, distingue « stock insuffisant » de « stock inconnu », écrit la sortie validée comme une ligne de `TabSorties`, et la montre dans l'historique du lot.
 2. **Livraison (LIVR-01 à LIVR-03).**
-   - Le dépôt GitHub suffit pour que Danielle installe l'app sur son compte en demandant à Claude Code de la construire et de la publier : elle en devient propriétaire.
+   - Le dépôt GitHub suffit pour que l'utilisatrice installe l'app sur son compte en demandant à Claude Code de la construire et de la publier : elle en devient propriétaire.
    - Une mise à jour se republie sur la même URL sans perdre la base ni les photos.
    - Un guide en français, à étapes courtes, couvre l'installation et l'usage quotidien.
 
 Hors périmètre :
 - l'exploitation (questions à Claude, tableau de bord, alertes : v2, EXPL-01 à 04) ;
 - l'extension des lignes préformatées du classeur ;
-- la renumérotation des lots en double, qui attend la réponse de Danielle (question 22) ;
+- la renumérotation des lots en double, qui attend la réponse de l'utilisatrice (question 22) ;
 - la saisie de la qualité (comptage, germination).
 
 </domain>
@@ -47,7 +47,7 @@ Hors périmètre :
   - Chaque sortie de l'historique a un bouton « Annuler cette sortie ».
   - L'app ajoute alors une nouvelle ligne avec le même lot et le poids opposé (négatif), à la date du jour, et la remarque « Annule la sortie du JJ/MM/AAAA ».
   - L'app ne modifie ni ne supprime jamais une ligne existante.
-  - Pour corriger un poids ou un lot, Danielle annule la sortie, puis saisit la bonne.
+  - Pour corriger un poids ou un lot, l'utilisatrice annule la sortie, puis saisit la bonne.
 - **D-02 :** la rectification n'est jamais bloquée par le contrôle de stock, puisqu'elle remet du stock.
   - Une sortie déjà annulée ne propose plus le bouton.
   - Le planner choisit comment l'app reconnaît une sortie déjà annulée (remarque, champ de suivi dans db ou autre).
@@ -56,24 +56,24 @@ Hors périmètre :
 - **D-03 :** une sortie sur un numéro de lot porté par plusieurs lots est **bloquée**.
   - Message : « Ce numéro est porté par plusieurs lots : la sortie ne peut pas être rattachée. »
   - Raison : la correspondance exacte du classeur compterait la sortie pour chacun de ces lots.
-  - Le blocage dure jusqu'à la réponse de Danielle (question 22) et la renumérotation dans la base préparée.
+  - Le blocage dure jusqu'à la réponse de l'utilisatrice (question 22) et la renumérotation dans la base préparée.
 
 ### Guide
 - **D-04 :** le guide a deux supports.
-  - **Dans l'app** : un écran « Aide » pour l'usage quotidien (réception par photo, validation, sorties, recherche, export, secours). Danielle ne quitte pas Claude.
-  - **Dans le dépôt** : un `GUIDE.md` pour l'installation et la mise à jour, lisible par Danielle et par le Claude installateur.
+  - **Dans l'app** : un écran « Aide » pour l'usage quotidien (réception par photo, validation, sorties, recherche, export, secours). L'utilisatrice ne quitte pas Claude.
+  - **Dans le dépôt** : un `GUIDE.md` pour l'installation et la mise à jour, lisible par l'utilisatrice et par le Claude installateur.
 - **D-05 :** le style est en français simple, à étapes courtes et numérotées, sans jargon technique. Les phrases à coller dans Claude sont données mot pour mot.
 
 ### Dépôt et livraison
-- **D-06 :** le dépôt reste **PUBLIC**, sans aucune donnée de Danielle (décision de Tanguy du 04/12, confirmée le 07/12).
+- **D-06 :** le dépôt reste **PUBLIC**, sans aucune donnée de l'utilisatrice (décision de Tanguy du 04/12, confirmée le 07/12).
   - La base arrive à part et l'installateur l'embarque (phase 2, D-02 et D-03).
-  - Danielle installe en collant un seul lien, sans compte GitHub.
+  - L'utilisatrice installe en collant un seul lien, sans compte GitHub.
   - LIVR-01 et PROJECT.md doivent être mis à jour : « dépôt GitHub » au lieu de « dépôt GitHub privé ».
 - **D-07 :** une mise à jour retire l'annexe `base/SIRAS_base.json` des fichiers publiés quand l'app a déjà une base (réserve R1 de la phase 2, `02-VERIFICATION.md`).
   - Avant de retirer l'annexe, il faut prouver que `base/pointeur` existe.
   - Une mise à jour ne touche jamais `base/*` ni `photos/*` dans db.
 - **D-08 :** la preuve de LIVR-01 et LIVR-02 se fait sur le **second compte Claude de Tanguy**, par une installation à blanc, comme le spike S9.
-  - L'installation réelle chez Danielle est une action humaine, à faire après le GATE.
+  - L'installation réelle chez l'utilisatrice est une action humaine, à faire après le GATE.
 
 ### Claude's Discretion
 - Le planner choisit la mise en page exacte de l'écran Sorties et de l'écran Aide, dans le respect du plan de design.
@@ -109,7 +109,7 @@ Hors périmètre :
 - `README.md` : régénération de `publication/`
 - `scripts/publication.mjs`, `publication/A_PUBLIER.json` : bundle publié
 - `.arthemis/reports/spike-1.md` : S9, installation en un lien sur un second compte
-- `QUESTIONS_DANIELLE.md` : question 22 (lots en double)
+- `QUESTIONS_UTILISATRICE.md` : question 22 (lots en double)
 
 </canonical_refs>
 
@@ -155,14 +155,14 @@ Hors périmètre :
 <deferred>
 ## Deferred Ideas
 
-- Renumérotation des lots en double : elle attend la réponse de Danielle à la question 22.
+- Renumérotation des lots en double : elle attend la réponse de l'utilisatrice à la question 22.
 
 ### Reviewed Todos (not folded)
-Ces todos ont été revus et laissés hors de la phase 4 : ce sont des questions de cadrage ou de lecture de la phase 3, qui attendent les réponses ou les fiches de Danielle.
+Ces todos ont été revus et laissés hors de la phase 4 : ce sont des questions de cadrage ou de lecture de la phase 3, qui attendent les réponses ou les fiches de l'utilisatrice.
 - Confirmer le support de prise de photo
 - Caler la lecture sur les vraies fiches (03-D1)
 - Confirmer qui remplit la fiche de réception
-- Intégrer les réponses de Danielle aux questions 10 à 20
+- Intégrer les réponses de l'utilisatrice aux questions 10 à 20
 - Trancher le cas des 2 031 lots à masse triée 0 (question 9)
 - Valider la règle du numéro de lot AASSII
 

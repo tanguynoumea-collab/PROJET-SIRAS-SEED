@@ -6,7 +6,7 @@
 <domain>
 ## Phase Boundary
 
-Danielle ouvre l'app et retrouve sa base. La base s'amorce seule au premier lancement, ne peut jamais être perdue (enregistrement atomique, 3 versions gardées), se consulte (recherche, fiche du lot) et se télécharge d'un clic. Un bouton de secours restaure depuis un Excel exporté par l'app. Exigences : PLAT-02, PLAT-03, PLAT-05, STOCK-01, STOCK-02, EXPORT-01.
+L'utilisatrice ouvre l'app et retrouve sa base. La base s'amorce seule au premier lancement, ne peut jamais être perdue (enregistrement atomique, 3 versions gardées), se consulte (recherche, fiche du lot) et se télécharge d'un clic. Un bouton de secours restaure depuis un Excel exporté par l'app. Exigences : PLAT-02, PLAT-03, PLAT-05, STOCK-01, STOCK-02, EXPORT-01.
 
 Hors périmètre : réception par photo (phase 3), saisie des sorties (phase 4 ; le bouton « Enregistrer une sortie » de la fiche du lot reste un emplacement annoncé).
 
@@ -16,11 +16,11 @@ Hors périmètre : réception par photo (phase 3), saisie des sorties (phase 4 ;
 ## Implementation Decisions
 
 ### Livraison de la base préparée (seule zone discutée, choix de Tanguy le 04/12)
-- **D-01 :** le dépôt GitHub est PUBLIC (décision de Tanguy). La base préparée de Danielle n'entre JAMAIS dans le dépôt, ni dans `publication/`, ni dans un commit. `donnees/` reste exclu par `.gitignore`.
-- **D-02 :** la base est **transmise à part** : Tanguy envoie le classeur préparé à Danielle (mail ou clé). Elle le laisse dans Téléchargements ou le pose dans le dossier de travail de l'installation.
+- **D-01 :** le dépôt GitHub est PUBLIC (décision de Tanguy). La base préparée de l'utilisatrice n'entre JAMAIS dans le dépôt, ni dans `publication/`, ni dans un commit. `donnees/` reste exclu par `.gitignore`.
+- **D-02 :** la base est **transmise à part** : Tanguy envoie le classeur préparé à l'utilisatrice (mail ou clé). Elle le laisse dans Téléchargements ou le pose dans le dossier de travail de l'installation.
 - **D-03 :** c'est le Claude installateur (INSTALLATION.md) qui l'embarque : il cherche le classeur préparé (nom attendu à fixer par le planner, par ex. `SIRAS_base_*.xlsx`, dans le dossier de travail puis dans Téléchargements), le convertit en fichier texte base64 (un `.xlsx` brut est refusé par la publication et par `assets`), et le publie comme fichier annexe de l'artifact `app`, sans jamais le committer ni le copier dans le dossier du dépôt téléchargé. Sans fichier trouvé, il demande à l'utilisatrice où elle l'a mis ; il ne publie jamais une app sans base lors d'une première installation.
 - **D-04 :** au premier lancement, l'app s'amorce une seule fois depuis ce fichier annexe : contrôle de l'empreinte SHA-256 (attendue fournie avec le fichier, par ex. dans un petit manifeste écrit par l'installateur ou par le script de préparation de la base), validation par le noyau xlsx, puis rangement en asset texte base64 et pointeur dans `db` (PLAT-02). Une fois amorcée, la base rangée fait foi : une republication (mise à jour de l'app) ne réamorce jamais et n'écrase jamais la base vivante, même si le fichier annexe est encore présent.
-- **D-05 :** le critère 1 de la phase (« base préparée livrée dans le build ») se lit désormais « base préparée livrée avec la publication, transmise à part ». Danielle n'importe toujours rien elle-même dans l'app.
+- **D-05 :** le critère 1 de la phase (« base préparée livrée dans le build ») se lit désormais « base préparée livrée avec la publication, transmise à part ». L'utilisatrice n'importe toujours rien elle-même dans l'app.
 - **D-06 :** côté développeur, un script prépare le fichier à transmettre (classeur préparé + empreinte), à partir de `donnees/prepare/`, hors git.
 
 ### Repris des phases précédentes (verrouillés)
@@ -64,7 +64,7 @@ Hors périmètre : réception par photo (phase 3), saisie des sorties (phase 4 ;
 ### Installation
 - `INSTALLATION.md` : procédure de l'agent installateur, à étendre pour la base transmise à part (D-03)
 - `README.md`, `docs/PUBLICATION_BROUILLON.md`
-- `scripts/publication.mjs`, `publication/A_PUBLIER.json` : bundle versionné (aucune donnée de Danielle)
+- `scripts/publication.mjs`, `publication/A_PUBLIER.json` : bundle versionné (aucune donnée de l'utilisatrice)
 
 </canonical_refs>
 
@@ -95,7 +95,7 @@ Hors périmètre : réception par photo (phase 3), saisie des sorties (phase 4 ;
 ## Specific Ideas
 
 - L'installation doit rester « je colle le lien, tout s'installe » : la base transmise à part ajoute seulement « garde le fichier reçu par mail dans Téléchargements ».
-- Tanguy ne maîtrise pas le contenu métier du classeur : ne pas lui poser de question métier ; les questions métier vont dans `QUESTIONS_DANIELLE.md`.
+- Tanguy ne maîtrise pas le contenu métier du classeur : ne pas lui poser de question métier ; les questions métier vont dans `QUESTIONS_UTILISATRICE.md`.
 
 </specifics>
 
@@ -104,10 +104,10 @@ Hors périmètre : réception par photo (phase 3), saisie des sorties (phase 4 ;
 
 ### Reviewed Todos (not folded)
 - Confirmer le support de prise de photo : phase 3 (réception par photo).
-- Confirmer qui remplit la fiche de réception : phase 3, réponse de Danielle attendue.
-- Intégrer les réponses de Danielle aux questions 10 à 20 : en attente du mail à Danielle.
-- Trancher le cas des 2 031 lots à masse triée 0 : règle provisoire D-17 déjà appliquée (« Stock inconnu »), réponse de Danielle attendue.
-- Valider la règle du numéro de lot AASSII : règle D-15 provisoire, réponse de Danielle attendue (sert en phase 3).
+- Confirmer qui remplit la fiche de réception : phase 3, réponse de l'utilisatrice attendue.
+- Intégrer les réponses de l'utilisatrice aux questions 10 à 20 : en attente du mail à l'utilisatrice.
+- Trancher le cas des 2 031 lots à masse triée 0 : règle provisoire D-17 déjà appliquée (« Stock inconnu »), réponse de l'utilisatrice attendue.
+- Valider la règle du numéro de lot AASSII : règle D-15 provisoire, réponse de l'utilisatrice attendue (sert en phase 3).
 - Caler la lecture sur les vraies fiches : phase 3.
 
 </deferred>

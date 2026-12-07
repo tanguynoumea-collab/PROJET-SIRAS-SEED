@@ -3,7 +3,7 @@ created: 2026-12-03T21:28:55Z
 title: Valider la règle du numéro de lot AASSII
 area: domaine
 files:
-  - QUESTIONS_DANIELLE.md
+  - QUESTIONS_UTILISATRICE.md
   - .arthemis/reports/cadrage-1.md
 ---
 
@@ -13,4 +13,4 @@ H2 : nouveaux lots en année ISO + semaine ISO + rang max + 1. La formule du cla
 
 ## Solution
 
-Faire valider par Danielle avant la livraison ; lots existants jamais renumérotés.
+Faire valider par l'utilisatrice avant la livraison ; lots existants jamais renumérotés.

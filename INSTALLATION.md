@@ -39,7 +39,7 @@ Remove-Item 'siras-seed.zip'
 - Sans PowerShell (macOS, Linux) : `curl -L -o siras-seed.zip https://codeload.github.com/tanguynoumea-collab/PROJET-SIRAS-SEED/zip/refs/heads/main` puis `unzip -o siras-seed.zip`.
 - Dossier obtenu : `PROJET-SIRAS-SEED-main` (ZIP) ou `PROJET-SIRAS-SEED` (clone). On l'appelle DOSSIER.
 
-## 3 bis. Base de Danielle (première installation seulement)
+## 3 bis. Base de l'utilisatrice (première installation seulement)
 
 - Seulement si c'est une première installation de la clé `app`. Pour une mise à jour, saute cette étape.
 - Depuis le dossier de travail, exécute : `powershell -NoProfile -ExecutionPolicy Bypass -File "DOSSIER\scripts\installation\preparer-annexe.ps1"`. Le script cherche `SIRAS_base_*.xlsx` dans le dossier de travail, puis dans Téléchargements, et prend le plus récent. Il n'a besoin ni de Node ni de npm.

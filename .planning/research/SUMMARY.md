@@ -15,7 +15,7 @@
 SIRAS gère un **stock de production** (entrées, sorties, reste disponible), alimenté par des fiches papier manuscrites. Ce n'est pas une banque de conservation.
 
 **Le produit :**
-- une Claude App, avec une seule utilisatrice, Danielle, propriétaire de l'artifact ;
+- une Claude App, avec une seule utilisatrice, l'utilisatrice, propriétaire de l'artifact ;
 - la base est le classeur Excel existant ;
 - la valeur centrale est : fiche photographiée → lot juste dans Excel, sans ressaisie.
 
@@ -36,8 +36,8 @@ Cette valeur repose sur deux maillons durs :
 ## Faits arrêtés par l'orchestrateur
 
 1. `assets.d.ts` confirme que le `.xlsx` est refusé. Le classeur est donc rangé en base64 dans un asset `text/plain` (UTF-8), et le pointeur courant vit dans un document `db`.
-2. **La publication en plusieurs fichiers est possible depuis Claude Code.** L'outil Artifact publie une page `.html` plus jusqu'à 255 fichiers. `vite-plugin-singlefile` n'est qu'un plan B. Danielle réinstalle depuis GitHub avec Claude Code, et devient ainsi propriétaire.
-3. **Amorçage sans import par Danielle.**
+2. **La publication en plusieurs fichiers est possible depuis Claude Code.** L'outil Artifact publie une page `.html` plus jusqu'à 255 fichiers. `vite-plugin-singlefile` n'est qu'un plan B. L'utilisatrice réinstalle depuis GitHub avec Claude Code, et devient ainsi propriétaire.
+3. **Amorçage sans import par l'utilisatrice.**
    - La base préparée est livrée dans le build.
    - Au premier lancement, s'il n'existe pas encore de pointeur `db`, l'app téléverse cette base livrée (le seed) et crée le pointeur.
    - Une mise à jour se republie sur la même URL d'artifact : la base survit.
@@ -122,7 +122,7 @@ L'upload passe avant le pointeur, et la suppression des anciennes versions en de
    - conversion en grammes faite dans le code ;
    - affichage explicite (« 1,25 kg = 1 250 g ») ;
    - validation humaine obligatoire.
-5. **Numéro de lot.** La formule mélange année civile et semaine ISO, et le rang `COUNTIF+1` crée des doublons. Parades : année ISO et rang = max + 1, à faire valider par Danielle ; tests sur les dates charnières ; aucun lot existant renuméroté.
+5. **Numéro de lot.** La formule mélange année civile et semaine ISO, et le rang `COUNTIF+1` crée des doublons. Parades : année ISO et rang = max + 1, à faire valider par l'utilisatrice ; tests sur les dates charnières ; aucun lot existant renuméroté.
 6. **Autres :**
    - valeurs en cache des formules périmées : l'app recalcule elle-même ;
    - quota Pro : file séquentielle avec arrêt et reprise, et un mode de saisie manuelle ;
@@ -154,9 +154,9 @@ Avec le découpage grossier choisi, ces étapes se regroupent.
 - Les vraies fiches sont absentes : la lecture est construite sur CANVA1 et l'adaptateur factice, puis calée.
 - Le coût d'une fiche en quota Pro reste à mesurer.
 - Question 9 (masse triée à 0) : en attendant, statut « stock inconnu ».
-- Règle du numéro de lot : à faire valider par Danielle.
+- Règle du numéro de lot : à faire valider par l'utilisatrice.
 - Questions 12 et 13, et seuils de vieillissement par espèce : à poser, pas à inventer.
-- **Écran de reprise par import, en secours de sinistre :** à trancher avec Tanguy, car il contredit « Danielle n'importe rien ».
+- **Écran de reprise par import, en secours de sinistre :** à trancher avec Tanguy, car il contredit « l'utilisatrice n'importe rien ».
 - Extension du tableau au-delà de la ligne 2994 : outil à part.
 - Mettre Node à jour en 24.15 ou plus.
 

@@ -6,7 +6,7 @@
 <domain>
 ## Phase Boundary
 
-Danielle photographie ses fiches de réception (modèle CANVA1). Sur son clic, Claude lit chaque fiche, l'app la contrôle, Danielle valide ou corrige, et chaque fiche validée devient une nouvelle ligne de `TabStock`, avec sa photo d'origine compressée rattachée au lot. Les fiches en cours survivent à la fermeture de l'app. Si le quota est épuisé ou la photo inutilisable, la saisie manuelle applique les mêmes contrôles. Exigences : RECEP-01 à RECEP-07.
+L'utilisatrice photographie ses fiches de réception (modèle CANVA1). Sur son clic, Claude lit chaque fiche, l'app la contrôle, l'utilisatrice valide ou corrige, et chaque fiche validée devient une nouvelle ligne de `TabStock`, avec sa photo d'origine compressée rattachée au lot. Les fiches en cours survivent à la fermeture de l'app. Si le quota est épuisé ou la photo inutilisable, la saisie manuelle applique les mêmes contrôles. Exigences : RECEP-01 à RECEP-07.
 
 Hors périmètre :
 - les sorties (phase 4) ;
@@ -24,11 +24,11 @@ Hors périmètre :
 - **D-01, numéro de lot « lu, sinon proposé » :**
   - si la fiche porte un numéro, l'app le lit puis contrôle son format `AASSII`, sa cohérence avec la date de réception et l'absence de doublon dans `TabStock` ;
   - si la case est vide ou illisible, l'app propose le numéro suivant avec `proposerNumeroLot` (règle D-15 de la phase 1, hypothèse H2) ;
-  - Danielle peut toujours corriger avant de valider ;
+  - L'utilisatrice peut toujours corriger avant de valider ;
   - ce câblage termine l'écart A2 de la phase 1, car `proposerNumeroLot` n'avait pas d'appelant.
 - **D-02, valeurs hors listes, « proposer, sinon texte libre » :**
   - pour l'espèce (code ou nom), le site et le client, l'app propose les candidats les plus proches des listes du classeur ;
-  - Danielle peut garder sa valeur en texte libre, que l'app signale « hors liste » à la validation ;
+  - L'utilisatrice peut garder sa valeur en texte libre, que l'app signale « hors liste » à la validation ;
   - les onglets Listes ne sont jamais modifiés en phase 3.
 - **D-03, vraies fiches absentes, « construire, caler après » :**
   - la lecture se construit sur la fiche CANVA1 (`donnees/source/Fiche identification lots - CANVA1.pdf`), sur des fiches d'essai et sur l'adaptateur factice ;
@@ -53,7 +53,7 @@ Hors périmètre :
   - chaque champ rend sa transcription brute, sa valeur interprétée et sa confiance (sûr, à vérifier, illisible) ;
   - un champ illisible reste vide, jamais deviné ;
   - le retour est validé par zod ;
-  - les appels ne partent que sur clic de Danielle, jamais au chargement ni en boucle ;
+  - les appels ne partent que sur clic de l'utilisatrice, jamais au chargement ni en boucle ;
   - le nombre d'images par appel se lit dans `sample.limits()`, sans le supposer.
 - **D-07 : photo d'origine.** Le décodage passe par `createImageBitmap` avec l'orientation EXIF, puis la photo est réduite à 2 000 px de côté long au plus et réencodée en JPEG 0,82. Elle est rangée en asset, et son id est rattaché au lot dans `db`. Si le décodage échoue (HEIC sous Windows), l'app demande une nouvelle prise depuis l'app.
 - **D-08 : contrôles** (RECEP-03) :
@@ -94,7 +94,7 @@ Hors périmètre :
 - `.planning/ROADMAP.md` §Phase 3 : objectif, critères de succès et note de calibrage
 - `.planning/REQUIREMENTS.md` : RECEP-01 à RECEP-07
 - `CLAUDE.md` : écriture chirurgicale, §4 photos (compression, bandeaux, limites de `sample`), §5 factice, pièges des données
-- `QUESTIONS_DANIELLE.md` : hypothèses H2 (numéro de lot) et questions sur la fiche
+- `QUESTIONS_UTILISATRICE.md` : hypothèses H2 (numéro de lot) et questions sur la fiche
 
 ### Design
 - `docs/design/DESIGN_PLAN.md` §5 (Réception, Validation), §6 (navigation), §7 (états), tokens §3
@@ -136,16 +136,16 @@ Hors périmètre :
 ## Specific Ideas
 
 - Le parcours cœur doit marcher même si tout le reste échoue : une fiche photographiée devient un lot juste, sans ressaisie.
-- Tanguy ne maîtrise pas le métier : les questions métier vont dans `QUESTIONS_DANIELLE.md`, pas à lui.
+- Tanguy ne maîtrise pas le métier : les questions métier vont dans `QUESTIONS_UTILISATRICE.md`, pas à lui.
 
 </specifics>
 
 <deferred>
 ## Deferred Ideas
 
-- Calage de la lecture sur de vraies fiches remplies : vérification différée (D-03), en attente des photos de Danielle.
+- Calage de la lecture sur de vraies fiches remplies : vérification différée (D-03), en attente des photos de l'utilisatrice.
 - Ajout de nouvelles valeurs dans les onglets Listes depuis l'app : hors phase 3.
-- Todos de cadrage non intégrés : support de prise de photo, qui remplit la fiche, règle du numéro de lot et masse triée 0, en attente des réponses de Danielle (mail non envoyé).
+- Todos de cadrage non intégrés : support de prise de photo, qui remplit la fiche, règle du numéro de lot et masse triée 0, en attente des réponses de l'utilisatrice (mail non envoyé).
 
 </deferred>
 

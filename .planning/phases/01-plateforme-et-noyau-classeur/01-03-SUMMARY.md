@@ -36,7 +36,7 @@ Numéro de lot AASSII en année et semaine ISO (rang max + 1) et stock recalcul�
 ## Décisions provisoires (items manuels, défauts appliqués)
 
 - provisoire : 01-D2 : mention d'épuisement prioritaire sur la masse d'origine (constante `MOTS_EPUISE`), à confirmer par Tanguy.
-- provisoire : 01-D3 : règle H2 du numéro de lot, à valider par Danielle (1er janvier 2027 numéroté 2653xx).
+- provisoire : 01-D3 : règle H2 du numéro de lot, à valider par l'utilisatrice (1er janvier 2027 numéroté 2653xx).
 
 ## Commits
 

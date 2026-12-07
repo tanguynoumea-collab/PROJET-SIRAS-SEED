@@ -65,7 +65,7 @@ Sur claude.ai, l'app installée en une phrase dans un artifact privé neuf s'est
 ## Remarques et pistes
 
 - Après l'amorçage, l'artifact sert encore l'annexe `base/SIRAS_base.json` (912 624 o), une copie figée de la base dans l'artifact privé. C'est sans effet fonctionnel. Piste : retirer l'annexe à la mise à jour quand `base/pointeur` existe.
-- `#diagnostic` est un outil de recette et peut dérouter Danielle.
+- `#diagnostic` est un outil de recette et peut dérouter l'utilisatrice.
 
 ## Gaps
 

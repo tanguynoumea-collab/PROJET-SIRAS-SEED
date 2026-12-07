@@ -67,7 +67,7 @@ completed: 2026-12-07
 <manual-items>
   <item id="03-D3" kind="verify" source="03-08/T3" blocks="none">
     <titre>Niveau « Approfondie » sur des fiches à l'écriture difficile</titre>
-    <where>App publiée sur claude.ai, Réglages › Lecture des fiches, vraies fiches de Danielle</where>
+    <where>App publiée sur claude.ai, Réglages › Lecture des fiches, vraies fiches de l'utilisatrice</where>
     <do>Lire 3 fiches mal lues en Standard après être passé en Approfondie ; noter les champs corrigés, la durée et la consommation de quota</do>
     <expected>Gain de lecture et surcoût consignés ; décision de garder ou non le réglage par défaut notée</expected>
     <if_fail>gap, /gsd:plan-phase 3 --gaps</if_fail>

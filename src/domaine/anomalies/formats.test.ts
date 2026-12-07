@@ -44,7 +44,7 @@ describe('versMarkdown', () => {
     expect(md).toContain('| Numéro de lot en double | 1 |');
     expect(md).toContain('| Masse triée à 0 | 1 |');
     expect(md).toContain(
-      "Aucune donnée n'a été corrigée : chaque ligne est à trancher par Danielle.",
+      "Aucune donnée n'a été corrigée : chaque ligne est à trancher par l'utilisatrice.",
     );
   });
 });

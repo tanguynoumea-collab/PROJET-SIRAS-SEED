@@ -1,6 +1,6 @@
 // Produit la base de recette synthétique, signée comme une base transmise, pour l'installation à blanc.
 // Usage : npx tsx scripts/recette/produire-base-livraison.ts
-// Source : tests/fixtures/mini-classeur.xlsx (synthétique, jamais la base de Danielle).
+// Source : tests/fixtures/mini-classeur.xlsx (synthétique, jamais la base de l'utilisatrice).
 // Sortie : donnees/prepare/recette-livraison/SIRAS_base_RECETTE.xlsx (hors git : donnees/).
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { relative, resolve, sep } from 'node:path';

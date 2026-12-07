@@ -1,4 +1,4 @@
-// Contrôle avant commit d'un rapport de recette : aucune valeur des listes ni de la base de Danielle.
+// Contrôle avant commit d'un rapport de recette : aucune valeur des listes ni de la base de l'utilisatrice.
 // Usage : npx tsx scripts/recette/verifier-anonymat.ts "<rapport.md>" "<classeur source>"
 // Sortie : le NOMBRE de valeurs trouvées et leurs numéros de ligne (jamais les valeurs) ; code 0 si aucune, 1 sinon.
 import { existsSync, readFileSync } from 'node:fs';

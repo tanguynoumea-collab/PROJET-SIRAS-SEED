@@ -104,7 +104,7 @@ export function versMarkdown(
   }
 
   l.push('## À savoir', '');
-  l.push("Aucune donnée n'a été corrigée : chaque ligne est à trancher par Danielle.");
+  l.push("Aucune donnée n'a été corrigée : chaque ligne est à trancher par l'utilisatrice.");
   l.push('La liste complète, ligne par ligne, est dans `anomalies.csv` (à ouvrir dans Excel).', '');
   return l.join('\n');
 }

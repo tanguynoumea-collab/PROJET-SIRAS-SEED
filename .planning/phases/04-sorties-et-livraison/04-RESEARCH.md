@@ -31,7 +31,7 @@
   - Chaque sortie de l'historique a un bouton « Annuler cette sortie ».
   - L'app ajoute alors une nouvelle ligne avec le même lot et le poids opposé (négatif), à la date du jour, et la remarque « Annule la sortie du JJ/MM/AAAA ».
   - L'app ne modifie ni ne supprime jamais une ligne existante.
-  - Pour corriger un poids ou un lot, Danielle annule la sortie, puis saisit la bonne.
+  - Pour corriger un poids ou un lot, l'utilisatrice annule la sortie, puis saisit la bonne.
 - **D-02 :** la rectification n'est jamais bloquée par le contrôle de stock, puisqu'elle remet du stock.
   - Une sortie déjà annulée ne propose plus le bouton.
   - Le planner choisit comment l'app reconnaît une sortie déjà annulée (remarque, champ de suivi dans db ou autre).
@@ -40,24 +40,24 @@
 - **D-03 :** une sortie sur un numéro de lot porté par plusieurs lots est **bloquée**.
   - Message : « Ce numéro est porté par plusieurs lots : la sortie ne peut pas être rattachée. »
   - Raison : la correspondance exacte du classeur compterait la sortie pour chacun de ces lots.
-  - Le blocage dure jusqu'à la réponse de Danielle (question 22) et la renumérotation dans la base préparée.
+  - Le blocage dure jusqu'à la réponse de l'utilisatrice (question 22) et la renumérotation dans la base préparée.
 
 **Guide**
 - **D-04 :** le guide a deux supports.
-  - **Dans l'app** : un écran « Aide » pour l'usage quotidien (réception par photo, validation, sorties, recherche, export, secours). Danielle ne quitte pas Claude.
-  - **Dans le dépôt** : un `GUIDE.md` pour l'installation et la mise à jour, lisible par Danielle et par le Claude installateur.
+  - **Dans l'app** : un écran « Aide » pour l'usage quotidien (réception par photo, validation, sorties, recherche, export, secours). L'utilisatrice ne quitte pas Claude.
+  - **Dans le dépôt** : un `GUIDE.md` pour l'installation et la mise à jour, lisible par l'utilisatrice et par le Claude installateur.
 - **D-05 :** le style est en français simple, à étapes courtes et numérotées, sans jargon technique. Les phrases à coller dans Claude sont données mot pour mot.
 
 **Dépôt et livraison**
-- **D-06 :** le dépôt reste **PUBLIC**, sans aucune donnée de Danielle (décision de Tanguy du 04/12, confirmée le 07/12).
+- **D-06 :** le dépôt reste **PUBLIC**, sans aucune donnée de l'utilisatrice (décision de Tanguy du 04/12, confirmée le 07/12).
   - La base arrive à part et l'installateur l'embarque (phase 2, D-02 et D-03).
-  - Danielle installe en collant un seul lien, sans compte GitHub.
+  - L'utilisatrice installe en collant un seul lien, sans compte GitHub.
   - LIVR-01 et PROJECT.md doivent être mis à jour : « dépôt GitHub » au lieu de « dépôt GitHub privé ».
 - **D-07 :** une mise à jour retire l'annexe `base/SIRAS_base.json` des fichiers publiés quand l'app a déjà une base (réserve R1 de la phase 2, `02-VERIFICATION.md`).
   - Avant de retirer l'annexe, il faut prouver que `base/pointeur` existe.
   - Une mise à jour ne touche jamais `base/*` ni `photos/*` dans db.
 - **D-08 :** la preuve de LIVR-01 et LIVR-02 se fait sur le **second compte Claude de Tanguy**, par une installation à blanc, comme le spike S9.
-  - L'installation réelle chez Danielle est une action humaine, à faire après le GATE.
+  - L'installation réelle chez l'utilisatrice est une action humaine, à faire après le GATE.
 
 ### Claude's Discretion
 - Le planner choisit la mise en page exacte de l'écran Sorties et de l'écran Aide, dans le respect du plan de design.
@@ -66,7 +66,7 @@
 - Le planner choisit enfin la recherche du lot dans le formulaire : il peut réutiliser `src/domaine/recherche/`.
 
 ### Deferred Ideas (OUT OF SCOPE)
-- Renumérotation des lots en double : elle attend la réponse de Danielle à la question 22.
+- Renumérotation des lots en double : elle attend la réponse de l'utilisatrice à la question 22.
 - Hors périmètre de la phase : exploitation (EXPL-01 à 04, v2) ; extension des lignes préformatées ; saisie de la qualité (comptage, germination).
 - Todos revus et laissés hors phase : support de prise de photo, calage de la lecture sur les vraies fiches (03-D1), qui remplit la fiche, réponses aux questions 10 à 20, cas des 2 031 lots à masse triée 0 (question 9), règle du numéro de lot AASSII.
 </user_constraints>
@@ -171,7 +171,7 @@ Ordre de `enregistrerFiche` : contrôle sur la base à jour -> ligne libre -> jo
 
 **Issue incertaine (accusé perdu) sans journal :** si `depot.enregistrer` échoue avec un code autre que ceux ci-dessus, ne pas conclure. Appeler `depot.charger()` : si `relu.seq > base.seq` et que la ligne `ligne` (celle prévue par `ajouterLigne`) porte exactement le lot, la date, le poids et la remarque voulus, c'est un succès ; sinon rien n'a été écrit. Si `charger()` échoue aussi, rendre `injoignable` avec le message `MESSAGE_INTERROMPU` et **bloquer le formulaire** jusqu'à relecture de la base (sinon un second clic crée un doublon). Ne pas toucher `enregistrerFiche` (587 lignes de tests, vérifié en réel) : extraire au besoin un petit utilitaire de traduction d'erreurs dans un nouveau fichier, utilisé seulement par `enregistrerSortie`.
 
-**Concurrence :** deux écritures simultanées dans le même onglet (une fiche de réception qui s'enregistre pendant une sortie) lisent la même `seq` : la seconde échoue en `base_modifiee`. Ajouter à `sortiesStore.valider` le garde `receptionStore.getState().enregistrementEnCours !== null` -> refus `verrou_occupe` (même texte que `MESSAGE_VERROU`) et un `enregistrementEnCours` propre au store pour bloquer le double clic. Sur `base_modifiee`, relire la base (`depot.charger()` puis `baseStore.remplacer`) et demander à Danielle de revérifier (le stock affiché a changé) au lieu de « rechargez la page ».
+**Concurrence :** deux écritures simultanées dans le même onglet (une fiche de réception qui s'enregistre pendant une sortie) lisent la même `seq` : la seconde échoue en `base_modifiee`. Ajouter à `sortiesStore.valider` le garde `receptionStore.getState().enregistrementEnCours !== null` -> refus `verrou_occupe` (même texte que `MESSAGE_VERROU`) et un `enregistrementEnCours` propre au store pour bloquer le double clic. Sur `base_modifiee`, relire la base (`depot.charger()` puis `baseStore.remplacer`) et demander à l'utilisatrice de revérifier (le stock affiché a changé) au lieu de « rechargez la page ».
 
 ### Pattern 3 : contrôle d'une sortie (`controlerSortie`, pur)
 Entrées : `{numeroLot, dateSerie|null, poidsG|null, destination, remarque}` + `{classeur, index (occurrencesNumero), aujourdhui}`. Ordre des problèmes, premier bloquant d'abord :
@@ -195,10 +195,10 @@ Notes : `calculerStock` arrondit déjà le restant au centième ; le poids doit 
 **Décision recommandée : dériver l'état « annulée » du classeur, jamais d'un champ db.** Raison : une ligne écrite dans l'Excel est la seule donnée qui survit à un export, à une restauration et à l'ouverture dans Excel ; db est une copie de travail.
 
 - Rectification écrite : même `numeroLot`, `poidsFourniG = -poids` de l'original, `dateSortie` = date du jour (heure locale), destination = celle de l'original (le plan ne la précise pas ; la reprendre garde l'historique lisible), remarque exacte `Annule la sortie du JJ/MM/AAAA` (date de la sortie annulée). Format fixe, formaté à la main (pas `toLocaleDateString`, dépendant de la locale).
-- Reconnaître une rectification : `poidsFourniG < 0` ET remarque conforme à `^Annule la sortie du ([0-9]{2})/([0-9]{2})/([0-9]{4})$` (regex avec `[0-9]`, pas `\d`, convention du projet). Une ligne négative d'une autre origine (historique de Danielle, p. ex. le −10 de la fixture) n'est PAS une rectification de l'app : elle s'affiche normalement et ne propose pas de bouton.
+- Reconnaître une rectification : `poidsFourniG < 0` ET remarque conforme à `^Annule la sortie du ([0-9]{2})/([0-9]{2})/([0-9]{4})$` (regex avec `[0-9]`, pas `\d`, convention du projet). Une ligne négative d'une autre origine (historique de l'utilisatrice, p. ex. le −10 de la fixture) n'est PAS une rectification de l'app : elle s'affiche normalement et ne propose pas de bouton.
 - Marquer une sortie comme annulée : pour chaque groupe `(numeroLot, date, poids)` de sorties positives, compter les rectifications qui visent ce groupe (même lot, date = celle de la remarque, poids = −poids, tolérance `1e-9`). Les `k` premières sorties du groupe (par n° de ligne) sont annulées. Le comptage par groupe gère deux sorties identiques le même jour (une seule annulée -> l'autre garde son bouton).
 - Pas de bouton sur : une ligne négative, une sortie déjà annulée, une sortie sans poids. Sortie sans date : remarque `Annule la sortie sans date` (variante acceptée par la même regex) ; à trancher par le planner, cas rare.
-- Si Danielle édite à la main la remarque dans Excel, la détection échoue en sûreté : le bouton réapparaît. Garde-fou : refuser d'annuler si le total net du lot (`somme des sorties`) deviendrait supérieur à la masse triée (cas peu probable, test de bon sens), ou afficher un avertissement. Acceptable de ne pas implémenter : noter en limite connue dans le guide.
+- Si l'utilisatrice édite à la main la remarque dans Excel, la détection échoue en sûreté : le bouton réapparaît. Garde-fou : refuser d'annuler si le total net du lot (`somme des sorties`) deviendrait supérieur à la masse triée (cas peu probable, test de bon sens), ou afficher un avertissement. Acceptable de ne pas implémenter : noter en limite connue dans le guide.
 - Rectification d'un lot à numéro en double : voir Questions ouvertes (1). La recherche conseille de l'autoriser (elle compense exactement la ligne déjà comptée pour chaque lot), en le notant à Tanguy.
 
 ### Pattern 5 : navigation et écrans
@@ -250,13 +250,13 @@ Phase de fonctionnalité et de livraison, pas un renommage ; mais la reformulati
 
 | Category | Items Found | Action Required |
 |----------|-------------|------------------|
-| Stored data | `base/pointeur` et versions en assets ; `photos/<segmentLot>` ; `reception/*` dans db de l'artifact de Tanguy et de Danielle | **Aucune migration.** Aucune écriture de sortie dans db. Une mise à jour ne touche jamais `base/*` ni `photos/*` (D-07) |
+| Stored data | `base/pointeur` et versions en assets ; `photos/<segmentLot>` ; `reception/*` dans db de l'artifact de Tanguy et de l'utilisatrice | **Aucune migration.** Aucune écriture de sortie dans db. Une mise à jour ne touche jamais `base/*` ni `photos/*` (D-07) |
 | Live service config | artifact claude.ai publié (URL, capacités `sample.images`, `assets`, `db`, `downloads`) ; l'annexe `base/SIRAS_base.json` y est encore servie (R1) | retrait à faire par republication avec `files: {"base/SIRAS_base.json": null}` (voir §Livraison) |
 | OS-registered state | aucun (aucune tâche planifiée ; `SIRAS_ADRESSE.txt` est un fichier local hors dépôt) | none, vérifié par lecture de `INSTALLATION.md` et `.gitignore` |
 | Secrets/env vars | aucun secret ; jamais demandé (INSTALLATION §7) | none |
 | Build artifacts | `publication/app/assets/index-*.js` et `.css` hachés, `publication/A_PUBLIER.json` : périmés dès qu'un fichier de l'app change | `npm run publication` puis commit de `publication/` (les anciens hachés sont supprimés par le script) ; `tests/publication.test.ts` casse sinon |
 
-Textes à reformuler (code edit) : `REQUIREMENTS.md` LIVR-01, `PROJECT.md`, `ROADMAP.md` (phase 4, « dépôt privé »), `CLAUDE.md` (Contexte, Contraintes), `QUESTIONS_DANIELLE.md` (question 5 « Tanguy lui créera un compte GitHub » devenue sans objet), commentaire de `.gitignore`.
+Textes à reformuler (code edit) : `REQUIREMENTS.md` LIVR-01, `PROJECT.md`, `ROADMAP.md` (phase 4, « dépôt privé »), `CLAUDE.md` (Contexte, Contraintes), `QUESTIONS_UTILISATRICE.md` (question 5 « Tanguy lui créera un compte GitHub » devenue sans objet), commentaire de `.gitignore`.
 
 ## Common Pitfalls
 
@@ -336,7 +336,7 @@ if (statut.type === 'inconnu') -> avertissement (non bloquant)
 
 | Old Approach | Current Approach | When Changed | Impact |
 |--------------|------------------|--------------|--------|
-| Dépôt GitHub privé, Danielle créant un compte | Dépôt PUBLIC sans donnée ; base transmise à part (annexe) ; un seul lien collé | 04/12, confirmé 07/12 (D-06) | INSTALLATION.md déjà conforme ; textes de cadrage à reformuler |
+| Dépôt GitHub privé, l'utilisatrice créant un compte | Dépôt PUBLIC sans donnée ; base transmise à part (annexe) ; un seul lien collé | 04/12, confirmé 07/12 (D-06) | INSTALLATION.md déjà conforme ; textes de cadrage à reformuler |
 | Annexe toujours republiée/servie | Annexe retirée à la mise à jour quand `base/pointeur` existe | D-07 (phase 4) | `INSTALLATION.md` §6 dit aujourd'hui l'inverse (« ne l'associe pas à null ») : à réécrire |
 | Bouton « Enregistrer une sortie » désactivé | câblé sur l'écran Sorties | phase 4 | |
 
@@ -361,15 +361,15 @@ if (statut.type === 'inconnu') -> avertissement (non bloquant)
 Confiance : HAUTE sur ce que le code fait (`demarrer()` ne lit l'annexe que si le pointeur est absent et hors cache ; `restaurer()` couvre le sinistre) ; MOYENNE sur la sémantique exacte `null` selon la famille d'outil (déclarée par la consigne de phase et déjà employée pour les hachés) ; BASSE sur la disponibilité d'une lecture db dans toute session installatrice (observée une fois, S9). D'où le repli de l'étape 4 et la preuve sur le second compte (D-08).
 
 ### Scénario de preuve (second compte, D-08), à planifier comme tâche humaine
-1. Compte neuf, dossier vierge : « Installe SIRAS Seed depuis <lien> » avec une base de recette (jamais la base de Danielle). Noter la durée et les frictions (modèle : `.arthemis/reports/spike-1.md` S9).
+1. Compte neuf, dossier vierge : « Installe SIRAS Seed depuis <lien> » avec une base de recette (jamais la base de l'utilisatrice). Noter la durée et les frictions (modèle : `.arthemis/reports/spike-1.md` S9).
 2. Ouvrir l'app, vérifier l'amorçage (seq 1), saisir une sortie, lire une fiche avec photo (ou en saisir une à la main), vérifier l'historique du lot.
 3. Mise à jour (« Mets à jour SIRAS Seed depuis <lien> ») avec une version qui change l'écran (p. ex. un commit vide de contenu mais nouveau build) : base, sortie et photo toujours là (LIVR-02) ; annexe retirée après preuve du pointeur.
 4. Rejouer les deux onglets ouverts en même temps (étape sautée en 03-09) et relever le quota consommé par une lecture de fiche (demandes du CONTEXT).
 
 ### Guide (LIVR-03, D-04, D-05)
-- **GUIDE.md (dépôt, racine)** : public, pour Danielle et pour le Claude installateur. Sections : ce dont elle a besoin (Pro, app Claude desktop, onglet Code) ; installer (la phrase exacte : « Installe SIRAS Seed depuis https://github.com/tanguynoumea-collab/PROJET-SIRAS-SEED ») ; ce qu'elle voit et accepte ; mettre à jour (« Mets à jour SIRAS Seed depuis https://github.com/tanguynoumea-collab/PROJET-SIRAS-SEED », dans le même dossier) ; que faire si ça bloque. Étapes courtes numérotées, aucun jargon (« artifact », « db », « seq » interdits dans le texte lu par elle). Aucune donnée de Danielle, aucune adresse d'artifact (`SIRAS_ADRESSE.txt` n'est pas committé). `README.md` garde la version développeur et renvoie vers `GUIDE.md`.
+- **GUIDE.md (dépôt, racine)** : public, pour l'utilisatrice et pour le Claude installateur. Sections : ce dont elle a besoin (Pro, app Claude desktop, onglet Code) ; installer (la phrase exacte : « Installe SIRAS Seed depuis https://github.com/tanguynoumea-collab/PROJET-SIRAS-SEED ») ; ce qu'elle voit et accepte ; mettre à jour (« Mets à jour SIRAS Seed depuis https://github.com/tanguynoumea-collab/PROJET-SIRAS-SEED », dans le même dossier) ; que faire si ça bloque. Étapes courtes numérotées, aucun jargon (« artifact », « db », « seq » interdits dans le texte lu par elle). Aucune donnée de l'utilisatrice, aucune adresse d'artifact (`SIRAS_ADRESSE.txt` n'est pas committé). `README.md` garde la version développeur et renvoie vers `GUIDE.md`.
 - **Écran Aide (dans l'app)** : `src/ui/aide/EcranAide.tsx`, contenu en données (tableau de sections), sections : réception par photo, valider une fiche, saisir à la main, enregistrer une sortie et l'annuler, retrouver un lot, exporter l'Excel, secours (restaurer), limites (lignes de Stock et de Sorties qui s'épuisent : « demandez à Tanguy d'en ajouter »). Les titres suivent les libellés exacts de l'interface. Test jsdom : chaque section présente, aucun bouton sans classe, aucun texte interdit (motifs factices) pour ne pas faire casser `verifier-dist`.
-- Les messages d'erreur de l'app sont déjà en français simple ; l'Aide cite ceux que Danielle verra (« Stock insuffisant », « Ce numéro est porté par plusieurs lots », « Toutes les lignes préparées des Sorties sont remplies »).
+- Les messages d'erreur de l'app sont déjà en français simple ; l'Aide cite ceux que l'utilisatrice verra (« Stock insuffisant », « Ce numéro est porté par plusieurs lots », « Toutes les lignes préparées des Sorties sont remplies »).
 
 ### Garde-fous à ajouter (tests)
 - `tests/livraison.test.ts` : `GUIDE.md` existe et contient les deux phrases exactes ; `INSTALLATION.md` mentionne `base/pointeur` et `null` pour l'annexe ; aucun fichier suivi par git sous `donnees/` ni `SIRAS_base*` (déjà couvert en partie par `.gitignore` et `tests/publication.test.ts`) ; aucun « dépôt privé » résiduel dans `README.md`, `GUIDE.md`, `INSTALLATION.md`.
@@ -382,7 +382,7 @@ Confiance : HAUTE sur ce que le code fait (`demarrer()` ne lit l'annexe que si l
 2. **Lot « épuisé » (masse 0 avec « Éliminé » / « Entièrement fourni »)**
    - Connu : le plan §7 ne distingue que insuffisant (bloque) et inconnu (avertit). `calculerStock` rend aussi `epuise`.
    - Recommandation : bloquer comme « stock insuffisant » avec le motif (le restant connu est 0). Alternative laxiste rejetée (« état le plus permissif » interdit par CLAUDE.md).
-3. **Destination obligatoire ?** Le plan de design la met dans le formulaire ; SORT-01 dit « destination de la liste ». Recommandation : obligatoire et fermée ; remarque facultative. À confirmer si Danielle a des sorties sans destination dans l'historique (non vérifié : `donnees/` non lu).
+3. **Destination obligatoire ?** Le plan de design la met dans le formulaire ; SORT-01 dit « destination de la liste ». Recommandation : obligatoire et fermée ; remarque facultative. À confirmer si l'utilisatrice a des sorties sans destination dans l'historique (non vérifié : `donnees/` non lu).
 4. **Sortie sans date dans l'historique** (annulation) : variante de remarque « Annule la sortie sans date » proposée ; cas probablement rare, à trancher.
 5. **Quota Pro d'une lecture de fiche** (03-D3) : à mesurer en recette, sans lien avec le code de cette phase.
 6. **Verrou d'écriture partagé** entre réception et sorties dans le même onglet : garde simple recommandé (lecture de `receptionStore.enregistrementEnCours`) ; un verrou commun dans `baseStore` serait plus propre mais touche du code vérifié en phase 3.
@@ -401,7 +401,7 @@ Sautée : `workflow.nyquist_validation` vaut `false` dans `.planning/config.json
 - Code du dépôt, lu en entier ou en partie : `src/domaine/xlsx/{ajouterLigne,ecriture}.ts`, `src/domaine/modele/{colonnes,types,schemas}.ts`, `src/domaine/stock/stock.ts`, `src/domaine/recherche/{rechercher,indexer}.ts`, `src/domaine/controles/rapprocher.ts`, `src/domaine/fiche/construireFiche.ts`, `src/domaine/dates/serie.ts`, `src/base/{enregistrerFiche,depot,erreurs,types}.ts`, `src/store/{baseStore,receptionStore,uiStore,disponibilitesReception}.ts`, `src/ui/{shell,stock,reglages}/*`, `src/main.tsx`
 - Tests lus : `ajouterLigne.test.ts` (cas TabSorties), `ecriture.test.ts`, `lecture.test.ts` (sorties −10), `tests/reel/ecriture-reelle.test.ts` (ligne 183), `tests/publication.test.ts`, `EcranReception.test.tsx` (`CLASSES_BOUTON`), `enregistrerFiche.test.ts` (banc)
 - Livraison : `INSTALLATION.md`, `README.md`, `scripts/publication.mjs`, `publication/A_PUBLIER.json`, `scripts/installation/preparer-annexe.ps1`, `.gitignore`, `capabilities.json`
-- Historique : `.arthemis/reports/spike-1.md` (S9), `.arthemis/reports/recette-reception-3.md`, `02-VERIFICATION.md` (R1), `03-VERIFICATION.md`, `docs/design/DESIGN_PLAN.md` §5 à §7, `QUESTIONS_DANIELLE.md` (questions 5, 22)
+- Historique : `.arthemis/reports/spike-1.md` (S9), `.arthemis/reports/recette-reception-3.md`, `02-VERIFICATION.md` (R1), `03-VERIFICATION.md`, `docs/design/DESIGN_PLAN.md` §5 à §7, `QUESTIONS_UTILISATRICE.md` (questions 5, 22)
 - `node_modules/lucide-react/dist/lucide-react.d.ts` : `CircleHelp`, `CircleQuestionMark`, `LifeBuoy` présents
 
 ### Secondary (MEDIUM confidence)

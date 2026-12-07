@@ -105,7 +105,7 @@ Exigences : PLAT-01, PLAT-04, XLSX-01 à 05, BASE-01, BASE-02, METIER-01 à 03.
 
 ### Règles métier (`src/domaine/lot`, `src/domaine/stock`)
 
-- **D-15 :** numéro de lot `AASSII` = année ISO + semaine ISO + rang, avec rang = rang maximal existant pour cette semaine + 1. Tests sur les dates charnières : 2020-12-31, 2024-12-30, 2026-12-28 à 2027-01-04. Aucun lot existant n'est renuméroté. Hypothèse H2, à valider par Danielle.
+- **D-15 :** numéro de lot `AASSII` = année ISO + semaine ISO + rang, avec rang = rang maximal existant pour cette semaine + 1. Tests sur les dates charnières : 2020-12-31, 2024-12-30, 2026-12-28 à 2027-01-04. Aucun lot existant n'est renuméroté. Hypothèse H2, à valider par l'utilisatrice.
 - **D-16 :** stock restant = masse triée − somme des sorties du lot, rectifications négatives comprises. Graines disponibles = restant × graines/g, comme la colonne Q.
 - **D-17 : règle « masse triée 0 », choisie par Tanguy** :
 
@@ -161,7 +161,7 @@ Exigences : PLAT-01, PLAT-04, XLSX-01 à 05, BASE-01, BASE-02, METIER-01 à 03.
 ### Données
 - `donnees/source/Stock_graines_15 oct 2026.xlsx` : le vrai classeur (Stock = `sheet4`, Sorties = `sheet5`, `TabStock` `A1:R2994`, `TabSorties` `A1:G3025`).
 - `donnees/source/Fiche identification lots - CANVA1.pdf` : fiche de référence (pour S7).
-- `QUESTIONS_DANIELLE.md` : questions ouvertes (9 : masse triée à 0).
+- `QUESTIONS_UTILISATRICE.md` : questions ouvertes (9 : masse triée à 0).
 </canonical_refs>
 
 <code_context>

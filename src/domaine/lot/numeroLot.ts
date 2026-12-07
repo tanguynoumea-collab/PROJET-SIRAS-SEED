@@ -1,4 +1,4 @@
-// Règle H2 (D-15) : année ISO + semaine ISO + rang max + 1. À valider par Danielle (item 01-D3).
+// Règle H2 (D-15) : année ISO + semaine ISO + rang max + 1. À valider par l'utilisatrice (item 01-D3).
 import type { SerieExcel } from '../modele/types';
 import { serieVersDateUtc } from '../dates/serie';
 import { semaineIso } from './semaineIso';

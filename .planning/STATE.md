@@ -120,7 +120,7 @@ Recent decisions affecting current work:
 - [Phase 01]: Lecture des fiches : page entiÃ¨re par dÃ©faut, bandeaux en repli (S7 13/13 les deux)
 - [Phase 1]: Tanguy 04/12 : enchainement automatique ; arret seulement pour un geste sur un compte ou une recette humaine
 - [Phase 1]: S9 : si le terminal (CLAUDE_CONFIG_DIR) ne propose pas l outil Artifact, basculer sur l app desktop onglet Code connectee au second compte
-- [Phase 1]: Tanguy 04/12 : depot GitHub cree des maintenant (avance sur LIVR-01), PUBLIC par choix : tanguynoumea-collab/PROJET-SIRAS-SEED ; les donnees de Danielle n y entrent jamais tant qu il est public
+- [Phase 1]: Tanguy 04/12 : depot GitHub cree des maintenant (avance sur LIVR-01), PUBLIC par choix : tanguynoumea-collab/PROJET-SIRAS-SEED ; les donnees de l'utilisatrice n y entrent jamais tant qu il est public
 - [Phase 1]: Tanguy 04/12 : projet renomme SIRAS SEED (noms affiches et dossier local PROJET SIRAS SEED) ; S9 rejoue sur l autre PC par clone du depot
 - [Phase 1]: Tanguy 04/12 : le dossier local garde son nom PROJET SIRAS ; seuls les noms affiches et le depot GitHub s appellent SIRAS SEED (annule la mention du renommage du dossier)
 - [Phase 2]: Tanguy 04/12 : base preparee transmise a part (mail ou cle), embarquee par le Claude installateur en fichier annexe base64, jamais dans le depot public
@@ -145,7 +145,7 @@ None yet.
 
 - Vraies fiches de rÃ©ception absentes : calibrage sur CANVA1 d'abord, Ã  redemander.
 - Question 9 (masse triÃ©e Ã  0) : en attendant, statut Â« stock inconnu Â».
-- RÃ¨gle du numÃ©ro de lot Ã  faire valider par Danielle.
+- RÃ¨gle du numÃ©ro de lot Ã  faire valider par l'utilisatrice.
 - Il ne reste que 193 lignes libres dans `TabStock` : la base livrÃ©e doit en avoir plus de 1 000.
 - Node Ã  mettre Ã  jour en 24.15 ou plus (poste en 24.14.1).
 - CoÃ»t d'une fiche en quota Pro non mesurÃ©.

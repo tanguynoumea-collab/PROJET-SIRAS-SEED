@@ -23,7 +23,7 @@ key-files:
     - tests/reel/recherche-reelle.test.ts
   modified:
     - src/domaine/stock/stock.ts
-    - QUESTIONS_DANIELLE.md
+    - QUESTIONS_UTILISATRICE.md
 key-decisions:
   - "normaliserRemarque devient un alias de normaliserTexte (une seule règle)"
   - "Recherche : année seule = filtre année, 3 à 6 chiffres = préfixe de numéro, sinon sous-chaîne en ET"
@@ -41,7 +41,7 @@ Index et recherche libre des lots (jetons en ET, année, préfixe de numéro) et
 ## Commits
 
 - 0b98810 feat(02-02): index et recherche des lots
-- 5796c96 feat(02-02): fiche du lot et question des doublons pour Danielle
+- 5796c96 feat(02-02): fiche du lot et question des doublons pour l'utilisatrice
 
 ## Comptes réels sur la base préparée
 

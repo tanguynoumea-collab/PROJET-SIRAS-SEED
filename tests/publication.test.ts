@@ -95,7 +95,7 @@ describe('publication/A_PUBLIER.json', () => {
     }
   });
 
-  it('aucune donnée de Danielle dans publication/', () => {
+  it("aucune donnée de l'utilisatrice dans publication/", () => {
     for (const f of lister(join(racine, 'publication'))) {
       const chemin = relative(racine, f).split(sep).join('/');
       expect(chemin.endsWith('.xlsx')).toBe(false);

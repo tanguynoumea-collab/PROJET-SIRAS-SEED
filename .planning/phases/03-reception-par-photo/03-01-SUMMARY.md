@@ -36,7 +36,7 @@ key-files:
     - src/domaine/controles/numeroLotFiche.test.ts
     - src/domaine/controles/controlerFiche.test.ts
   modified:
-    - QUESTIONS_DANIELLE.md
+    - QUESTIONS_UTILISATRICE.md
 
 key-decisions:
   - "Une case de lieu seule (commune ou site) ne donne jamais un rapprochement exact quand l'autre est remplie : elle est proposée (score plafonné à 0,9)"
@@ -82,9 +82,9 @@ completed: 2026-12-07
 
 `controlerNumeroLot` est le premier appelant de `proposerNumeroLot` : la fonction n'était plus orpheline.
 
-## Hypothèse en attente de Danielle
+## Hypothèse en attente de l'utilisatrice
 
-Lieu de collecte : l'app écrit « Commune (site) » hors liste, la commune seule si le site est vide. Question 23 ajoutée à `QUESTIONS_DANIELLE.md` ; la question 13 est corrigée (la masse brute a sa colonne).
+Lieu de collecte : l'app écrit « Commune (site) » hors liste, la commune seule si le site est vide. Question 23 ajoutée à `QUESTIONS_UTILISATRICE.md` ; la question 13 est corrigée (la masse brute a sa colonne).
 
 ## Deviations from Plan
 

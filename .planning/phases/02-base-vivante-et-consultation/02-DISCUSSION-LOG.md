@@ -11,14 +11,14 @@
 
 ## Livraison de la base préparée
 
-Contexte : le dépôt GitHub est public, la base de Danielle ne peut pas être livrée dans le build.
+Contexte : le dépôt GitHub est public, la base de l'utilisatrice ne peut pas être livrée dans le build.
 
 | Option | Description | Selected |
 |--------|-------------|----------|
 | Chiffrée + mot de passe (recommandé) | Base chiffrée dans le dépôt, mot de passe saisi une fois dans l'app | |
 | Fichier transmis à part | Classeur envoyé par mail ou clé, embarqué par le Claude installateur | ✓ |
-| Dépôt de données privé | Second dépôt privé, compte GitHub invité pour Danielle | |
-| Import unique au démarrage | Danielle dépose le classeur une fois au premier lancement | |
+| Dépôt de données privé | Second dépôt privé, compte GitHub invité pour l'utilisatrice | |
+| Import unique au démarrage | L'utilisatrice dépose le classeur une fois au premier lancement | |
 
 **User's choice:** Fichier transmis à part
 **Notes:** les détails (nom du fichier, manifeste d'empreinte, recherche dans Téléchargements) sont laissés à la discrétion de Claude.
@@ -31,4 +31,4 @@ Contexte : le dépôt GitHub est public, la base de Danielle ne peut pas être l
 
 ## Deferred Ideas
 
-- Les six todos de cadrage relèvent de la phase 3 ou attendent les réponses de Danielle.
+- Les six todos de cadrage relèvent de la phase 3 ou attendent les réponses de l'utilisatrice.

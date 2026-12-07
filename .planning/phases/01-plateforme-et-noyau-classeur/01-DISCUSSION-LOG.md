@@ -16,7 +16,7 @@ Deux zones restaient ouvertes. Elles ont été posées à Tanguy.
 | Option | Description | Choisie |
 |---|---|---|
 | Oui, j'en ai un | Réinstallation à blanc testée au spike sur ce compte | ✓ |
-| Non, on teste chez Danielle | S9 reporté en phase 4 | |
+| Non, on teste chez l'utilisatrice | S9 reporté en phase 4 | |
 
 ## Règle d'affichage des lots à masse triée 0
 

@@ -21,7 +21,7 @@ completed: 2026-12-07
 
 # Quick 261207-gka : rapprochement exact seulement si égalité, C8 robuste
 
-Une espèce lue à une lettre près (espèce B (nom de la liste), terminaison différente, score 0,967) n'est plus remplacée sans rien dire : elle passe en candidats, et Danielle choisit ou garde son texte.
+Une espèce lue à une lettre près (espèce B (nom de la liste), terminaison différente, score 0,967) n'est plus remplacée sans rien dire : elle passe en candidats, et l'utilisatrice choisit ou garde son texte.
 
 ## Tâche 1 : défaut 3 de la recette réelle 03-09 (D-02)
 

@@ -1,6 +1,6 @@
 # Recette réelle de la livraison (phase 4)
 
-Protocole joué par Tanguy et l'orchestrateur sur le second compte Claude. Public : aucune donnée de la base de Danielle, aucune adresse d'app. Les numéros de lot cités (250101, 252401) viennent du mini-classeur synthétique du dépôt.
+Protocole joué par Tanguy et l'orchestrateur sur le second compte Claude. Public : aucune donnée de la base de l'utilisatrice, aucune adresse d'app. Les numéros de lot cités (250101, 252401) viennent du mini-classeur synthétique du dépôt.
 
 ## Préparation
 
@@ -58,7 +58,7 @@ Protocole joué par Tanguy et l'orchestrateur sur le second compte Claude. Publi
 ## 04-D7 Guide suivi sans aide (LIVR-03)
 
 - **Où** : `GUIDE.md` et écran Aide de l'app installée.
-- **Gestes** : lire le guide et l'Aide comme Danielle, suivre l'installation et la mise à jour avec eux seuls.
+- **Gestes** : lire le guide et l'Aide comme l'utilisatrice, suivre l'installation et la mise à jour avec eux seuls.
 - **Relevés à coller** : toute étape ambiguë, tout mot technique.
 - **Attendu** : aucune étape ambiguë, aucun mot technique, phrases à coller identiques à celles qui marchent.
 

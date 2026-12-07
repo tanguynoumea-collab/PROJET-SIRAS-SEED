@@ -57,7 +57,7 @@ completed: 2026-12-07
 ## Deviations from Plan
 
 **1. [Écart de fixture] Espèce fictive de la fixture au lieu de « Fictivia exempla » / « FEX »**
-- `tests/fixtures/mini-classeur.xlsx` ne contient pas ces valeurs (elles vivent dans les tests purs de 03-01). Le test « espèce saisie en code » utilise le code fictif `ASP`, écrit « Acacia spirorbis », propriété identique (texte saisi différent de la valeur écrite). Aucune donnée de Danielle.
+- `tests/fixtures/mini-classeur.xlsx` ne contient pas ces valeurs (elles vivent dans les tests purs de 03-01). Le test « espèce saisie en code » utilise le code fictif `ASP`, écrit « Acacia spirorbis », propriété identique (texte saisi différent de la valeur écrite). Aucune donnée de l'utilisatrice.
 
 **2. [Rule 2 - Sûreté] Échec incertain de l'enregistrement : fiche laissée en « enregistrement »**
 - Le plan listait des refus avec remise à « à valider ». Pour `injoignable` (connexion perdue possiblement après le `set` du pointeur), remettre à valider ouvrirait la porte à une seconde ligne. La fiche reste donc en « enregistrement » avec son journal et le refus porte un message dédié ; la reprise tranche. Les refus certains (base_modifiee, verrou_occupe, lecture_seule, capacite_absente, vérification, erreurs d'écriture) remettent bien à « à valider ». Idem si `depot.charger` échoue après l'upload.

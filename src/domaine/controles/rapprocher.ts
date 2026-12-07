@@ -133,7 +133,7 @@ export function rapprocher(saisie: string, liste: ListePreparee): ResultatRappro
 }
 
 export interface ResultatLieu extends ResultatRapprochement {
-  /** Texte libre construit si Danielle garde sa valeur : « Commune (site) », ou la commune seule. */
+  /** Texte libre construit si l'utilisatrice garde sa valeur : « Commune (site) », ou la commune seule. */
   texteLibre: string;
 }
 

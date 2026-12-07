@@ -3,7 +3,7 @@ created: 2026-12-03T21:28:55Z
 title: Trancher le cas des 2031 lots à masse triée 0
 area: donnees
 files:
-  - QUESTIONS_DANIELLE.md
+  - QUESTIONS_UTILISATRICE.md
   - .arthemis/reports/cadrage-1.md
 ---
 

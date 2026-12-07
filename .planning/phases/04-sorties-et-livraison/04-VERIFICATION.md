@@ -14,7 +14,7 @@ human_verification:
 
 # Phase 4 : Sorties et livraison. Rapport de vérification
 
-**Objectif :** Danielle enregistre ses sorties, et peut réinstaller, mettre à jour et utiliser l'app seule grâce au dépôt et au guide.
+**Objectif :** l'utilisatrice enregistre ses sorties, et peut réinstaller, mettre à jour et utiliser l'app seule grâce au dépôt et au guide.
 **Statut :** human_needed (tout est vérifié, reste le geste de publication 04-D4)
 **Re-vérification :** non, vérification initiale
 

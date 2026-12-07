@@ -11,7 +11,7 @@ Granularité : coarse. Le périmètre v1 compte 30 exigences. La phase 2 du proj
 - [x] **Phase 1: Plateforme et noyau classeur** - Spike de publication réel, noyau xlsx prouvé sur le vrai classeur, base préparée et règles métier (completed 2026-12-04)
 - [x] **Phase 2: Base vivante et consultation** - Persistance sûre du classeur, amorçage sans import, recherche, fiche de lot et export (completed 2026-12-07)
 - [x] **Phase 3: Réception par photo** - De la photo d'une fiche au lot validé écrit dans TabStock (completed 2026-12-07)
-- [x] **Phase 4: Sorties et livraison** - Saisie des sorties, puis dépôt GitHub public sans données, republication et guide pour Danielle (completed 2026-12-07)
+- [x] **Phase 4: Sorties et livraison** - Saisie des sorties, puis dépôt GitHub public sans données, republication et guide pour l'utilisatrice (completed 2026-12-07)
 
 ## Phase Details
 
@@ -45,14 +45,14 @@ Plans:
 **UI hint**: yes
 
 ### Phase 2: Base vivante et consultation
-**Goal**: Danielle ouvre l'app et y retrouve sa base, qui s'amorce seule, ne peut jamais être perdue, se consulte et se télécharge.
+**Goal**: L'utilisatrice ouvre l'app et y retrouve sa base, qui s'amorce seule, ne peut jamais être perdue, se consulte et se télécharge.
 **Depends on**: Phase 1
 **Requirements**: PLAT-02, PLAT-03, PLAT-05, STOCK-01, STOCK-02, EXPORT-01
 **Success Criteria** (what must be TRUE):
-  1. Au premier lancement, l'app s'amorce seule avec la base préparée livrée dans le build, sans aucun import par Danielle, et la retrouve à chaque ouverture suivante.
+  1. Au premier lancement, l'app s'amorce seule avec la base préparée livrée dans le build, sans aucun import par l'utilisatrice, et la retrouve à chaque ouverture suivante.
   2. Un enregistrement du classeur (upload, pointeur, ménage, 3 versions gardées) ne laisse jamais l'app sans classeur valide, même interrompu en cours de route.
-  3. Danielle recherche un lot par numéro, espèce (nom ou code), site, client ou année, puis ouvre sa fiche : données de réception, stock restant, historique des sorties, contrôles qualité, photo d'origine si elle existe.
-  4. Danielle télécharge d'un clic le classeur Excel à jour.
+  3. L'utilisatrice recherche un lot par numéro, espèce (nom ou code), site, client ou année, puis ouvre sa fiche : données de réception, stock restant, historique des sorties, contrôles qualité, photo d'origine si elle existe.
+  4. L'utilisatrice télécharge d'un clic le classeur Excel à jour.
   5. En secours de sinistre, un bouton discret des réglages restaure la base depuis un Excel exporté par l'app elle-même (empreinte vérifiée) et refuse tout autre fichier.
 **Plans**: 9 plans (5 vagues ; 1 plan bloquant en fin de phase)
 
@@ -69,16 +69,16 @@ Plans:
 **UI hint**: yes
 
 ### Phase 3: Réception par photo
-**Goal**: Danielle photographie ses fiches de réception, Claude les lit, elle valide ou corrige, et chaque fiche validée devient un lot juste dans TabStock.
+**Goal**: L'utilisatrice photographie ses fiches de réception, Claude les lit, elle valide ou corrige, et chaque fiche validée devient un lot juste dans TabStock.
 **Depends on**: Phase 2 (et Phase 1 : le noyau xlsx est prouvé avant toute lecture de photo)
 **Requirements**: RECEP-01, RECEP-02, RECEP-03, RECEP-04, RECEP-05, RECEP-06, RECEP-07
 **Note de calibrage**: les vraies fiches sont absentes (lien expiré, redemandées). La lecture se construit d'abord sur la fiche CANVA1 et l'adaptateur factice, puis se cale sur les vraies fiches dès leur réception ; le coût d'une fiche en quota Pro est à mesurer.
 **Success Criteria** (what must be TRUE):
-  1. Danielle ajoute une ou plusieurs photos (appareil photo ou fichiers) et, sur son clic, Claude lit chaque fiche l'une après l'autre ; la file peut être arrêtée et reprise, et chaque champ porte transcription brute, valeur interprétée et confiance (sûr, à vérifier, illisible), un champ illisible restant vide.
+  1. L'utilisatrice ajoute une ou plusieurs photos (appareil photo ou fichiers) et, sur son clic, Claude lit chaque fiche l'une après l'autre ; la file peut être arrêtée et reprise, et chaque champ porte transcription brute, valeur interprétée et confiance (sûr, à vérifier, illisible), un champ illisible restant vide.
   2. L'app contrôle chaque fiche lue : code espèce vers nom latin avec candidats, format et cohérence du numéro de lot avec la date, doublon, rapprochement du site et du client, conversion kg vers g, masse triée inférieure ou égale à la masse brute, dates plausibles.
-  3. Sur l'écran de validation, Danielle voit la photo (avec zoom) à côté des champs, les champs douteux ou en erreur sont en évidence, et rien n'est enregistré sans sa validation.
+  3. Sur l'écran de validation, l'utilisatrice voit la photo (avec zoom) à côté des champs, les champs douteux ou en erreur sont en évidence, et rien n'est enregistré sans sa validation.
   4. Une fiche validée apparaît comme une nouvelle ligne de `TabStock` avec sa photo d'origine compressée rattachée au lot ; les fiches en cours (à valider, validées, rejetées) retrouvent leur statut après fermeture de l'app.
-  5. Quota épuisé ou photo inutilisable : Danielle saisit la fiche à la main, avec les mêmes contrôles.
+  5. Quota épuisé ou photo inutilisable : L'utilisatrice saisit la fiche à la main, avec les mêmes contrôles.
 **Plans**: 9 plans (5 vagues ; 1 plan bloquant en fin de phase)
 
 Plans:
@@ -94,14 +94,14 @@ Plans:
 **UI hint**: yes
 
 ### Phase 4: Sorties et livraison
-**Goal**: Danielle enregistre ses sorties, et peut réinstaller, mettre à jour et utiliser l'app seule grâce au dépôt GitHub public (sans données) et au guide.
+**Goal**: L'utilisatrice enregistre ses sorties, et peut réinstaller, mettre à jour et utiliser l'app seule grâce au dépôt GitHub public (sans données) et au guide.
 **Depends on**: Phase 3
 **Requirements**: SORT-01, SORT-02, LIVR-01, LIVR-02, LIVR-03
 **Success Criteria** (what must be TRUE):
-  1. Danielle saisit une sortie (lot, date, poids en g, destination de la liste, remarque) ; l'app distingue « stock insuffisant » de « stock inconnu », et une sortie validée devient une ligne de `TabSorties` visible dans l'historique du lot.
-  2. En demandant à Claude de publier l'app depuis le dépôt GitHub public (sans données, base transmise à part) sur son compte, Danielle obtient l'app installée dont elle est propriétaire.
+  1. L'utilisatrice saisit une sortie (lot, date, poids en g, destination de la liste, remarque) ; l'app distingue « stock insuffisant » de « stock inconnu », et une sortie validée devient une ligne de `TabSorties` visible dans l'historique du lot.
+  2. En demandant à Claude de publier l'app depuis le dépôt GitHub public (sans données, base transmise à part) sur son compte, l'utilisatrice obtient l'app installée dont elle est propriétaire.
   3. Une mise à jour se republie sur la même URL d'artifact sans perdre la base ni les photos.
-  4. Un guide en français, à étapes courtes, couvre l'installation et l'usage quotidien, et Danielle peut le suivre sans aide.
+  4. Un guide en français, à étapes courtes, couvre l'installation et l'usage quotidien, et l'utilisatrice peut le suivre sans aide.
 **Plans**: 8 plans (6 vagues ; aucun checkpoint, recette réelle en items différés 04-D1 à 04-D8)
 
 Plans:

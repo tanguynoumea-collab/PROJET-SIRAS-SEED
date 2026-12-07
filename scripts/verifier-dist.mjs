@@ -33,7 +33,7 @@ const erreurs = [];
 for (const fichier of lister(dist)) {
   const nom = fichier.slice(dist.length + 1).replaceAll('\\', '/');
   if (nom.endsWith('.xlsx'))
-    erreurs.push(`${nom} : classeur interdit (la base de Danielle ne voyage pas dans dist/)`);
+    erreurs.push(`${nom} : classeur interdit (la base de l'utilisatrice ne voyage pas dans dist/)`);
   if (nom.startsWith('base/')) erreurs.push(`${nom} : dossier base/ interdit dans dist/`);
   if (fichier.endsWith('.map')) erreurs.push(`${nom} : sourcemap interdite (confidentialité)`);
   const contenu = readFileSync(fichier, 'utf8');

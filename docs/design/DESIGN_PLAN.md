@@ -8,19 +8,19 @@
 ## 1. Ancrage dans le sujet
 
 - **Métier du produit :** SIRAS Pacifique récolte des graines d'espèces natives de Nouvelle-Calédonie pour revégétaliser des sites miniers. Chaque lot reçu est trié, pesé, compté, stocké, puis sort vers une pépinière ou un chantier.
-- **Utilisatrice type :** Danielle, responsable du stock. Elle n'est pas développeuse.
+- **Utilisatrice type :** l'utilisatrice, responsable du stock. Elle n'est pas développeuse.
   - Elle reçoit des piles de fiches papier remplies à la main par les collecteurs.
   - Elle travaille **principalement au bureau sur PC** (photos ou scans des fiches), et parfois dans le local de stockage avec son téléphone.
   - Contraintes : écriture manuscrite parfois difficile, quota Claude limité, zéro tolérance pour une masse fausse dans la base.
 - **Job unique de l'écran principal :** **transformer une fiche papier en lot juste**, c'est-à-dire photographier, vérifier, valider.
 - **Ce que le sujet impose au visuel :**
-  - **Un monde matériel**, pas numérique : sachets kraft, étiquettes de lot tamponnées, chiffres qui comptent (grammes, numéros de lot). **L'identité est celle de SIRAS Pacifique** : vert SIRAS, feuille vert vif, pins colonnaires, filet rouge (relevés sur le logo de la signature de Danielle ; le site siras.nc ne livre pas son CSS).
+  - **Un monde matériel**, pas numérique : sachets kraft, étiquettes de lot tamponnées, chiffres qui comptent (grammes, numéros de lot). **L'identité est celle de SIRAS Pacifique** : vert SIRAS, feuille vert vif, pins colonnaires, filet rouge (relevés sur le logo de la signature de l'utilisatrice ; le site siras.nc ne livre pas son CSS).
   - **Un outil de vérification, pas un tableau de bord** : l'œil doit tomber sur ce qui est douteux, jamais sur de la décoration.
-  - **PC d'abord** : l'app s'ouvre en plein écran depuis claude.ai sur le PC de Danielle (1280 px et plus). Le panneau d'artifact étroit (environ 700 px) et le téléphone (375 px) sont des formes dégradées prévues, pas la cible.
+  - **PC d'abord** : l'app s'ouvre en plein écran depuis claude.ai sur le PC de l'utilisatrice (1280 px et plus). Le panneau d'artifact étroit (environ 700 px) et le téléphone (375 px) sont des formes dégradées prévues, pas la cible.
 
 ## 2. Parcours d'activation
 
-| Étape | Ce que voit Danielle | Ce qu'on lui demande | Peut-on la supprimer ? |
+| Étape | Ce que voit l'utilisatrice | Ce qu'on lui demande | Peut-on la supprimer ? |
 |---|---|---|---|
 | 0 | Ouverture de l'app. Une ligne de statut : « Votre base est prête : 2 801 lots » (amorçage automatique, invisible) | Rien | Déjà supprimée : l'amorçage est automatique (PLAT-03) |
 | 1 | Écran Réception, vide : une grande zone de dépôt « Glissez ici les photos ou les scans des fiches » (sur téléphone : bouton « Photographier une fiche ») et, à côté, une étiquette fantôme qui montre ce qu'une fiche va devenir | Déposer les photos ou scans (plusieurs à la fois) | Non : c'est la valeur |
@@ -273,7 +273,7 @@ Il n'y a pas de surface publique : l'app est privée, avec une utilisatrice. Le 
 - un second accent vert.
 
 **Signes d'interface générique présents :**
-- une barre d'onglets en bas : c'est le standard mobile et Danielle doit s'y retrouver sans apprendre ;
+- une barre d'onglets en bas : c'est le standard mobile et l'utilisatrice doit s'y retrouver sans apprendre ;
 - des cartes à bordure : neutralisées par la sobriété, seule l'étiquette se distingue.
 
 ---
@@ -297,10 +297,10 @@ Il n'y a pas de surface publique : l'app est privée, avec une utilisatrice. Le 
 | 03/12/2026 | Palette verte « écologie » (accent #3A7D44) | Générique ; le vert est réservé au sens « ok » | Hermès (Passe B) |
 | 03/12/2026 | Accent latérite #A8461F | Contraste de 4,35 sur kraft en clair (sous AA) ; assombri à #9C3F1B (4,93) | Script de contraste |
 | 03/12/2026 | Accueil en tableau de bord (stock, graphiques) | Hors cycle (phase 2), et détourne du travail principal | Hermès |
-| 03/12/2026 | Redressement de la photo par 4 coins | Reporté (conseil) : une tâche de plus pour Danielle | Conseil cycle 1 |
+| 03/12/2026 | Redressement de la photo par 4 coins | Reporté (conseil) : une tâche de plus pour l'utilisatrice | Conseil cycle 1 |
 | 03/12/2026 | Maquette Figma | Remplacée par une maquette HTML à tokens réels | Hermès |
 | 04/12/2026 | Palette latérite (accent #9C3F1B) | Ne porte pas l'identité SIRAS ; remplacée par les verts du logo | Tanguy |
-| 04/12/2026 | Conception téléphone d'abord (panneau étroit) | Danielle travaille principalement sur PC ; PC d'abord, téléphone en complément | Tanguy |
+| 04/12/2026 | Conception téléphone d'abord (panneau étroit) | L'utilisatrice travaille principalement sur PC ; PC d'abord, téléphone en complément | Tanguy |
 
 ---
 

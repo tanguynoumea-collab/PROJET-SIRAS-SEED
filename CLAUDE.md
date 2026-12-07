@@ -4,22 +4,22 @@
 
 ## Contexte
 
-Claude App de gestion du stock de graines de **SIRAS Pacifique** (Nouvelle-Calédonie) pour **Danielle Saint-Pierre**, seule utilisatrice.
+Claude App de gestion du stock de graines de **SIRAS Pacifique** (Nouvelle-Calédonie) pour son unique utilisatrice.
 
-Les équipes de collecteurs remplissent une fiche papier de réception de lot (modèle : `donnees/source/Fiche identification lots - CANVA1.pdf`). Danielle fait **tout** dans l'app, sur claude.ai : un seul canal. Elle n'ouvre pas Excel pour son travail courant.
+Les équipes de collecteurs remplissent une fiche papier de réception de lot (modèle : `donnees/source/Fiche identification lots - CANVA1.pdf`). L'utilisatrice fait **tout** dans l'app, sur claude.ai : un seul canal. Elle n'ouvre pas Excel pour son travail courant.
 
 - **Phase 1, saisie :** photo des fiches → lecture par Claude → contrôles → validation → enregistrement dans le Stock. Saisie des sorties.
 - **Phase 2, exploitation :** consultation du stock, alertes, tableau de bord, questions à Claude sur les données.
 
-Questions ouvertes et hypothèses retenues : `QUESTIONS_DANIELLE.md`.
+Questions ouvertes et hypothèses retenues : `QUESTIONS_UTILISATRICE.md`.
 
 ## Décisions structurantes (prises par Tanguy, ne pas remettre en cause sans lui)
 
 - La **fiche papier** garde sa structure : la version CANVA1 sert de référence.
 - Le **fichier Excel est la base de données**. L'app le lit et l'écrit elle-même. La structure du classeur source est conservée (onglets Listes, Stock, Sorties ; tableaux `TabStock` et `TabSorties`).
 - **Écriture chirurgicale** : l'app remplit les cases de saisie de la première ligne vide des tableaux, directement dans le XML du `.xlsx` (JSZip). Elle ne touche jamais aux formules, aux mises en forme conditionnelles ni aux validations, et force `fullCalcOnLoad`. Aucune bibliothèque qui réécrit tout le classeur.
-- **Nous préparons la base** à partir des données de Danielle. Elle n'importe rien elle-même.
-- **Livraison** : un dépôt GitHub public, sans aucune donnée de Danielle, qu'elle installe tel quel avec Claude, sur son compte Pro, en collant un lien (sans compte GitHub). Sa base lui est transmise à part (mail ou clé) et embarquée par le Claude installateur.
+- **Nous préparons la base** à partir des données de l'utilisatrice. Elle n'importe rien elle-même.
+- **Livraison** : un dépôt GitHub public, sans aucune donnée de l'utilisatrice, qu'elle installe tel quel avec Claude, sur son compte Pro, en collant un lien (sans compte GitHub). Sa base lui est transmise à part (mail ou clé) et embarquée par le Claude installateur.
 - Une seule utilisatrice : pas de multi-utilisateur pour l'instant.
 
 ## Stack (socle web_saas ARTHEMIS)
@@ -52,16 +52,16 @@ Questions ouvertes et hypothèses retenues : `QUESTIONS_DANIELLE.md`.
 
 **SIRAS Seed : Claude App de gestion du stock de semences**
 
-Une Claude App (artifact claude.ai) clés en main pour Danielle Saint-Pierre, de SIRAS Pacifique (Nouvelle-Calédonie). Elle y gère tout son stock de graines au même endroit.
+Une Claude App (artifact claude.ai) clés en main pour l'utilisatrice, de SIRAS Pacifique (Nouvelle-Calédonie). Elle y gère tout son stock de graines au même endroit.
 
-Les équipes de collecteurs remplissent une fiche papier par lot. Danielle les prend en photo dans l'app : Claude les lit, l'app contrôle les données, Danielle valide, et les lots s'enregistrent dans son classeur Excel, qui reste la base de données. L'app sert aussi à saisir les sorties, à consulter le stock et à poser des questions à Claude sur les données.
+Les équipes de collecteurs remplissent une fiche papier par lot. L'utilisatrice les prend en photo dans l'app : Claude les lit, l'app contrôle les données, l'utilisatrice valide, et les lots s'enregistrent dans son classeur Excel, qui reste la base de données. L'app sert aussi à saisir les sorties, à consulter le stock et à poser des questions à Claude sur les données.
 
 **Core Value:** **Une fiche papier photographiée devient un lot juste dans la base Excel, sans ressaisie et sans quitter Claude.** Si tout le reste échoue, ce parcours doit marcher.
 
 ### Constraints
 
 - **Plateforme :** Claude App publiée sur claude.ai. Les capacités `sample` (Claude lit les images), `assets`, `downloads` et éventuellement `db` ne sont disponibles que dans claude.ai. En local, un adaptateur factice les remplace.
-- **Compte :** Danielle a un abonnement Claude Pro. La lecture des fiches consomme son quota.
+- **Compte :** l'utilisatrice a un abonnement Claude Pro. La lecture des fiches consomme son quota.
 - **Excel :** écriture chirurgicale dans le XML du `.xlsx` (JSZip), jamais de réécriture complète du classeur. `fullCalcOnLoad` est forcé.
 - **Stack :** socle web_saas ARTHEMIS (Vite, TypeScript, React, Zustand, Vitest), sans backend.
 - **Utilisatrice non développeuse :** l'installation et l'usage doivent être évidents. Interface en français.
@@ -103,7 +103,7 @@ Les équipes de collecteurs remplissent une fiche papier par lot. Danielle les p
 - Le manifeste déclare les capacités : `capabilities: { sample: { images: true }, assets: {}, db: {}, downloads: {} }`. Sans `images: true`, `sample.limits()` ne signale aucune image et tout appel avec images est rejeté (`images_unavailable`). `downloads` n'a pas besoin de déclaration particulière dans les `.d.ts` lus : à confirmer à la publication.
 - Les capacités sont `null` si absentes : `await claude.use("sample")` etc. L'absence ne doit **jamais** produire l'état le plus permissif (règle CLAUDE.md).
 - `window.claude` peut ne **pas exister du tout** hors viewer (fichier sauvegardé) : toujours `window.claude?.use(...)`.
-- Un viewer sans droit d'édition obtient `null` pour `assets` : Danielle est propriétaire, donc OK ; les futurs lecteurs n'écriront pas.
+- Un viewer sans droit d'édition obtient `null` pour `assets` : l'utilisatrice est propriétaire, donc OK ; les futurs lecteurs n'écriront pas.
 - `base: './'` (chemins relatifs, `index.html` + `assets/*.js|css` hachés).
 - `build.target: 'es2022'`, `build.sourcemap: false` (confidentialité), pas de `manualChunks` compliqué (un chunk app + un chunk SheetJS en `import()` dynamique, chargé seulement à l'ouverture du classeur).
 - Pas de `vite-plugin-singlefile` : le besoin déclaré est multi-fichiers, et un `index.html` unique de plusieurs centaines de Ko complique le diff Git. À reconsidérer seulement si la publication multi-fichiers pose problème (voir lacune ci-dessous).
@@ -137,10 +137,10 @@ Les équipes de collecteurs remplissent une fiche papier par lot. Danielle les p
 - **Seulement 193 lignes libres** dans `TabStock` (2 801 lots saisis, préformaté jusqu'à 2994, soit environ 8 à 9 mois au rythme historique de 280 lots/an). Les formules de Sorties (`Sorties!$C$2:$C$3025`), les validations (`E2:E2994`...) et les mises en forme conditionnelles sont bornées à ces lignes. **Quand les lignes sont épuisées, l'app doit refuser proprement ("préparer de nouvelles lignes") ; l'extension du tableau est un travail à part** (table `ref`, `autoFilter`, `sortState`, `dimension`, plages de validation et de formules). Tanguy prépare la base : livrer avec une marge confortable de lignes préformatées (par exemple 1 000+), et prévoir un outil d'extension pour plus tard.
 - Mêmes règles pour `TabSorties` (`A1:G3025`, 181 sorties : 2 844 lignes libres).
 - Le fichier "Stock" a une `sortState` sur la couleur de cellule et une mise en forme conditionnelle **par ligne** (631 blocs, dont seulement quelques lignes) : l'app n'ajoute pas de mise en forme conditionnelle ; la ligne neuve prend le style préformaté.
-- Écriture du classeur vers `assets` : voir §0 (base64 `text/plain`) ; téléchargement vers Danielle : `downloads.save({filename:'Stock_graines_AAAA-MM-JJ.xlsx', data: Blob})`, appelé depuis un clic (la confirmation peut être ignorée dans ce cas).
+- Écriture du classeur vers `assets` : voir §0 (base64 `text/plain`) ; téléchargement vers l'utilisatrice : `downloads.save({filename:'Stock_graines_AAAA-MM-JJ.xlsx', data: Blob})`, appelé depuis un clic (la confirmation peut être ignorée dans ce cas).
 ## 4. Photos des fiches : compression et redimensionnement
 - `sample` accepte JPEG, PNG, WebP, GIF en `Blob`/`File`, **la plateforme les ramène à environ 1,2 Mpx**, applique l'orientation EXIF et retire les métadonnées. Rejet au-delà de 20 Mo, 10 000 px par côté, 64 Mpx. `limits().images.maxCount` donne le nombre d'images par appel (non chiffré dans le contrat : le lire, ne pas le supposer).
-- Les images repassent à **chaque tour** si on utilise `tools` : l'appel est plus lent et plus coûteux (quota Pro de Danielle).
+- Les images repassent à **chaque tour** si on utilise `tools` : l'appel est plus lent et plus coûteux (quota Pro de l'utilisatrice).
 - `assets` : JPEG/WebP jusqu'à 20 Mio pièce.
 - **Archivage (asset de la fiche d'origine)** : décoder avec `createImageBitmap(file, { imageOrientation: 'from-image' })`, dessiner sur un `<canvas>` (ou `OffscreenCanvas`) avec un côté long de **2 000 px max**, puis `canvas.toBlob(cb, 'image/jpeg', 0.82)`. Objectif 300 à 700 Ko par fiche ; un fichier de 12 Mpx de smartphone passe de 4 à 6 Mo à moins de 1 Mo. Stocker l'id retourné dans `db`.
 - **Lecture par Claude** : comme le plafond plateforme est 1,2 Mpx (≈ 1 300 × 920), la page entière est trop floue pour du manuscrit. Découper la fiche en **2 à 4 bandeaux** (selon la structure CANVA1 : en-tête / espèce et lot, masses et dates, remarques) en recadrant sur le canvas, chaque bandeau à environ 1 Mpx, JPEG 0,85. Envoyer l'ensemble dans un seul appel `sample.json(prompt, { images: [...], cache: false })` (pas un appel par bandeau), avec schéma de sortie explicite (champ, valeur, confiance) et validation `zod`.

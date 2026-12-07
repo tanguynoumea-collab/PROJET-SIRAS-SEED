@@ -12,11 +12,11 @@
 - **D-01, numéro de lot « lu, sinon proposé » :**
   - si la fiche porte un numéro, l'app le lit puis contrôle son format `AASSII`, sa cohérence avec la date de réception et l'absence de doublon dans `TabStock` ;
   - si la case est vide ou illisible, l'app propose le numéro suivant avec `proposerNumeroLot` (règle D-15 de la phase 1, hypothèse H2) ;
-  - Danielle peut toujours corriger avant de valider ;
+  - L'utilisatrice peut toujours corriger avant de valider ;
   - ce câblage termine l'écart A2 de la phase 1, car `proposerNumeroLot` n'avait pas d'appelant.
 - **D-02, valeurs hors listes, « proposer, sinon texte libre » :**
   - pour l'espèce (code ou nom), le site et le client, l'app propose les candidats les plus proches des listes du classeur ;
-  - Danielle peut garder sa valeur en texte libre, que l'app signale « hors liste » à la validation ;
+  - L'utilisatrice peut garder sa valeur en texte libre, que l'app signale « hors liste » à la validation ;
   - les onglets Listes ne sont jamais modifiés en phase 3.
 - **D-03, vraies fiches absentes, « construire, caler après » :**
   - la lecture se construit sur la fiche CANVA1 (`donnees/source/Fiche identification lots - CANVA1.pdf`), sur des fiches d'essai et sur l'adaptateur factice ;
@@ -38,7 +38,7 @@
   - chaque champ rend sa transcription brute, sa valeur interprétée et sa confiance (sûr, à vérifier, illisible) ;
   - un champ illisible reste vide, jamais deviné ;
   - le retour est validé par zod ;
-  - les appels ne partent que sur clic de Danielle, jamais au chargement ni en boucle ;
+  - les appels ne partent que sur clic de l'utilisatrice, jamais au chargement ni en boucle ;
   - le nombre d'images par appel se lit dans `sample.limits()`, sans le supposer.
 - **D-07 : photo d'origine.** Le décodage passe par `createImageBitmap` avec l'orientation EXIF, puis la photo est réduite à 2 000 px de côté long au plus et réencodée en JPEG 0,82. Elle est rangée en asset, et son id est rattaché au lot dans `db`. Si le décodage échoue (HEIC sous Windows), l'app demande une nouvelle prise depuis l'app.
 - **D-08 : contrôles** (RECEP-03) :
@@ -70,9 +70,9 @@
 
 ### Deferred Ideas (OUT OF SCOPE)
 
-- Calage de la lecture sur de vraies fiches remplies : vérification différée (D-03), en attente des photos de Danielle.
+- Calage de la lecture sur de vraies fiches remplies : vérification différée (D-03), en attente des photos de l'utilisatrice.
 - Ajout de nouvelles valeurs dans les onglets Listes depuis l'app : hors phase 3.
-- Todos de cadrage non intégrés : support de prise de photo, qui remplit la fiche, règle du numéro de lot et masse triée 0, en attente des réponses de Danielle (mail non envoyé).
+- Todos de cadrage non intégrés : support de prise de photo, qui remplit la fiche, règle du numéro de lot et masse triée 0, en attente des réponses de l'utilisatrice (mail non envoyé).
 </user_constraints>
 
 <phase_requirements>
@@ -219,7 +219,7 @@ La fiche (une page A4 portrait, 1 page) a cinq blocs. Colonnes de `TabStock` : B
 | Lieu de stockage | aucune colonne dans `TabStock` | Conservé dans le document, non écrit (question 13) |
 | Étiquettes pépinière / vente (8 cases) | `TabSorties` (phase 4) | Ignoré en phase 3, ne pas lire |
 
-Constat : la question 13 de `QUESTIONS_DANIELLE.md` dit que la masse brute ne figure pas dans l'Excel, mais `TabStock` a bien une colonne « Masse brute (g) » (I) : on l'écrit. À corriger dans le fichier de questions par le planificateur de recette, pas par la phase.
+Constat : la question 13 de `QUESTIONS_UTILISATRICE.md` dit que la masse brute ne figure pas dans l'Excel, mais `TabStock` a bien une colonne « Masse brute (g) » (I) : on l'écrit. À corriger dans le fichier de questions par le planificateur de recette, pas par la phase.
 
 ### Découpage en bandeaux (3 + 1)
 
@@ -276,14 +276,14 @@ Le gabarit suppose que la photo est la fiche (cadrée à peu près pleine page).
 
 ### Coût
 
-Aucune mesure de quota. Seules données : 1 appel = 1 à 4 images re-lues une fois (pas d'outils, donc pas de relecture à chaque tour), 5 à 11 s. « complex » réfléchit plus longtemps et consomme davantage. À mesurer à la recette (§7) : fraction de quota Pro consommée par une fiche en `default`, puis en `complex`. Ne pas affirmer de chiffre au planificateur ni à Danielle avant cette mesure. LOW tant que non mesuré.
+Aucune mesure de quota. Seules données : 1 appel = 1 à 4 images re-lues une fois (pas d'outils, donc pas de relecture à chaque tour), 5 à 11 s. « complex » réfléchit plus longtemps et consomme davantage. À mesurer à la recette (§7) : fraction de quota Pro consommée par une fiche en `default`, puis en `complex`. Ne pas affirmer de chiffre au planificateur ni à l'utilisatrice avant cette mesure. LOW tant que non mesuré.
 
 ### Table de décision des erreurs `sample` (jamais de retry en boucle)
 
 | Code | Cause | Comportement de l'app |
 |---|---|---|
 | `not_granted`, `sampling_disabled`, `not_declared`, `capability_disabled`, `capability_removed`, `images_unavailable` | Permanent pour la vue | Arrêter la file, griser « Lire » avec la raison (D-12), proposer la saisie manuelle. Fiche reste `a_lire` |
-| `rate_limited` (avec ou sans `reason: 'usage_limit'`) | Quota ou trop d'appels | Arrêter la file, message D-05 « Claude ne peut plus lire pour l'instant. Saisir à la main ? », aucun réessai ; Danielle peut recliquer plus tard. Fiche reste `a_lire` |
+| `rate_limited` (avec ou sans `reason: 'usage_limit'`) | Quota ou trop d'appels | Arrêter la file, message D-05 « Claude ne peut plus lire pour l'instant. Saisir à la main ? », aucun réessai ; l'utilisatrice peut recliquer plus tard. Fiche reste `a_lire` |
 | `session_expired` | Reconnexion | Arrêter, « rouvrez l'app dans Claude », fiche reste `a_lire` |
 | `image_rejected` | Image illisible, trop grande, mauvais type | Marquer la fiche `a_valider` en saisie manuelle avec « photo inutilisable », photo d'archive conservée |
 | `invalid_json`, `refused`, `empty_completion`, schéma zod invalide | Réponse inexploitable | Fiche -> `a_valider` en saisie manuelle, photo conservée (D-05 « partiel »), bouton « Relire » manuel |
@@ -413,12 +413,12 @@ Réutiliser `normaliserTexte` (NFD, minuscules, apostrophes) de `src/domaine/rec
 - Ambiguïté milliers : « 1.250 » avec kg peut être 1,25 kg ou 1 250 kg ; avec trois chiffres exactement après le séparateur et une unité g, signaler `a_verifier`. Ne pas deviner.
 - Conversion kg vers g par décalage décimal sur la chaîne ou `Math.round(x * 1000 * 100) / 100`, jamais `x * 1000` brut (`1.005 * 1000` donne 1004.9999999999999). Conserver 2 décimales au plus (le classeur contient des masses comme 100,25).
 - Unité manquante : erreur bloquante « choisir kg ou g ». Masse <= 0 : erreur. Masse brute ou triée > 200 000 g : avertissement (probable erreur d'unité, question 15).
-- `masseTriee <= masseBrute` : erreur bloquante avec message précis. Masse triée 0 : autorisée avec avertissement « stock inconnu » (cohérent avec D-16/D-17 de la phase 1) ; la décision sur la règle reste en attente de Danielle (question 9).
+- `masseTriee <= masseBrute` : erreur bloquante avec message précis. Masse triée 0 : autorisée avec avertissement « stock inconnu » (cohérent avec D-16/D-17 de la phase 1) ; la décision sur la règle reste en attente de l'utilisatrice (question 9).
 
 ### Dates (`datesFiche.ts`)
 
 - Analyse `J/M/AA(AA)` avec séparateurs `/ . - espace` ; année à 2 chiffres -> 20AA ; refuser les dates impossibles (31/02) en validant par aller-retour `dateUtcVersSerie` -> `serieVersDateUtc`.
-- Plausibilité (horloge injectée) : réception entre le 01/01/2016 (historique repris) et aujourd'hui + 1 jour (erreur au-delà) ; réception à plus de 12 mois en arrière : avertissement ; comptage et germination >= réception (sinon erreur) et <= aujourd'hui + 1 jour. Les bornes sont des constantes nommées, à confirmer par Danielle.
+- Plausibilité (horloge injectée) : réception entre le 01/01/2016 (historique repris) et aujourd'hui + 1 jour (erreur au-delà) ; réception à plus de 12 mois en arrière : avertissement ; comptage et germination >= réception (sinon erreur) et <= aujourd'hui + 1 jour. Les bornes sont des constantes nommées, à confirmer par l'utilisatrice.
 - Sortie : `SerieExcel` (entier) pour `{type:'date', serie}`.
 
 ### Numéro de lot (`numeroLotFiche.ts`)
@@ -628,7 +628,7 @@ const version = await depot.enregistrer(bytes, { seqCharge: base.seq, origine: '
 1. **Format de « Lieu de collecte » face à deux cases (commune, site)**
    - Known: une colonne, une liste de 66 entrées dont 38 avec parenthèse (structure relevée sans valeurs).
    - Unclear: ordre et forme exacts (« Commune (site) » probable) ; cas où seule la commune est renseignée.
-   - Recommendation: rapprocher d'abord la combinaison, puis chaque case ; toujours demander confirmation par candidats ; question à ajouter à `QUESTIONS_DANIELLE.md`, pas à Tanguy (consigne de cadrage).
+   - Recommendation: rapprocher d'abord la combinaison, puis chaque case ; toujours demander confirmation par candidats ; question à ajouter à `QUESTIONS_UTILISATRICE.md`, pas à Tanguy (consigne de cadrage).
 2. **Mode de lecture : bandeaux (D-06) ou page entière (spike S7)**
    - Known: page 13/13 en 5,0 s, bandeaux 13/13 en 10,5 s, sur police manuscrite à l'écran.
    - Unclear: écriture réelle de collecteurs.
@@ -647,7 +647,7 @@ const version = await depot.enregistrer(bytes, { seqCharge: base.seq, origine: '
 | `npm test` (vitest 5.1.2) | tous les plans | oui | en place : 42 fichiers, 273 tests au dernier contrôle de phase 2 | - |
 | Contrat 0.2.103 | comparaison | oui | lu dans `C:\Users\Tanguy\AppData\Local\Temp\claude\bundled-skills\2.1.331\d5170c1796b4d6e2639c268452821138\artifact-capabilities\0.2.103\` | - |
 | claude.ai (publication, `sample` réel, iPhone) | recette | geste humain | - | factice pour tout sauf la recette |
-| Vraies fiches de Danielle | calage | non (D-03) | - | fiche d'essai CANVA1 remplie à la main (Tanguy), factice |
+| Vraies fiches de l'utilisatrice | calage | non (D-03) | - | fiche d'essai CANVA1 remplie à la main (Tanguy), factice |
 
 Vérification de la présence des listes réelles : `donnees/source/Stock_graines_15 oct 2026.xlsx` est lu avec succès par `lireClasseur` (591 espèces avec code, 66 sites, 15 clients, 4 collecteurs, 1 192 lignes libres : `premiereLigneLibre.stock` 2803, `derniereLigne` 3994).
 
