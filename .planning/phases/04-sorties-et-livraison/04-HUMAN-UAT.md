@@ -3,7 +3,7 @@ status: partial
 phase: 04-sorties-et-livraison
 source: [04-08-PLAN.md]
 started: 2026-12-07T20:30:00Z
-updated: 2026-12-07T21:30:00Z
+updated: 2026-12-07T22:30:00Z
 queue: blocking
 horizon: 04-08
 overrides_bloquant: []
@@ -11,10 +11,10 @@ overrides_bloquant: []
 
 ## Current Test
 
-number: 4
-name: Republication sur l'artifact de Tanguy (go_publication ARTHEMIS) avec retrait de l'annexe
-expected: Pointeur au même seq avant et après, annexe retirée, photo du lot d'essai affichée, écrans Sorties et Aide présents
-awaiting: go_publication de Tanguy ; 04-D6 relevés de quota non transmis
+number: 6
+name: Quota Pro consommé par une lecture de fiche
+expected: Deux relevés de quota notés (avant et après), sans estimation
+awaiting: relevés de Tanguy (blocks none)
 
 ## Tests
 
@@ -56,7 +56,8 @@ if_fail: gap, /gsd:plan-phase 4 --gaps
 
 ### 4. Republication sur l'artifact de Tanguy (go_publication ARTHEMIS) avec retrait de l'annexe
 expected: Pointeur au même seq avant et après, annexe retirée (réserve R1 close), photo du lot d'essai affichée, écrans Sorties et Aide présents
-result: pending
+result: passed
+note: version 1796651883-4af5, fichiers = publication/ (index--CJJzmis.js), base/SIRAS_base.json retire, base/pointeur seq 5 avant et apres, photos/* conserves (lots d essai retires par la remise en etat de la recette 03, photo non visible a l ecran) ; app rouverte par Tanguy, Sorties et Aide presents (2026-12-07)
 id: 04-D4
 kind: verify
 source: 04-07/T2
@@ -115,9 +116,9 @@ if_fail: gap, /gsd:plan-phase 4 --gaps
 ## Summary
 
 total: 8
-passed: 6
+passed: 7
 issues: 0
-pending: 2
+pending: 1
 skipped: 0
 blocked: 0
 

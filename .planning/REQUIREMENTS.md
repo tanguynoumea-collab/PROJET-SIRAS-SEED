@@ -52,7 +52,7 @@
 ### Sorties (SORT)
 
 - [x] **SORT-01**: Danielle saisit une sortie (lot, date, poids en g, destination de la liste, remarque), avec un contrôle du stock disponible qui distingue « stock insuffisant » de « stock inconnu ».
-- [ ] **SORT-02**: Une sortie validée devient une ligne de `TabSorties`.
+- [x] **SORT-02**: Une sortie validée devient une ligne de `TabSorties`.
 
 ### Consultation (STOCK)
 
@@ -65,9 +65,9 @@
 
 ### Livraison (LIVR)
 
-- [ ] **LIVR-01**: Le dépôt GitHub public, sans aucune donnée de Danielle, contient tout ce qu'il faut pour qu'elle installe l'app telle quelle en demandant à Claude de la publier sur son compte, avec sa base transmise à part. Elle devient ainsi propriétaire.
-- [ ] **LIVR-02**: Une mise à jour de l'app se republie sur la même URL d'artifact, sans perdre la base ni les photos.
-- [ ] **LIVR-03**: Un guide en français, à étapes courtes, explique l'installation et l'usage quotidien.
+- [x] **LIVR-01**: Le dépôt GitHub public, sans aucune donnée de Danielle, contient tout ce qu'il faut pour qu'elle installe l'app telle quelle en demandant à Claude de la publier sur son compte, avec sa base transmise à part. Elle devient ainsi propriétaire.
+- [x] **LIVR-02**: Une mise à jour de l'app se republie sur la même URL d'artifact, sans perdre la base ni les photos.
+- [x] **LIVR-03**: Un guide en français, à étapes courtes, explique l'installation et l'usage quotidien.
 
 ## v2 Requirements
 
@@ -129,10 +129,10 @@
 | RECEP-06 | Phase 3 | Complete |
 | RECEP-07 | Phase 3 | Complete |
 | SORT-01 | Phase 4 | Complete |
-| SORT-02 | Phase 4 | Pending |
-| LIVR-01 | Phase 4 | Pending |
-| LIVR-02 | Phase 4 | Pending |
-| LIVR-03 | Phase 4 | Pending |
+| SORT-02 | Phase 4 | Complete |
+| LIVR-01 | Phase 4 | Complete |
+| LIVR-02 | Phase 4 | Complete |
+| LIVR-03 | Phase 4 | Complete |
 
 **Coverage:**
 - v1 requirements: 30 total

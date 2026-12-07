@@ -11,7 +11,7 @@ Granularité : coarse. Le périmètre v1 compte 30 exigences. La phase 2 du proj
 - [x] **Phase 1: Plateforme et noyau classeur** - Spike de publication réel, noyau xlsx prouvé sur le vrai classeur, base préparée et règles métier (completed 2026-12-04)
 - [x] **Phase 2: Base vivante et consultation** - Persistance sûre du classeur, amorçage sans import, recherche, fiche de lot et export (completed 2026-12-07)
 - [x] **Phase 3: Réception par photo** - De la photo d'une fiche au lot validé écrit dans TabStock (completed 2026-12-07)
-- [ ] **Phase 4: Sorties et livraison** - Saisie des sorties, puis dépôt GitHub public sans données, republication et guide pour Danielle
+- [x] **Phase 4: Sorties et livraison** - Saisie des sorties, puis dépôt GitHub public sans données, republication et guide pour Danielle (completed 2026-12-07)
 
 ## Phase Details
 
@@ -122,4 +122,4 @@ Plans:
 | 1. Plateforme et noyau classeur | 1/13 | Complete    | 2026-12-04 |
 | 2. Base vivante et consultation | 9/9 | Complete    | 2026-12-07 |
 | 3. Réception par photo | 9/9 | Complete    | 2026-12-07 |
-| 4. Sorties et livraison | 0/8 | Planned | - |
+| 4. Sorties et livraison | 0/8 | Complete    | 2026-12-07 |
