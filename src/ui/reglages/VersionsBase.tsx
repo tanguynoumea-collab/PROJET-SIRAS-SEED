@@ -1,9 +1,61 @@
-// Version de la base en cours et versions précédentes gardées.
-import { useEtatBase } from '../../store/baseStore';
-import { ligneVersion } from '../base/formaterVersion';
+// Version de la base en cours, versions précédentes gardées et retour à l'une d'elles (D-08).
+import { useState } from 'react';
+import { ErreurDepot, MESSAGES_DEPOT } from '../../base/erreurs';
+import type { VersionBase } from '../../base/types';
+import { baseStore, useEtatBase } from '../../store/baseStore';
+import { useStatut } from '../../store/capacitesStore';
+import { ligneVersion, phraseEcart } from '../base/formaterVersion';
+
+type Etape =
+  | { nom: 'repos' }
+  | { nom: 'lecture'; seq: number }
+  | { nom: 'confirmation'; version: VersionBase; lots: number; sorties: number }
+  | { nom: 'retour' }
+  | { nom: 'fini'; seqChoisie: number; seqNouvelle: number }
+  | { nom: 'echec'; message: string };
+
+const nombre = (n: number, singulier: string): string =>
+  `${new Intl.NumberFormat('fr-FR').format(n)} ${singulier}${n > 1 ? 's' : ''}`;
 
 export function VersionsBase() {
   const etat = useEtatBase();
+  const ecritureEnCours = baseStore((s) => s.ecritureEnCours);
+  const depot = baseStore((s) => s.depot);
+  const statutAssets = useStatut('assets');
+  const [etape, setEtape] = useState<Etape>({ nom: 'repos' });
+  const occupe = etape.nom === 'lecture' || etape.nom === 'retour';
+  const bloque = statutAssets !== 'disponible' || ecritureEnCours !== null || occupe;
+
+  async function lire(version: VersionBase) {
+    if (!depot) {
+      setEtape({ nom: 'echec', message: MESSAGES_DEPOT.base_introuvable });
+      return;
+    }
+    setEtape({ nom: 'lecture', seq: version.seq });
+    try {
+      const lue = await depot.lireVersion(version);
+      setEtape({
+        nom: 'confirmation',
+        version,
+        lots: lue.classeur.lots.length,
+        sorties: lue.classeur.sorties.length,
+      });
+    } catch (e) {
+      const message = e instanceof ErreurDepot ? e.message : MESSAGES_DEPOT.injoignable;
+      setEtape({ nom: 'echec', message });
+    }
+  }
+
+  async function revenir(version: VersionBase) {
+    setEtape({ nom: 'retour' });
+    const r = await baseStore.getState().revenirAVersion(version);
+    setEtape(
+      r.ok
+        ? { nom: 'fini', seqChoisie: version.seq, seqNouvelle: r.version.seq }
+        : { nom: 'echec', message: r.message },
+    );
+  }
+
   return (
     <section aria-labelledby="titre-base">
       <h3 id="titre-base">Votre base</h3>
@@ -16,12 +68,63 @@ export function VersionsBase() {
           {etat.base.precedentes.length > 0 && (
             <ul className="doux">
               {etat.base.precedentes.map((v) => (
-                <li key={v.assetId}>Version {ligneVersion(v)}</li>
+                <li key={v.assetId}>
+                  Version {ligneVersion(v)}{' '}
+                  <button
+                    type="button"
+                    className="btn btn-secondaire"
+                    disabled={bloque}
+                    onClick={() => void lire(v)}
+                  >
+                    Revenir à cette version…
+                  </button>
+                </li>
               ))}
             </ul>
           )}
+          {etape.nom === 'lecture' && <p role="status">Lecture de cette version…</p>}
+          {etape.nom === 'confirmation' && (
+            <div role="alertdialog" aria-labelledby="texte-retour" aria-modal="false">
+              <p id="texte-retour">
+                Cette version : {nombre(etape.lots, 'lot')}, {nombre(etape.sorties, 'sortie')}.
+                Votre base actuelle : {nombre(etat.base.classeur.lots.length, 'lot')},{' '}
+                {nombre(etat.base.classeur.sorties.length, 'sortie')}.{' '}
+                {phraseEcart(
+                  { lots: etape.lots, sorties: etape.sorties },
+                  {
+                    lots: etat.base.classeur.lots.length,
+                    sorties: etat.base.classeur.sorties.length,
+                  },
+                )}{' '}
+                Votre version actuelle restera dans la liste des versions gardées.
+              </p>
+              <button
+                type="button"
+                className="btn"
+                disabled={bloque}
+                onClick={() => void revenir(etape.version)}
+              >
+                Oui, revenir à cette version
+              </button>{' '}
+              <button
+                type="button"
+                className="btn btn-secondaire"
+                onClick={() => setEtape({ nom: 'repos' })}
+              >
+                Annuler
+              </button>
+            </div>
+          )}
+          {etape.nom === 'retour' && <p role="status">Retour à la version choisie…</p>}
         </>
       )}
+      {etape.nom === 'fini' && (
+        <p role="status">
+          Votre base est revenue à la version n° {etape.seqChoisie} (nouvelle version n°{' '}
+          {etape.seqNouvelle}).
+        </p>
+      )}
+      {etape.nom === 'echec' && <p role="alert">{etape.message}</p>}
     </section>
   );
 }

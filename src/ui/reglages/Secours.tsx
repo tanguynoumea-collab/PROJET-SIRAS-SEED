@@ -1,6 +1,7 @@
 // Secours (PLAT-05) : restauration depuis un Excel exporté par l'app, confirmation en deux temps.
+// Tout passe par baseStore.restaurerExport : verrou d'écriture de l'onglet et seq lu au choix du fichier.
 import { useState } from 'react';
-import { ErreurDepot, MESSAGES_DEPOT } from '../../base/erreurs';
+import { MESSAGES_DEPOT } from '../../base/erreurs';
 import { MESSAGES_REFUS, validerExportSiras } from '../../domaine/base/signature';
 import type { ResumeExport } from '../../domaine/base/signature';
 import { baseStore } from '../../store/baseStore';
@@ -11,10 +12,10 @@ type Etape =
   | { nom: 'repos' }
   | { nom: 'verification' }
   | { nom: 'refuse'; message: string }
-  | { nom: 'pret'; resume: ResumeExport; octets: Uint8Array }
-  | { nom: 'confirmation'; resume: ResumeExport; octets: Uint8Array }
+  | { nom: 'pret'; resume: ResumeExport; octets: Uint8Array; seqLu: number | null }
+  | { nom: 'confirmation'; resume: ResumeExport; octets: Uint8Array; seqLu: number | null }
   | { nom: 'restauration' }
-  | { nom: 'fini'; lots: number }
+  | { nom: 'fini'; lots: number | null }
   | { nom: 'echec'; message: string };
 
 const FORMAT_DATE = new Intl.DateTimeFormat('fr-FR', {
@@ -38,7 +39,9 @@ export function Secours({ lire = lireOctets }: { lire?: (f: File) => Promise<Uin
   const etat = baseStore((s) => s.etat);
   const statutAssets = useStatut('assets');
   const lectureSeule = statutAssets !== 'disponible';
-  const occupe = etape.nom === 'verification' || etape.nom === 'restauration';
+  const ecritureEnCours = baseStore((s) => s.ecritureEnCours);
+  const occupe =
+    etape.nom === 'verification' || etape.nom === 'restauration' || ecritureEnCours !== null;
 
   async function choisir(fichier: File | undefined) {
     if (!fichier) return;
@@ -46,8 +49,22 @@ export function Secours({ lire = lireOctets }: { lire?: (f: File) => Promise<Uin
     try {
       const octets = await lire(fichier);
       const res = await validerExportSiras(octets);
-      if (!res.ok) setEtape({ nom: 'refuse', message: res.message || MESSAGES_REFUS[res.code] });
-      else setEtape({ nom: 'pret', resume: res.resume, octets: res.octets });
+      if (!res.ok) {
+        setEtape({ nom: 'refuse', message: res.message || MESSAGES_REFUS[res.code] });
+        return;
+      }
+      const { depot } = baseStore.getState();
+      let seqLu: number | null;
+      try {
+        seqLu =
+          etat.statut === 'pret'
+            ? etat.base.seqPointeur
+            : ((await depot?.lireSeqCourant()) ?? null);
+      } catch {
+        setEtape({ nom: 'refuse', message: MESSAGES_DEPOT.injoignable });
+        return;
+      }
+      setEtape({ nom: 'pret', resume: res.resume, octets: res.octets, seqLu });
     } catch {
       setEtape({
         nom: 'refuse',
@@ -56,23 +73,14 @@ export function Secours({ lire = lireOctets }: { lire?: (f: File) => Promise<Uin
     }
   }
 
-  async function restaurer(octets: Uint8Array) {
-    const { depot } = baseStore.getState();
-    if (!depot) {
-      setEtape({ nom: 'echec', message: MESSAGES_DEPOT.base_introuvable });
-      return;
-    }
+  async function restaurer(octets: Uint8Array, seqLu: number | null) {
     setEtape({ nom: 'restauration' });
-    try {
-      const seqAttendu =
-        etat.statut === 'pret' ? etat.base.seqPointeur : await depot.lireSeqCourant();
-      const issue = await depot.restaurer(octets, { seqAttendu });
-      if (issue.base !== null) baseStore.getState().remplacer(issue.base);
-      setEtape({ nom: 'fini', lots: issue.base?.classeur.lots.length ?? 0 });
-    } catch (e) {
-      const message = e instanceof ErreurDepot ? e.message : MESSAGES_DEPOT.injoignable;
-      setEtape({ nom: 'echec', message });
-    }
+    const r = await baseStore.getState().restaurerExport(octets, seqLu);
+    setEtape(
+      r.ok
+        ? { nom: 'fini', lots: r.base?.classeur.lots.length ?? null }
+        : { nom: 'echec', message: r.message },
+    );
   }
 
   const actuelle =
@@ -112,7 +120,12 @@ export function Secours({ lire = lireOctets }: { lire?: (f: File) => Promise<Uin
             type="button"
             className="btn"
             onClick={() =>
-              setEtape({ nom: 'confirmation', resume: etape.resume, octets: etape.octets })
+              setEtape({
+                nom: 'confirmation',
+                resume: etape.resume,
+                octets: etape.octets,
+                seqLu: etape.seqLu,
+              })
             }
           >
             Restaurer ce fichier…
@@ -122,10 +135,14 @@ export function Secours({ lire = lireOctets }: { lire?: (f: File) => Promise<Uin
       {etape.nom === 'confirmation' && (
         <>
           <p>
-            Votre base sera remplacée par ce fichier. Votre version actuelle reste récupérable parmi
-            les 3 versions gardées.
+            Votre base sera remplacée par ce fichier. Votre version actuelle restera récupérable :
+            Réglages › Votre base › « Revenir à cette version ».
           </p>
-          <button type="button" className="btn" onClick={() => void restaurer(etape.octets)}>
+          <button
+            type="button"
+            className="btn"
+            onClick={() => void restaurer(etape.octets, etape.seqLu)}
+          >
             Oui, remplacer ma base par ce fichier
           </button>{' '}
           <button type="button" className="btn" onClick={() => setEtape({ nom: 'repos' })}>
@@ -134,7 +151,13 @@ export function Secours({ lire = lireOctets }: { lire?: (f: File) => Promise<Uin
         </>
       )}
       {etape.nom === 'restauration' && <p role="status">Restauration en cours…</p>}
-      {etape.nom === 'fini' && <p role="status">Base restaurée : {nombre(etape.lots, 'lot')}.</p>}
+      {etape.nom === 'fini' && (
+        <p role="status">
+          {etape.lots === null
+            ? 'Base restaurée. Elle sera relue avant le prochain enregistrement.'
+            : `Base restaurée : ${nombre(etape.lots, 'lot')}.`}
+        </p>
+      )}
       {etape.nom === 'echec' && <p role="alert">{etape.message}</p>}
     </div>
   );

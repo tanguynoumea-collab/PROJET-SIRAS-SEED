@@ -1,0 +1,143 @@
+// @vitest-environment jsdom
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { ErreurDepot, MESSAGES_DEPOT } from '../../base/erreurs';
+import type { Depot } from '../../base/types';
+import type { Plateforme } from '../../plateforme/types';
+import { baseStore } from '../../store/baseStore';
+import type { EtatBase } from '../../store/baseStore';
+import { capacitesStore } from '../../store/capacitesStore';
+import { VersionsBase } from './VersionsBase';
+
+function plateforme(assets: boolean): Plateforme {
+  const c = (nom: string, ok: boolean) => ({ nom, statut: ok ? 'disponible' : 'absente' });
+  return {
+    mode: 'factice',
+    capacites: {
+      sample: c('sample', true),
+      assets: c('assets', assets),
+      db: c('db', true),
+      downloads: c('downloads', true),
+    },
+  } as unknown as Plateforme;
+}
+
+const version = (seq: number) => ({
+  assetId: `a${seq}`,
+  sha256: '0'.repeat(64),
+  octets: 1,
+  seq,
+  enregistreLe: '2026-12-04T10:32:00',
+  origine: 'ecriture' as const,
+});
+
+function pret(): EtatBase {
+  return {
+    statut: 'pret',
+    base: {
+      octets: new Uint8Array([1]),
+      classeur: { lots: new Array(12), sorties: new Array(2) },
+      seqPointeur: 4,
+      version: version(4),
+      precedentes: [version(3), version(2)],
+    },
+    index: { lignes: new Array(12) },
+    anomalies: new Map(),
+    bienvenue: false,
+  } as unknown as EtatBase;
+}
+
+function poser(depot: Partial<Depot>, assets = true) {
+  capacitesStore.setState({ etat: 'pret', plateforme: plateforme(assets) });
+  baseStore.setState({ etat: pret(), depot: depot as Depot });
+}
+
+afterEach(() => {
+  cleanup();
+  capacitesStore.setState({ etat: 'chargement', plateforme: null });
+  baseStore.setState({
+    etat: { statut: 'chargement' },
+    depot: null,
+    db: null,
+    ecritureEnCours: null,
+    baseARelire: false,
+  });
+});
+
+describe('VersionsBase : retour à une version gardée', () => {
+  it('chaque version gardée propose le retour, pas la version en cours', () => {
+    poser({});
+    render(<VersionsBase />);
+    expect(screen.getAllByRole('button', { name: 'Revenir à cette version…' })).toHaveLength(2);
+  });
+
+  it('confirmation avec écart, puis revenirAVersion une seule fois et annonce', async () => {
+    const lireVersion = vi.fn(async (v) => ({
+      version: v,
+      octets: new Uint8Array(),
+      classeur: { lots: new Array(10), sorties: new Array(2) },
+    }));
+    const revenir = vi.fn(async () => ({
+      ok: true as const,
+      version: { seq: 5 },
+      base: null,
+    }));
+    poser({ lireVersion } as never);
+    baseStore.setState({ revenirAVersion: revenir as never });
+    render(<VersionsBase />);
+    fireEvent.click(screen.getAllByRole('button', { name: 'Revenir à cette version…' })[0]!);
+    const dialogue = await screen.findByRole('alertdialog');
+    expect(dialogue.textContent).toContain('Cette version : 10 lots, 2 sorties.');
+    expect(dialogue.textContent).toContain('Votre base actuelle : 12 lots, 2 sorties.');
+    expect(dialogue.textContent).toContain('Revenir à cette version retirera 2 lots.');
+    expect(dialogue.textContent).toContain('restera dans la liste des versions gardées');
+    expect(revenir).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Oui, revenir à cette version' }));
+    expect((await screen.findByText(/Votre base est revenue/)).textContent).toBe(
+      'Votre base est revenue à la version n° 3 (nouvelle version n° 5).',
+    );
+    expect(revenir).toHaveBeenCalledTimes(1);
+  });
+
+  it('échec du retour : message en alerte', async () => {
+    const lireVersion = vi.fn(async (v) => ({
+      version: v,
+      octets: new Uint8Array(),
+      classeur: { lots: [], sorties: [] },
+    }));
+    poser({ lireVersion } as never);
+    baseStore.setState({
+      revenirAVersion: vi.fn(async () => ({ ok: false as const, message: 'Raté.' })),
+    });
+    render(<VersionsBase />);
+    fireEvent.click(screen.getAllByRole('button', { name: 'Revenir à cette version…' })[0]!);
+    fireEvent.click(await screen.findByRole('button', { name: 'Oui, revenir à cette version' }));
+    expect((await screen.findByText('Raté.')).getAttribute('role')).toBe('alert');
+  });
+
+  it('version illisible : alerte, revenirAVersion jamais appelé', async () => {
+    const lireVersion = vi.fn(() => Promise.reject(new ErreurDepot('version_illisible')));
+    const revenir = vi.fn();
+    poser({ lireVersion } as never);
+    baseStore.setState({ revenirAVersion: revenir as never });
+    render(<VersionsBase />);
+    fireEvent.click(screen.getAllByRole('button', { name: 'Revenir à cette version…' })[0]!);
+    expect((await screen.findByRole('alert')).textContent).toBe(MESSAGES_DEPOT.version_illisible);
+    expect(revenir).not.toHaveBeenCalled();
+  });
+
+  it('assets absents ou écriture en cours : boutons désactivés', () => {
+    poser({}, false);
+    render(<VersionsBase />);
+    for (const b of screen.getAllByRole('button', { name: 'Revenir à cette version…' })) {
+      expect((b as HTMLButtonElement).disabled).toBe(true);
+    }
+    cleanup();
+    poser({});
+    baseStore.setState({ ecritureEnCours: 'sortie' });
+    render(<VersionsBase />);
+    for (const b of screen.getAllByRole('button', { name: 'Revenir à cette version…' })) {
+      expect((b as HTMLButtonElement).disabled).toBe(true);
+    }
+  });
+});

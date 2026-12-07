@@ -80,7 +80,13 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   capacitesStore.setState({ etat: 'chargement', plateforme: null });
-  baseStore.setState({ etat: { statut: 'chargement' }, depot: null, db: null });
+  baseStore.setState({
+    etat: { statut: 'chargement' },
+    depot: null,
+    db: null,
+    ecritureEnCours: null,
+    baseARelire: false,
+  });
 });
 
 describe('Secours', () => {
@@ -112,7 +118,12 @@ describe('Secours', () => {
     ).toBeTruthy();
     expect(restaurer).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: 'Restaurer ce fichier…' }));
-    expect(screen.getByText(/Votre base sera remplacée par ce fichier/)).toBeTruthy();
+    expect(
+      screen.getByText(
+        /Votre base sera remplacée par ce fichier\. Votre version actuelle restera récupérable : Réglages › Votre base › « Revenir à cette version »\./,
+      ),
+    ).toBeTruthy();
+    expect(screen.queryByText(/parmi les 3 versions gardées/)).toBeNull();
     expect(restaurer).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: 'Oui, remplacer ma base par ce fichier' }));
     expect(await screen.findByText('Base restaurée : 2 801 lots.')).toBeTruthy();
@@ -145,6 +156,43 @@ describe('Secours', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Oui, remplacer ma base par ce fichier' }));
     expect((await screen.findByRole('alert')).textContent).toContain('Un autre onglet enregistre');
     expect(remplacer).not.toHaveBeenCalled();
+  });
+
+  it('base non prête : le seq est lu au choix du fichier, avant la confirmation', async () => {
+    capacitesStore.setState({ etat: 'pret', plateforme: plateforme(true) });
+    const lireSeqCourant = vi.fn(async () => 7);
+    baseStore.setState({ depot: { restaurer, lireSeqCourant } as never });
+    valider.mockResolvedValue(resumeOk);
+    restaurer.mockResolvedValue({ version: { seq: 8 }, base: null });
+    render(<Secours lire={lire} />);
+    await choisir();
+    fireEvent.click(await screen.findByRole('button', { name: 'Restaurer ce fichier…' }));
+    expect(lireSeqCourant).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole('button', { name: 'Oui, remplacer ma base par ce fichier' }));
+    expect(
+      await screen.findByText('Base restaurée. Elle sera relue avant le prochain enregistrement.'),
+    ).toBeTruthy();
+    expect(restaurer.mock.calls[0]?.[1]).toEqual({ seqAttendu: 7 });
+  });
+
+  it('base changée entre le choix et la confirmation : message du dépôt', async () => {
+    poser();
+    valider.mockResolvedValue(resumeOk);
+    restaurer.mockImplementation(() => Promise.reject(new ErreurDepot('base_modifiee')));
+    render(<Secours lire={lire} />);
+    await choisir();
+    fireEvent.click(await screen.findByRole('button', { name: 'Restaurer ce fichier…' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Oui, remplacer ma base par ce fichier' }));
+    expect((await screen.findByRole('alert')).textContent).toContain(
+      'a changé dans un autre onglet',
+    );
+  });
+
+  it('écriture en cours dans l’onglet : choix de fichier désactivé', () => {
+    poser();
+    baseStore.setState({ ecritureEnCours: 'reception' });
+    render(<Secours lire={lire} />);
+    expect((document.querySelector('input[type="file"]') as HTMLInputElement).disabled).toBe(true);
   });
 
   it('assets indisponible : choix désactivé et raison', () => {
