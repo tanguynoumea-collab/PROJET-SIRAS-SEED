@@ -102,7 +102,17 @@ Plans:
   2. En demandant à Claude Code de construire et publier le dépôt GitHub privé sur son compte, Danielle obtient l'app installée dont elle est propriétaire.
   3. Une mise à jour se republie sur la même URL d'artifact sans perdre la base ni les photos.
   4. Un guide en français, à étapes courtes, couvre l'installation et l'usage quotidien, et Danielle peut le suivre sans aide.
-**Plans**: TBD
+**Plans**: 8 plans (6 vagues ; aucun checkpoint, recette réelle en items différés 04-D1 à 04-D8)
+
+Plans:
+- [ ] 04-01-PLAN.md — Domaine des sorties : poids, date du jour locale, controlerSortie (insuffisant ≠ inconnu, D-03, destination), rectification et annulations (vague 1)
+- [ ] 04-02-PLAN.md — Écran Aide et navigation (entrée Aide, #sorties/l<ligne>, ouvrirSortie) (vague 1)
+- [ ] 04-03-PLAN.md — GUIDE.md, INSTALLATION §6 (retrait de l'annexe après preuve du pointeur), « dépôt GitHub public sans données » partout, test de livraison (vague 1)
+- [ ] 04-04-PLAN.md — enregistrerSortie : sortie et annulation dans TabSorties par le dépôt, accusé perdu sans doublon (vague 2)
+- [ ] 04-05-PLAN.md — Verrou d'écriture commun de l'onglet et sortiesStore (vague 3)
+- [ ] 04-06-PLAN.md — Écran Sorties : formulaire, historique, annulation en deux temps (vague 4)
+- [ ] 04-07-PLAN.md — Fiche du lot reliée aux sorties et publication/ régénérée (vague 5)
+- [ ] 04-08-PLAN.md — Préparation de la recette réelle (contrôleur d'export, base synthétique, protocole) et items différés (vague 6)
 **UI hint**: yes
 
 ## Progress
@@ -112,4 +122,4 @@ Plans:
 | 1. Plateforme et noyau classeur | 1/13 | Complete    | 2026-12-04 |
 | 2. Base vivante et consultation | 9/9 | Complete    | 2026-12-07 |
 | 3. Réception par photo | 9/9 | Complete    | 2026-12-07 |
-| 4. Sorties et livraison | 0/TBD | Not started | - |
+| 4. Sorties et livraison | 0/8 | Planned | - |
