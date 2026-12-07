@@ -11,7 +11,15 @@ import {
   type PanneFactice,
 } from '../plateforme/factice/creerClaudeFactice';
 import { creerDepot } from './depot';
-import { enregistrerFiche, reprendreFiches, type IssueEnregistrement } from './enregistrerFiche';
+import { MESSAGE_BASE_EN_REPLI } from './erreurs';
+import {
+  enregistrerFiche,
+  reprendreFiches,
+  MESSAGE_A_VERIFIER,
+  MESSAGE_INTERROMPU,
+  MESSAGE_NON_ENREGISTREE,
+  type IssueEnregistrement,
+} from './enregistrerFiche';
 import { creerDepotReception, type DepotReception, type FicheReception } from './reception';
 import type { AnnexeLue, BaseChargee, Depot } from './types';
 
@@ -143,9 +151,15 @@ const lancer = (b: Banc, f: FicheReception, numerosFile: readonly string[] = [])
 const docDe = (b: Banc, id: string) =>
   b.claude.inspecter().docs[`reception/${id}`] as FicheReception;
 
-function attendue(i: IssueEnregistrement): Extract<IssueEnregistrement, { type: 'enregistree' }> {
+type Enregistree = Omit<Extract<IssueEnregistrement, { type: 'enregistree' }>, 'base'> & {
+  base: BaseChargee;
+};
+
+/** Enregistrement réussi ET base relue (base non nulle). */
+function attendue(i: IssueEnregistrement): Enregistree {
   if (i.type !== 'enregistree') throw new Error('refus inattendu : ' + i.message);
-  return i;
+  if (i.base === null) throw new Error('base non relue');
+  return { ...i, base: i.base };
 }
 
 function refusee(i: IssueEnregistrement): Extract<IssueEnregistrement, { type: 'refusee' }> {
@@ -218,7 +232,8 @@ describe('enregistrerFiche : séquence nominale', () => {
     const issue = refusee(await lancer(b, f));
     expect(issue.code).toBe('injoignable');
     const doc = docDe(b, f.id);
-    expect(doc.statut).toBe('enregistrement');
+    // Échec certain (verrou jamais pris) : à valider, journal conservé (D-06).
+    expect(doc.statut).toBe('a_valider');
     expect(doc.journal).toMatchObject({
       especeEcrite: 'Acacia spirorbis',
       dateReceptionSerie: 46359,
@@ -306,7 +321,8 @@ describe('enregistrerFiche : refus', () => {
       expect(issue.code).toBe(code);
       expect(issue.message).toBe(`Message précis ${code}`);
       expect(issue.fiche.statut).toBe('a_valider');
-      expect(docDe(b, f.id)).toMatchObject({ statut: 'a_valider', journal: null });
+      expect(docDe(b, f.id).statut).toBe('a_valider');
+      expect(docDe(b, f.id).journal).not.toBeNull();
       expect((await b.depot.charger()).seq).toBe(b.base.seq);
     },
   );
@@ -437,8 +453,10 @@ describe('reprise au démarrage', () => {
     expect(f.saisie.origineNumero).toBe('propose');
     expect(f.saisie.textes.numeroLot).toBeUndefined();
     coupureApresPointeur(b);
-    const issue = refusee(await lancer(b, f));
-    expect(issue.code).toBe('injoignable');
+    // Tout est coupé après le pointeur : lot écrit, relecture ratée (D-03), photo non rattachée.
+    const issue = await lancer(b, f);
+    expect(issue.type).toBe('enregistree');
+    if (issue.type === 'enregistree') expect(issue.base).toBeNull();
     b.etat.regle = null;
 
     // Démarrage suivant : base rechargée, fiches relues.
@@ -493,10 +511,10 @@ describe('reprise au démarrage', () => {
     );
     const [repris] = await reprendreFiches(trafiquee, base, b.reception);
     expect(repris!.statut).toBe('a_valider');
-    expect(repris!.journal).toBeNull();
+    expect(repris!.journal).not.toBeNull();
   });
 
-  it('aucun lot correspondant : remise à valider, journal effacé, document mis à jour', async () => {
+  it('aucun lot correspondant : remise à valider, journal conservé, document mis à jour', async () => {
     const b = await creerBanc();
     const f = await fichePrete(b);
     b.etat.regle = (op, _n, c) =>
@@ -509,8 +527,10 @@ describe('reprise au démarrage', () => {
       await b.depot.charger(),
       b.reception,
     );
-    expect(repris).toMatchObject({ statut: 'a_valider', journal: null });
-    expect(docDe(b, f.id)).toMatchObject({ statut: 'a_valider', journal: null });
+    expect(repris!.statut).toBe('a_valider');
+    expect(repris!.journal).not.toBeNull();
+    expect(docDe(b, f.id).statut).toBe('a_valider');
+    expect(docDe(b, f.id).journal).not.toBeNull();
   });
 
   it('fiche en enregistrement sans journal : remise à valider ; les autres statuts sont inchangés', async () => {
@@ -583,5 +603,92 @@ describe('hors parcours', () => {
     const repris = await reprendreFiches(fiches, issue.base, b.reception);
     expect(repris.find((x) => x.id === f.id)).toMatchObject({ statut: 'enregistree' });
     expect(ErreurEcriture).toBeDefined();
+  });
+});
+
+describe('enregistrerFiche : D-03, D-05, D-06', () => {
+  it('fiche en enregistrement : a_verifier, aucun appel, aucun upload', async () => {
+    const b = await creerBanc();
+    const f = await fichePrete(b);
+    const enCours: FicheReception = { ...f, statut: 'enregistrement' };
+    const avant = b.claude.journal().length;
+    const issue = refusee(await lancer(b, enCours));
+    expect(issue.code).toBe('a_verifier');
+    expect(issue.message).toBe(MESSAGE_A_VERIFIER);
+    expect(b.claude.journal().length).toBe(avant);
+  });
+
+  it('base en repli : rien n’est écrit', async () => {
+    const b = await creerBanc();
+    const f = await fichePrete(b);
+    b.base = { ...b.base, repli: true };
+    const avant = b.claude.journal().length;
+    const issue = refusee(await lancer(b, f));
+    expect(issue.code).toBe('base_en_repli');
+    expect(issue.message).toBe(MESSAGE_BASE_EN_REPLI);
+    expect(b.claude.journal().length).toBe(avant);
+  });
+
+  it('accusé perdu sur le pointeur : fiche laissée en enregistrement, journal intact', async () => {
+    const b = await creerBanc();
+    const f = await fichePrete(b);
+    b.etat.regle = (op, _n, c) =>
+      op === 'db.set' && c === 'base/pointeur' ? { code: 'unavailable', apresEffet: true } : null;
+    const issue = refusee(await lancer(b, f));
+    b.etat.regle = null;
+    expect(issue.code).toBe('injoignable');
+    expect(issue.message).toBe(MESSAGE_INTERROMPU);
+    expect(issue.fiche.statut).toBe('enregistrement');
+    const doc = docDe(b, f.id);
+    expect(doc.statut).toBe('enregistrement');
+    expect(doc.journal).toMatchObject({
+      especeEcrite: 'Acacia spirorbis',
+      dateReceptionSerie: 46359,
+      seqAvant: b.base.seq,
+    });
+    expect(doc.journal!.numeroRetenu).toMatch(/^[0-9]{6}$/);
+  });
+
+  it('panne sur l’upload (avant set) : échec certain, à valider, journal conservé', async () => {
+    const b = await creerBanc();
+    const f = await fichePrete(b);
+    b.etat.regle = (op) => (op === 'assets.upload' ? { code: 'unavailable' } : null);
+    const issue = refusee(await lancer(b, f));
+    expect(issue.code).toBe('injoignable');
+    expect(issue.message).toBe(MESSAGE_NON_ENREGISTREE);
+    const doc = docDe(b, f.id);
+    expect(doc.statut).toBe('a_valider');
+    expect(doc.journal).not.toBeNull();
+  });
+
+  it('relecture ratée après succès : enregistree sans base, seqBase du dépôt, photo rattachée', async () => {
+    const b = await creerBanc();
+    const f = await fichePrete(b);
+    // Panne seulement sur la lecture du texte du classeur, après l'écriture.
+    let ecrit = false;
+    b.etat.regle = (op, _n, c) => {
+      if (op === 'db.set' && c === 'base/pointeur') ecrit = true;
+      if (ecrit && op === 'db.get' && c === 'base/pointeur') return { code: 'unavailable' };
+      return null;
+    };
+    const issue = await lancer(b, f);
+    b.etat.regle = null;
+    if (issue.type !== 'enregistree') throw new Error('enregistrement attendu');
+    expect(issue.base).toBeNull();
+    expect(issue.photoAttachee).toBe(true);
+    expect(issue.fiche.statut).toBe('enregistree');
+    expect(issue.fiche.resultat?.seqBase).toBe(b.base.seq + 1);
+    expect(docDe(b, f.id).statut).toBe('enregistree');
+    expect(await nbLignesNumero(b, issue.numeroLot)).toBe(1);
+  });
+
+  it('reprendreFiches en repli : fiches inchangées, aucune écriture', async () => {
+    const b = await creerBanc();
+    const f = await fichePrete(b);
+    const enCours: FicheReception = { ...f, statut: 'enregistrement' };
+    const avant = b.claude.journal().length;
+    const sortie = await reprendreFiches([enCours], { ...b.base, repli: true }, b.reception);
+    expect(sortie).toEqual([enCours]);
+    expect(b.claude.journal().length).toBe(avant);
   });
 });

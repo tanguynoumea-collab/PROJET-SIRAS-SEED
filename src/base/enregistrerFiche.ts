@@ -1,16 +1,18 @@
 // Enregistrement d'une fiche validée : une fiche à la fois, après un journal d'intention.
 // Ordre : journal (statut « enregistrement ») -> ajouterLigne -> depot.enregistrer -> depot.charger
 // -> rattachement de la photo -> statut « enregistree ». `ajouterLigne` est le seul chemin d'écriture
-// dans TabStock. Une fermeture à n'importe quelle étape est rattrapée par `reprendreFiches`, qui ne
-// s'appuie que sur le journal (numéro, espèce et date réellement écrits), jamais sur le texte saisi.
+// dans TabStock. Une fiche « enregistrement » n'est résolue que par la base relue : reprise au
+// démarrage ou « Vérifier dans la base ». `reprendreFiches` ne s'appuie que sur le journal (numéro,
+// espèce et date réellement écrits), jamais sur le texte saisi. Jamais de revalidation d'une fiche
+// à l'issue incertaine (D-05) ; le journal d'un échec certain est conservé (D-06).
 import { ENTETES_STOCK } from '../domaine/modele/colonnes';
 import type { ValeurCellule } from '../domaine/modele/types';
 import { controlerFiche } from '../domaine/controles/controlerFiche';
 import { ErreurEcriture } from '../domaine/xlsx/ecriture';
 import { ajouterLigne } from '../domaine/xlsx/ajouterLigne';
-import { ErreurDepot, MESSAGES_DEPOT } from './erreurs';
+import { ErreurDepot, MESSAGES_DEPOT, MESSAGE_BASE_EN_REPLI } from './erreurs';
 import type { FicheReception, DepotReception } from './reception';
-import type { BaseChargee, Depot } from './types';
+import type { BaseChargee, Depot, VersionBase } from './types';
 
 export type CodeRefus =
   | 'controle'
@@ -24,13 +26,16 @@ export type CodeRefus =
   | 'verrou_occupe'
   | 'lecture_seule'
   | 'injoignable'
-  | 'capacite_absente';
+  | 'capacite_absente'
+  | 'a_verifier'
+  | 'base_en_repli';
 
 export type IssueEnregistrement =
   | {
       type: 'enregistree';
       fiche: FicheReception;
-      base: BaseChargee;
+      /** null : écriture faite, relecture à refaire (D-03). */
+      base: BaseChargee | null;
       numeroLot: string;
       ligne: number;
       photoAttachee: boolean;
@@ -47,7 +52,11 @@ export const MESSAGE_LIGNES_EPUISEES =
   "Toutes les lignes préparées du Stock sont remplies : demandez à Tanguy d'en ajouter.";
 export const MESSAGE_VERROU = 'Un autre onglet enregistre, réessayez dans une minute.';
 export const MESSAGE_INTERROMPU =
-  "La connexion a été interrompue pendant l'enregistrement. Rouvrez l'app : la fiche sera retrouvée dans la base, ou remise à valider.";
+  "La connexion a été coupée pendant l'enregistrement : la fiche est peut-être déjà dans la base. Touchez « Vérifier dans la base ».";
+export const MESSAGE_A_VERIFIER =
+  'Cette fiche est peut-être déjà enregistrée : touchez « Vérifier dans la base » avant toute autre action.';
+export const MESSAGE_NON_ENREGISTREE =
+  "Impossible de joindre votre base : la fiche n'a pas été enregistrée. Réessayez.";
 
 export interface DependancesEnregistrement {
   depot: Depot;
@@ -60,12 +69,15 @@ export interface DependancesEnregistrement {
 const texteDe = (v: ValeurCellule | undefined): string | null =>
   v !== undefined && v.type === 'texte' ? v.valeur : null;
 
-/** Le statut d'une fiche remise à valider efface son journal : plus rien n'a été écrit. */
+/**
+ * Échec certain : rien n'a été écrit. Le journal est gardé pour la traçabilité ;
+ * seul le statut compte pour la reprise (D-06).
+ */
 async function remettreAValider(
   fiche: FicheReception,
   reception: DepotReception,
 ): Promise<FicheReception> {
-  const remise: FicheReception = { ...fiche, statut: 'a_valider', journal: null };
+  const remise: FicheReception = { ...fiche, statut: 'a_valider' };
   try {
     await reception.ecrire(remise);
   } catch {
@@ -91,6 +103,10 @@ export async function enregistrerFiche(
     fiche: f,
     ...(numeroPropose !== undefined ? { numeroPropose } : {}),
   });
+
+  // Une fiche à l'issue incertaine ne se revalide jamais : seule la base relue la résout (D-05).
+  if (fiche.statut === 'enregistrement') return refus('a_verifier', MESSAGE_A_VERIFIER, fiche);
+  if (base.repli) return refus('base_en_repli', MESSAGE_BASE_EN_REPLI, fiche);
 
   // 1. Contrôle sur la base à jour : le numéro proposé est recalculé ici, jamais à la lecture.
   const controle = controlerFiche(fiche.saisie, {
@@ -196,10 +212,11 @@ export async function enregistrerFiche(
 
   // 4. Base : atomique pour le dépôt. Un échec incertain (connexion perdue) laisse la fiche en
   //    « enregistrement » : la reprise la retrouvera dans la base par son journal.
+  let version: VersionBase;
   try {
-    await depot.enregistrer(octets, { seqCharge: base.seq, origine: 'ecriture' });
+    version = await depot.enregistrer(octets, { seqCharge: base.seq, origine: 'ecriture' });
   } catch (e) {
-    const code = e instanceof ErreurDepot ? e.code : 'injoignable';
+    const code = e instanceof ErreurDepot ? e.code : 'issue_inconnue';
     if (code === 'base_modifiee') {
       return refus(
         'base_modifiee',
@@ -231,22 +248,30 @@ export async function enregistrerFiche(
         await remettreAValider(enCours, reception),
       );
     }
-    return refus('injoignable', MESSAGE_INTERROMPU, enCours);
+    if (code === 'issue_inconnue') return refus('injoignable', MESSAGE_INTERROMPU, enCours);
+    // Tout autre code est certain : rien n'a été écrit.
+    return refus(
+      'injoignable',
+      MESSAGE_NON_ENREGISTREE,
+      await remettreAValider(enCours, reception),
+    );
   }
 
   // 5. Base relue : le prochain seqCharge, l'index et les compteurs en dépendent.
-  let nouvelle: BaseChargee;
+  // D-03 : une relecture ratée ou repliée ne remplace jamais la base du store.
+  let nouvelle: BaseChargee | null = null;
   try {
-    nouvelle = await depot.charger();
+    const relue = await depot.charger();
+    nouvelle = relue.repli ? null : relue;
   } catch {
-    return refus('injoignable', MESSAGE_INTERROMPU, enCours);
+    nouvelle = null;
   }
 
   // 6. Photo rattachée au lot. Échec : le lot est écrit, la photo se rattrape au démarrage.
   const resultat = {
     numeroLot: numeroRetenu,
     ligne,
-    seqBase: nouvelle.seq,
+    seqBase: version.seq,
     enregistreLe: horloge().toISOString(),
     photoAttachee: false,
   };
@@ -297,6 +322,8 @@ export async function reprendreFiches(
   base: BaseChargee,
   reception: DepotReception,
 ): Promise<FicheReception[]> {
+  // Repli : impossible de conclure, rien n'est rattaché ni remis (D-02).
+  if (base.repli) return [...fiches];
   const resultat: FicheReception[] = [];
   for (const fiche of fiches) {
     if (fiche.statut !== 'enregistrement') {
@@ -314,7 +341,10 @@ export async function reprendreFiches(
               l.dateReception === journal.dateReceptionSerie,
           );
     if (journal === null || lot === undefined) {
-      const remise: FicheReception = { ...fiche, statut: 'a_valider', journal: null };
+      const remise: FicheReception =
+        journal === null
+          ? { ...fiche, statut: 'a_valider', journal: null }
+          : { ...fiche, statut: 'a_valider' };
       try {
         await reception.ecrire(remise);
         resultat.push(remise);
