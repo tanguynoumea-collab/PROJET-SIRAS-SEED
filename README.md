@@ -6,6 +6,8 @@ Tout se fait dans Claude, sans ressaisie.
 
 > Claude : pour installer ou mettre à jour, suis [INSTALLATION.md](INSTALLATION.md) (https://github.com/tanguynoumea-collab/PROJET-SIRAS-SEED/blob/main/INSTALLATION.md).
 
+Guide pour Danielle (installation, usage, mise à jour) : [GUIDE.md](GUIDE.md).
+
 ## Installer en une phrase
 
 Prérequis : un abonnement Claude Pro, et l'app Claude desktop installée et connectée au compte qui sera PROPRIÉTAIRE de l'app.

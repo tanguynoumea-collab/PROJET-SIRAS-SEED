@@ -72,9 +72,13 @@ Remove-Item 'siras-seed.zip'
 
 ## 6. Mettre à jour
 
-- Refais l'étape 3 (retélécharge).
-- Lis d'abord l'artifact existant (outil Artifact, action `read`, `url` = l'adresse lue dans `SIRAS_ADRESSE.txt`), puis republie la clé comme à l'étape 4 (mêmes outils, mêmes règles), sur la MÊME adresse (paramètre `url` de l'outil Artifact unique, ou l'adresse de l'artifact existant pour `publish_files`). Les fichiers `assets/…` dont le nom a changé remplacent les anciens ; associe à `null` les anciens noms qui ont disparu.
-- Mise à jour : ne lance pas l'étape 3 bis, ne republie pas `base/SIRAS_base.json` et ne l'associe pas à null : la base rangée dans l'app fait foi et une mise à jour ne la touche jamais.
+- Refais l'étape 3 (retélécharge). Ne lance pas l'étape 3 bis.
+- Lis d'abord l'artifact existant (outil Artifact, action `read`, `url` = l'adresse lue dans `SIRAS_ADRESSE.txt`).
+- Preuve de la base : lis le document `base/pointeur` de la base de l'app avec l'outil de lecture de la base dont dispose ta session (par exemple `db_get` sur le chemin `base/pointeur`). Il doit exister et contenir `schema: 1` et `courant` (avec un `seq`). Note ce `seq`.
+- Pointeur prouvé : republie la clé comme à l'étape 4 (mêmes outils, mêmes règles) sur la MÊME adresse (paramètre `url` de l'outil Artifact unique, ou l'adresse de l'artifact existant pour `publish_files`), et ajoute dans `files` l'entrée `"base/SIRAS_base.json": null` pour retirer l'annexe : la base rangée dans l'app fait foi. Les fichiers `assets/…` dont le nom a changé remplacent les anciens ; associe aussi à `null` les anciens noms qui ont disparu.
+- Pointeur absent, illisible, ou aucun outil de lecture de la base dans ta session : ne retire PAS l'annexe (ne mentionne pas `base/SIRAS_base.json` dans `files`), republie le reste sur la même adresse, et dis à l'utilisatrice que l'annexe est gardée par prudence. Garder l'annexe est toujours sûr ; la retirer sans preuve peut empêcher l'app de s'ouvrir.
+- Une mise à jour ne lit ni n'écrit aucun document `base/*` (hors la lecture de `base/pointeur`) ni `photos/*`, et ne touche à aucun fichier rangé de l'app.
+- Après la republication, ouvre l'adresse : l'app doit afficher la même base (même nombre de lots). Si tu peux relire `base/pointeur`, son `seq` doit être celui noté avant.
 - La base transmise sert à la première installation seulement : un nouvel artifact repartirait de ce fichier et perdrait tout ce qui a été saisi depuis.
 - Jamais un nouvel artifact : la base (db) et les fichiers rangés (assets) sont liés à l'adresse. Un nouvel artifact repart de zéro.
 - Rappelle à l'utilisatrice que ses données sont conservées.
