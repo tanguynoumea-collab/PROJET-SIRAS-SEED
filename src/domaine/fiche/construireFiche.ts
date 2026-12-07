@@ -3,6 +3,8 @@ import { LIBELLES_CATEGORIES, ORDRE_CATEGORIES } from '../anomalies/detecterAnom
 import { serieVersDateUtc } from '../dates/serie';
 import type { Classeur, Lot, Sortie } from '../modele/types';
 import type { IndexLots } from '../recherche/indexer';
+import type { EtatAnnulation } from '../sorties/rectification';
+import { marquerAnnulations } from '../sorties/rectification';
 import type { StatutStock } from '../stock/stock';
 
 export interface FicheLot {
@@ -27,6 +29,7 @@ export interface FicheLot {
     poidsG: number | null;
     destination: string | null;
     remarques: string | null;
+    etat: EtatAnnulation;
   }[];
   totalSortiG: number;
   qualite: {
@@ -94,6 +97,7 @@ export function construireFiche(
   const stock = ll.statut;
   const aVerifierNegatif = stock.type === 'connu' && stock.restantG < 0;
   const sortiesLot: readonly Sortie[] = index.sortiesParNumero.get(lot.numeroLot) ?? [];
+  const etats = marquerAnnulations(sortiesLot);
   const sorties = [...sortiesLot]
     .sort((a, b) => {
       if (a.dateSortie === b.dateSortie) return a.ligne - b.ligne;
@@ -107,6 +111,7 @@ export function construireFiche(
       poidsG: s.poidsFourniG,
       destination: s.destination,
       remarques: s.remarques,
+      etat: etats.get(s.ligne) ?? 'non_annulable',
     }));
   let total = 0;
   for (const s of sortiesLot) if (s.poidsFourniG != null) total += s.poidsFourniG;

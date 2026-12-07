@@ -1,8 +1,10 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { baseStore } from '../../store/baseStore';
 import { useUiStore } from '../../store/uiStore';
+import { sortiesStore } from '../../store/sortiesStore';
+import { remarqueRectification } from '../../domaine/sorties/rectification';
 import { lirePhotoLot } from '../../base/photos';
 import type { Sortie } from '../../domaine/modele/types';
 import { lot, pret } from './baseDeTest';
@@ -34,7 +36,77 @@ afterEach(() => {
   useUiStore.getState().aller('stock');
 });
 
+const permettre = (permis: boolean, raison: string | null = null): void =>
+  sortiesStore.setState({ permission: () => ({ permis, raison }) } as never);
+
 describe('FicheLotVue', () => {
+  it('bouton Enregistrer une sortie : ouvre la saisie préremplie', () => {
+    permettre(true);
+    baseStore.setState({ etat: pret([lot(2)]) });
+    render(<FicheLotVue ligne={2} />);
+    const bouton = screen.getByRole('button', { name: 'Enregistrer une sortie' });
+    expect((bouton as HTMLButtonElement).disabled).toBe(false);
+    expect(bouton.className).toContain('btn');
+    fireEvent.click(bouton);
+    expect(location.hash).toContain('sorties');
+  });
+
+  it('permission refusée : bouton désactivé et raison affichée', () => {
+    permettre(false, 'Base indisponible.');
+    baseStore.setState({ etat: pret([lot(2)]) });
+    render(<FicheLotVue ligne={2} />);
+    const bouton = screen.getByRole('button', { name: 'Enregistrer une sortie' });
+    expect((bouton as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.getByText('Base indisponible.')).toBeTruthy();
+  });
+
+  it('numéro en double : message à la place du bouton', () => {
+    permettre(true);
+    baseStore.setState({
+      etat: pret([lot(2, { numeroLot: '250001' }), lot(3, { numeroLot: '250001' })]),
+    });
+    render(<FicheLotVue ligne={2} />);
+    expect(screen.queryByRole('button', { name: 'Enregistrer une sortie' })).toBeNull();
+    expect(
+      screen.getByText(
+        'Ce numéro est porté par plusieurs lots : la sortie ne peut pas être rattachée.',
+      ),
+    ).toBeTruthy();
+  });
+
+  it('historique : annulable, annulée, rectification', () => {
+    permettre(true);
+    const rect = {
+      ...sortie(3, '250002', -10),
+      remarques: remarqueRectification(45000),
+    } as Sortie;
+    baseStore.setState({
+      etat: pret(
+        [lot(2, { numeroLot: '250002', masseTrieeG: 100 })],
+        [sortie(2, '250002', 10), rect, sortie(4, '250002', 5)],
+      ),
+    });
+    render(<FicheLotVue ligne={2} />);
+    expect(screen.getAllByRole('button', { name: 'Annuler cette sortie' })).toHaveLength(1);
+    expect(screen.getByText('Annulée')).toBeTruthy();
+    expect(screen.getByText('Rectification')).toBeTruthy();
+  });
+
+  it('après remplacement de la base : nouvelle ligne et nouveau stock sans recharger', () => {
+    permettre(true);
+    const l = lot(2, { numeroLot: '250002', masseTrieeG: 100 });
+    baseStore.setState({ etat: pret([l], [sortie(2, '250002', 10)]) });
+    render(<FicheLotVue ligne={2} />);
+    expect(screen.getByText('Sorties (1)')).toBeTruthy();
+    act(() => {
+      baseStore.setState({
+        etat: pret([l], [sortie(2, '250002', 10), sortie(3, '250002', 20)]),
+      });
+    });
+    expect(screen.getByText('Sorties (2)')).toBeTruthy();
+    expect(screen.getByText(/70 g/)).toBeTruthy();
+  });
+
   it('stock connu : restant, graines, sorties, qualité', () => {
     const l = lot(2, {
       numeroLot: '253604',
@@ -52,9 +124,7 @@ describe('FicheLotVue', () => {
     expect(screen.getByText('85 %')).toBeTruthy();
     expect(screen.getByText('25 36 04', { exact: false })).toBeTruthy();
     expect(screen.getByText('Aucun contrôle signalé.')).toBeTruthy();
-    const bouton = screen.getByRole('button', { name: 'Enregistrer une sortie' });
-    expect((bouton as HTMLButtonElement).disabled).toBe(true);
-    expect(screen.getByText('Disponible dans une prochaine version')).toBeTruthy();
+    expect(screen.queryByText('Disponible dans une prochaine version')).toBeNull();
   });
 
   it('stock inconnu : motif, jamais alerte', () => {

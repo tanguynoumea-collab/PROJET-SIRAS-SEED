@@ -1,8 +1,11 @@
 import { useMemo } from 'react';
 import { AlertTriangle, ArrowLeft, Info } from 'lucide-react';
 import { construireFiche } from '../../domaine/fiche/construireFiche';
+import { MESSAGES_SORTIE } from '../../domaine/sorties/controlerSortie';
 import { useEtatBase } from '../../store/baseStore';
+import { sortiesStore } from '../../store/sortiesStore';
 import { useUiStore } from '../../store/uiStore';
+import { BoutonAnnulerSortie } from '../sorties/BoutonAnnulerSortie';
 import { EtiquetteLot } from './EtiquetteLot';
 import { PhotoLot } from './PhotoLot';
 
@@ -14,6 +17,7 @@ const RENSEIGNE = (v: string | null): string => v ?? 'Non renseigné';
 export function FicheLotVue({ ligne }: { ligne: number }) {
   const etat = useEtatBase();
   const fermerLot = useUiStore((s) => s.fermerLot);
+  const ouvrirSortie = useUiStore((s) => s.ouvrirSortie);
   const fiche = useMemo(
     () =>
       etat.statut === 'pret'
@@ -39,6 +43,7 @@ export function FicheLotVue({ ligne }: { ligne: number }) {
   }
 
   const { stock, qualite } = fiche;
+  const permission = sortiesStore.getState().permission();
   return (
     <article className="carte fiche" aria-label={`Fiche du lot ${fiche.etiquette.numeroGroupe}`}>
       {retour}
@@ -90,6 +95,7 @@ export function FicheLotVue({ ligne }: { ligne: number }) {
                   <th scope="col">Poids (g)</th>
                   <th scope="col">Destination</th>
                   <th scope="col">Remarque</th>
+                  <th scope="col">Action</th>
                 </tr>
               </thead>
               <tbody>
@@ -99,6 +105,15 @@ export function FicheLotVue({ ligne }: { ligne: number }) {
                     <td className="donnees">{s.poidsG != null ? decimal(s.poidsG) : ''}</td>
                     <td>{s.destination ?? ''}</td>
                     <td>{s.remarques ?? ''}</td>
+                    <td>
+                      {s.etat === 'annulable' ? (
+                        <BoutonAnnulerSortie ligneSortie={s.ligne} />
+                      ) : s.etat === 'annulee' ? (
+                        <span className="doux">Annulée</span>
+                      ) : s.etat === 'rectification' ? (
+                        <span className="doux">Rectification</span>
+                      ) : null}
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -152,10 +167,22 @@ export function FicheLotVue({ ligne }: { ligne: number }) {
       </section>
 
       <div className="fiche-bloc">
-        <button type="button" className="btn btn-discret" disabled>
-          Enregistrer une sortie
-        </button>
-        <p className="doux">Disponible dans une prochaine version</p>
+        {fiche.numeroEnDouble ? (
+          <p className="doux">{MESSAGES_SORTIE.lotEnDouble}</p>
+        ) : (
+          <>
+            <button
+              type="button"
+              className="btn"
+              disabled={!permission.permis}
+              title={permission.raison ?? undefined}
+              onClick={() => ouvrirSortie(fiche.ligne)}
+            >
+              Enregistrer une sortie
+            </button>
+            {!permission.permis ? <p className="doux">{permission.raison}</p> : null}
+          </>
+        )}
       </div>
     </article>
   );

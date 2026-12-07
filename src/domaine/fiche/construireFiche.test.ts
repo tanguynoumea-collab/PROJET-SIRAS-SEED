@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Anomalie } from '../anomalies/detecterAnomalies';
 import { dateUtcVersSerie } from '../dates/serie';
 import type { Classeur, Lot, Sortie } from '../modele/types';
+import { remarqueRectification } from '../sorties/rectification';
 import { indexerLots } from '../recherche/indexer';
 import { anomaliesParLigne, construireFiche, formaterDate } from './construireFiche';
 
@@ -143,5 +144,28 @@ describe('construireFiche', () => {
   it('formaterDate', () => {
     expect(formaterDate(null)).toBeNull();
     expect(formaterDate(d(2026, 12, 4))).toBe('04/12/2026');
+  });
+
+  it("porte l'état d'annulation de chaque sortie", () => {
+    const l = lot(2, '260950', { masseTrieeG: 500 });
+    const c: Classeur = {
+      ...classeur,
+      lots: [l],
+      sorties: [
+        sortie(2, '260950', 50, d(2026, 6, 1)),
+        {
+          ...sortie(3, '260950', -50, d(2026, 6, 2)),
+          remarques: remarqueRectification(d(2026, 6, 1)),
+        },
+        sortie(4, '260950', 20, d(2026, 6, 3)),
+        { ...sortie(5, '260950', -5, d(2026, 6, 4)), remarques: 'Rectification' },
+      ],
+    };
+    const f = construireFiche(c, indexerLots(c), 2, new Map());
+    const etat = (ligne: number) => f?.sorties.find((s) => s.ligne === ligne)?.etat;
+    expect(etat(2)).toBe('annulee');
+    expect(etat(3)).toBe('rectification');
+    expect(etat(4)).toBe('annulable');
+    expect(etat(5)).toBe('non_annulable');
   });
 });
