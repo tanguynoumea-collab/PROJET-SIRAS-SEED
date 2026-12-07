@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: executing
-stopped_at: Completed 04-04-PLAN.md
-last_updated: "2026-12-07T13:15:40.342Z"
+stopped_at: Completed 04-05-PLAN.md
+last_updated: "2026-12-07T13:20:12.637Z"
 last_activity: 2026-12-07
 progress:
   total_phases: 4
   completed_phases: 3
   total_plans: 39
-  completed_plans: 35
+  completed_plans: 36
   percent: 0
 ---
 
@@ -26,7 +26,7 @@ See: .planning/PROJECT.md (updated 2026-12-03)
 ## Current Position
 
 Phase: 4 (Sorties et livraison) — EXECUTING
-Plan: 5 of 8
+Plan: 6 of 8
 Status: Ready to execute
 Last activity: 2026-12-07
 
@@ -82,6 +82,7 @@ Progress: [â–‘â–‘â–‘â–‘â–‘â–‘â–‘â–‘â–
 | Phase 04 P02 | 15min | 2 tasks | 11 files |
 | Phase 04 P03 | court | 2 tasks | 10 files |
 | Phase 04 P04 | 15min | 2 tasks | 2 files |
+| Phase 04 P05 | 25min | 2 tasks | 7 files |
 
 ### Decisions
 
@@ -118,6 +119,7 @@ Recent decisions affecting current work:
 - [Phase 04]: Annulation d'une sortie dérivée du classeur (remarque + poids opposé), sans état db
 - [Phase 04]: Mise à jour : annexe retirée seulement après preuve de base/pointeur ; dépôt public sans données
 - [Phase 04]: Accusé perdu d'une sortie résolu en relisant la base, sans journal db
+- [Phase 04]: Verrou d'écriture unique par onglet (réception et sorties) dans baseStore
 
 ### Pending Todos
 
@@ -145,6 +147,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-12-07T13:15:40.337Z
-Stopped at: Completed 04-04-PLAN.md
+Last session: 2026-12-07T13:20:12.627Z
+Stopped at: Completed 04-05-PLAN.md
 Resume file: None
