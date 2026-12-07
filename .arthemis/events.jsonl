@@ -40,3 +40,5 @@
 {"ts":"2026-12-07T22:45:00Z","type":"fermeture","ref":"R1-annexe-servie","commit":"845c08c","note":"annexe base/SIRAS_base.json retiree apres preuve du pointeur (04-D4)"}
 {"ts":"2026-12-07T22:45:00Z","type":"fermeture","ref":"recette-deux-onglets","commit":"223797b","note":"deux onglets joues en reel sur le second compte (04-D5) ; quota reporte dans quota-lecture-fiche"}
 {"ts":"2026-12-07T22:45:00Z","type":"transition","ref":".planning/phases/04-sorties-et-livraison","commit":"845c08c","note":"phase 4 verifiee passed 4/4, SORT-01/02 LIVR-01 a 03 ; 4 phases sur 4 closes, suite GATE"}
+{"ts":"2026-12-07T23:05:00Z","type":"gate","ref":".arthemis/reports/gate-1-4.log","commit":"415399a","note":"partiel : portes 1-5 vertes, 6 E2E non couverte, 7 sans objet, 8 informative"}
+{"ts":"2026-12-07T23:05:00Z","type":"transition","ref":"DESIGN_REVIEW","commit":"415399a","note":"GATE partiel -> DESIGN_REVIEW (impact_ui)"}
