@@ -21,6 +21,7 @@ export function construirePrompt(bandeaux: readonly NomBandeau[]): string {
     `  "champs": { "<nom>": { "brut": string|null, "valeur": string|null, "confiance": "sur"|"a_verifier"|"illisible" } } }`,
     `Noms de champs : ${NOMS_CHAMPS_PAPIER.join(', ')}.`,
     `- "brut" = ce qui est écrit, caractère par caractère. "valeur" = ta lecture normalisée : dates JJ/MM/AAAA, nombres avec point décimal, sans unité ; pour *_unite, "kg" ou "g" selon la case cochée, sinon null.`,
+    `- numero_lot : « 26 » est IMPRIMÉ devant les cases du numéro (26 _ _ _ _), ce n'est pas une écriture. Rends les 4 chiffres écrits à la main dans les cases (exemple "4903"). Si aucun chiffre n'est écrit dans les cases : "brut": null, "valeur": null, ne rends jamais "26" seul.`,
     `- Une case vide ou illisible : "brut": null, "valeur": null, "confiance": "illisible". Ne devine JAMAIS.`,
     `- "a_verifier" dès qu'un caractère est ambigu (0/O, 1/I, 5/S) ou qu'une case kg/g n'est pas nette.`,
     `- Si la photo n'est pas une fiche CANVA1 ou est inutilisable : "fiche_lisible": false et "champs": {}.`,

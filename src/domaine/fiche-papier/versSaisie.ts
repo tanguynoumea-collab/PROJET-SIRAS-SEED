@@ -62,6 +62,26 @@ const plein = (s: string | null | undefined): s is string => (s ?? '').trim() !=
 const nombre = (s: string): number | null =>
   /^[0-9]+([.,][0-9]+)?$/.test(s.trim()) ? Number(s.trim().replace(',', '.')) : null;
 
+/** Préfixe d'année imprimé devant les cases du numéro sur la fiche CANVA1 (`26 _ _ _ _`). */
+export const PREFIXE_NUMERO_IMPRIME = '26';
+
+const nettoyerNumero = (s: string | null | undefined): string => (s ?? '').replace(/[ _-]/g, '');
+
+/** 4 chiffres seuls : ce sont les cases écrites après le « 26 » imprimé. */
+function normaliserNumero(s: string): string {
+  return /^[0-9]{4}$/.test(s) ? PREFIXE_NUMERO_IMPRIME + s : s;
+}
+
+/** Numéro réellement écrit (valeur, sinon brut), ou null si seul le « 26 » imprimé apparaît. */
+function numeroEcrit(c: ChampLu): string | null {
+  for (const s of [c.valeur, c.brut]) {
+    const net = nettoyerNumero(s);
+    if (net === '' || net === PREFIXE_NUMERO_IMPRIME) continue;
+    return /^[0-9]+$/.test(net) ? normaliserNumero(net) : (s ?? '').trim();
+  }
+  return null;
+}
+
 function lisible(c: ChampLu | undefined): c is ChampLu {
   return c !== undefined && c.confiance !== 'illisible' && (plein(c.brut) || plein(c.valeur));
 }
@@ -84,10 +104,15 @@ export function saisieDepuisLecture(champs: ChampsLus): {
 
   const lot = champs.numero_lot;
   let origineNumero: SaisieFiche['origineNumero'] = 'propose';
-  if (lisible(lot)) {
-    poser('numeroLot', lot, (lot.valeur ?? lot.brut ?? '').trim(), lot.confiance);
+  // Seul le « 26 » imprimé, ou rien : case vide, le numéro sera proposé, sans indice d'erreur.
+  const numero = lot ? numeroEcrit(lot) : null;
+  if (lisible(lot) && numero !== null) {
+    const vu = nettoyerNumero(lot.valeur);
+    const brut = nettoyerNumero(lot.brut);
+    const accord = vu === '' || brut === '' || normaliserNumero(vu) === normaliserNumero(brut);
+    poser('numeroLot', lot, numero, rabattre(lot.confiance, accord));
     origineNumero = 'lu';
-  } else illisible('numeroLot', lot);
+  } else if (numero !== null) illisible('numeroLot', lot);
 
   for (const [nom, cible] of TEXTES) {
     const c = champs[nom];

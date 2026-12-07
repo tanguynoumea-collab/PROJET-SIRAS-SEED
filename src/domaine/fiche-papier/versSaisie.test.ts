@@ -17,6 +17,34 @@ describe('saisieDepuisLecture', () => {
     expect(b.saisie.textes.numeroLot).toBe('261201');
     expect(b.saisie.origineNumero).toBe('lu');
   });
+  it('« 26 » imprimé sans chiffre écrit : proposé, sans indice', () => {
+    for (const lot of [
+      ch('26 __ __', '26', 'a_verifier'),
+      ch('26', '26'),
+      ch('26 _ _ _ _', null),
+    ]) {
+      const r = saisieDepuisLecture({ numero_lot: lot });
+      expect(r.saisie.origineNumero).toBe('propose');
+      expect(r.saisie.textes.numeroLot).toBeUndefined();
+      expect(r.indices.numeroLot).toBeUndefined();
+    }
+  });
+  it('4 chiffres écrits après le « 26 » imprimé : numéro complet lu', () => {
+    const a = saisieDepuisLecture({ numero_lot: ch('26 49 03', '264903') });
+    expect(a.saisie.textes.numeroLot).toBe('264903');
+    expect(a.saisie.origineNumero).toBe('lu');
+    expect(a.indices.numeroLot?.confiance).toBe('sur');
+    const b = saisieDepuisLecture({ numero_lot: ch('4903', '4903') });
+    expect(b.saisie.textes.numeroLot).toBe('264903');
+    expect(b.saisie.origineNumero).toBe('lu');
+    const c = saisieDepuisLecture({ numero_lot: ch('26 49 03', null) });
+    expect(c.saisie.textes.numeroLot).toBe('264903');
+  });
+  it('valeur et brut du numéro en désaccord : à vérifier', () => {
+    const r = saisieDepuisLecture({ numero_lot: ch('26 49 03', '264908') });
+    expect(r.saisie.textes.numeroLot).toBe('264908');
+    expect(r.indices.numeroLot?.confiance).toBe('a_verifier');
+  });
   it('masse confirmée par la relecture du brut', () => {
     const r = saisieDepuisLecture({
       masse_triee: ch('1,25', '1.25'),
