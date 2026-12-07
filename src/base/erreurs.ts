@@ -9,7 +9,9 @@ export type CodeErreurDepot =
   | 'base_introuvable'
   | 'lecture_seule'
   | 'amorcage_en_cours'
-  | 'restauration_refusee';
+  | 'restauration_refusee'
+  | 'issue_inconnue'
+  | 'version_illisible';
 
 export const MESSAGES_DEPOT: Record<CodeErreurDepot, string> = {
   capacite_absente: "Le stockage de l'app n'est pas disponible : votre base ne peut pas s'ouvrir.",
@@ -25,7 +27,13 @@ export const MESSAGES_DEPOT: Record<CodeErreurDepot, string> = {
   amorcage_en_cours:
     "Votre base s'installe dans un autre onglet : patientez puis rechargez la page.",
   restauration_refusee: 'Ce fichier ne peut pas servir de secours.',
+  issue_inconnue:
+    "La connexion a été coupée au moment d'enregistrer : on ne sait pas encore si c'est fait. Vérifiez dans la base avant de recommencer.",
+  version_illisible: "Cette version n'a pas pu être relue : elle est abîmée ou n'existe plus.",
 };
+
+export const MESSAGE_BASE_EN_REPLI =
+  "Votre base est en lecture seule : sa dernière version n'a pas pu être lue. Rien ne peut être enregistré tant que vous n'avez pas choisi quoi faire dans le bandeau en haut de l'écran.";
 
 export class ErreurDepot extends Error {
   readonly code: CodeErreurDepot;

@@ -38,10 +38,25 @@ export const schemaPointeur: z.ZodType<Pointeur> = z.object({
 export interface BaseChargee {
   octets: Uint8Array;
   classeur: Classeur;
+  /** seq de la version réellement chargée (= version.seq). En repli, inférieur à seqPointeur. */
   seq: number;
+  /** seq du courant du pointeur lu au chargement : sert aux restaurations et retours de version. */
+  seqPointeur: number;
   version: VersionBase;
   precedentes: VersionBase[];
   repli: boolean;
+}
+
+export interface VersionLue {
+  version: VersionBase;
+  octets: Uint8Array;
+  classeur: Classeur;
+}
+
+/** base = null : écriture faite, relecture ratée ou tombée en repli (D-03) : à relire plus tard. */
+export interface IssueRestauration {
+  version: VersionBase;
+  base: BaseChargee | null;
 }
 
 export type AnnexeLue = { nom: string; octets: Uint8Array } | 'absente';

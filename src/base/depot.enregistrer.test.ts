@@ -377,8 +377,81 @@ describe('charger', () => {
     await assets.delete(v.assetId);
     const base = await depot.charger();
     expect(base.repli).toBe(true);
-    expect(base.seq).toBe(2);
+    expect(base.seq).toBe(1);
+    expect(base.seqPointeur).toBe(2);
     expect(await nbLots(base.octets)).toBe(await nbLots(v1));
+  });
+
+  it('chargement nominal : seq, seqPointeur et version.seq identiques, pas de repli', async () => {
+    const claude = await avecV1();
+    const base = await (await depotSur(claude)).charger();
+    expect(base.repli).toBe(false);
+    expect([base.seq, base.seqPointeur, base.version.seq]).toEqual([1, 1, 1]);
+  });
+
+  it('panne passagère du courant : injoignable, la précédente n’est jamais lue', async () => {
+    const claude = creerClaudeFactice();
+    const depot = await depotSur(claude);
+    await depot.enregistrer(v1, { seqCharge: null, origine: 'amorcage' });
+    await depot.enregistrer(v2, { seqCharge: 1, origine: 'ecriture' });
+    const panne = await depotSur(claude, 'A', {
+      lireAssetTexte: async () => {
+        throw Object.assign(new Error('réseau'), { code: 'unavailable' });
+      },
+    });
+    const avant = claude.journal().filter((l) => l.startsWith('lireTexte')).length;
+    expect(await codeDe(panne.charger())).toBe('injoignable');
+    // La surcharge ne passe pas par le factice : aucune lecture de la précédente ailleurs.
+    expect(claude.journal().filter((l) => l.startsWith('lireTexte')).length).toBe(avant);
+  });
+
+  it('panne passagère injectée sur lireTexte du courant : un seul lireTexte, injoignable', async () => {
+    let actif = false;
+    const claude = creerClaudeFactice({
+      pannes: {
+        sur: (op) => (actif && op === 'lireTexte' ? { code: 'unavailable' } : null),
+      },
+    });
+    const depot = await depotSur(claude);
+    await depot.enregistrer(v1, { seqCharge: null, origine: 'amorcage' });
+    await depot.enregistrer(v2, { seqCharge: 1, origine: 'ecriture' });
+    actif = true;
+    const avant = claude.journal().length;
+    expect(await codeDe(depot.charger())).toBe('injoignable');
+    const lectures = claude
+      .journal()
+      .slice(avant)
+      .filter((l) => l.startsWith('lireTexte'));
+    expect(lectures).toHaveLength(1);
+  });
+
+  it('base repliée : un enregistrement « ecriture » depuis elle est refusé, sans upload', async () => {
+    const claude = creerClaudeFactice();
+    const depot = await depotSur(claude);
+    await depot.enregistrer(v1, { seqCharge: null, origine: 'amorcage' });
+    const v = await depot.enregistrer(v2, { seqCharge: 1, origine: 'ecriture' });
+    await (await claude.use('assets'))!.delete(v.assetId);
+    const repli = await depot.charger();
+    expect(repli.repli).toBe(true);
+    const uploads = claude.journal().filter((l) => l === 'assets.upload').length;
+    expect(await codeDe(depot.enregistrer(v2, { seqCharge: repli.seq, origine: 'ecriture' }))).toBe(
+      'base_modifiee',
+    );
+    expect(claude.journal().filter((l) => l === 'assets.upload').length).toBe(uploads);
+  });
+
+  it('base64 indécodable ou classeur illisible sur le courant : candidat suivant', async () => {
+    const claude = creerClaudeFactice();
+    const depot = await depotSur(claude);
+    await depot.enregistrer(v1, { seqCharge: null, origine: 'amorcage' });
+    const v = await depot.enregistrer(v2, { seqCharge: 1, origine: 'ecriture' });
+    const abime = await depotSur(claude, 'A', {
+      lireAssetTexte: async (id) =>
+        id === v.assetId ? '***pas du base64***' : claude.lireTexte(id),
+    });
+    const base = await abime.charger();
+    expect(base.repli).toBe(true);
+    expect(base.seq).toBe(1);
   });
 
   it('SHA faux : repli ; aucun candidat : base_introuvable', async () => {

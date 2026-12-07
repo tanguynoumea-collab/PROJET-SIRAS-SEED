@@ -162,6 +162,7 @@ describe('lireAssetTexte', () => {
   const reponse = (corps: string, statut: number, type: string) =>
     ({
       ok: statut >= 200 && statut < 300,
+      status: statut,
       headers: { get: () => type },
       text: async () => corps,
     }) as unknown as Response;
@@ -189,6 +190,24 @@ describe('lireAssetTexte', () => {
       const p = await resoudreAvec(envReel((async () => r) as unknown as typeof fetch));
       await expect(p.lireAssetTexte?.('x')).rejects.toMatchObject({ code: 'introuvable' });
     }
+  });
+
+  it('réel : 500, 502 et 503 sont « injoignable », même avec un corps HTML', async () => {
+    for (const statut of [500, 502, 503]) {
+      const r = reponse('<html>', statut, 'text/html');
+      const p = await resoudreAvec(envReel((async () => r) as unknown as typeof fetch));
+      await expect(p.lireAssetTexte?.('x')).rejects.toMatchObject({ code: 'injoignable' });
+    }
+  });
+
+  it('réel : un fetch rejeté remonte tel quel', async () => {
+    const panne = new TypeError('Failed to fetch');
+    const p = await resoudreAvec(
+      envReel((async () => {
+        throw panne;
+      }) as unknown as typeof fetch),
+    );
+    await expect(p.lireAssetTexte?.('x')).rejects.toBe(panne);
   });
 
   it('factice : relit un asset téléversé', async () => {

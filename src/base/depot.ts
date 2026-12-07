@@ -25,6 +25,8 @@ const ATTENTE_MAX_MS = 30_000;
 const TTL_ECRITURE_MS = 30_000;
 const TTL_RELACHE_MS = 1_000;
 
+const CODES_ABSENT = new Set(['introuvable', 'not_found']);
+
 function codeDe(e: unknown): string | undefined {
   return typeof e === 'object' && e !== null && 'code' in e
     ? String((e as { code: unknown }).code)
@@ -68,23 +70,40 @@ export function creerDepot(dep: DependancesDepot): Depot {
     const { pointeur } = await lirePointeur();
     if (pointeur === null) throw new ErreurDepot('base_introuvable');
     for (const candidat of [pointeur.courant, ...pointeur.precedentes]) {
+      // Repli seulement sur une corruption avérée (absent, empreinte fausse, illisible).
+      // Une panne passagère n'est jamais prise pour une corruption (D-01).
+      let texte: string;
       try {
-        const octets = depuisBase64(await dep.lireAssetTexte(candidat.assetId));
-        if ((await sha256Hex(octets)) !== candidat.sha256) continue;
-        const classeur = await lireClasseur(octets);
-        return {
-          octets,
-          classeur,
-          // seq = celui du courant même en repli : le prochain enregistrement compare à ce que
-          // le pointeur contient réellement, sinon il serait refusé (base_modifiee) à tort.
-          seq: pointeur.courant.seq,
-          version: candidat,
-          precedentes: pointeur.precedentes,
-          repli: candidat !== pointeur.courant,
-        };
-      } catch {
-        // candidat illisible : on essaie le suivant
+        texte = await dep.lireAssetTexte(candidat.assetId);
+      } catch (e) {
+        const code = codeDe(e);
+        if (code !== undefined && CODES_ABSENT.has(code)) continue;
+        throw new ErreurDepot('injoignable', undefined, { cause: e });
       }
+      let octets: Uint8Array;
+      try {
+        octets = depuisBase64(texte);
+      } catch {
+        continue;
+      }
+      if ((await sha256Hex(octets)) !== candidat.sha256) continue;
+      let classeur;
+      try {
+        classeur = await lireClasseur(octets);
+      } catch {
+        continue;
+      }
+      return {
+        octets,
+        classeur,
+        // En repli, seq = celui de la version chargée : le dépôt refuse toute écriture
+        // « ecriture » tant que l'utilisatrice n'a pas accepté de repartir de cette version (D-02).
+        seq: candidat.seq,
+        seqPointeur: pointeur.courant.seq,
+        version: candidat,
+        precedentes: pointeur.precedentes,
+        repli: candidat !== pointeur.courant,
+      };
     }
     throw new ErreurDepot('base_introuvable');
   }
