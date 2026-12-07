@@ -34,3 +34,4 @@
 {"ts":"2026-12-07T16:30:00Z","type":"transition","ref":".planning/phases/03-reception-par-photo","commit":"1d882c2","note":"phase 3 verifiee passed 5/5, RECEP-01 a 07 ; correctifs 261207-gka et gv9 a republier ; suite phase 4"}
 {"ts":"2026-12-07T17:30:00Z","type":"publication","ref":"EeucsgD4FJNneXsUhXuh7P","commit":"eac12b1","note":"version 1796646334-05cd, index-lVFsw-pl.js (gka+gv9), pointeur inchange seq 5"}
 {"ts":"2026-12-07T17:45:00Z","type":"fermeture","ref":"action-republier-gka-gv9","commit":"6044e0b","note":"fiche B relue sur l app publiee : liste de propositions affichee (Tanguy)"}
+{"ts":"2026-12-07T19:00:00Z","type":"transition","ref":".planning/phases/04-sorties-et-livraison","commit":"f0b882c","note":"phase 4 discutee et planifiee (8 plans, 6 vagues), verification des plans passed"}

@@ -183,7 +183,13 @@
   "livraisons": [],
   "dod": ".arthemis/dod/cycle-1.md",
   "phases_sautees": [],
-  "horizon": null,
+  "horizon": {
+    "phase": "4",
+    "wave_bloquante": 6,
+    "plan": "04-08",
+    "kind": "human-verify",
+    "raison": "recette reelle second compte et republication (04-D1 a D4, D7, blocks publication)"
+  },
   "pending_bloquant": null,
   "extension": {
     "web_saas": {
@@ -240,7 +246,7 @@
     }
   },
   "maj": {
-    "le": "2026-12-07T17:45:00Z",
+    "le": "2026-12-07T19:00:00Z",
     "commit": null
   }
 }
