@@ -1,0 +1,79 @@
+# ARTHEMIS GATE
+cycle: 1
+phase: 4
+profil: web_saas
+commit: 05ef954
+date: 2026-12-07T15:03:00+11:00
+verdict: partiel
+
+## Porte 1 : installation figée
+commande: npm ci
+resolution: binaire npm (lockfile package-lock.json)
+code_sortie: 0
+duree: 39s
+extrait:
+  added 247 packages, and audited 248 packages in 37s
+  found 0 vulnerabilities
+
+## Porte 2 : types
+commande: npm run typecheck
+resolution: script
+code_sortie: 0
+duree: 8s
+extrait:
+  > tsc --noEmit -p tsconfig.json
+
+## Porte 3 : lint
+commande: npm run lint
+resolution: script
+code_sortie: 0
+duree: 11s
+extrait:
+  All matched files use Prettier code style!
+  Tokens : aucune couleur en dur hors src/ui/theme/tokens.css
+
+## Porte 4 : tests unitaires et d'intégration
+commande: npm test
+resolution: script
+code_sortie: 0
+duree: 56s
+extrait:
+  Test Files  72 passed (72)
+  Tests  683 passed (683)
+
+## Porte 5 : build de production
+commande: npm run build
+resolution: script
+code_sortie: 0
+duree: 3s
+extrait:
+  built in 1.06s
+  dist/ propre : aucun factice, aucune sourcemap, aucune ressource externe
+
+## Porte 6 : tests E2E
+commande: (aucune)
+resolution: aucune (ni script e2e, ni playwright, ni cypress)
+statut: NON COUVERTE
+item: GATE-1-P6
+
+## Porte 7 : migrations
+commande: (aucune)
+resolution: sans objet (extension.web_saas.impact_donnees.migration = false ; aucune base serveur, classeur écrit en ajout de lignes)
+statut: SANS OBJET
+
+## Porte 8 : budgets
+commande: npm run build (relevé)
+resolution: aucun budget déclaré ; relevé de la taille émise
+statut: INFORMATIF
+extrait:
+  dist/assets/index--CJJzmis.js 579750 o
+  dist/assets/xlsx-BN1j4uYL.js 488379 o (chargé à la demande)
+  dist/assets/index-CTsj1MZH.css 18333 o
+  avertissement vite : chunk > 500 kB
+
+## Bilan
+vertes: 1,2,3,4,5
+rouges: aucune
+non_couvertes: 6
+sans_objet: 7
+informatives: 8
