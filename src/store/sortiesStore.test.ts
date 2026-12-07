@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CHEMIN_MINI } from '../../tests/fixtures/chemins';
 import { creerDepot } from '../base/depot';
-import { MESSAGE_BASE_EN_REPLI } from '../base/erreurs';
+import { MESSAGE_BASE_EN_REPLI, MESSAGES_DEPOT } from '../base/erreurs';
 import type { AnnexeLue, Depot } from '../base/types';
 import { isoDepuisSerie, serieDuJourLocal } from '../domaine/dates/serie';
 import { indexerLots } from '../domaine/recherche/indexer';
@@ -68,6 +68,7 @@ async function creerBanc(sans: readonly NomCapacite[] = []) {
     },
     depot,
     ecritureEnCours: null,
+    baseARelire: false,
   });
   const store = creerSortiesStore();
   store.getState().demarrer({ plateforme: plateformeDe(sans), horloge: () => MAINTENANT });
@@ -305,5 +306,95 @@ describe('sortiesStore : annuler et incertitude', () => {
     await b.store.getState().relireBase();
     expect(b.store.getState().bloqueJusquaRelecture).toBe(true);
     expect(b.store.getState().messageIncertain).toBe('Résultat inconnu.');
+  });
+});
+
+describe('sortiesStore : base à jour avant d’écrire et relecture ratée (04.1-05)', () => {
+  const etatPret = () => {
+    const e = baseStore.getState().etat;
+    if (e.statut !== 'pret') throw new Error('base non prête');
+    return e;
+  };
+
+  it('base du store en repli : refus sans écriture', async () => {
+    const b = await creerBanc();
+    const e = etatPret();
+    baseStore.setState({ etat: { ...e, base: { ...e.base, repli: true } } });
+    remplir(b);
+    const spy = vi.spyOn(b.depot, 'enregistrer');
+    expect(await b.store.getState().valider()).toBeNull();
+    expect(b.store.getState().dernierResultat).toEqual({
+      type: 'refus',
+      message: MESSAGE_BASE_EN_REPLI,
+    });
+    expect(spy).not.toHaveBeenCalled();
+  });
+
+  it('enregistrée mais relecture ratée : base à relire, base du store inchangée', async () => {
+    const b = await creerBanc();
+    remplir(b);
+    vi.spyOn(b.depot, 'charger').mockRejectedValueOnce(new Error('réseau'));
+    const avant = etatPret().base;
+    const issue = await b.store.getState().valider();
+    expect(issue).toMatchObject({ type: 'enregistree', base: null });
+    expect(baseStore.getState().baseARelire).toBe(true);
+    expect(etatPret().base).toBe(avant);
+    const r = b.store.getState().dernierResultat;
+    expect(r?.type).toBe('succes');
+    expect(r?.message.endsWith('La base affichée sera relue avant la prochaine saisie.')).toBe(
+      true,
+    );
+  });
+
+  it('base à relire : relue avant la saisie suivante', async () => {
+    const b = await creerBanc();
+    remplir(b);
+    vi.spyOn(b.depot, 'charger').mockRejectedValueOnce(new Error('réseau'));
+    await b.store.getState().valider();
+    remplir(b, '1');
+    const issue = await b.store.getState().valider();
+    expect(issue).toMatchObject({ type: 'enregistree' });
+    expect(baseStore.getState().baseARelire).toBe(false);
+    expect(etatPret().base.classeur.sorties.length).toBe(b.base.classeur.sorties.length + 2);
+  });
+
+  it('base à relire et relecture en échec : refus injoignable, verrou libéré, aucune écriture', async () => {
+    const b = await creerBanc();
+    baseStore.getState().marquerARelire();
+    remplir(b);
+    vi.spyOn(b.depot, 'charger').mockRejectedValueOnce(new Error('réseau'));
+    const spy = vi.spyOn(b.depot, 'enregistrer');
+    expect(await b.store.getState().valider()).toBeNull();
+    expect(b.store.getState().dernierResultat).toEqual({
+      type: 'refus',
+      message: MESSAGES_DEPOT.injoignable,
+    });
+    expect(baseStore.getState().ecritureEnCours).toBeNull();
+    expect(b.store.getState().enregistrementEnCours).toBeNull();
+    expect(spy).not.toHaveBeenCalled();
+  });
+
+  it('base à relire et relecture en repli : refus base en repli', async () => {
+    const b = await creerBanc();
+    baseStore.getState().marquerARelire();
+    remplir(b);
+    const reel = await b.depot.charger();
+    vi.spyOn(b.depot, 'charger').mockResolvedValueOnce({ ...reel, repli: true });
+    const spy = vi.spyOn(b.depot, 'enregistrer');
+    expect(await b.store.getState().valider()).toBeNull();
+    expect(b.store.getState().dernierResultat).toEqual({
+      type: 'refus',
+      message: MESSAGE_BASE_EN_REPLI,
+    });
+    expect(spy).not.toHaveBeenCalled();
+  });
+
+  it('relireBase : en repli, reste bloqué', async () => {
+    const b = await creerBanc();
+    b.store.setState({ bloqueJusquaRelecture: true, messageIncertain: 'Résultat inconnu.' });
+    const reel = await b.depot.charger();
+    vi.spyOn(b.depot, 'charger').mockResolvedValueOnce({ ...reel, repli: true });
+    await b.store.getState().relireBase();
+    expect(b.store.getState().bloqueJusquaRelecture).toBe(true);
   });
 });

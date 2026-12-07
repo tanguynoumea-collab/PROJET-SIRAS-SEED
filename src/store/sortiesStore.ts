@@ -3,6 +3,7 @@
 import { create } from 'zustand';
 import type { UseBoundStore, StoreApi } from 'zustand';
 import { enregistrerSortie } from '../base/enregistrerSortie';
+import { MESSAGE_BASE_EN_REPLI, MESSAGES_DEPOT } from '../base/erreurs';
 import type { DemandeSortie, IssueSortie } from '../base/enregistrerSortie';
 import { isoDepuisSerie, serieDepuisIso, serieDuJourLocal } from '../domaine/dates/serie';
 import { controlerSortie } from '../domaine/sorties/controlerSortie';
@@ -91,17 +92,32 @@ export function creerSortiesStore(): UseBoundStore<StoreApi<SortiesEtat>> {
         return refusLocal(MESSAGE_ECRITURE_EN_COURS);
       }
       set({ enregistrementEnCours: cle });
-      let issue: IssueSortie;
+      let issue: IssueSortie | null = null;
+      let refusAvantEcriture: string | null = null;
       try {
-        issue = await enregistrerSortie(demande, { depot, base: etat.base, horloge });
+        // La base affichée peut être à relire (relecture ratée après une écriture, D-03) :
+        // jamais d'écriture sans l'avoir relue, ni depuis une base en repli.
+        const ajour = await baseStore.getState().assurerBaseAJour();
+        if (ajour === 'repli') refusAvantEcriture = MESSAGE_BASE_EN_REPLI;
+        else if (ajour === 'echec') refusAvantEcriture = MESSAGES_DEPOT.injoignable;
+        else {
+          const etatAJour = baseStore.getState().etat;
+          if (etatAJour.statut !== 'pret') refusAvantEcriture = RAISON_BASE;
+          else issue = await enregistrerSortie(demande, { depot, base: etatAJour.base, horloge });
+        }
       } finally {
         set({ enregistrementEnCours: null });
         baseStore.getState().libererEcriture('sortie');
       }
 
+      if (issue === null) return refusLocal(refusAvantEcriture ?? RAISON_BASE);
+
       if (issue.type === 'enregistree') {
-        baseStore.getState().remplacer(issue.base);
-        const suffixe = issue.retrouveeApresCoupure ? ' (retrouvée après une coupure)' : '';
+        if (issue.base !== null) baseStore.getState().remplacer(issue.base);
+        else baseStore.getState().marquerARelire();
+        const suffixe =
+          (issue.retrouveeApresCoupure ? ' (retrouvée après une coupure)' : '') +
+          (issue.base === null ? ' La base affichée sera relue avant la prochaine saisie.' : '');
         const message = issue.rectification
           ? `Sortie annulée : ${nombre.format(Math.abs(issue.poidsG))} g remis au lot ${issue.numeroLot}.${suffixe}`
           : `Sortie enregistrée : ${nombre.format(issue.poidsG)} g du lot ${issue.numeroLot}.${suffixe}`;
@@ -213,14 +229,10 @@ export function creerSortiesStore(): UseBoundStore<StoreApi<SortiesEtat>> {
       },
 
       async relireBase() {
-        const depot = baseStore.getState().depot;
-        if (depot === null) return;
-        try {
-          const base = await depot.charger();
-          baseStore.getState().remplacer(base);
+        // Une relecture en repli ou en échec laisse le blocage : le message d'incertitude est conservé.
+        const r = await baseStore.getState().relire();
+        if (r === 'ok') {
           set({ bloqueJusquaRelecture: false, messageIncertain: null, dernierResultat: null });
-        } catch {
-          // reste bloqué : le message d'incertitude est conservé
         }
       },
     };
