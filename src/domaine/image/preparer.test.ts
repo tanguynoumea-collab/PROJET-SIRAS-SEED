@@ -22,6 +22,29 @@ describe('preparerArchive', () => {
     expect([a.largeur, a.hauteur]).toEqual([2000, 1500]);
   });
 
+  it('archive sous 900 Ko : un seul rendu', async () => {
+    const m = creerFauxMoteur({ largeur: 4000, hauteur: 3000, octets: [650_000] });
+    const a = await preparerArchive(m, jpeg());
+    expect(m.appels.map((x) => x.qualite)).toEqual([0.82]);
+    expect(a.octets).toBe(650_000);
+  });
+
+  it('archive trop lourde : réencodée à 0,72, côté inchangé', async () => {
+    const m = creerFauxMoteur({ largeur: 4000, hauteur: 3000, octets: [1_150_000, 820_000] });
+    const a = await preparerArchive(m, jpeg());
+    expect(m.appels.map((x) => x.qualite)).toEqual([0.82, 0.72]);
+    expect(a.octets).toBe(820_000);
+    for (const x of m.appels) expect(x.sortie).toEqual({ largeur: 2000, hauteur: 1500 });
+  });
+
+  it('toujours trop lourde : deux essais au plus (0,72 puis 0,62), puis le dernier rendu', async () => {
+    const m = creerFauxMoteur({ largeur: 4000, hauteur: 3000, octets: [1_400_000] });
+    const a = await preparerArchive(m, jpeg());
+    expect(m.appels.map((x) => x.qualite)).toEqual([0.82, 0.72, 0.62]);
+    expect(a.octets).toBe(1_400_000);
+    expect([a.largeur, a.hauteur]).toEqual([2000, 1500]);
+  });
+
   it('refuse un HEIC avant décodage', async () => {
     let decode = 0;
     const m: MoteurImage = {

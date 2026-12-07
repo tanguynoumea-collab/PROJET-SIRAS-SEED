@@ -2,7 +2,9 @@
 // Pur : le moteur d'image est injecté (canvas réel dans la plateforme, faux moteur en test).
 import {
   COTE_ARCHIVE_PX,
+  OCTETS_ARCHIVE_MAX,
   QUALITE_ARCHIVE,
+  QUALITES_REPLI_ARCHIVE,
   QUALITE_BANDEAU,
   type NomBandeau,
 } from '../fiche-papier/gabarit';
@@ -29,11 +31,13 @@ export async function preparerArchive(moteur: MoteurImage, fichier: Blob): Promi
     const echelle = calculerEchelle(photo.largeur, photo.hauteur, COTE_ARCHIVE_PX);
     const largeur = Math.max(1, Math.round(photo.largeur * echelle));
     const hauteur = Math.max(1, Math.round(photo.hauteur * echelle));
-    const blob = await photo.rendre(
-      { x: 0, y: 0, largeur: photo.largeur, hauteur: photo.hauteur },
-      { largeur, hauteur },
-      QUALITE_ARCHIVE,
-    );
+    const source = { x: 0, y: 0, largeur: photo.largeur, hauteur: photo.hauteur };
+    // Boucle bornée : qualité seule abaissée, jamais le côté (2 000 px, au-dessus du plancher de 1 600 px).
+    let blob = await photo.rendre(source, { largeur, hauteur }, QUALITE_ARCHIVE);
+    for (const qualite of QUALITES_REPLI_ARCHIVE) {
+      if (blob.size <= OCTETS_ARCHIVE_MAX) break;
+      blob = await photo.rendre(source, { largeur, hauteur }, qualite);
+    }
     return { blob, largeur, hauteur, octets: blob.size };
   } finally {
     photo.fermer();

@@ -15,7 +15,13 @@ export interface AppelRendu {
 }
 
 export function creerFauxMoteur(
-  opts: { largeur?: number; hauteur?: number; erreur?: CodeErreurPhoto } = {},
+  opts: {
+    largeur?: number;
+    hauteur?: number;
+    erreur?: CodeErreurPhoto;
+    /** Taille du blob rendu à chaque appel (la dernière se répète) ; 4 octets par défaut. */
+    octets?: readonly number[];
+  } = {},
 ): MoteurImage & { appels: readonly AppelRendu[] } {
   const appels: AppelRendu[] = [];
   const largeur = opts.largeur ?? 1414;
@@ -29,9 +35,12 @@ export function creerFauxMoteur(
         hauteur,
         rendre: (src: RectSource, sortie: TailleSortie, qualite: number) => {
           appels.push({ src, sortie, qualite });
-          return Promise.resolve(
-            new Blob([new Uint8Array([0xff, 0xd8, 0xff, 0xd9])], { type: 'image/jpeg' }),
-          );
+          const tailles = opts.octets ?? [];
+          const n = tailles.length > 0 ? tailles[Math.min(appels.length, tailles.length) - 1]! : 4;
+          const octets = new Uint8Array(Math.max(4, n));
+          octets.set([0xff, 0xd8], 0);
+          octets.set([0xff, 0xd9], octets.length - 2);
+          return Promise.resolve(new Blob([octets], { type: 'image/jpeg' }));
         },
         fermer: () => undefined,
       });

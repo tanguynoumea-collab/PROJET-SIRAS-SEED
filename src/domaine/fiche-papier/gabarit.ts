@@ -73,5 +73,8 @@ export const BANDEAUX: Readonly<Record<NomBandeau, Rect>> = {
 /** Côté long maximal de la photo d'archive (D-07), à relever si le calage montre un manque. */
 export const COTE_ARCHIVE_PX = 2000;
 export const QUALITE_ARCHIVE = 0.82;
+/** Au-delà, l'archive est réencodée aux qualités de repli (au plus deux essais, côté inchangé). */
+export const OCTETS_ARCHIVE_MAX = 900_000;
+export const QUALITES_REPLI_ARCHIVE: readonly number[] = [0.72, 0.62];
 export const QUALITE_BANDEAU = 0.85;
 export const MPX_BANDEAU = 1_000_000;
