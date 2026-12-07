@@ -87,6 +87,10 @@ Progress: [â–‘â–‘â–‘â–‘â–‘â–‘â–‘â–‘â–
 | Phase 04 P07 | 15min | 2 tasks | 6 files |
 | Phase 04 P08 | 10min | 2 tasks | 5 files |
 
+### Roadmap Evolution
+
+- Phase 04.1 inserted after Phase 4: Corrections audit council 1 (URGENT)
+
 ### Decisions
 
 Decisions are logged in PROJECT.md Key Decisions table.

@@ -126,6 +126,16 @@ Plans:
 
 ## Backlog
 
+### Phase 04.1: Corrections audit council 1 (INSERTED)
+
+**Goal:** Aucune saisie validée ne peut plus disparaître de la base, et le dépôt public ne porte plus le nom de la cliente. Corrige, selon le triage de Tanguy du 2026-12-08 (`audits/saas-council-2026-12-08.md`) : DATA-001 (repli silencieux de charger sur panne passagère), FIAB-003 et angle mort A1 (fiche à l'issue incertaine revalidable, lot en double), DATA-003 et ARCH-001 et angle mort A2 (sérialiser et relire le pointeur : bail expiré, restauration concurrente), DATA-002 et angle mort A3 (revenir à une version gardée, ou message corrigé), IA-001 (masses, numéro de lot et champs libres toujours à vérifier), anonymisation du nom de la cliente dans les fichiers suivis.
+**Requirements**: DATA-001, DATA-002, DATA-003, FIAB-003, IA-001, A4 (findings de l'audit, hors REQUIREMENTS.md)
+**Depends on:** Phase 4
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (run /gsd:plan-phase 04.1 to break down)
+
 ### Phase 999.1: Finitions de l'interface relevées en design review 1 (BACKLOG)
 
 **Goal:** [Captured for future planning] DR1-M1 n'afficher les erreurs du formulaire des sorties (et de la saisie manuelle) qu'après la première modification ou tentative d'enregistrement ; DR1-M2 afficher « Stock restant : X g » sous le champ Lot dès que le lot est reconnu ; DR1-M3 retirer le repère « LOT 26 » codé en dur de l'étiquette fantôme de la Réception. Source : `.arthemis/reports/design-review-1-1.md`.
