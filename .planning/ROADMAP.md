@@ -79,7 +79,18 @@ Plans:
   3. Sur l'écran de validation, Danielle voit la photo (avec zoom) à côté des champs, les champs douteux ou en erreur sont en évidence, et rien n'est enregistré sans sa validation.
   4. Une fiche validée apparaît comme une nouvelle ligne de `TabStock` avec sa photo d'origine compressée rattachée au lot ; les fiches en cours (à valider, validées, rejetées) retrouvent leur statut après fermeture de l'app.
   5. Quota épuisé ou photo inutilisable : Danielle saisit la fiche à la main, avec les mêmes contrôles.
-**Plans**: TBD
+**Plans**: 9 plans (5 vagues ; 1 plan bloquant en fin de phase)
+
+Plans:
+- [ ] 03-01-PLAN.md — Contrôles purs : rapprochement des listes, masses kg vers g, dates, numéro lu sinon proposé, controlerFiche (vague 1)
+- [ ] 03-02-PLAN.md — Fiche papier : gabarit CANVA1, plan de découpe, schéma zod, prompt, calcul d'image et faux moteur (vague 1)
+- [ ] 03-03-PLAN.md — Plateforme et dépôt : contrat 0.2.103, limites de sample, lireAssetBlob, factice de sample, C11, bail raccourci (vague 1)
+- [ ] 03-04-PLAN.md — Lecture : moteur canvas, archive et bandeaux, lireFiche et table des erreurs, pont vers la saisie (vague 2)
+- [ ] 03-05-PLAN.md — File persistante db et enregistrement fiche par fiche avec journal d'intention et reprise (vague 2)
+- [ ] 03-06-PLAN.md — Store de la réception, disponibilités, adresse d'une fiche, démarrage de la file (vague 3)
+- [ ] 03-07-PLAN.md — Écran Réception (file vide, file en cours, ajout de photos, états) branché dans le shell (vague 4)
+- [ ] 03-08-PLAN.md — Écran de validation (photo cadrée, champs ocre, candidats, refus précis) et réglage de lecture (vague 4)
+- [ ] 03-09-PLAN.md — BLOQUANT : publication et recette réelle sur claude.ai avec fiches d'essai photographiées (vague 5)
 **UI hint**: yes
 
 ### Phase 4: Sorties et livraison
@@ -100,5 +111,5 @@ Plans:
 |-------|----------------|--------|-----------|
 | 1. Plateforme et noyau classeur | 1/13 | Complete    | 2026-12-04 |
 | 2. Base vivante et consultation | 9/9 | Complete    | 2026-12-07 |
-| 3. Réception par photo | 0/TBD | Not started | - |
+| 3. Réception par photo | 0/9 | Planned | - |
 | 4. Sorties et livraison | 0/TBD | Not started | - |
