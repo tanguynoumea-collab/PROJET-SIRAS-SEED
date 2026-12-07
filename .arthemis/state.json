@@ -18,7 +18,7 @@
   },
   "route": "full",
   "phase": "IMPLEMENTATION",
-  "phase_status": "en_cours",
+  "phase_status": "attente_humaine",
   "cycle": {
     "numero": 1,
     "demarre_le": "2026-12-03T20:55:00Z",
@@ -246,7 +246,7 @@
     }
   },
   "maj": {
-    "le": "2026-12-07T19:00:00Z",
+    "le": "2026-12-07T20:35:00Z",
     "commit": null
   }
 }
