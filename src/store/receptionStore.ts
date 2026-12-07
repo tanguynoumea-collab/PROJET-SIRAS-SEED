@@ -109,6 +109,7 @@ function disponibilitesVides(): Disponibilites {
     },
     limitesSample: null,
     statutBase: 'chargement',
+    baseEnRepli: false,
   });
 }
 
@@ -123,11 +124,13 @@ export function creerReceptionStore(): UseBoundStore<StoreApi<ReceptionEtat>> {
   return create<ReceptionEtat>((set, get) => {
     const recalculerDisponibilites = (): void => {
       if (deps === null) return;
+      const etat = baseStore.getState().etat;
       set({
         disponibilites: calculerDisponibilites({
           capacites: deps.plateforme.capacites,
           limitesSample: deps.plateforme.limitesSample,
-          statutBase: baseStore.getState().etat.statut,
+          statutBase: etat.statut,
+          baseEnRepli: etat.statut === 'pret' && etat.base.repli,
         }),
       });
     };

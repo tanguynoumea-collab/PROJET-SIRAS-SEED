@@ -146,6 +146,7 @@ export function creerSortiesStore(): UseBoundStore<StoreApi<SortiesEtat>> {
           capacites: deps.plateforme.capacites,
           limitesSample: deps.plateforme.limitesSample,
           statutBase: 'pret',
+          baseEnRepli: etat.base.repli,
         }).enregistrement;
       },
 

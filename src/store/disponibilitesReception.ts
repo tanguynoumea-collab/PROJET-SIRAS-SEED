@@ -1,5 +1,7 @@
 // Fonctions de la réception permises selon les capacités de la plateforme et l'état de la base (D-12).
+// Base en repli : lecture seule, enregistrement et saisie refusés (D-02 phase 04.1).
 // Pur : une information manquante ou inconnue donne toujours « refusé », jamais l'état permissif.
+import { MESSAGE_BASE_EN_REPLI } from '../base/erreurs';
 import type { Plateforme } from '../plateforme/types';
 import type { EtatBase } from './baseStore';
 
@@ -28,6 +30,7 @@ export function calculerDisponibilites(p: {
   capacites: Plateforme['capacites'];
   limitesSample: Plateforme['limitesSample'];
   statutBase: EtatBase['statut'];
+  baseEnRepli: boolean;
 }): Disponibilites {
   const dispo = (nom: keyof Plateforme['capacites']): boolean =>
     p.capacites[nom]?.statut === 'disponible';
@@ -47,7 +50,9 @@ export function calculerDisponibilites(p: {
       ? non(RAISON_ASSETS)
       : !base
         ? non(RAISON_BASE)
-        : OUI;
+        : p.baseEnRepli
+          ? non(MESSAGE_BASE_EN_REPLI)
+          : OUI;
 
   const saisieManuelle = enregistrement;
 

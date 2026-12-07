@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CHEMIN_MINI } from '../../tests/fixtures/chemins';
 import { creerDepot } from '../base/depot';
+import { MESSAGE_BASE_EN_REPLI } from '../base/erreurs';
 import type { AnnexeLue, Depot } from '../base/types';
 import { isoDepuisSerie, serieDuJourLocal } from '../domaine/dates/serie';
 import { indexerLots } from '../domaine/recherche/indexer';
@@ -119,6 +120,17 @@ describe('sortiesStore : état et permission', () => {
     expect(b.store.getState().permission()).toEqual({
       permis: false,
       raison: "Votre base n'est pas encore ouverte.",
+    });
+  });
+
+  it('permission refusée si la base est en repli (lecture seule)', async () => {
+    const b = await creerBanc();
+    const etat = baseStore.getState().etat;
+    if (etat.statut !== 'pret') throw new Error('base attendue prête');
+    baseStore.setState({ etat: { ...etat, base: { ...etat.base, repli: true } } });
+    expect(b.store.getState().permission()).toEqual({
+      permis: false,
+      raison: MESSAGE_BASE_EN_REPLI,
     });
   });
 

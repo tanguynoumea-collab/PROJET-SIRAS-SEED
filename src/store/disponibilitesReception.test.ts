@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { EtatCapacite, NomCapacite, Plateforme, StatutCapacite } from '../plateforme/types';
+import { MESSAGE_BASE_EN_REPLI } from '../base/erreurs';
 import { calculerDisponibilites } from './disponibilitesReception';
 
 function capacites(
@@ -20,8 +21,14 @@ const calcul = (
   surcharge: Partial<Record<NomCapacite, StatutCapacite>> = {},
   limites: Plateforme['limitesSample'] = LIMITES,
   statutBase: 'chargement' | 'pret' | 'erreur' = 'pret',
+  baseEnRepli = false,
 ) =>
-  calculerDisponibilites({ capacites: capacites(surcharge), limitesSample: limites, statutBase });
+  calculerDisponibilites({
+    capacites: capacites(surcharge),
+    limitesSample: limites,
+    statutBase,
+    baseEnRepli,
+  });
 
 describe('calculerDisponibilites', () => {
   it('tout disponible : tout permis', () => {
@@ -91,5 +98,22 @@ describe('calculerDisponibilites', () => {
   it('capacité indisponible ou refusée : jamais permise', () => {
     expect(calcul({ sample: 'indisponible' }).lecture.permis).toBe(false);
     expect(calcul({ sample: 'refusee' }).lecture.permis).toBe(false);
+  });
+
+  it('base en repli : enregistrement et saisie refusés, photo et lecture permises', () => {
+    const d = calcul({}, LIMITES, 'pret', true);
+    expect(d.enregistrement).toEqual({ permis: false, raison: MESSAGE_BASE_EN_REPLI });
+    expect(d.saisieManuelle).toEqual(d.enregistrement);
+    expect(d.ajoutPhoto.permis).toBe(true);
+    expect(d.lecture.permis).toBe(true);
+  });
+
+  it('base en repli : db ou assets absent reste prioritaire', () => {
+    expect(calcul({ db: 'absente' }, LIMITES, 'pret', true).enregistrement.raison).toMatch(
+      /La file ne peut pas/,
+    );
+    expect(calcul({ assets: 'absente' }, LIMITES, 'pret', true).enregistrement.raison).toMatch(
+      /lecture seule/,
+    );
   });
 });

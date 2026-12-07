@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { CHEMIN_MINI } from '../../tests/fixtures/chemins';
 import { creerDepot } from '../base/depot';
+import { MESSAGE_BASE_EN_REPLI } from '../base/erreurs';
 import { creerDepotReception, type DepotReception } from '../base/reception';
 import type { AnnexeLue } from '../base/types';
 import { creerFauxMoteur } from '../domaine/image/fauxMoteur';
@@ -529,5 +530,17 @@ describe('receptionStore : saisie, validation, rejet', () => {
     const issue = await b.store.getState().valider(id);
     expect(issue).toMatchObject({ type: 'refusee', code: 'capacite_absente' });
     expect(b.store.getState().disponibilites.enregistrement.permis).toBe(false);
+  });
+
+  it('base en repli : enregistrement refusé (lecture seule)', async () => {
+    const b = await creerBanc();
+    await b.demarrer();
+    const etat = baseStore.getState().etat;
+    if (etat.statut !== 'pret') throw new Error('base attendue prête');
+    baseStore.setState({ etat: { ...etat, base: { ...etat.base, repli: true } } });
+    expect(b.store.getState().disponibilites.enregistrement).toEqual({
+      permis: false,
+      raison: MESSAGE_BASE_EN_REPLI,
+    });
   });
 });
