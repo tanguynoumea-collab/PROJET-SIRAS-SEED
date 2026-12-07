@@ -1,3 +1,4 @@
+import { lireAssetBlobReel } from './lireAssetBlob';
 import { lireAssetTexteReel } from './lireAssetTexte';
 import { NOMS_CAPACITES } from './types';
 import type { EtatCapacite, NomCapacite, Plateforme } from './types';
@@ -77,6 +78,7 @@ function plateformeVide(mode: Plateforme['mode']): Plateforme {
     db: null,
     downloads: null,
     lireAssetTexte: null,
+    lireAssetBlob: null,
     limitesSample: null,
   };
 }
@@ -136,10 +138,14 @@ export async function resoudreAvec(env: EnvResolution): Promise<Plateforme> {
   }
 
   if (mode === 'reel') {
-    sortie.lireAssetTexte = lireAssetTexteReel(env.fetchImpl ?? ((...a) => globalThis.fetch(...a)));
+    const fetchReel = env.fetchImpl ?? ((...a: Parameters<typeof fetch>) => globalThis.fetch(...a));
+    sortie.lireAssetTexte = lireAssetTexteReel(fetchReel);
+    sortie.lireAssetBlob = lireAssetBlobReel(fetchReel);
   } else {
     const lecteur = (c as { lireTexte?: (url: string) => Promise<string> }).lireTexte;
     if (lecteur) sortie.lireAssetTexte = (id) => lecteur('/_blob/' + id);
+    const lecteurBlob = (c as { lireBlob?: (url: string) => Promise<Blob> }).lireBlob;
+    if (typeof lecteurBlob === 'function') sortie.lireAssetBlob = (id) => lecteurBlob('/_blob/' + id);
   }
 
   sortie.assets = await resoudre('assets', (a) => sonder('assets', () => a.list()));
@@ -158,6 +164,7 @@ export async function resoudreAvec(env: EnvResolution): Promise<Plateforme> {
       sortie.limitesSample = {
         maxPromptBytes: limites.maxPromptBytes,
         imagesMax: limites.images.maxCount,
+        modelTiers: limites.modelTiers ?? null,
       };
       return null;
     } catch (e) {

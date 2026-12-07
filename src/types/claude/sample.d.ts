@@ -1,4 +1,4 @@
-// Contrat runtime artifact claude.ai 0.2.100 — copie versionnée, ne pas modifier.
+// Contrat runtime artifact claude.ai 0.2.103 — copie versionnée, ne pas modifier.
 /**
  * The `sample` capability — ask Claude from the published artifact, on
  * the viewer's own Claude account, and get the answer (live, as it is

@@ -34,6 +34,7 @@ function plateforme(dispo: boolean): Plateforme {
     db: null,
     downloads: dispo ? { save } : null,
     lireAssetTexte: null,
+    lireAssetBlob: null,
     limitesSample: null,
   } as unknown as Plateforme;
 }

@@ -21,6 +21,7 @@ function plateforme(
     db: null,
     downloads: null,
     lireAssetTexte: null,
+    lireAssetBlob: null,
     limitesSample: null,
   };
 }

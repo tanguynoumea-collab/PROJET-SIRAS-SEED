@@ -21,6 +21,7 @@ function plateforme(mode: ModePlateforme): Plateforme {
     db: null,
     downloads: null,
     lireAssetTexte: null,
+    lireAssetBlob: null,
     limitesSample: null,
   };
 }

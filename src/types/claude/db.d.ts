@@ -1,4 +1,4 @@
-// Contrat runtime artifact claude.ai 0.2.100 — copie versionnée, ne pas modifier.
+// Contrat runtime artifact claude.ai 0.2.103 — copie versionnée, ne pas modifier.
 /**
  * The `db` capability — a persistent, realtime document store for this
  * artifact, shared by its viewers.
@@ -209,14 +209,20 @@ type DbError = {
  * - `unavailable` — a transient platform condition. Verbs: retry
  *   once after a short randomized delay. Subscriptions handle this
  *   INTERNALLY and in silence (see `onSnapshot`): an error callback
- *   never receives it, EXCEPT when the page's host itself stops
- *   answering: that listener is terminated with `unavailable` and a
- *   fresh `onSnapshot` is the only recovery.
- * - `revoked` — this view's grant was withdrawn while the page was
- *   running (access, sharing, or availability changed). Terminal for
- *   the page load: at most one delivery per listener; calls reject
- *   thereafter. Render the degraded experience; don't editorialize
- *   about why — the surrounding app owns access messaging.
+ *   never receives it, EXCEPT while a listener is being set up, or set
+ *   up again, and the page's host does not answer or refuses it: that
+ *   listener is terminated with `unavailable` and a fresh `onSnapshot`
+ *   is the only recovery.
+ * - `revoked` — this view lost the store while the page was running:
+ *   its grant was withdrawn (access, sharing, or availability changed),
+ *   or an update or a connector change failed and left the page on
+ *   screen with no connection to the store. Treat it as terminal for the page load: at most one
+ *   delivery per listener, and no listener resumes. Calls fail from then
+ *   on, with `revoked`, `not_granted` or `unavailable`; `unavailable`
+ *   can take about two minutes to arrive. In rare cases the store comes
+ *   back, and calls and new listeners work again. Render the degraded
+ *   experience; don't editorialize about why — the surrounding app owns
+ *   access messaging.
  *
  * There is deliberately NO `permission-denied` and NO not-found code
  * on reads: a document this viewer cannot see behaves exactly like

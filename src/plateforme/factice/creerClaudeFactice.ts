@@ -16,7 +16,8 @@ export type OperationFactice =
   | 'db.delete'
   | 'db.acquire'
   | 'downloads.save'
-  | 'lireTexte';
+  | 'lireTexte'
+  | 'lireBlob';
 
 export interface PanneFactice {
   code: string;
@@ -31,6 +32,7 @@ export interface EtatFactice {
 
 export type ClaudeFactice = Claude & {
   lireTexte(url: string): Promise<string>;
+  lireBlob(url: string): Promise<Blob>;
   journal(): readonly string[];
   inspecter(): EtatFactice;
   compterAppels(): number;
@@ -496,6 +498,12 @@ export function creerClaudeFactice(options: OptionsFactice = {}): ClaudeFactice 
         const stocke = assets.get(idDepuisRef(url));
         if (!stocke) throw erreur('not_found', `Fichier introuvable : « ${url} ».`);
         return stocke.blob.text();
+      }),
+    lireBlob: (url: string): Promise<Blob> =>
+      passer('lireBlob', idDepuisRef(url), async () => {
+        const stocke = assets.get(idDepuisRef(url));
+        if (!stocke) throw erreur('not_found', `Fichier introuvable : « ${url} ».`);
+        return stocke.blob;
       }),
     journal: (): readonly string[] => [...lignes],
     compterAppels: (): number => appels,

@@ -1,4 +1,4 @@
-// Contrat runtime artifact claude.ai 0.2.100 — copie versionnée, ne pas modifier.
+// Contrat runtime artifact claude.ai 0.2.103 — copie versionnée, ne pas modifier.
 /**
  * The `assets` capability — store binary assets (image, SVG, video, PDF,
  * or web font) and text files (CSV, Markdown, JSON, plain text, CSS,

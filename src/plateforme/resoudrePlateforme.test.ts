@@ -47,7 +47,29 @@ describe('resoudreAvec', () => {
       expect(p.capacites[nom].statut).toBe('disponible');
       expect(p[nom]).not.toBeNull();
     }
-    expect(p.limitesSample).toEqual({ maxPromptBytes: 1000, imagesMax: 4 });
+    expect(p.limitesSample).toEqual({
+      maxPromptBytes: 1000,
+      imagesMax: 4,
+      modelTiers: null,
+    });
+  });
+
+  it('modelTiers de limits() est recopié quand il est présent', async () => {
+    const p = await resoudreAvec(
+      envReel(
+        fauxClaude({
+          sample: () => ({
+            limits: async () => ({
+              maxPromptBytes: 1000,
+              images: { maxCount: 3, maxInputBytes: 1, mediaTypes: [] },
+              modelTiers: ['default', 'complex'],
+            }),
+          }),
+        }),
+      ),
+    );
+    expect(p.limitesSample?.modelTiers).toEqual(['default', 'complex']);
+    expect(p.limitesSample?.imagesMax).toBe(3);
   });
 
   it('not_granted donne refusee', async () => {
@@ -189,5 +211,58 @@ describe('lireAssetTexte', () => {
       chargerFactice: () => Promise.reject(new Error('non')),
     });
     expect(p.lireAssetTexte).toBeNull();
+  });
+});
+
+describe('lireAssetBlob', () => {
+  const reponse = (statut: number, type: string) =>
+    ({
+      ok: statut >= 200 && statut < 300,
+      headers: { get: () => type },
+      blob: async () => new Blob(['img'], { type: 'image/jpeg' }),
+    }) as unknown as Response;
+  const envReel = (fetchImpl: typeof fetch) => ({
+    dev: false,
+    claude: fauxClaude(),
+    chargerFactice: () => Promise.reject(new Error('non')),
+    fetchImpl,
+  });
+
+  it('réel : lit /_blob/<id> en Blob', async () => {
+    const f = vi.fn(async () => reponse(200, 'image/jpeg'));
+    const p = await resoudreAvec(envReel(f as unknown as typeof fetch));
+    const blob = await p.lireAssetBlob?.('abc');
+    expect(blob?.size).toBe(3);
+    expect(f.mock.calls[0]).toEqual(['/_blob/abc', { cache: 'no-store' }]);
+  });
+
+  it('réel : réponse non ok ou page HTML rejette', async () => {
+    for (const r of [reponse(404, 'image/jpeg'), reponse(200, 'text/html')]) {
+      const p = await resoudreAvec(envReel((async () => r) as unknown as typeof fetch));
+      await expect(p.lireAssetBlob?.('x')).rejects.toMatchObject({ code: 'introuvable' });
+    }
+  });
+
+  it('factice : relit le Blob téléversé', async () => {
+    const { creerClaudeFactice } = await import('./factice/creerClaudeFactice');
+    const factice = creerClaudeFactice();
+    const p = await resoudreAvec({
+      dev: true,
+      claude: undefined,
+      chargerFactice: async () => factice,
+    });
+    const assets = await factice.use('assets');
+    const r = await assets!.upload(new Blob(['pixels'], { type: 'image/jpeg' }));
+    const blob = await p.lireAssetBlob?.(r.id);
+    expect(await blob?.text()).toBe('pixels');
+  });
+
+  it('hors Claude : null', async () => {
+    const p = await resoudreAvec({
+      dev: false,
+      claude: undefined,
+      chargerFactice: () => Promise.reject(new Error('non')),
+    });
+    expect(p.lireAssetBlob).toBeNull();
   });
 });

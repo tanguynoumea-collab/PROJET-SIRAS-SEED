@@ -22,5 +22,10 @@ export interface Plateforme {
   db: ClaudeCapabilityMap['db'] | null;
   downloads: ClaudeCapabilityMap['downloads'] | null;
   lireAssetTexte: ((id: string) => Promise<string>) | null;
-  limitesSample: { maxPromptBytes: number; imagesMax: number | null } | null;
+  lireAssetBlob: ((id: string) => Promise<Blob>) | null;
+  limitesSample: {
+    maxPromptBytes: number;
+    imagesMax: number | null;
+    modelTiers: readonly string[] | null;
+  } | null;
 }
