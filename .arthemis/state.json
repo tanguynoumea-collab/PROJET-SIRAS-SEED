@@ -18,7 +18,7 @@
   },
   "route": "full",
   "phase": "AUDIT_COUNCIL",
-  "phase_status": "en_cours",
+  "phase_status": "attente_humaine",
   "cycle": {
     "numero": 1,
     "demarre_le": "2026-12-03T20:55:00Z",
@@ -55,7 +55,7 @@
   "iterations": {
     "cadrage_tours": 1,
     "design_review": 1,
-    "audit_council": 0,
+    "audit_council": 1,
     "max": 3
   },
   "checkpoints": {
@@ -179,6 +179,66 @@
       "source": "gate cycle 1",
       "ref": ".arthemis/reports/gate-1-4.log",
       "condition_levee": "outillage ajoute ou renoncement date au go"
+    },
+    {
+      "id": "DATA-001",
+      "type": "finding",
+      "titre": "Repli silencieux de depot.charger sur panne reseau passagere, ecriture possible sur l ancienne version (perte de la derniere saisie)",
+      "gravite": "bloquant",
+      "statut": "ouvert",
+      "proprietaire": "ia",
+      "ouvert_le": "2026-12-08T01:30:00Z",
+      "source": "audits/saas-council-2026-12-08.md",
+      "ref": "DATA-001",
+      "condition_levee": "corrige en phase inseree, re-gate, saas-council-role"
+    },
+    {
+      "id": "DATA-002",
+      "type": "finding",
+      "titre": "Restauration promet une version gardee recuperable, aucune voie pour y revenir",
+      "gravite": "majeur",
+      "statut": "ouvert",
+      "proprietaire": "ia",
+      "ouvert_le": "2026-12-08T01:30:00Z",
+      "source": "audits/saas-council-2026-12-08.md",
+      "ref": "DATA-002",
+      "condition_levee": "corrige en phase inseree, re-gate, saas-council-role"
+    },
+    {
+      "id": "DATA-003",
+      "type": "finding",
+      "titre": "Bail expire pendant un envoi lent : pointeur non relu apres renouvellement, ecrasement entre onglets",
+      "gravite": "majeur",
+      "statut": "ouvert",
+      "proprietaire": "ia",
+      "ouvert_le": "2026-12-08T01:30:00Z",
+      "source": "audits/saas-council-2026-12-08.md",
+      "ref": "DATA-003",
+      "condition_levee": "corrige en phase inseree, re-gate, saas-council-role"
+    },
+    {
+      "id": "FIAB-003",
+      "type": "finding",
+      "titre": "Fiche a l issue incertaine encore validable ou rejetable, journal efface, risque de lot en double",
+      "gravite": "majeur",
+      "statut": "ouvert",
+      "proprietaire": "ia",
+      "ouvert_le": "2026-12-08T01:30:00Z",
+      "source": "audits/saas-council-2026-12-08.md",
+      "ref": "FIAB-003",
+      "condition_levee": "corrige en phase inseree, re-gate, saas-council-role"
+    },
+    {
+      "id": "triage-audit-1",
+      "type": "decision",
+      "titre": "triage a faire : 1 bloquant, 3 majeurs ; IA-001, nom de la cliente dans le depot public, porte 6 E2E",
+      "gravite": "bloquant",
+      "statut": "ouvert",
+      "proprietaire": "humain",
+      "ouvert_le": "2026-12-08T01:30:00Z",
+      "source": "audits/saas-council-2026-12-08.md",
+      "ref": null,
+      "condition_levee": "triage de Tanguy consigne"
     }
   ],
   "livraisons": [],
@@ -241,7 +301,7 @@
     }
   },
   "maj": {
-    "le": "2026-12-08T00:30:00Z",
+    "le": "2026-12-08T01:30:00Z",
     "commit": "05ef954"
   }
 }
