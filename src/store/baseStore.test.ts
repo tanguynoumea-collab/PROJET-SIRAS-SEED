@@ -1,11 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CHEMIN_MINI } from '../../tests/fixtures/chemins';
+import { creerDepot } from '../base/depot';
 import { ErreurDepot, MESSAGES_DEPOT } from '../base/erreurs';
-import type { BaseChargee, Depot } from '../base/types';
+import type { AnnexeLue, BaseChargee, Depot } from '../base/types';
 import { lireClasseur } from '../domaine/xlsx/lecture';
 import { creerClaudeFactice } from '../plateforme/factice/creerClaudeFactice';
-import { baseStore } from './baseStore';
+import { baseStore, MESSAGE_ECRITURE_EN_COURS } from './baseStore';
 
 let base: BaseChargee;
 
@@ -29,6 +30,7 @@ beforeEach(() => {
     depot: null,
     db: null,
     ecritureEnCours: null,
+    baseARelire: false,
   });
 });
 
@@ -149,5 +151,161 @@ describe('baseStore', () => {
     expect(baseStore.getState().ecritureEnCours).toBe('sortie');
     baseStore.getState().libererEcriture('sortie');
     expect(baseStore.getState().ecritureEnCours).toBeNull();
+  });
+
+  it('marquerARelire puis remplacer : le marqueur retombe', () => {
+    baseStore.getState().marquerARelire();
+    expect(baseStore.getState().baseARelire).toBe(true);
+    baseStore.getState().remplacer(base);
+    expect(baseStore.getState().baseARelire).toBe(false);
+  });
+
+  it('verrou « restauration » : un seul détenteur', () => {
+    expect(baseStore.getState().prendreEcriture('restauration')).toBe(true);
+    expect(baseStore.getState().prendreEcriture('reception')).toBe(false);
+  });
+
+  describe('relire et assurerBaseAJour', () => {
+    const avecCharger = (charger: Depot['charger']) =>
+      baseStore.setState({ depot: { ...depotQui(vi.fn()), charger } });
+
+    it('nominal : ok et base remplacée', async () => {
+      avecCharger(async () => base);
+      expect(await baseStore.getState().relire()).toBe('ok');
+      expect(baseStore.getState().etat.statut).toBe('pret');
+    });
+
+    it('repli : « repli » et base repliée mise à la place', async () => {
+      avecCharger(async () => ({ ...base, repli: true }));
+      expect(await baseStore.getState().relire()).toBe('repli');
+      const e = baseStore.getState().etat;
+      expect(e.statut === 'pret' && e.base.repli).toBe(true);
+    });
+
+    it('échec : état et marqueur inchangés', async () => {
+      avecCharger(() => Promise.reject(new Error('réseau')));
+      baseStore.getState().marquerARelire();
+      expect(await baseStore.getState().relire()).toBe('echec');
+      expect(baseStore.getState().etat.statut).toBe('chargement');
+      expect(baseStore.getState().baseARelire).toBe(true);
+    });
+
+    it('sans dépôt : échec', async () => {
+      expect(await baseStore.getState().relire()).toBe('echec');
+    });
+
+    it('assurerBaseAJour : ne charge pas si rien à relire, relit sinon', async () => {
+      const charger = vi.fn<Depot['charger']>(async () => base);
+      avecCharger(charger);
+      expect(await baseStore.getState().assurerBaseAJour()).toBe('ok');
+      expect(charger).not.toHaveBeenCalled();
+      baseStore.getState().marquerARelire();
+      expect(await baseStore.getState().assurerBaseAJour()).toBe('ok');
+      expect(charger).toHaveBeenCalledTimes(1);
+      expect(baseStore.getState().baseARelire).toBe(false);
+    });
+  });
+
+  describe('restaurations sous verrou (dépôt réel sur le factice)', () => {
+    async function banc() {
+      const claude = creerClaudeFactice();
+      const dbF = (await claude.use('db'))!;
+      const assets = (await claude.use('assets'))!;
+      const absente = async (): Promise<AnnexeLue> => 'absente';
+      const depot = creerDepot({
+        db: dbF,
+        assets,
+        lireAssetTexte: (id) => claude.lireTexte(id),
+        lireAnnexe: absente,
+        horloge: () => new Date('2026-12-04T10:00:00Z'),
+        idOnglet: 'onglet-A',
+        attendre: async () => undefined,
+      });
+      await depot.enregistrer(base.octets, { seqCharge: null, origine: 'amorcage' });
+      await baseStore.getState().demarrer(depot, dbF);
+      return { claude, depot, assets };
+    }
+
+    it('accepterRepli : repart de la version affichée, origine restauration, verrou rendu', async () => {
+      const { claude, depot } = await banc();
+      const courant = (await depot.charger()).version;
+      // Courant supprimé : la base se charge en repli sur la précédente.
+      await depot.enregistrer(base.octets, { seqCharge: 1, origine: 'ecriture' });
+      const pointeur = claude.inspecter().docs['base/pointeur'] as {
+        courant: { assetId: string };
+      };
+      const assets = (await claude.use('assets'))!;
+      await assets.delete(pointeur.courant.assetId);
+      await baseStore.getState().relire();
+      const avant = baseStore.getState().etat;
+      expect(avant.statut === 'pret' && avant.base.repli).toBe(true);
+      const issue = await baseStore.getState().accepterRepli();
+      expect(issue.ok).toBe(true);
+      const e = baseStore.getState().etat;
+      expect(e.statut === 'pret' && e.base.repli).toBe(false);
+      expect(e.statut === 'pret' && e.base.version.origine).toBe('restauration');
+      expect(e.statut === 'pret' && e.base.version.sha256).toBe(courant.sha256);
+      expect(baseStore.getState().ecritureEnCours).toBeNull();
+    });
+
+    it('accepterRepli sur base non repliée : refus sans appel au dépôt', async () => {
+      const { depot } = await banc();
+      const espion = vi.spyOn(depot, 'revenirA');
+      const issue = await baseStore.getState().accepterRepli();
+      expect(issue).toEqual({ ok: false, message: "Votre base n'est pas en version de secours." });
+      expect(espion).not.toHaveBeenCalled();
+    });
+
+    it('accepterRepli avec verrou déjà pris : refus', async () => {
+      await banc();
+      const etat = baseStore.getState().etat;
+      if (etat.statut !== 'pret') throw new Error('prête attendue');
+      baseStore.setState({ etat: { ...etat, base: { ...etat.base, repli: true } } });
+      baseStore.getState().prendreEcriture('reception');
+      expect(await baseStore.getState().accepterRepli()).toEqual({
+        ok: false,
+        message: MESSAGE_ECRITURE_EN_COURS,
+      });
+    });
+
+    it('revenirAVersion : base remplacée, seqAttendu = seqPointeur ; périmé : base_modifiee, verrou libéré', async () => {
+      const { depot } = await banc();
+      await depot.enregistrer(base.octets, { seqCharge: 1, origine: 'ecriture' });
+      await baseStore.getState().relire();
+      const e = baseStore.getState().etat;
+      if (e.statut !== 'pret') throw new Error('prête attendue');
+      const cible = e.base.precedentes[0]!;
+      const espion = vi.spyOn(depot, 'revenirA');
+      const ok = await baseStore.getState().revenirAVersion(cible);
+      expect(ok.ok).toBe(true);
+      expect(espion).toHaveBeenCalledWith(cible, { seqAttendu: e.base.seqPointeur });
+      // Un autre onglet a écrit entre-temps : le seq lu est périmé.
+      const apres = baseStore.getState().etat;
+      if (apres.statut !== 'pret') throw new Error('prête attendue');
+      const cible2 = apres.base.precedentes[0]!;
+      await depot.enregistrer(base.octets, { seqCharge: apres.base.seq, origine: 'ecriture' });
+      const refus = await baseStore.getState().revenirAVersion(cible2);
+      expect(refus).toEqual({ ok: false, message: MESSAGES_DEPOT.base_modifiee });
+      expect(baseStore.getState().ecritureEnCours).toBeNull();
+    });
+
+    it('revenirAVersion sans base ouverte : refus', async () => {
+      expect((await baseStore.getState().revenirAVersion(base.version)).ok).toBe(false);
+    });
+
+    it('restaurerExport délègue au dépôt ; issue sans base : à relire, base affichée inchangée', async () => {
+      const { depot } = await banc();
+      const avant = baseStore.getState().etat;
+      const restaurer = vi.spyOn(depot, 'restaurer').mockResolvedValue({
+        version: base.version,
+        base: null,
+      });
+      const issue = await baseStore.getState().restaurerExport(base.octets, 7);
+      expect(restaurer).toHaveBeenCalledWith(base.octets, { seqAttendu: 7 });
+      expect(issue.ok).toBe(true);
+      expect(baseStore.getState().baseARelire).toBe(true);
+      expect(baseStore.getState().etat).toBe(avant);
+      expect(baseStore.getState().ecritureEnCours).toBeNull();
+    });
   });
 });
