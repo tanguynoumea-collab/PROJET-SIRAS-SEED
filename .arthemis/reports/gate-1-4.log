@@ -1,25 +1,25 @@
 # ARTHEMIS GATE
+# passage 2 : après quick 261207-l25 (design review 1/3)
 cycle: 1
 phase: 4
 profil: web_saas
-commit: 05ef954
-date: 2026-12-07T15:03:00+11:00
+commit: 1a678c9
+date: 2026-12-08T00:15:00+11:00
 verdict: partiel
 
 ## Porte 1 : installation figée
 commande: npm ci
 resolution: binaire npm (lockfile package-lock.json)
 code_sortie: 0
-duree: 39s
+duree: 35s
 extrait:
-  added 247 packages, and audited 248 packages in 37s
-  found 0 vulnerabilities
+    found 0 vulnerabilities
 
 ## Porte 2 : types
 commande: npm run typecheck
 resolution: script
 code_sortie: 0
-duree: 8s
+duree: 7s
 extrait:
   > tsc --noEmit -p tsconfig.json
 
@@ -27,7 +27,7 @@ extrait:
 commande: npm run lint
 resolution: script
 code_sortie: 0
-duree: 11s
+duree: 22s
 extrait:
   All matched files use Prettier code style!
   Tokens : aucune couleur en dur hors src/ui/theme/tokens.css
@@ -36,18 +36,16 @@ extrait:
 commande: npm test
 resolution: script
 code_sortie: 0
-duree: 56s
+duree: 75s
 extrait:
-  Test Files  72 passed (72)
-  Tests  683 passed (683)
+    Tests  690 passed (690)
 
 ## Porte 5 : build de production
 commande: npm run build
 resolution: script
 code_sortie: 0
-duree: 3s
+duree: 7s
 extrait:
-  built in 1.06s
   dist/ propre : aucun factice, aucune sourcemap, aucune ressource externe
 
 ## Porte 6 : tests E2E
