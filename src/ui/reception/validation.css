@@ -1,0 +1,299 @@
+/* Écran de validation et champs de fiche : couleurs par variables uniquement (deux thèmes). */
+.photo-zoom {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-2);
+}
+
+.photo-zoom-cadre {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon-carte);
+  background: var(--surface);
+  touch-action: pan-x pan-y;
+}
+
+.photo-zoom-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  transition: transform 0.25s ease;
+  user-select: none;
+}
+
+.photo-zoom-boutons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-2);
+}
+
+.photo-zoom-boutons button,
+.champ-candidats button,
+.validation-actions button,
+.validation-entete button,
+.champ-fiche > button {
+  min-height: 48px;
+  padding: 0 var(--esp-3);
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon-champ);
+  background: var(--carte);
+  color: var(--texte);
+  font: inherit;
+  cursor: pointer;
+}
+
+.photo-indisponible {
+  padding: var(--esp-4);
+  border: 1px dashed var(--bordure);
+  border-radius: var(--rayon-carte);
+  color: var(--texte-doux);
+}
+
+.champ-fiche {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-1);
+  padding: var(--esp-3);
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon-champ);
+  background: var(--carte);
+}
+
+.champ-verifier {
+  border: 2px solid var(--a-verifier);
+  background: var(--fond-verif);
+}
+
+.champ-erreur {
+  border: 2px solid var(--erreur);
+  background: var(--fond-erreur);
+}
+
+.champ-ligne {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-2);
+}
+
+.champ-libelle {
+  font-weight: 600;
+}
+
+.champ-icone {
+  color: var(--a-verifier);
+}
+
+.champ-erreur .champ-icone {
+  color: var(--erreur);
+}
+
+.champ-hors-liste {
+  padding: 0 var(--esp-2);
+  border: 1px solid var(--a-verifier);
+  border-radius: var(--rayon-champ);
+  color: var(--a-verifier);
+  font-size: 13px;
+}
+
+.champ-note,
+.champ-brut {
+  margin: 0;
+  color: var(--texte-doux);
+  font-size: 13px;
+}
+
+.champ-saisie {
+  display: flex;
+  gap: var(--esp-2);
+}
+
+.champ-entree,
+.champ-unite {
+  min-height: 48px;
+  padding: 0 var(--esp-3);
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon-champ);
+  background: var(--surface);
+  color: var(--texte);
+  font: inherit;
+}
+
+.champ-entree {
+  flex: 1;
+  min-width: 0;
+}
+
+textarea.champ-entree {
+  padding: var(--esp-2) var(--esp-3);
+  min-height: 96px;
+}
+
+.donnees {
+  font-family: var(--police-donnees);
+  font-variant-numeric: tabular-nums;
+}
+
+.champ-message-erreur,
+.champ-message-avert {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--esp-1);
+  margin: 0;
+  font-size: 14px;
+}
+
+.champ-message-erreur {
+  color: var(--erreur);
+}
+
+.champ-message-avert {
+  color: var(--a-verifier);
+}
+
+.champ-candidats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-2);
+}
+
+/* Écran de validation */
+.validation {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-4);
+}
+
+.validation-entete {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--esp-3);
+  flex-wrap: wrap;
+}
+
+.validation-grille {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--esp-4);
+}
+
+@media (min-width: 900px) {
+  .validation-grille {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .validation-photo {
+    position: sticky;
+    top: var(--esp-3);
+  }
+}
+
+.validation-champs {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-3);
+  min-width: 0;
+}
+
+.validation-groupe {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-2);
+}
+
+.validation-groupe h3 {
+  margin: 0;
+  font-family: var(--police-titre);
+}
+
+.validation-sur summary {
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  color: var(--texte-doux);
+}
+
+.validation-bulle {
+  padding: var(--esp-3);
+  border: 1px solid var(--a-verifier);
+  border-radius: var(--rayon-carte);
+  background: var(--fond-verif);
+}
+
+.validation-bandeau {
+  padding: var(--esp-3);
+  border: 1px solid var(--erreur);
+  border-radius: var(--rayon-carte);
+  background: var(--fond-erreur);
+  color: var(--erreur);
+}
+
+.validation-refus {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--esp-2);
+  padding: var(--esp-3);
+  border: 1px solid var(--erreur);
+  border-radius: var(--rayon-carte);
+  color: var(--erreur);
+}
+
+.validation-succes {
+  color: var(--ok);
+}
+
+.validation-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-3);
+  align-items: center;
+}
+
+.validation-actions .validation-valider {
+  background: var(--accent);
+  color: var(--sur-accent);
+  border-color: var(--accent);
+  font-weight: 600;
+}
+
+.validation-actions button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.validation-raison {
+  margin: 0;
+  color: var(--texte-doux);
+  font-size: 14px;
+}
+
+.validation-confirmation {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-2);
+  padding: var(--esp-3);
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon-carte);
+  background: var(--carte);
+}
+
+.validation-confirmation > div {
+  display: flex;
+  gap: var(--esp-2);
+  flex-wrap: wrap;
+}
+
+.validation-confirmation button {
+  min-height: 48px;
+  padding: 0 var(--esp-3);
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon-champ);
+  background: var(--carte);
+  color: var(--texte);
+  font: inherit;
+  cursor: pointer;
+}
