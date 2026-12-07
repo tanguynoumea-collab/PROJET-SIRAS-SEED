@@ -34,9 +34,9 @@
 
 ### Réception par photo (RECEP)
 
-- [ ] **RECEP-01**: Danielle ajoute une ou plusieurs photos de fiches de réception (appareil photo ou fichiers).
-- [ ] **RECEP-02**: Sur son clic, Claude lit chaque fiche (bandeaux recadrés, un appel par fiche, file séquentielle avec arrêt et reprise) et rend pour chaque champ : la transcription brute, la valeur interprétée et une confiance (sûr, à vérifier, illisible). Un champ illisible reste vide, jamais deviné.
-- [ ] **RECEP-03**: L'app contrôle chaque fiche lue :
+- [x] **RECEP-01**: Danielle ajoute une ou plusieurs photos de fiches de réception (appareil photo ou fichiers).
+- [x] **RECEP-02**: Sur son clic, Claude lit chaque fiche (bandeaux recadrés, un appel par fiche, file séquentielle avec arrêt et reprise) et rend pour chaque champ : la transcription brute, la valeur interprétée et une confiance (sûr, à vérifier, illisible). Un champ illisible reste vide, jamais deviné.
+- [x] **RECEP-03**: L'app contrôle chaque fiche lue :
   - code espèce → nom latin de la liste, avec des candidats proposés ;
   - format du numéro de lot et cohérence avec la date ;
   - doublon avec un lot existant ;
@@ -44,10 +44,10 @@
   - conversion kg → g faite dans le code ;
   - masse triée ≤ masse brute ;
   - dates plausibles.
-- [ ] **RECEP-04**: Danielle valide ou corrige chaque fiche sur un écran qui montre la photo (avec zoom) à côté des champs. Les champs douteux ou en erreur sont mis en évidence, et rien n'est enregistré sans sa validation.
-- [ ] **RECEP-05**: Les fiches en cours (à valider, validées, rejetées) et leur statut survivent à la fermeture de l'app.
-- [ ] **RECEP-06**: Une fiche validée devient une ligne de `TabStock`, et la photo d'origine compressée reste rattachée au lot.
-- [ ] **RECEP-07**: Danielle peut saisir une fiche à la main, sans lecture par Claude, avec les mêmes contrôles (en cas de quota épuisé ou de photo inutilisable).
+- [x] **RECEP-04**: Danielle valide ou corrige chaque fiche sur un écran qui montre la photo (avec zoom) à côté des champs. Les champs douteux ou en erreur sont mis en évidence, et rien n'est enregistré sans sa validation.
+- [x] **RECEP-05**: Les fiches en cours (à valider, validées, rejetées) et leur statut survivent à la fermeture de l'app.
+- [x] **RECEP-06**: Une fiche validée devient une ligne de `TabStock`, et la photo d'origine compressée reste rattachée au lot.
+- [x] **RECEP-07**: Danielle peut saisir une fiche à la main, sans lecture par Claude, avec les mêmes contrôles (en cas de quota épuisé ou de photo inutilisable).
 
 ### Sorties (SORT)
 
@@ -121,13 +121,13 @@
 | STOCK-01 | Phase 2 | Complete |
 | STOCK-02 | Phase 2 | Complete |
 | EXPORT-01 | Phase 2 | Complete |
-| RECEP-01 | Phase 3 | Pending |
-| RECEP-02 | Phase 3 | Pending |
-| RECEP-03 | Phase 3 | Pending |
-| RECEP-04 | Phase 3 | Pending |
-| RECEP-05 | Phase 3 | Pending |
-| RECEP-06 | Phase 3 | Pending |
-| RECEP-07 | Phase 3 | Pending |
+| RECEP-01 | Phase 3 | Complete |
+| RECEP-02 | Phase 3 | Complete |
+| RECEP-03 | Phase 3 | Complete |
+| RECEP-04 | Phase 3 | Complete |
+| RECEP-05 | Phase 3 | Complete |
+| RECEP-06 | Phase 3 | Complete |
+| RECEP-07 | Phase 3 | Complete |
 | SORT-01 | Phase 4 | Pending |
 | SORT-02 | Phase 4 | Pending |
 | LIVR-01 | Phase 4 | Pending |
