@@ -111,7 +111,7 @@ Plans:
 - [x] 04-04-PLAN.md — enregistrerSortie : sortie et annulation dans TabSorties par le dépôt, accusé perdu sans doublon (vague 2)
 - [x] 04-05-PLAN.md — Verrou d'écriture commun de l'onglet et sortiesStore (vague 3)
 - [x] 04-06-PLAN.md — Écran Sorties : formulaire, historique, annulation en deux temps (vague 4)
-- [ ] 04-07-PLAN.md — Fiche du lot reliée aux sorties et publication/ régénérée (vague 5)
+- [x] 04-07-PLAN.md — Fiche du lot reliée aux sorties et publication/ régénérée (vague 5)
 - [ ] 04-08-PLAN.md — Préparation de la recette réelle (contrôleur d'export, base synthétique, protocole) et items différés (vague 6)
 **UI hint**: yes
 
