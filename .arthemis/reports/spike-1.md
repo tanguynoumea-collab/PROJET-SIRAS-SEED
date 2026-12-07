@@ -72,7 +72,7 @@ Le numéro de lot est lu « 26 49 03 » avec la confiance `a_verifier` (vrai : 2
 
 `MEILLEUR: page`
 
-Réserve : police manuscrite à l'écran, plus facile qu'une vraie écriture. Calibrage final sur les vraies fiches de Danielle.
+Réserve : police manuscrite à l'écran, plus facile qu'une vraie écriture. Calibrage final sur les vraies fiches de l'utilisatrice.
 
 ### S8 : app Claude mobile
 

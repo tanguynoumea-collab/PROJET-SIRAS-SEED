@@ -17,10 +17,10 @@
 
 Fermé sans enregistrer (Excel le propose à cause du recalcul `fullCalcOnLoad` : comportement attendu).
 
-## Findings mineurs (non bloquants, préexistants dans le classeur de Danielle, amplifiés par l'extension)
+## Findings mineurs (non bloquants, préexistants dans le classeur de l'utilisatrice, amplifiés par l'extension)
 
 - F1 : colonne Q « Nb graines disponibles » affiche `#VALEUR!` sur toutes les lignes vides préformatées (formule sans garde IF).
-- F2 : colonne R « Pépinière / Ventes » affiche `#VALEUR!` en locale française (formule `TEXT(…;"0.00")` dépendante de la locale ; préexistante, question 21 à Danielle). A2 mentionnait déjà un « 1 sortie(s) - 250… g » attendu : non obtenu pour cette raison.
+- F2 : colonne R « Pépinière / Ventes » affiche `#VALEUR!` en locale française (formule `TEXT(…;"0.00")` dépendante de la locale ; préexistante, question 21 à l'utilisatrice). A2 mentionnait déjà un « 1 sortie(s) - 250… g » attendu : non obtenu pour cette raison.
 - F3 : entrées vides en fin de liste déroulante Espèce (plage `Listes!$A$2:$A$1000`).
 
 Correction proposée pour une phase ultérieure, dans la préparation de la base sans toucher au noyau : garde IF sur Q, formule R indépendante de la locale, plage de liste dynamique.

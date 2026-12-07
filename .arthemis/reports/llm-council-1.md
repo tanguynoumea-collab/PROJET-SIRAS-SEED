@@ -176,7 +176,7 @@ Page publiée en multi-fichiers sur le compte de Tanguy, avec le manifeste `{sam
 | Journal d'opérations séparé dans `db` | Une seconde source de vérité et plus de complexité. La file des fiches suffit comme journal |
 | Registre des empreintes d'export dans `db` | Perdu avec le sinistre qu'il doit couvrir |
 | Ménage des orphelins par différence avec `list()` | Supprimerait les photos de fiches |
-| Redressement par homographie à 4 coins en v1 | Une tâche de plus pour Danielle, et du code. Revu si le spike ou les vraies fiches le justifient |
+| Redressement par homographie à 4 coins en v1 | Une tâche de plus pour l'utilisatrice, et du code. Revu si le spike ou les vraies fiches le justifient |
 | Double lecture systématique | Double le quota, et ses erreurs sont corrélées |
 | Une relance automatique sur échec de schéma | Coûte du quota. Bascule immédiate en saisie manuelle |
 | Ports calqués à l'identique sur les `.d.ts` | Les ports par usage sont plus simples à simuler. La suite de contrat garantit la fidélité |
@@ -185,8 +185,8 @@ Page publiée en multi-fichiers sur le compte de Tanguy, avec le manifeste `{sam
 ## Points remontés à Tanguy (le Red-teamer)
 
 1. **Le seed met la base confidentielle dans git et dans les fichiers publiés.** Acceptable seulement en dépôt privé : décision déjà prise, à garder en tête.
-2. **Réinstallation par Danielle** (Claude Code, Node, git) : c'est le risque d'usage le plus fort. Le test S9 le fait répéter dès le spike.
-3. **Concurrence téléphone + PC (H4)** : couverte par la séquence plus la file rejouable. Si Danielle n'utilise qu'un appareil, le sujet tombe.
+2. **Réinstallation par l'utilisatrice** (Claude Code, Node, git) : c'est le risque d'usage le plus fort. Le test S9 le fait répéter dès le spike.
+3. **Concurrence téléphone + PC (H4)** : couverte par la séquence plus la file rejouable. Si l'utilisatrice n'utilise qu'un appareil, le sujet tombe.
 
 ## Notes du conseil
 

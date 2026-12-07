@@ -20,7 +20,7 @@ Derniers commits :
 c05ee77 docs(01-10): complete recette Excel et S6-S8 plan
 Non écrit sur disque [transcript] :
 - Tanguy veut l'enchaînement en automatique ; s'arrêter seulement pour un geste sur un compte ou une recette humaine.
-- Brouillon de mail à Danielle dans Gmail (réponse au fil du 7 nov.), non envoyé : questions 1, 3, 9 à 20 ; la question 21 (colonne R) n'y figure pas encore.
+- Brouillon de mail à l'utilisatrice dans Gmail (réponse au fil du 7 nov.), non envoyé : questions 1, 3, 9 à 20 ; la question 21 (colonne R) n'y figure pas encore.
 - Si S9 en terminal (CLAUDE_CONFIG_DIR) ne propose pas l'outil Artifact, basculer sur l'app desktop onglet Code connectée au second compte.
 À lire avant d'agir, dans l'ordre :
 .arthemis/state.json

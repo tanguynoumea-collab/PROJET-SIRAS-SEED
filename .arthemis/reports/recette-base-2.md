@@ -118,7 +118,7 @@ Aucun écart entre le factice et le réel.
 ## Remarques
 
 - **Annexe toujours servie** : après l'amorçage, l'artifact sert encore `base/SIRAS_base.json` (912 624 o), parce que la mise à jour garde les fichiers. C'est sans effet sur l'app, qui ne réamorce pas, mais une copie figée de la base reste dans l'artifact privé. Piste de ménage : retirer l'annexe à la mise à jour quand `base/pointeur` existe.
-- **Ressenti de l'utilisatrice** : installation en une phrase, sans aucune question. La seule friction est de comprendre `#diagnostic`, qui est un outil de recette et ne concerne pas Danielle.
+- **Ressenti de l'utilisatrice** : installation en une phrase, sans aucune question. La seule friction est de comprendre `#diagnostic`, qui est un outil de recette et ne concerne pas l'utilisatrice.
 
 ## Gaps
 
