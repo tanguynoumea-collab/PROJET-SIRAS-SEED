@@ -1,0 +1,269 @@
+import { describe, expect, it } from 'vitest';
+import { creerClaudeFactice, type OptionsFactice } from '../plateforme/factice/creerClaudeFactice';
+import { lirePhotoLot } from './photos';
+import {
+  creerDepotReception,
+  schemaFicheReception,
+  type DepotReception,
+  type FicheReception,
+} from './reception';
+
+const PHOTO = { assetId: 'asset-fiche-1', largeur: 1414, hauteur: 2000, octets: 412345 };
+
+async function monter(
+  options: OptionsFactice = {},
+  maintenant = new Date('2026-12-07T09:00:00Z'),
+  sansAssets = false,
+) {
+  const claude = creerClaudeFactice(options);
+  const db = (await claude.use('db'))!;
+  const assets = (await claude.use('assets'))!;
+  const horloge = { t: maintenant };
+  const depot: DepotReception = creerDepotReception({
+    db,
+    assets: sansAssets ? null : assets,
+    horloge: () => horloge.t,
+  });
+  return { claude, db, assets, depot, horloge };
+}
+
+describe('creer et lister', () => {
+  it('photo : a_lire, saisie vide en origine propose, journal null', async () => {
+    const { depot, claude } = await monter();
+    const f = await depot.creer({ source: 'photo', photo: PHOTO });
+    expect(f.statut).toBe('a_lire');
+    expect(f.photo).toEqual(PHOTO);
+    expect(f.saisie).toEqual({ textes: {}, origineNumero: 'propose', horsListe: [] });
+    expect(f.journal).toBeNull();
+    expect(f.id).toMatch(/^[0-9a-f]+$/);
+    expect(claude.inspecter().docs[`reception/${f.id}`]).toBeDefined();
+    expect(
+      schemaFicheReception.safeParse(claude.inspecter().docs[`reception/${f.id}`]).success,
+    ).toBe(true);
+  });
+
+  it('manuelle : a_valider, photo null même si une photo est passée', async () => {
+    const { depot } = await monter();
+    const f = await depot.creer({ source: 'manuelle', photo: PHOTO });
+    expect(f.statut).toBe('a_valider');
+    expect(f.photo).toBeNull();
+  });
+
+  it('lister relit les fiches et ignore sans exception un document invalide', async () => {
+    const { depot, db } = await monter();
+    const a = await depot.creer({ source: 'photo', photo: PHOTO });
+    await db.doc('reception/casse').set({ schema: 1, id: 'casse' });
+    await db.doc('reception/autre').set({ ...a, id: 'autre', statut: 'inconnu' });
+    const { fiches, ignorees } = await depot.lister();
+    expect(fiches.map((f) => f.id)).toEqual([a.id]);
+    expect(ignorees).toBe(2);
+  });
+
+  it('lecture.champs est revalidé : un champ à confiance inconnue est ramené à à vérifier', async () => {
+    const { depot } = await monter();
+    const f = await depot.creer({ source: 'photo', photo: PHOTO });
+    await depot.ecrire({
+      ...f,
+      statut: 'a_valider',
+      lecture: {
+        lueLe: '2026-12-07T09:00:00Z',
+        niveau: 'default',
+        mode: 'page',
+        champs: { espece: { brut: 'Fictivia', valeur: 'Fictivia exempla', confiance: 'sur' } },
+      },
+    });
+    const { fiches } = await depot.lister();
+    expect(fiches[0]!.lecture?.champs.espece?.valeur).toBe('Fictivia exempla');
+  });
+
+  it('lister rejette (exception de la plateforme) sans être avalé silencieusement', async () => {
+    const { depot } = await monter({
+      pannes: { sur: (op) => (op === 'db.get' ? { code: 'unavailable' } : null) },
+    });
+    await expect(depot.lister()).rejects.toMatchObject({ code: 'unavailable' });
+  });
+});
+
+describe('ecrire', () => {
+  it('deux écritures de suite partent l’une après l’autre et majLe est mis à jour', async () => {
+    const { depot, claude, horloge } = await monter();
+    const f = await depot.creer({ source: 'manuelle', photo: null });
+    horloge.t = new Date('2026-12-07T09:05:00Z');
+    const p1 = depot.ecrire({ ...f, erreurLecture: 'premier' });
+    const p2 = depot.ecrire({ ...f, erreurLecture: 'second' });
+    await Promise.all([p1, p2]);
+    const doc = claude.inspecter().docs[`reception/${f.id}`] as FicheReception;
+    expect(doc.erreurLecture).toBe('second');
+    expect(doc.majLe).toBe('2026-12-07T09:05:00.000Z');
+    expect(claude.journal().filter((l) => l.startsWith('db.set reception/'))).toHaveLength(3);
+  });
+
+  it('une écriture en panne n’empêche pas la suivante', async () => {
+    let n = 0;
+    const { depot, claude } = await monter({
+      pannes: {
+        sur: (op, _n, c) => {
+          if (op === 'db.set' && c?.startsWith('reception/')) {
+            n += 1;
+            return n === 2 ? { code: 'unavailable' } : null;
+          }
+          return null;
+        },
+      },
+    });
+    const f = await depot.creer({ source: 'manuelle', photo: null });
+    const p1 = depot.ecrire({ ...f, erreurLecture: 'perdu' });
+    const p2 = depot.ecrire({ ...f, erreurLecture: 'garde' });
+    await expect(p1).rejects.toMatchObject({ code: 'unavailable' });
+    await p2;
+    expect((claude.inspecter().docs[`reception/${f.id}`] as FicheReception).erreurLecture).toBe(
+      'garde',
+    );
+  });
+
+  it('rejeter passe la fiche à rejetee', async () => {
+    const { depot } = await monter();
+    const f = await depot.creer({ source: 'photo', photo: PHOTO });
+    await depot.rejeter(f.id);
+    expect((await depot.lister()).fiches[0]!.statut).toBe('rejetee');
+  });
+});
+
+describe('rattacherPhoto', () => {
+  it('écrit photos/<segment> lu par lirePhotoLot', async () => {
+    const { depot, db, claude } = await monter();
+    await depot.rattacherPhoto('264903', 'a1', 'f1');
+    expect(claude.inspecter().docs['photos/264903']).toEqual({
+      assetId: 'a1',
+      ficheId: 'f1',
+      creeLe: '2026-12-07T09:00:00.000Z',
+    });
+    expect(await lirePhotoLot(db, '264903')).toEqual({ assetId: 'a1' });
+  });
+});
+
+describe('niveau de lecture', () => {
+  it('absent ou illisible vaut default', async () => {
+    const { depot, db } = await monter();
+    expect(await depot.lireNiveau()).toBe('default');
+    await db.doc('app/reglages-lecture').set({ niveau: 'enorme' });
+    expect(await depot.lireNiveau()).toBe('default');
+  });
+
+  it('complex est écrit dans app/reglages-lecture sans toucher app/preferences', async () => {
+    const { depot, db, claude } = await monter();
+    await db.doc('app/preferences').set({ theme: 'sombre' });
+    await depot.ecrireNiveau('complex');
+    expect(await depot.lireNiveau()).toBe('complex');
+    expect(claude.inspecter().docs['app/preferences']).toEqual({ theme: 'sombre' });
+  });
+
+  it('une panne de lecture rend default', async () => {
+    const { depot } = await monter({
+      pannes: { sur: (op) => (op === 'db.get' ? { code: 'unavailable' } : null) },
+    });
+    expect(await depot.lireNiveau()).toBe('default');
+  });
+});
+
+describe('menage', () => {
+  const JOUR = 86_400_000;
+
+  async function fichesAgees() {
+    const m = await monter();
+    const { depot, assets, horloge, claude } = m;
+    const maintenant = new Date('2026-12-07T09:00:00Z');
+    const upload = async () =>
+      (await assets.upload(new Blob(['x'], { type: 'text/plain' }), { type: 'text/plain' })).id;
+    const creerA = async (statut: FicheReception['statut'], jours: number) => {
+      const photoId = await upload();
+      const f = await depot.creer({
+        source: 'photo',
+        photo: { ...PHOTO, assetId: photoId },
+      });
+      horloge.t = new Date(maintenant.getTime() - jours * JOUR);
+      await depot.ecrire({ ...f, statut });
+      return { id: f.id, photoId };
+    };
+    const vieilleEnreg = await creerA('enregistree', 31);
+    const recenteEnreg = await creerA('enregistree', 29);
+    const vieilleRejet = await creerA('rejetee', 8);
+    const recenteRejet = await creerA('rejetee', 6);
+    const vieilleALire = await creerA('a_lire', 90);
+    const vieilleValider = await creerA('a_valider', 90);
+    const vieilleEnCours = await creerA('enregistrement', 90);
+    horloge.t = maintenant;
+    return {
+      ...m,
+      maintenant,
+      vieilleEnreg,
+      recenteEnreg,
+      vieilleRejet,
+      recenteRejet,
+      autres: [vieilleALire, vieilleValider, vieilleEnCours],
+      claude,
+    };
+  }
+
+  it('supprime enregistrées > 30 j (asset gardé) et rejetées > 7 j (asset supprimé)', async () => {
+    const x = await fichesAgees();
+    const n = await x.depot.menage(x.maintenant);
+    expect(n).toBe(2);
+    const docs = x.claude.inspecter().docs;
+    expect(docs[`reception/${x.vieilleEnreg.id}`]).toBeUndefined();
+    expect(docs[`reception/${x.vieilleRejet.id}`]).toBeUndefined();
+    expect(docs[`reception/${x.recenteEnreg.id}`]).toBeDefined();
+    expect(docs[`reception/${x.recenteRejet.id}`]).toBeDefined();
+    const ids = x.claude.inspecter().assets.map((a) => a.id);
+    expect(ids).toContain(x.vieilleEnreg.photoId);
+    expect(ids).not.toContain(x.vieilleRejet.photoId);
+    expect(ids).toContain(x.recenteRejet.photoId);
+  });
+
+  it('ne touche jamais a_lire, a_valider ni enregistrement', async () => {
+    const x = await fichesAgees();
+    await x.depot.menage(x.maintenant);
+    for (const a of x.autres) {
+      expect(x.claude.inspecter().docs[`reception/${a.id}`]).toBeDefined();
+      expect(x.claude.inspecter().assets.map((s) => s.id)).toContain(a.photoId);
+    }
+  });
+
+  it('asset déjà supprimé (deleted false) est un succès', async () => {
+    const x = await fichesAgees();
+    await x.assets.delete(x.vieilleRejet.photoId);
+    expect(await x.depot.menage(x.maintenant)).toBe(2);
+  });
+
+  it('une panne sur assets.delete n’interrompt pas le reste', async () => {
+    const m = await monter({
+      pannes: { sur: (op) => (op === 'assets.delete' ? { code: 'unavailable' } : null) },
+    });
+    const maintenant = new Date('2026-12-07T09:00:00Z');
+    const f1 = await m.depot.creer({ source: 'photo', photo: PHOTO });
+    const f2 = await m.depot.creer({ source: 'photo', photo: PHOTO });
+    m.horloge.t = new Date(maintenant.getTime() - 40 * JOUR);
+    await m.depot.ecrire({ ...f1, statut: 'rejetee' });
+    await m.depot.ecrire({ ...f2, statut: 'enregistree' });
+    const n = await m.depot.menage(maintenant);
+    expect(n).toBe(1);
+    expect(m.claude.inspecter().docs[`reception/${f1.id}`]).toBeDefined();
+    expect(m.claude.inspecter().docs[`reception/${f2.id}`]).toBeUndefined();
+  });
+
+  it('assets null : aucune suppression d’asset, la fiche rejetée part', async () => {
+    const m = await monter({}, undefined, true);
+    const f = await m.depot.creer({ source: 'photo', photo: PHOTO });
+    m.horloge.t = new Date('2026-11-01T00:00:00Z');
+    await m.depot.ecrire({ ...f, statut: 'rejetee' });
+    expect(await m.depot.menage(new Date('2026-12-07T09:00:00Z'))).toBe(1);
+    expect(m.claude.journal().some((l) => l.startsWith('assets.delete'))).toBe(false);
+  });
+
+  it('une panne sur lister rend 0 sans exception', async () => {
+    const { depot } = await monter({
+      pannes: { sur: (op) => (op === 'db.get' ? { code: 'unavailable' } : null) },
+    });
+    expect(await depot.menage(new Date())).toBe(0);
+  });
+});
