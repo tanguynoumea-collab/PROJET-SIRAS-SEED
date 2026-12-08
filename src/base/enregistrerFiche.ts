@@ -5,6 +5,9 @@
 // démarrage ou « Vérifier dans la base ». `reprendreFiches` ne s'appuie que sur le journal (numéro,
 // espèce et date réellement écrits), jamais sur le texte saisi. Jamais de revalidation d'une fiche
 // à l'issue incertaine (D-05) ; le journal d'un échec certain est conservé (D-06).
+// 04.2 : l'issue incertaine ne se tranche « absent » que sur une base confirmée au moins aussi
+// récente que le journal (D-02) ; une fiche à journal dont le lot est déjà en base n'est jamais
+// réécrite (D-03) ; seules les transitions depuis « enregistrement » passent la garde de stockage (D-04).
 import { ENTETES_STOCK } from '../domaine/modele/colonnes';
 import type { ValeurCellule } from '../domaine/modele/types';
 import { controlerFiche } from '../domaine/controles/controlerFiche';
@@ -79,11 +82,62 @@ async function remettreAValider(
 ): Promise<FicheReception> {
   const remise: FicheReception = { ...fiche, statut: 'a_valider' };
   try {
-    await reception.ecrire(remise);
+    await reception.ecrire(remise, { depuisEnregistrement: true });
   } catch {
     // Le document garde « enregistrement » : la reprise au démarrage le remettra à valider.
   }
   return remise;
+}
+
+type JournalFiche = NonNullable<FicheReception['journal']>;
+
+/** Le lot est cherché par le journal seul : numéro retenu, espèce écrite, date de réception écrite. */
+function trouverLotDuJournal(base: BaseChargee, journal: JournalFiche) {
+  return base.classeur.lots.find(
+    (l) =>
+      l.numeroLot === journal.numeroRetenu &&
+      l.espece === journal.especeEcrite &&
+      l.dateReception === journal.dateReceptionSerie,
+  );
+}
+
+/**
+ * Le lot du journal est dans la base : photo rattachée au mieux, statut « enregistree ».
+ * Si la photo ne se rattache pas, la fiche est rendue telle quelle (rattrapée au prochain démarrage).
+ */
+async function conclureEnregistree(
+  fiche: FicheReception,
+  journal: JournalFiche,
+  lot: { ligne: number },
+  base: BaseChargee,
+  reception: DepotReception,
+): Promise<FicheReception> {
+  let photoAttachee = fiche.photo === null;
+  if (fiche.photo !== null) {
+    try {
+      await reception.rattacherPhoto(journal.numeroRetenu, fiche.photo.assetId, fiche.id);
+      photoAttachee = true;
+    } catch {
+      return fiche;
+    }
+  }
+  const finale: FicheReception = {
+    ...fiche,
+    statut: 'enregistree',
+    resultat: {
+      numeroLot: journal.numeroRetenu,
+      ligne: lot.ligne,
+      seqBase: base.seq,
+      enregistreLe: base.version.enregistreLe,
+      photoAttachee,
+    },
+  };
+  try {
+    await reception.ecrire(finale);
+    return finale;
+  } catch {
+    return fiche;
+  }
 }
 
 export async function enregistrerFiche(
@@ -107,6 +161,23 @@ export async function enregistrerFiche(
   // Une fiche à l'issue incertaine ne se revalide jamais : seule la base relue la résout (D-05).
   if (fiche.statut === 'enregistrement') return refus('a_verifier', MESSAGE_A_VERIFIER, fiche);
   if (base.repli) return refus('base_en_repli', MESSAGE_BASE_EN_REPLI, fiche);
+
+  // D-03 : une fiche à journal est cherchée dans la base avant toute écriture.
+  if (fiche.journal !== null) {
+    if (!base.confirmee) return refus('injoignable', MESSAGE_NON_ENREGISTREE, fiche);
+    const dejaLa = trouverLotDuJournal(base, fiche.journal);
+    if (dejaLa !== undefined) {
+      const finale = await conclureEnregistree(fiche, fiche.journal, dejaLa, base, reception);
+      return {
+        type: 'enregistree',
+        fiche: finale,
+        base,
+        numeroLot: fiche.journal.numeroRetenu,
+        ligne: dejaLa.ligne,
+        photoAttachee: finale.resultat?.photoAttachee ?? false,
+      };
+    }
+  }
 
   // 1. Contrôle sur la base à jour : le numéro proposé est recalculé ici, jamais à la lecture.
   const controle = controlerFiche(fiche.saisie, {
@@ -262,7 +333,7 @@ export async function enregistrerFiche(
   let nouvelle: BaseChargee | null;
   try {
     const relue = await depot.charger();
-    nouvelle = relue.repli ? null : relue;
+    nouvelle = relue.repli || !relue.confirmee ? null : relue;
   } catch {
     nouvelle = null;
   }
@@ -331,55 +402,27 @@ export async function reprendreFiches(
       continue;
     }
     const journal = fiche.journal;
-    const lot =
-      journal === null
-        ? undefined
-        : base.classeur.lots.find(
-            (l) =>
-              l.numeroLot === journal.numeroRetenu &&
-              l.espece === journal.especeEcrite &&
-              l.dateReception === journal.dateReceptionSerie,
-          );
+    const lot = journal === null ? undefined : trouverLotDuJournal(base, journal);
     if (journal === null || lot === undefined) {
+      // seq > seqAvant, ou seq === seqAvant lu hors cache : seule une base confirmée et assez
+      // récente permet de conclure « absent » (D-02).
+      if (journal !== null && !(base.confirmee && base.seq >= journal.seqAvant)) {
+        resultat.push(fiche);
+        continue;
+      }
       const remise: FicheReception =
         journal === null
           ? { ...fiche, statut: 'a_valider', journal: null }
           : { ...fiche, statut: 'a_valider' };
       try {
-        await reception.ecrire(remise);
+        await reception.ecrire(remise, { depuisEnregistrement: true });
         resultat.push(remise);
       } catch {
         resultat.push(fiche);
       }
       continue;
     }
-    let photoAttachee = fiche.photo === null;
-    if (fiche.photo !== null) {
-      try {
-        await reception.rattacherPhoto(journal.numeroRetenu, fiche.photo.assetId, fiche.id);
-        photoAttachee = true;
-      } catch {
-        resultat.push(fiche);
-        continue;
-      }
-    }
-    const finale: FicheReception = {
-      ...fiche,
-      statut: 'enregistree',
-      resultat: {
-        numeroLot: journal.numeroRetenu,
-        ligne: lot.ligne,
-        seqBase: base.seq,
-        enregistreLe: base.version.enregistreLe,
-        photoAttachee,
-      },
-    };
-    try {
-      await reception.ecrire(finale);
-      resultat.push(finale);
-    } catch {
-      resultat.push(fiche);
-    }
+    resultat.push(await conclureEnregistree(fiche, journal, lot, base, reception));
   }
   return resultat;
 }

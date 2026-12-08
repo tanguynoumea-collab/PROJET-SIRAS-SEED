@@ -692,3 +692,125 @@ describe('enregistrerFiche : D-03, D-05, D-06', () => {
     expect(b.claude.journal().length).toBe(avant);
   });
 });
+
+describe('enregistrerFiche et reprendreFiches : 04.2 D-02, D-03', () => {
+  const journalAbsent = (b: Banc, seqAvant: number): NonNullable<FicheReception['journal']> => ({
+    numeroRetenu: '999999',
+    especeEcrite: 'Acacia spirorbis',
+    dateReceptionSerie: 46359,
+    seqAvant,
+    debuteLe: b.horloge.t.toISOString(),
+  });
+  async function enCoursAbsent(b: Banc, seqAvant: number): Promise<FicheReception> {
+    const f = await fichePrete(b);
+    const enCours: FicheReception = {
+      ...f,
+      statut: 'enregistrement',
+      journal: journalAbsent(b, seqAvant),
+    };
+    await b.reception.ecrire(enCours);
+    return enCours;
+  }
+
+  it('reprise, lot absent, base non confirmée : fiche inchangée, aucun ecrire', async () => {
+    const b = await creerBanc();
+    const enCours = await enCoursAbsent(b, b.base.seq);
+    const avant = b.claude.journal().length;
+    const [r] = await reprendreFiches([enCours], { ...b.base, confirmee: false }, b.reception);
+    expect(r).toEqual(enCours);
+    expect(b.claude.journal().length).toBe(avant);
+    expect(docDe(b, enCours.id).statut).toBe('enregistrement');
+  });
+
+  it('reprise, lot absent, base confirmée en retard (seq < seqAvant) : fiche inchangée', async () => {
+    const b = await creerBanc();
+    const enCours = await enCoursAbsent(b, b.base.seq + 1);
+    const [r] = await reprendreFiches([enCours], b.base, b.reception);
+    expect(r).toEqual(enCours);
+    expect(docDe(b, enCours.id).statut).toBe('enregistrement');
+  });
+
+  it.each([0, 1])(
+    'reprise, lot absent, base confirmée seq = seqAvant + %i : remise à valider, journal conservé',
+    async (ecart) => {
+      const b = await creerBanc();
+      const enCours = await enCoursAbsent(b, b.base.seq - ecart);
+      const [r] = await reprendreFiches([enCours], b.base, b.reception);
+      expect(r!.statut).toBe('a_valider');
+      expect(r!.journal).toEqual(enCours.journal);
+      expect(docDe(b, enCours.id).statut).toBe('a_valider');
+    },
+  );
+
+  it('reprise, lot présent, base non confirmée : fiche enregistrée', async () => {
+    const b = await creerBanc();
+    const f = await fichePrete(b);
+    const ok = attendue(await lancer(b, f));
+    const enCours: FicheReception = { ...ok.fiche, statut: 'enregistrement', resultat: null };
+    const [r] = await reprendreFiches([enCours], { ...ok.base, confirmee: false }, b.reception);
+    expect(r!.statut).toBe('enregistree');
+  });
+
+  it('fiche à journal dont le lot est en base : enregistree, aucun upload ni ajout de ligne', async () => {
+    const b = await creerBanc();
+    const f = await fichePrete(b);
+    const ok = attendue(await lancer(b, f));
+    const relancee: FicheReception = { ...ok.fiche, statut: 'a_valider', resultat: null };
+    b.base = ok.base;
+    const enregistrer = vi.spyOn(b.depot, 'enregistrer');
+    const avant = b.claude.journal().filter((l) => l.startsWith('assets.upload')).length;
+    const issue = attendue(await lancer(b, relancee));
+    expect(enregistrer).not.toHaveBeenCalled();
+    expect(b.claude.journal().filter((l) => l.startsWith('assets.upload')).length).toBe(avant);
+    expect(issue.fiche.statut).toBe('enregistree');
+    expect(issue.numeroLot).toBe(ok.numeroLot);
+    expect(issue.ligne).toBe(ok.ligne);
+    expect(issue.fiche.resultat?.numeroLot).toBe(ok.numeroLot);
+    expect(issue.photoAttachee).toBe(true);
+    expect(await nbLignesNumero(b, ok.numeroLot)).toBe(1);
+  });
+
+  it('même fiche, base non confirmée : refus injoignable, aucune écriture', async () => {
+    const b = await creerBanc();
+    const f = await fichePrete(b);
+    const ok = attendue(await lancer(b, f));
+    const relancee: FicheReception = { ...ok.fiche, statut: 'a_valider', resultat: null };
+    b.base = { ...ok.base, confirmee: false };
+    const enregistrer = vi.spyOn(b.depot, 'enregistrer');
+    const avant = b.claude.journal().length;
+    const issue = refusee(await lancer(b, relancee));
+    expect(issue.code).toBe('injoignable');
+    expect(issue.message).toBe(MESSAGE_NON_ENREGISTREE);
+    expect(enregistrer).not.toHaveBeenCalled();
+    expect(b.claude.journal().filter((l) => l.startsWith('db.set')).length).toBe(
+      b.claude
+        .journal()
+        .slice(0, avant)
+        .filter((l) => l.startsWith('db.set')).length,
+    );
+  });
+
+  it('fiche à journal dont le lot est absent de la base confirmée : enregistrement normal', async () => {
+    const b = await creerBanc();
+    const f = await fichePrete(b);
+    const avecJournal: FicheReception = { ...f, journal: journalAbsent(b, b.base.seq) };
+    const issue = attendue(await lancer(b, avecJournal));
+    expect(issue.numeroLot).not.toBe('999999');
+    expect(await nbLignesNumero(b, issue.numeroLot)).toBe(1);
+    expect(issue.fiche.journal?.numeroRetenu).toBe(issue.numeroLot);
+  });
+
+  it('relecture non confirmée après succès : enregistree avec base null', async () => {
+    const b = await creerBanc();
+    const f = await fichePrete(b);
+    const reelle = b.depot.charger.bind(b.depot);
+    vi.spyOn(b.depot, 'charger').mockImplementation(async () => ({
+      ...(await reelle()),
+      confirmee: false,
+    }));
+    const issue = await lancer(b, f);
+    if (issue.type !== 'enregistree') throw new Error('enregistrement attendu');
+    expect(issue.base).toBeNull();
+    expect(issue.fiche.statut).toBe('enregistree');
+  });
+});
