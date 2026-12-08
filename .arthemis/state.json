@@ -17,7 +17,7 @@
     "roadmap_projet": null
   },
   "route": "full",
-  "phase": "CLOTURE_MILESTONE",
+  "phase": "PUBLICATION",
   "phase_status": "en_cours",
   "cycle": {
     "numero": 1,
@@ -253,7 +253,7 @@
     }
   },
   "maj": {
-    "le": "2026-12-08T15:15:00Z",
-    "commit": "bac7458"
+    "le": "2026-12-08T19:55:00Z",
+    "commit": "39911d0"
   }
 }
