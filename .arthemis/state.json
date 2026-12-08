@@ -18,7 +18,7 @@
   },
   "route": "full",
   "phase": "AUDIT_SENIOR",
-  "phase_status": "en_cours",
+  "phase_status": "attente_humaine",
   "cycle": {
     "numero": 1,
     "demarre_le": "2026-12-03T20:55:00Z",
@@ -243,7 +243,7 @@
     }
   },
   "maj": {
-    "le": "2026-12-08T08:00:00Z",
-    "commit": "a9b20d8"
+    "le": "2026-12-08T10:00:00Z",
+    "commit": "f14839c"
   }
 }

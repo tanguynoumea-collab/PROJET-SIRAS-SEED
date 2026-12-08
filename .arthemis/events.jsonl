@@ -65,3 +65,4 @@
 {"ts":"2026-12-08T08:00:00Z","type":"fermeture","ref":"A4-nom-public","commit":"a9b20d8","note":"phase 04.1 plan 07, test anonymat-depot vert"}
 {"ts":"2026-12-08T08:00:00Z","type":"rapport","ref":"audits/saas-council-2026-12-08.md","commit":"a9b20d8","note":"audit council 3/3 : 0 bloquant, 0 majeur ouvert"}
 {"ts":"2026-12-08T08:00:00Z","type":"transition","ref":"AUDIT_SENIOR","commit":"a9b20d8","note":"AUDIT_COUNCIL -> AUDIT_SENIOR"}
+{"ts":"2026-12-08T10:00:00Z","type":"rapport","ref":".arthemis/reports/dev-senior-1-1.md","commit":"f14839c","note":"dev-senior 1-1 : 0 bloquant, 3 majeurs (DS-01, DS-04, DS-07), 5 mineurs ; DS-07 gravite a trancher par Tanguy"}
