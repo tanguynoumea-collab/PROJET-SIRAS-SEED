@@ -196,3 +196,39 @@ describe('FicheLotVue', () => {
     expect(location.hash).toBe('#stock/l2');
   });
 });
+
+describe('FicheLotVue : lot introuvable (04.5 C3)', () => {
+  afterEach(() => {
+    baseStore.setState({ baseARelire: false });
+  });
+
+  const DOUTEUX = "Ce lot n'apparaît pas dans la base affichée. Relisez la base.";
+
+  it('base à relire : le lot absent n’est pas déclaré disparu, relecture proposée', () => {
+    permettre(true);
+    baseStore.setState({ etat: pret([lot(2)]), baseARelire: true });
+    render(<FicheLotVue ligne={9} />);
+    expect(screen.getByText(DOUTEUX)).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Relire la base' })).toBeTruthy();
+    expect(screen.queryByText(/n'existe plus/)).toBeNull();
+  });
+
+  it('base en repli : même message', () => {
+    permettre(true);
+    const etat = pret([lot(2)]) as unknown as { base: { repli: boolean } };
+    etat.base.repli = true;
+    baseStore.setState({ etat: etat as never, baseARelire: false });
+    render(<FicheLotVue ligne={9} />);
+    expect(screen.getByText(DOUTEUX)).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Relire la base' })).toBeTruthy();
+  });
+
+  it('base à jour : « Ce lot n’existe plus dans votre base. » (inchangé)', () => {
+    permettre(true);
+    baseStore.setState({ etat: pret([lot(2)]), baseARelire: false });
+    render(<FicheLotVue ligne={9} />);
+    expect(screen.getByText("Ce lot n'existe plus dans votre base.")).toBeTruthy();
+    expect(screen.queryByText(DOUTEUX)).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Relire la base' })).toBeNull();
+  });
+});

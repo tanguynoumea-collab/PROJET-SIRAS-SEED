@@ -129,3 +129,42 @@ describe('EcranExport', () => {
     await waitFor(() => expect(vi.mocked(preparerExport).mock.calls.length).toBe(avant + 1));
   });
 });
+
+describe('EcranExport : base en repli ou à relire (04.5 C4)', () => {
+  const AVERTISSEMENT =
+    "Cet export peut ne pas contenir vos derniers enregistrements. Relisez la base avant d'exporter.";
+
+  afterEach(() => {
+    baseStore.setState({ baseARelire: false });
+  });
+
+  function enRepli(): EtatBase {
+    const e = pret() as unknown as { base: { repli: boolean } };
+    e.base.repli = true;
+    return e as unknown as EtatBase;
+  }
+
+  it('base à relire : avertissement, relecture proposée, export toujours possible', async () => {
+    poser(true, pret());
+    baseStore.setState({ baseARelire: true });
+    render(<EcranExport />);
+    expect(screen.getByRole('alert').textContent).toContain(AVERTISSEMENT);
+    expect(screen.getByRole('button', { name: 'Relire la base' })).toBeTruthy();
+    const b = await bouton();
+    expect(b.disabled).toBe(false);
+  });
+
+  it('base en repli : même avertissement', () => {
+    poser(true, enRepli());
+    render(<EcranExport />);
+    expect(screen.getByRole('alert').textContent).toContain(AVERTISSEMENT);
+  });
+
+  it('base à jour : aucun avertissement', async () => {
+    poser(true, pret());
+    render(<EcranExport />);
+    await bouton();
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(screen.queryByText(AVERTISSEMENT)).toBeNull();
+  });
+});
