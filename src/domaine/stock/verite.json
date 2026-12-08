@@ -1,0 +1,654 @@
+{
+  "description": "Table de vérité fictive du restant, du statut, des derniers tests et des graines disponibles (v2). Oracle TS et Excel (plan 05-06).",
+  "lots": [
+    {
+      "cas": "01 disponible simple",
+      "identifiant": "TST-260101",
+      "masseBruteG": null,
+      "masseTrieeG": 100,
+      "cloture": null,
+      "clotureAnnulee": null,
+      "attendu": {
+        "restantG": 60,
+        "statut": "Disponible",
+        "dernierComptage": null,
+        "grainesParGramme": null,
+        "dernierTestGermination": null,
+        "tauxGermination": null,
+        "grainesDisponibles": null
+      }
+    },
+    {
+      "cas": "02 épuisé exact",
+      "identifiant": "TST-260102",
+      "masseBruteG": null,
+      "masseTrieeG": 100,
+      "cloture": null,
+      "clotureAnnulee": null,
+      "attendu": {
+        "restantG": 0,
+        "statut": "Épuisé",
+        "dernierComptage": null,
+        "grainesParGramme": null,
+        "dernierTestGermination": null,
+        "tauxGermination": null,
+        "grainesDisponibles": null
+      }
+    },
+    {
+      "cas": "03 restant négatif",
+      "identifiant": "TST-260103",
+      "masseBruteG": null,
+      "masseTrieeG": 50,
+      "cloture": null,
+      "clotureAnnulee": null,
+      "attendu": {
+        "restantG": -10,
+        "statut": "Épuisé",
+        "dernierComptage": null,
+        "grainesParGramme": null,
+        "dernierTestGermination": null,
+        "tauxGermination": null,
+        "grainesDisponibles": null
+      }
+    },
+    {
+      "cas": "04 somme de dixièmes",
+      "identifiant": "TST-260104",
+      "masseBruteG": null,
+      "masseTrieeG": 0.3,
+      "cloture": null,
+      "clotureAnnulee": null,
+      "attendu": {
+        "restantG": 0,
+        "statut": "Épuisé",
+        "dernierComptage": null,
+        "grainesParGramme": null,
+        "dernierTestGermination": null,
+        "tauxGermination": null,
+        "grainesDisponibles": null
+      }
+    },
+    {
+      "cas": "05 dix moins 3,3 moins 6,7",
+      "identifiant": "TST-260105",
+      "masseBruteG": null,
+      "masseTrieeG": 10,
+      "cloture": null,
+      "clotureAnnulee": null,
+      "attendu": {
+        "restantG": 0,
+        "statut": "Épuisé",
+        "dernierComptage": null,
+        "grainesParGramme": null,
+        "dernierTestGermination": null,
+        "tauxGermination": null,
+        "grainesDisponibles": null
+      }
+    },
+    {
+      "cas": "06 demi positif",
+      "identifiant": "TST-260106",
+      "masseBruteG": null,
+      "masseTrieeG": 2.0005,
+      "cloture": null,
+      "clotureAnnulee": null,
+      "attendu": {
+        "restantG": 2.001,
+        "statut": "Disponible",
+        "dernierComptage": null,
+        "grainesParGramme": null,
+        "dernierTestGermination": null,
+        "tauxGermination": null,
+        "grainesDisponibles": null
+      }
+    },
+    {
+      "cas": "07 demi négatif",
+      "identifiant": "TST-260107",
+      "masseBruteG": null,
+      "masseTrieeG": 1,
+      "cloture": null,
+      "clotureAnnulee": null,
+      "attendu": {
+        "restantG": -2.001,
+        "statut": "Épuisé",
+        "dernierComptage": null,
+        "grainesParGramme": null,
+        "dernierTestGermination": null,
+        "tauxGermination": null,
+        "grainesDisponibles": null
+      }
+    },
+    {
+      "cas": "08 millième",
+      "identifiant": "TST-260108",
+      "masseBruteG": null,
+      "masseTrieeG": 0.0015,
+      "cloture": null,
+      "clotureAnnulee": null,
+      "attendu": {
+        "restantG": 0.002,
+        "statut": "Disponible",
+        "dernierComptage": null,
+        "grainesParGramme": null,
+        "dernierTestGermination": null,
+        "tauxGermination": null,
+        "grainesDisponibles": null
+      }
+    },
+    {
+      "cas": "09 brut seul",
+      "identifiant": "TST-260109",
+      "masseBruteG": 200,
+      "masseTrieeG": null,
+      "cloture": null,
+      "clotureAnnulee": null,
+      "attendu": {
+        "restantG": null,
+        "statut": "À trier",
+        "dernierComptage": null,
+        "grainesParGramme": null,
+        "dernierTestGermination": null,
+        "tauxGermination": null,
+        "grainesDisponibles": null
+      }
+    },
+    {
+      "cas": "10 aucune masse",
+      "identifiant": "TST-260110",
+      "masseBruteG": null,
+      "masseTrieeG": null,
+      "cloture": null,
+      "clotureAnnulee": null,
+      "attendu": {
+        "restantG": null,
+        "statut": "Masse inconnue",
+        "dernierComptage": null,
+        "grainesParGramme": null,
+        "dernierTestGermination": null,
+        "tauxGermination": null,
+        "grainesDisponibles": null
+      }
+    },
+    {
+      "cas": "11 triée zéro",
+      "identifiant": "TST-260111",
+      "masseBruteG": null,
+      "masseTrieeG": 0,
+      "cloture": null,
+      "clotureAnnulee": null,
+      "attendu": {
+        "restantG": 0,
+        "statut": "Épuisé",
+        "dernierComptage": null,
+        "grainesParGramme": null,
+        "dernierTestGermination": null,
+        "tauxGermination": null,
+        "grainesDisponibles": null
+      }
+    },
+    {
+      "cas": "12 clôture éliminé",
+      "identifiant": "TST-260112",
+      "masseBruteG": null,
+      "masseTrieeG": 100,
+      "cloture": "Éliminé",
+      "clotureAnnulee": null,
+      "attendu": {
+        "restantG": 100,
+        "statut": "Éliminé",
+        "dernierComptage": null,
+        "grainesParGramme": null,
+        "dernierTestGermination": null,
+        "tauxGermination": null,
+        "grainesDisponibles": null
+      }
+    },
+    {
+      "cas": "13 clôture annulée",
+      "identifiant": "TST-260113",
+      "masseBruteG": null,
+      "masseTrieeG": 100,
+      "cloture": "Introuvable",
+      "clotureAnnulee": 46100,
+      "attendu": {
+        "restantG": 100,
+        "statut": "Disponible",
+        "dernierComptage": null,
+        "grainesParGramme": null,
+        "dernierTestGermination": null,
+        "tauxGermination": null,
+        "grainesDisponibles": null
+      }
+    },
+    {
+      "cas": "14 brut ignoré",
+      "identifiant": "TST-260114",
+      "masseBruteG": null,
+      "masseTrieeG": 100,
+      "cloture": null,
+      "clotureAnnulee": null,
+      "attendu": {
+        "restantG": 90,
+        "statut": "Disponible",
+        "dernierComptage": null,
+        "grainesParGramme": null,
+        "dernierTestGermination": null,
+        "tauxGermination": null,
+        "grainesDisponibles": null
+      }
+    },
+    {
+      "cas": "15 casse",
+      "identifiant": "TST-260115",
+      "masseBruteG": null,
+      "masseTrieeG": 100,
+      "cloture": null,
+      "clotureAnnulee": null,
+      "attendu": {
+        "restantG": 75,
+        "statut": "Disponible",
+        "dernierComptage": null,
+        "grainesParGramme": null,
+        "dernierTestGermination": null,
+        "tauxGermination": null,
+        "grainesDisponibles": null
+      }
+    },
+    {
+      "cas": "16 fusion entrée",
+      "identifiant": "TST-260116",
+      "masseBruteG": null,
+      "masseTrieeG": 10,
+      "cloture": null,
+      "clotureAnnulee": null,
+      "attendu": {
+        "restantG": 15,
+        "statut": "Disponible",
+        "dernierComptage": null,
+        "grainesParGramme": null,
+        "dernierTestGermination": null,
+        "tauxGermination": null,
+        "grainesDisponibles": null
+      }
+    },
+    {
+      "cas": "17 reprise",
+      "identifiant": "TST-260117",
+      "masseBruteG": null,
+      "masseTrieeG": 500,
+      "cloture": null,
+      "clotureAnnulee": null,
+      "attendu": {
+        "restantG": 120,
+        "statut": "Disponible",
+        "dernierComptage": null,
+        "grainesParGramme": null,
+        "dernierTestGermination": null,
+        "tauxGermination": null,
+        "grainesDisponibles": null
+      }
+    },
+    {
+      "cas": "18 deux comptages",
+      "identifiant": "TST-260118",
+      "masseBruteG": null,
+      "masseTrieeG": 50,
+      "cloture": null,
+      "clotureAnnulee": null,
+      "attendu": {
+        "restantG": 50,
+        "statut": "Disponible",
+        "dernierComptage": 46020,
+        "grainesParGramme": 12,
+        "dernierTestGermination": null,
+        "tauxGermination": null,
+        "grainesDisponibles": 600
+      }
+    },
+    {
+      "cas": "19 ex æquo",
+      "identifiant": "TST-260119",
+      "masseBruteG": null,
+      "masseTrieeG": 20,
+      "cloture": null,
+      "clotureAnnulee": null,
+      "attendu": {
+        "restantG": 20,
+        "statut": "Disponible",
+        "dernierComptage": 46030,
+        "grainesParGramme": 8,
+        "dernierTestGermination": null,
+        "tauxGermination": null,
+        "grainesDisponibles": 160
+      }
+    },
+    {
+      "cas": "20 non daté seul",
+      "identifiant": "TST-260120",
+      "masseBruteG": null,
+      "masseTrieeG": 10,
+      "cloture": null,
+      "clotureAnnulee": null,
+      "attendu": {
+        "restantG": 10,
+        "statut": "Disponible",
+        "dernierComptage": null,
+        "grainesParGramme": 7,
+        "dernierTestGermination": null,
+        "tauxGermination": null,
+        "grainesDisponibles": 70
+      }
+    },
+    {
+      "cas": "21 sans valeur ignoré",
+      "identifiant": "TST-260121",
+      "masseBruteG": null,
+      "masseTrieeG": 10,
+      "cloture": null,
+      "clotureAnnulee": null,
+      "attendu": {
+        "restantG": 10,
+        "statut": "Disponible",
+        "dernierComptage": 46035,
+        "grainesParGramme": 5,
+        "dernierTestGermination": null,
+        "tauxGermination": null,
+        "grainesDisponibles": 50
+      }
+    },
+    {
+      "cas": "22 taux zéro",
+      "identifiant": "TST-260122",
+      "masseBruteG": null,
+      "masseTrieeG": 10,
+      "cloture": null,
+      "clotureAnnulee": null,
+      "attendu": {
+        "restantG": 10,
+        "statut": "Disponible",
+        "dernierComptage": null,
+        "grainesParGramme": null,
+        "dernierTestGermination": 46050,
+        "tauxGermination": 0,
+        "grainesDisponibles": null
+      }
+    },
+    {
+      "cas": "23 type majuscule",
+      "identifiant": "TST-260123",
+      "masseBruteG": null,
+      "masseTrieeG": 10,
+      "cloture": null,
+      "clotureAnnulee": null,
+      "attendu": {
+        "restantG": 10,
+        "statut": "Disponible",
+        "dernierComptage": null,
+        "grainesParGramme": null,
+        "dernierTestGermination": 46060,
+        "tauxGermination": 0.85,
+        "grainesDisponibles": null
+      }
+    },
+    {
+      "cas": "24 dispo sur négatif",
+      "identifiant": "TST-260124",
+      "masseBruteG": null,
+      "masseTrieeG": 10,
+      "cloture": null,
+      "clotureAnnulee": null,
+      "attendu": {
+        "restantG": -5,
+        "statut": "Épuisé",
+        "dernierComptage": 46070,
+        "grainesParGramme": 4,
+        "dernierTestGermination": null,
+        "tauxGermination": null,
+        "grainesDisponibles": 0
+      }
+    },
+    {
+      "cas": "25 daté l’emporte",
+      "identifiant": "TST-260125",
+      "masseBruteG": null,
+      "masseTrieeG": 10,
+      "cloture": null,
+      "clotureAnnulee": null,
+      "attendu": {
+        "restantG": 10,
+        "statut": "Disponible",
+        "dernierComptage": 46080,
+        "grainesParGramme": 6,
+        "dernierTestGermination": null,
+        "tauxGermination": null,
+        "grainesDisponibles": 60
+      }
+    },
+    {
+      "cas": "26 dispo arrondi",
+      "identifiant": "TST-260126",
+      "masseBruteG": null,
+      "masseTrieeG": 1.5,
+      "cloture": null,
+      "clotureAnnulee": null,
+      "attendu": {
+        "restantG": 1.5,
+        "statut": "Disponible",
+        "dernierComptage": 46090,
+        "grainesParGramme": 3.3,
+        "dernierTestGermination": null,
+        "tauxGermination": null,
+        "grainesDisponibles": 5
+      }
+    }
+  ],
+  "mouvements": [
+    {
+      "identifiant": "TST-260101",
+      "date": 46000,
+      "type": "sortie chantier",
+      "porteSur": "trié",
+      "masseG": 40
+    },
+    {
+      "identifiant": "TST-260102",
+      "date": 46000,
+      "type": "sortie chantier",
+      "porteSur": "trié",
+      "masseG": 30
+    },
+    {
+      "identifiant": "TST-260102",
+      "date": 46000,
+      "type": "sortie chantier",
+      "porteSur": "trié",
+      "masseG": 70
+    },
+    {
+      "identifiant": "TST-260103",
+      "date": 46000,
+      "type": "sortie chantier",
+      "porteSur": "trié",
+      "masseG": 60
+    },
+    {
+      "identifiant": "TST-260104",
+      "date": 46000,
+      "type": "sortie chantier",
+      "porteSur": "trié",
+      "masseG": 0.1
+    },
+    {
+      "identifiant": "TST-260104",
+      "date": 46000,
+      "type": "sortie chantier",
+      "porteSur": "trié",
+      "masseG": 0.1
+    },
+    {
+      "identifiant": "TST-260104",
+      "date": 46000,
+      "type": "sortie chantier",
+      "porteSur": "trié",
+      "masseG": 0.1
+    },
+    {
+      "identifiant": "TST-260105",
+      "date": 46000,
+      "type": "sortie chantier",
+      "porteSur": "trié",
+      "masseG": 3.3
+    },
+    {
+      "identifiant": "TST-260105",
+      "date": 46000,
+      "type": "sortie chantier",
+      "porteSur": "trié",
+      "masseG": 6.7
+    },
+    {
+      "identifiant": "TST-260107",
+      "date": 46000,
+      "type": "sortie chantier",
+      "porteSur": "trié",
+      "masseG": 3.0005
+    },
+    {
+      "identifiant": "TST-260114",
+      "date": 46000,
+      "type": "sortie chantier",
+      "porteSur": "brut",
+      "masseG": 30
+    },
+    {
+      "identifiant": "TST-260114",
+      "date": 46000,
+      "type": "sortie chantier",
+      "porteSur": "trié",
+      "masseG": 10
+    },
+    {
+      "identifiant": "tst-260115",
+      "date": 46000,
+      "type": "sortie chantier",
+      "porteSur": "trié",
+      "masseG": 25
+    },
+    {
+      "identifiant": "TST-260116",
+      "date": 46000,
+      "type": "fusion entrée",
+      "porteSur": "trié",
+      "masseG": -5
+    },
+    {
+      "identifiant": "TST-260117",
+      "date": 46000,
+      "type": "ajustement d'inventaire",
+      "porteSur": "trié",
+      "masseG": 380
+    },
+    {
+      "identifiant": "TST-260124",
+      "date": 46000,
+      "type": "sortie chantier",
+      "porteSur": "trié",
+      "masseG": 15
+    }
+  ],
+  "tests": [
+    {
+      "identifiant": "TST-260118",
+      "date": 46010,
+      "type": "comptage",
+      "grainesParGramme": 10,
+      "tauxGermination": null
+    },
+    {
+      "identifiant": "TST-260118",
+      "date": 46020,
+      "type": "comptage",
+      "grainesParGramme": 12,
+      "tauxGermination": null
+    },
+    {
+      "identifiant": "TST-260119",
+      "date": 46030,
+      "type": "comptage",
+      "grainesParGramme": 8,
+      "tauxGermination": null
+    },
+    {
+      "identifiant": "TST-260119",
+      "date": 46030,
+      "type": "comptage",
+      "grainesParGramme": 9,
+      "tauxGermination": null
+    },
+    {
+      "identifiant": "TST-260120",
+      "date": null,
+      "type": "comptage",
+      "grainesParGramme": 7,
+      "tauxGermination": null
+    },
+    {
+      "identifiant": "TST-260121",
+      "date": 46040,
+      "type": "comptage",
+      "grainesParGramme": null,
+      "tauxGermination": null
+    },
+    {
+      "identifiant": "TST-260121",
+      "date": 46035,
+      "type": "comptage",
+      "grainesParGramme": 5,
+      "tauxGermination": null
+    },
+    {
+      "identifiant": "TST-260122",
+      "date": 46050,
+      "type": "germination",
+      "grainesParGramme": null,
+      "tauxGermination": 0
+    },
+    {
+      "identifiant": "TST-260123",
+      "date": 46060,
+      "type": "Germination",
+      "grainesParGramme": null,
+      "tauxGermination": 0.85
+    },
+    {
+      "identifiant": "TST-260124",
+      "date": 46070,
+      "type": "comptage",
+      "grainesParGramme": 4,
+      "tauxGermination": null
+    },
+    {
+      "identifiant": "TST-260125",
+      "date": null,
+      "type": "comptage",
+      "grainesParGramme": 3,
+      "tauxGermination": null
+    },
+    {
+      "identifiant": "TST-260125",
+      "date": 46080,
+      "type": "comptage",
+      "grainesParGramme": 6,
+      "tauxGermination": null
+    },
+    {
+      "identifiant": "TST-260126",
+      "date": 46090,
+      "type": "comptage",
+      "grainesParGramme": 3.3,
+      "tauxGermination": null
+    }
+  ]
+}

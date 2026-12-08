@@ -8,11 +8,7 @@ export function cleIdentifiant(id: string): string {
 }
 
 export type RaisonIdentifiantInvalide =
-  | 'vide'
-  | 'espaces_de_bord'
-  | 'caractere_interdit'
-  | 'sans_lettre'
-  | 'trop_long';
+  'vide' | 'espaces_de_bord' | 'caractere_interdit' | 'sans_lettre' | 'trop_long';
 
 const CARACTERES_INTERDITS = /[*?~<>=]/;
 const CARACTERES_INTERDITS_TOUS = /[*?~<>=]/g;
