@@ -37,7 +37,8 @@
       "4",
       "04.1",
       "04.2",
-      "04.3"
+      "04.3",
+      "04.4"
     ],
     "quick_ids": [
       "261204-kkf",
@@ -184,45 +185,28 @@
       "condition_levee": "outillage ajoute ou renoncement date au go"
     },
     {
-      "id": "DS-01",
-      "type": "finding",
-      "titre": "Fiche deja enregistree reecrite depuis un second appareil : lot en double",
-      "gravite": "majeur",
-      "statut": "ouvert",
-      "proprietaire": "ia",
-      "ouvert_le": "2026-12-08T10:30:00Z",
-      "source": "src/base/reception.ts",
-      "ref": "04.3",
-      "condition_levee": "corrige en phase 04.3, gate vert et re-verifie"
-    },
-    {
-      "id": "DS-04",
-      "type": "finding",
-      "titre": "Champ omis par Claude classe sur, replie et vide",
-      "gravite": "majeur",
-      "statut": "ouvert",
-      "proprietaire": "ia",
-      "ouvert_le": "2026-12-08T10:30:00Z",
-      "source": "src/domaine/fiche-papier/versSaisie.ts",
-      "ref": "04.3",
-      "condition_levee": "corrige en phase 04.3, gate vert et re-verifie"
-    },
-    {
       "id": "DS-07",
       "type": "finding",
-      "titre": "Libelles reels des listes dans le depot public, sans garde automatique",
+      "titre": "Libelles reels retires ; garde a rendre locale (DS-07-N1 : empreintes sans cle publiees)",
       "gravite": "majeur",
       "statut": "ouvert",
       "proprietaire": "ia",
       "ouvert_le": "2026-12-08T10:30:00Z",
       "source": ".arthemis/reports/dev-senior-1-1.md",
-      "ref": "04.3",
+      "ref": "04.4",
       "condition_levee": "corrige en phase 04.3, gate vert et re-verifie"
     }
   ],
   "livraisons": [],
   "dod": ".arthemis/dod/cycle-1.md",
-  "phases_sautees": [],
+  "phases_sautees": [
+    {
+      "phase": "COUNCIL_APPROCHE",
+      "motif": "4e retour GSD au-dela du max 3 : correction ciblee DS-07-N1 choisie par Tanguy",
+      "le": "2026-12-08T13:30:00Z",
+      "cycle": 1
+    }
+  ],
   "horizon": null,
   "pending_bloquant": null,
   "extension": {
@@ -280,7 +264,7 @@
     }
   },
   "maj": {
-    "le": "2026-12-08T10:30:00Z",
-    "commit": "ad2477c"
+    "le": "2026-12-08T13:30:00Z",
+    "commit": "377879a"
   }
 }
