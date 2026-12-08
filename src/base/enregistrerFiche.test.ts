@@ -13,7 +13,11 @@ import {
 import { creerDepot } from './depot';
 import { MESSAGE_BASE_EN_REPLI } from './erreurs';
 import {
+  CODE_LOT_ABSENT_APRES_RETOUR,
   enregistrerFiche,
+  lotEnregistreAbsent,
+  MESSAGE_LOT_ABSENT_APRES_RETOUR,
+  reexaminerFiches,
   reprendreFiches,
   MESSAGE_A_VERIFIER,
   MESSAGE_INTERROMPU,
@@ -925,5 +929,162 @@ describe('enregistrerFiche : 04.3 D-02, D-03', () => {
     const issue = attendue(await lancer(b, { ...f, journal }));
     expect(await nbLignesNumero(b, issue.numeroLot)).toBe(1);
     expect(docDe(b, f.id).statut).toBe('enregistree');
+  });
+});
+
+describe('reexaminerFiches (04.5 C2)', () => {
+  const RESULTAT_FICTIF = {
+    numeroLot: '999999',
+    ligne: 99,
+    seqBase: 99,
+    enregistreLe: '2026-12-07T09:01:00Z',
+    photoAttachee: false,
+  };
+  const journalAbsent = (b: Banc, seqAvant: number): NonNullable<FicheReception['journal']> => ({
+    numeroRetenu: '999999',
+    especeEcrite: 'Acacia spirorbis',
+    dateReceptionSerie: 46359,
+    seqAvant,
+    debuteLe: b.horloge.t.toISOString(),
+  });
+  /** Fiche « enregistree » stockée dont le lot n'est pas dans la base du banc. */
+  async function enregistreeAbsente(b: Banc, seqAvant = b.base.seq): Promise<FicheReception> {
+    const f = await fichePrete(b);
+    const finale: FicheReception = {
+      ...f,
+      statut: 'enregistree',
+      journal: journalAbsent(b, seqAvant),
+      resultat: RESULTAT_FICTIF,
+    };
+    await b.reception.ecrire(finale);
+    return finale;
+  }
+
+  it('lot présent : inchangée ; lot disparu : à valider avec son message, document mis à jour', async () => {
+    const b = await creerBanc();
+    expect(b.base.confirmee).toBe(true);
+    const a = attendue(await lancer(b, await fichePrete(b))).fiche;
+    const baseApresA = await b.depot.charger();
+    const fb = await fichePrete(b);
+    const issueB = await enregistrerFiche(fb, {
+      depot: b.depot,
+      reception: b.reception,
+      base: baseApresA,
+      horloge: () => b.horloge.t,
+      numerosFile: [],
+    });
+    const fbEnregistree = attendue(issueB).fiche;
+    // Retour à la version d'après A : B n'y est plus.
+    const sortie = await reexaminerFiches([a, fbEnregistree], baseApresA, b.reception);
+    expect(sortie[0]).toEqual(a);
+    expect(sortie[1]).toMatchObject({
+      statut: 'a_valider',
+      resultat: null,
+      erreurLecture: CODE_LOT_ABSENT_APRES_RETOUR,
+      journal: fbEnregistree.journal,
+    });
+    expect(docDe(b, fb.id).statut).toBe('a_valider');
+    expect(docDe(b, fb.id).erreurLecture).toBe(CODE_LOT_ABSENT_APRES_RETOUR);
+    expect(docDe(b, a.id).statut).toBe('enregistree');
+    expect(MESSAGE_LOT_ABSENT_APRES_RETOUR).toBe(
+      "Ce lot n'est plus dans la base après le retour à une version précédente. Vérifiez la fiche et validez-la à nouveau.",
+    );
+  });
+
+  it.each([
+    ['en repli', { repli: true }],
+    ['non confirmée', { confirmee: false }],
+  ] as const)('base %s : fiches rendues telles quelles, aucune écriture', async (_n, ecart) => {
+    const b = await creerBanc();
+    const f = await enregistreeAbsente(b);
+    const avant = b.claude.journal().length;
+    const sortie = await reexaminerFiches([f], { ...b.base, ...ecart }, b.reception);
+    expect(sortie).toEqual([f]);
+    expect(b.claude.journal().length).toBe(avant);
+    expect(docDe(b, f.id).statut).toBe('enregistree');
+  });
+
+  it('base plus ancienne que le journal (seqAvant > seq) : inchangée, aucune écriture', async () => {
+    const b = await creerBanc();
+    const f = await enregistreeAbsente(b, b.base.seq + 1);
+    const avant = b.claude.journal().length;
+    expect(await reexaminerFiches([f], b.base, b.reception)).toEqual([f]);
+    expect(b.claude.journal().length).toBe(avant);
+  });
+
+  it('fiche « enregistree » sans journal : inchangée', async () => {
+    const b = await creerBanc();
+    const f = await enregistreeAbsente(b);
+    const sansJournal: FicheReception = { ...f, journal: null };
+    expect(await reexaminerFiches([sansJournal], b.base, b.reception)).toEqual([sansJournal]);
+    expect(docDe(b, f.id).statut).toBe('enregistree');
+  });
+
+  it('fiche « enregistrement » : même résultat que reprendreFiches', async () => {
+    const statutsApres = async (fn: typeof reprendreFiches) => {
+      const b = await creerBanc();
+      const presente = attendue(await lancer(b, await fichePrete(b)));
+      const base = await b.depot.charger();
+      const enCoursPresente: FicheReception = {
+        ...presente.fiche,
+        statut: 'enregistrement',
+        resultat: null,
+      };
+      const f = await fichePrete(b);
+      const enCoursAbsente: FicheReception = {
+        ...f,
+        statut: 'enregistrement',
+        journal: journalAbsent(b, base.seq),
+      };
+      await b.reception.ecrire(enCoursAbsente);
+      const sortie = await fn([enCoursPresente, enCoursAbsente], base, b.reception);
+      return sortie.map((x) => ({
+        statut: x.statut,
+        erreurLecture: x.erreurLecture,
+        numero: x.resultat?.numeroLot ?? null,
+        doc: docDe(b, x.id).statut,
+      }));
+    };
+    const attendus = await statutsApres(reprendreFiches);
+    expect(attendus.map((x) => x.statut)).toEqual(['enregistree', 'a_valider']);
+    expect(await statutsApres(reexaminerFiches)).toEqual(attendus);
+  });
+
+  it('écriture refusée journal_different : la fiche rendue est le document stocké', async () => {
+    const b = await creerBanc();
+    const f = await enregistreeAbsente(b);
+    const stocke = docDe(b, f.id);
+    const memoire: FicheReception = {
+      ...f,
+      journal: { ...f.journal!, debuteLe: '2026-01-01T00:00:00.000Z' },
+    };
+    const [r] = await reexaminerFiches([memoire], b.base, b.reception);
+    expect(r).toEqual(stocke);
+    expect(docDe(b, f.id).statut).toBe('enregistree');
+  });
+
+  it('lotEnregistreAbsent : vrai seulement pour une fiche enregistrée à journal sans lot correspondant', async () => {
+    const b = await creerBanc();
+    const ok = attendue(await lancer(b, await fichePrete(b)));
+    const lots = ok.base.classeur.lots;
+    const j = ok.fiche.journal!;
+    expect(lotEnregistreAbsent(ok.fiche, lots)).toBe(false);
+    expect(
+      lotEnregistreAbsent({ ...ok.fiche, journal: { ...j, numeroRetenu: '999999' } }, lots),
+    ).toBe(true);
+    expect(
+      lotEnregistreAbsent({ ...ok.fiche, journal: { ...j, especeEcrite: 'Autre' } }, lots),
+    ).toBe(true);
+    expect(
+      lotEnregistreAbsent({ ...ok.fiche, journal: { ...j, dateReceptionSerie: 1 } }, lots),
+    ).toBe(true);
+    expect(lotEnregistreAbsent({ ...ok.fiche, journal: null }, lots)).toBe(false);
+    const autreJournal = { ...j, numeroRetenu: '999999' };
+    expect(
+      lotEnregistreAbsent({ ...ok.fiche, statut: 'a_valider', journal: autreJournal }, lots),
+    ).toBe(false);
+    expect(
+      lotEnregistreAbsent({ ...ok.fiche, statut: 'enregistrement', journal: autreJournal }, lots),
+    ).toBe(false);
   });
 });

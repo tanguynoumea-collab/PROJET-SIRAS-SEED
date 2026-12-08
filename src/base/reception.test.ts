@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { creerClaudeFactice, type OptionsFactice } from '../plateforme/factice/creerClaudeFactice';
 import { lirePhotoLot } from './photos';
 import {
+  CODE_FICHE_DEJA_ENREGISTREE,
+  CODE_JOURNAL_DIFFERENT,
   creerDepotReception,
   schemaFicheReception,
   type DepotReception,
@@ -478,5 +480,100 @@ describe('lireHorsCache (04.3 D-02)', () => {
     const { depot, db } = await monter();
     await db.doc('reception/casse').set({ schema: 1, id: 'casse' });
     await expect(depot.lireHorsCache('casse')).rejects.toMatchObject({ code: 'injoignable' });
+  });
+});
+
+describe('reception.ecrire : remise à valider après un retour de version (04.5 C2)', () => {
+  const JOURNAL = {
+    numeroRetenu: '264903',
+    especeEcrite: 'Fictivia exempla',
+    dateReceptionSerie: 46000,
+    seqAvant: 3,
+    debuteLe: '2026-12-07T09:00:00Z',
+  };
+  const RESULTAT = {
+    numeroLot: '264903',
+    ligne: 2,
+    seqBase: 4,
+    enregistreLe: '2026-12-07T09:01:00Z',
+    photoAttachee: true,
+  };
+  async function stockee(statut: FicheReception['statut'], journal = JOURNAL) {
+    const m = await monter();
+    const f = await m.depot.creer({ source: 'manuelle', photo: null });
+    const fiche: FicheReception = {
+      ...f,
+      statut,
+      journal,
+      resultat: statut === 'enregistree' ? RESULTAT : null,
+    };
+    await m.depot.ecrire(fiche);
+    const doc = () => m.claude.inspecter().docs[`reception/${f.id}`] as FicheReception;
+    const remise: FicheReception = { ...fiche, statut: 'a_valider', resultat: null };
+    return { ...m, fiche, remise, doc };
+  }
+  const echec = (p: Promise<void>) =>
+    p.then(
+      () => null,
+      (x: unknown) => x as { code: string; document: FicheReception | null },
+    );
+
+  it('document « enregistree » au même journal : remis à valider', async () => {
+    const { depot, remise, doc } = await stockee('enregistree');
+    await depot.ecrire(remise, { depuisEnregistree: true, journalAttendu: JOURNAL.debuteLe });
+    expect(doc().statut).toBe('a_valider');
+    expect(doc().resultat).toBeNull();
+  });
+
+  it('document « enregistree » à un autre journal : journal_different, document porté, rien écrit', async () => {
+    const autre = { ...JOURNAL, debuteLe: '2026-12-08T09:00:00Z' };
+    const { depot, remise, doc } = await stockee('enregistree', autre);
+    const avant = doc();
+    const e = await echec(
+      depot.ecrire(
+        { ...remise, journal: JOURNAL },
+        { depuisEnregistree: true, journalAttendu: JOURNAL.debuteLe },
+      ),
+    );
+    expect(e).toMatchObject({ code: CODE_JOURNAL_DIFFERENT });
+    expect(e?.document?.statut).toBe('enregistree');
+    expect(e?.document?.journal?.debuteLe).toBe(autre.debuteLe);
+    expect(doc()).toEqual(avant);
+  });
+
+  it.each(['a_valider', 'enregistrement'] as const)(
+    'document « %s » : journal_different',
+    async (statut) => {
+      const { depot, remise, doc } = await stockee(statut);
+      const avant = doc();
+      const e = await echec(
+        depot.ecrire(remise, { depuisEnregistree: true, journalAttendu: JOURNAL.debuteLe }),
+      );
+      expect(e).toMatchObject({ code: CODE_JOURNAL_DIFFERENT });
+      expect(doc()).toEqual(avant);
+    },
+  );
+
+  it.each(['a_lire', 'rejetee', 'enregistrement', 'enregistree'] as const)(
+    'fiche écrite en « %s » avec l’option : journal_different',
+    async (statut) => {
+      const { depot, remise, doc } = await stockee('enregistree');
+      const avant = doc();
+      const e = await echec(
+        depot.ecrire(
+          { ...remise, statut },
+          { depuisEnregistree: true, journalAttendu: JOURNAL.debuteLe },
+        ),
+      );
+      expect(e).toMatchObject({ code: CODE_JOURNAL_DIFFERENT });
+      expect(doc()).toEqual(avant);
+    },
+  );
+
+  it('écriture ordinaire « a_valider » sur « enregistree » : toujours refusée (DS-01)', async () => {
+    const { depot, remise, doc } = await stockee('enregistree');
+    const e = await echec(depot.ecrire(remise));
+    expect(e).toMatchObject({ code: CODE_FICHE_DEJA_ENREGISTREE });
+    expect(doc().statut).toBe('enregistree');
   });
 });
