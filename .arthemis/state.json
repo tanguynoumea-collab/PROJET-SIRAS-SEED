@@ -17,13 +17,24 @@
     "roadmap_projet": "docs/roadmap/ROADMAP_V2.md"
   },
   "route": "full",
-  "phase": "IDLE",
-  "phase_status": "terminee",
-  "cycle": null,
+  "phase": "CADRAGE",
+  "phase_status": "attente_humaine",
+  "cycle": {
+    "numero": 2,
+    "demarre_le": "2026-12-08T15:00:32Z",
+    "version_cible": "0.2.0",
+    "impact_ui": true,
+    "mode_design": "EVOLUTION",
+    "branche": "cycle/amelioration-tableau"
+  },
   "gsd": {
     "planning_dir": ".planning",
-    "milestone": null,
-    "phases": [],
+    "milestone": "v1.1",
+    "phases": [
+      "5",
+      "6",
+      "7"
+    ],
     "quick_ids": [
       "261204-kkf",
       "261204-ku6",
@@ -42,7 +53,7 @@
     }
   },
   "iterations": {
-    "cadrage_tours": 0,
+    "cadrage_tours": 1,
     "design_review": 0,
     "audit_council": 0,
     "max": 3
@@ -198,7 +209,7 @@
       }
     }
   ],
-  "dod": ".arthemis/dod/cycle-1.md",
+  "dod": ".arthemis/dod/cycle-2.md",
   "phases_sautees": [
     {
       "phase": "COUNCIL_APPROCHE",
@@ -216,11 +227,11 @@
         "authentification": "identite claude.ai de la proprietaire, aucun role ni auth maison",
         "donnees_personnelles": "quasi nulles : prenoms de collecteurs sur les photos de fiches ; base confidentielle",
         "facturation": "aucune ; quota Claude Pro de l utilisatrice limite les lectures, saisie manuelle de secours",
-        "stade": "prototype, une utilisatrice, aucune donnee de production dans l app",
-        "source": ".arthemis/reports/cadrage-1.md"
+        "stade": "v0.1.0 recettee par Tanguy, jamais en production ; la v0.2.0 sera la premiere installation reelle",
+        "source": ".arthemis/reports/cadrage-2.md"
       },
       "impact_donnees": {
-        "migration": false,
+        "migration": true,
         "destructive": false,
         "reversible_structure": true,
         "reversible_donnees": true,
@@ -269,7 +280,7 @@
     }
   },
   "maj": {
-    "le": "2026-12-08T14:52:22Z",
-    "commit": "5671ab0"
+    "le": "2026-12-08T15:00:32Z",
+    "commit": "2e1075d"
   }
 }
