@@ -1,0 +1,100 @@
+// Lecteur générique de tableaux : relit N tableaux d'un classeur, colonnes calculées comprises
+// (valeurs en cache). Sert à la relecture du v2 ; `lireClasseur` (v1) reste inchangé.
+import type { CellObject } from 'xlsx';
+import { ErreurLecture } from './erreurs';
+import { lireSchemasTables, type SchemaTableGenerique } from './schema';
+import { ouvrirClasseur } from './zip';
+
+export type ValeurLue = string | number | boolean | null;
+export interface LigneLue {
+  ligne: number;
+  valeurs: Record<string, ValeurLue>;
+}
+export interface TableLue {
+  schema: SchemaTableGenerique;
+  lignes: LigneLue[];
+  lignesVides: number;
+}
+export interface CelluleEnErreur {
+  table: string;
+  ligne: number;
+  entete: string;
+  code: string;
+}
+
+export async function lireTables(
+  bytes: Uint8Array,
+  options: { tables?: readonly string[]; garderVides?: boolean } = {},
+): Promise<{ tables: Map<string, TableLue>; erreurs: CelluleEnErreur[] }> {
+  const zip = await ouvrirClasseur(bytes);
+  const tous = lireSchemasTables(zip);
+  let schemas = tous;
+  if (options.tables !== undefined) {
+    schemas = options.tables.map((nom) => {
+      const s = tous.find((x) => x.nom === nom);
+      if (s === undefined) {
+        throw new ErreurLecture(
+          'table_absente',
+          `Le tableau ${nom} est introuvable dans le classeur.`,
+        );
+      }
+      return s;
+    });
+  }
+
+  const XLSX = await import('xlsx');
+  const classeur = XLSX.read(bytes, {
+    type: 'array',
+    cellDates: false,
+    cellFormula: false,
+    cellHTML: false,
+    cellStyles: false,
+    dense: true,
+    sheets: [...new Set(schemas.map((s) => s.feuille))],
+  });
+
+  const tables = new Map<string, TableLue>();
+  const erreurs: CelluleEnErreur[] = [];
+  for (const schema of schemas) {
+    const feuille = classeur.Sheets[schema.feuille];
+    const donnees = feuille?.['!data'];
+    const lignes: LigneLue[] = [];
+    let lignesVides = 0;
+    const fin = schema.derniereLigne;
+    for (let r = schema.premiereLigne; r <= fin; r++) {
+      const valeurs: Record<string, ValeurLue> = {};
+      let saisie = false;
+      for (const c of schema.colonnes) {
+        const cel: CellObject | undefined = donnees?.[r - 1]?.[c.index];
+        let v: ValeurLue = null;
+        if (cel !== undefined && cel !== null) {
+          if (cel.t === 'e') {
+            erreurs.push({
+              table: schema.nom,
+              ligne: r,
+              entete: c.entete,
+              code: cel.w ?? String(cel.v),
+            });
+          } else if (cel.t === 's') {
+            const texte = String(cel.v ?? '');
+            v = texte.trim() === '' ? null : texte;
+          } else if (cel.t === 'n') {
+            v = typeof cel.v === 'number' ? cel.v : null;
+          } else if (cel.t === 'b') {
+            v = typeof cel.v === 'boolean' ? cel.v : null;
+          }
+        }
+        valeurs[c.entete] = v;
+        if (v !== null) saisie = true;
+      }
+      if (!saisie && options.garderVides !== true) {
+        lignesVides++;
+        continue;
+      }
+      if (!saisie) lignesVides++;
+      lignes.push({ ligne: r, valeurs });
+    }
+    tables.set(schema.nom, { schema, lignes, lignesVides });
+  }
+  return { tables, erreurs };
+}

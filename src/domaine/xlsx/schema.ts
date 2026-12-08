@@ -160,40 +160,54 @@ function parcourirTables(zip: ZipClasseur): TableTrouvee[] {
   return sortie;
 }
 
-function construireSchema(zip: ZipClasseur, nom: NomTable, tables: TableTrouvee[]): SchemaTable {
-  const t = tables.find((x) => {
-    const racine = /<table\s[^>]*>/.exec(x.xml);
-    return racine !== null && attributs(racine[0])['name'] === nom;
-  });
-  if (t === undefined) {
-    throw new ErreurLecture('table_absente', `Le tableau ${nom} est introuvable dans le classeur.`);
-  }
+export interface ColonneTableGenerique {
+  entete: string;
+  lettre: string;
+  index: number;
+  calculee: boolean;
+  formule: string | null;
+}
+
+export interface SchemaTableGenerique {
+  nom: string;
+  feuille: string;
+  cheminFeuille: string;
+  cheminTable: string;
+  ref: string;
+  premiereLigne: number;
+  derniereLigne: number;
+  colonnes: ColonneTableGenerique[];
+}
+
+/** Analyse d'un tableau trouvé (commune à la lecture v1 et à la lecture générique). */
+function analyserTable(zip: ZipClasseur, t: TableTrouvee): SchemaTableGenerique | null {
   const racine = /<table\s[^>]*>/.exec(t.xml);
-  const ref = racine === null ? undefined : attributs(racine[0])['ref'];
+  const attrs = racine === null ? {} : attributs(racine[0]);
+  const nom = attrs['name'];
+  const ref = attrs['ref'];
   const bornes = ref === undefined ? null : /^([A-Z]+)([0-9]+):([A-Z]+)([0-9]+)$/.exec(ref);
-  if (ref === undefined || bornes === null) {
-    throw new ErreurLecture('table_absente', `Le tableau ${nom} n'a pas de plage lisible.`);
-  }
+  if (nom === undefined || ref === undefined || bornes === null) return null;
   const debutCol = indexColonne(bornes[1] ?? 'A');
-  const ligneEntete = Number(bornes[2]);
+  const premiereLigne = Number(bornes[2]) + 1;
   const derniereLigne = Number(bornes[4]);
-  const premiereLigne = ligneEntete + 1;
+  const avecFormule = colonnesAvecFormule(lireTexte(zip, t.cheminFeuille), premiereLigne);
 
-  const feuille = lireTexte(zip, t.cheminFeuille);
-  const avecFormule = colonnesAvecFormule(feuille, premiereLigne);
-
-  const colonnes: ColonneTable[] = [];
+  const colonnes: ColonneTableGenerique[] = [];
   let i = 0;
   for (const m of t.xml.matchAll(/<tableColumn\s([^>]*?)(?:\/>|>([\s\S]*?)<\/tableColumn>)/g)) {
     const a = attributs(m[1] ?? '');
     const nomBrut = a['name'];
     if (nomBrut === undefined) continue;
     const lettre = lettreColonne(debutCol + i);
-    const calculee = (m[2] ?? '').includes('calculatedColumnFormula');
+    const f = /<calculatedColumnFormula[^>]*>([\s\S]*?)<\/calculatedColumnFormula>/.exec(
+      m[2] ?? '',
+    );
     colonnes.push({
-      nom: decoderNomOoxml(nomBrut),
+      entete: decoderNomOoxml(nomBrut),
       lettre,
-      formule: calculee || avecFormule.has(lettre),
+      index: indexColonne(lettre),
+      calculee: (m[2] ?? '').includes('calculatedColumnFormula') || avecFormule.has(lettre),
+      formule: f?.[1] === undefined ? null : decoderEntites(f[1]),
     });
     i++;
   }
@@ -205,6 +219,45 @@ function construireSchema(zip: ZipClasseur, nom: NomTable, tables: TableTrouvee[
     ref,
     premiereLigne,
     derniereLigne,
+    colonnes,
+  };
+}
+
+/** Tous les tableaux du classeur : ordre des feuilles, puis ordre des relations. */
+export function lireSchemasTables(zip: ZipClasseur): SchemaTableGenerique[] {
+  const sortie: SchemaTableGenerique[] = [];
+  for (const t of parcourirTables(zip)) {
+    const s = analyserTable(zip, t);
+    if (s !== null) sortie.push(s);
+  }
+  return sortie;
+}
+
+function construireSchema(zip: ZipClasseur, nom: NomTable, tables: TableTrouvee[]): SchemaTable {
+  const t = tables.find((x) => {
+    const racine = /<table\s[^>]*>/.exec(x.xml);
+    return racine !== null && attributs(racine[0])['name'] === nom;
+  });
+  if (t === undefined) {
+    throw new ErreurLecture('table_absente', `Le tableau ${nom} est introuvable dans le classeur.`);
+  }
+  const g = analyserTable(zip, t);
+  if (g === null) {
+    throw new ErreurLecture('table_absente', `Le tableau ${nom} n'a pas de plage lisible.`);
+  }
+  const colonnes: ColonneTable[] = g.colonnes.map((c) => ({
+    nom: c.entete,
+    lettre: c.lettre,
+    formule: c.calculee,
+  }));
+  return {
+    nom,
+    feuille: g.feuille,
+    cheminFeuille: g.cheminFeuille,
+    cheminTable: g.cheminTable,
+    ref: g.ref,
+    premiereLigne: g.premiereLigne,
+    derniereLigne: g.derniereLigne,
     colonnes,
   };
 }
