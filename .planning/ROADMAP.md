@@ -128,13 +128,13 @@ Plans:
 
 ### Phase 04.4: Garde d'anonymat locale (DS-07-N1) (INSERTED)
 
-**Goal:** [Urgent work - to be planned]
-**Requirements**: TBD
+**Goal:** Plus aucune empreinte de la base dans le dépôt public : la garde d'anonymat des listes vit en local (donnees/garde/), tourne sur le poste de développement et se saute de façon visible ailleurs
+**Requirements**: DS-07-N1
 **Depends on:** Phase 4
-**Plans:** 0 plans
+**Plans:** 1 plan
 
 Plans:
-- [ ] TBD (run /gsd:plan-phase 04.4 to break down)
+- [ ] 04.4-01-PLAN.md — garde locale (module garde-locale, générateur et test), retrait de tests/empreintes-listes.json, .gitignore, doc, gate
 
 ### Phase 04.3: Corrections audit senior 1 : fiche deja enregistree reecrite depuis un second appareil (DS-01), champ omis par Claude classe sur et replie (DS-04), libelles reels des listes dans le depot public et garde automatique (DS-07) (INSERTED)
 
