@@ -17,8 +17,8 @@
     "roadmap_projet": null
   },
   "route": "full",
-  "phase": "AUDIT_SENIOR",
-  "phase_status": "retour_gsd",
+  "phase": "CLOTURE_MILESTONE",
+  "phase_status": "en_cours",
   "cycle": {
     "numero": 1,
     "demarre_le": "2026-12-03T20:55:00Z",
@@ -183,18 +183,6 @@
       "source": "gate cycle 1",
       "ref": ".arthemis/reports/gate-1-4.log",
       "condition_levee": "outillage ajoute ou renoncement date au go"
-    },
-    {
-      "id": "DS-07",
-      "type": "finding",
-      "titre": "Libelles reels retires ; garde a rendre locale (DS-07-N1 : empreintes sans cle publiees)",
-      "gravite": "majeur",
-      "statut": "ouvert",
-      "proprietaire": "ia",
-      "ouvert_le": "2026-12-08T10:30:00Z",
-      "source": ".arthemis/reports/dev-senior-1-1.md",
-      "ref": "04.4",
-      "condition_levee": "corrige en phase 04.3, gate vert et re-verifie"
     }
   ],
   "livraisons": [],
@@ -264,7 +252,7 @@
     }
   },
   "maj": {
-    "le": "2026-12-08T13:30:00Z",
-    "commit": "377879a"
+    "le": "2026-12-08T15:15:00Z",
+    "commit": "bac7458"
   }
 }
