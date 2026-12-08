@@ -2,7 +2,30 @@
 // Ne rend jamais les valeurs trouvées, seulement leur nombre et les numéros de ligne du texte.
 import { normaliserTexte } from '../../src/domaine/recherche/normaliser';
 
+import type { Classeur } from '../../src/domaine/modele/types';
+
 export const LONGUEUR_MIN = 4;
+
+/** Toutes les valeurs de listes et de lignes d'un classeur susceptibles d'être des données de l'utilisatrice. */
+export function valeursSensibles(c: Classeur): string[] {
+  const valeurs: string[] = [
+    ...c.listes.especes.map((e) => e.nomLatin),
+    ...c.listes.sites,
+    ...c.listes.clients,
+    ...c.listes.collecteurs,
+    ...c.listes.lieuxStockage,
+    ...c.listes.destinations,
+  ];
+  for (const lot of c.lots) {
+    for (const v of [lot.espece, lot.lieuCollecte, lot.client, lot.collecteur]) {
+      if (v !== null) valeurs.push(v);
+    }
+  }
+  for (const s of c.sorties) {
+    if (s.destination !== null) valeurs.push(s.destination);
+  }
+  return valeurs;
+}
 
 export interface ResultatAnonymat {
   /** Nombre de valeurs distinctes retrouvées. */
