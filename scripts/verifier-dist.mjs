@@ -12,6 +12,7 @@ const MOTIFS_FACTICE = [
   'adaptateur factice actif',
   'installerFactice',
 ];
+const MOTIFS_MIGRATION = ['SIRAS_MIGRATION_V2_c41e'];
 const MOTIFS_EXTERNES = [/<script[^>]*\ssrc=["']https?:\/\//i, /<link[^>]*\shref=["']https?:\/\//i];
 
 function lister(dossier) {
@@ -41,6 +42,13 @@ for (const fichier of lister(dist)) {
     erreurs.push(`${nom} : suite base64 de 100 000 caractères ou plus (base embarquée ?)`);
   for (const motif of MOTIFS_FACTICE) {
     if (contenu.includes(motif)) erreurs.push(`${nom} : contient le factice (motif « ${motif} »)`);
+  }
+  for (const motif of MOTIFS_MIGRATION) {
+    if (contenu.includes(motif)) {
+      erreurs.push(
+        `${nom} : contient le code de migration (motif « ${motif} ») : src/domaine/migration ne doit jamais entrer dans l'app`,
+      );
+    }
   }
   if (fichier.endsWith('.html')) {
     for (const motif of MOTIFS_EXTERNES) {
