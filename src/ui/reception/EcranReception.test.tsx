@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { FicheReception, StatutFiche } from '../../base/reception';
+import { CODE_LOT_ABSENT_APRES_RETOUR } from '../../base/enregistrerFiche';
 import { baseStore } from '../../store/baseStore';
 import { receptionStore } from '../../store/receptionStore';
 import type { ReceptionEtat } from '../../store/receptionStore';
@@ -402,5 +403,18 @@ describe('EcranReception : file illisible et chargement (04.5 C1 C6)', () => {
     render(<EcranReception />);
     expect(screen.getByRole('alert').textContent).toContain('M');
     expect(screen.queryByText('ce que deviendra votre fiche')).toBeNull();
+  });
+});
+
+describe('EcranReception : fiche remise à valider après un retour de version (04.5 C2)', () => {
+  it('la file annonce le retour de version, pas « Lecture impossible »', () => {
+    poser({
+      fiches: [fiche('f1', 'a_valider', { erreurLecture: CODE_LOT_ABSENT_APRES_RETOUR })],
+    });
+    render(<EcranReception />);
+    expect(
+      screen.getByText('Lot retiré par un retour de version : à valider à nouveau'),
+    ).toBeTruthy();
+    expect(screen.queryByText(/Lecture impossible/)).toBeNull();
   });
 });

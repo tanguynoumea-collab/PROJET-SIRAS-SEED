@@ -1,8 +1,13 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import type { FicheReception, StatutFiche } from '../../base/reception';
 import type { IssueEnregistrement } from '../../base/enregistrerFiche';
+import {
+  CODE_LOT_ABSENT_APRES_RETOUR,
+  MESSAGE_LOT_ABSENT_APRES_RETOUR,
+} from '../../base/enregistrerFiche';
+import { baseStore } from '../../store/baseStore';
 import type { Probleme, ResultatControle } from '../../domaine/controles/types';
 import { saisieDepuisLecture } from '../../domaine/fiche-papier/versSaisie';
 import type { ChampsLus } from '../../domaine/fiche-papier/schemaLecture';
@@ -624,5 +629,73 @@ describe('EcranValidation : champ absent de la lecture (04.3 D-05, DS-04)', () =
       expect(within(replie).getByLabelText(l)).toBeTruthy();
     }
     expect(screen.getByText('5 champs à vérifier')).toBeTruthy();
+  });
+});
+
+describe('EcranValidation : enregistré mais base à relire (04.5 C3)', () => {
+  const enregistreeSansBase = (apres?: () => void) =>
+    vi.fn(async () => {
+      apres?.();
+      return {
+        type: 'enregistree' as const,
+        fiche: fiche('f1', 'enregistree'),
+        base: null,
+        numeroLot: '264904',
+        ligne: 12,
+        photoAttachee: true,
+      };
+    });
+
+  afterEach(() => {
+    baseStore.setState({ baseARelire: false, ecritureEnCours: null });
+  });
+
+  it('base à relire : « Lot enregistré. Relisez la base », Relire la base, pas de Voir la fiche du lot', async () => {
+    valider = enregistreeSansBase(() => baseStore.setState({ baseARelire: true }));
+    poser({ fiches: [fiche('f1')] });
+    render(<EcranValidation ficheId="f1" />);
+    fireEvent.click(screen.getByRole('button', { name: 'Valider et ajouter au stock' }));
+    const statut = await screen.findByText("Lot enregistré. Relisez la base pour l'afficher.");
+    expect(statut.closest('[role="status"]')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Relire la base' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Voir la fiche du lot' })).toBeNull();
+    expect(screen.queryByText(/Ce lot n'existe plus/)).toBeNull();
+  });
+
+  it('base à jour : Voir la fiche du lot reste proposé', async () => {
+    valider = enregistreeSansBase();
+    poser({ fiches: [fiche('f1')] });
+    render(<EcranValidation ficheId="f1" />);
+    fireEvent.click(screen.getByRole('button', { name: 'Valider et ajouter au stock' }));
+    await screen.findByText(/Lot 264904 ajouté/);
+    expect(screen.getByRole('button', { name: 'Voir la fiche du lot' })).toBeTruthy();
+    expect(screen.queryByText("Lot enregistré. Relisez la base pour l'afficher.")).toBeNull();
+  });
+
+  it('fiche enregistrée à relire : pas de Voir la fiche du lot, il revient une fois la base relue', async () => {
+    valider = enregistreeSansBase(() => {
+      baseStore.setState({ baseARelire: true });
+      receptionStore.setState({ fiches: [fiche('f1', 'enregistree')] });
+    });
+    poser({ fiches: [fiche('f1')] });
+    render(<EcranValidation ficheId="f1" />);
+    fireEvent.click(screen.getByRole('button', { name: 'Valider et ajouter au stock' }));
+    await screen.findByText('Fiche enregistrée.');
+    expect(screen.getByText("Lot enregistré. Relisez la base pour l'afficher.")).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Voir la fiche du lot' })).toBeNull();
+    act(() => baseStore.setState({ baseARelire: false }));
+    expect(screen.getAllByRole('button', { name: 'Voir la fiche du lot' }).length).toBeGreaterThan(
+      0,
+    );
+  });
+});
+
+describe('EcranValidation : fiche remise à valider après un retour de version (04.5 C2)', () => {
+  it('message du retour de version en alerte, sans le bandeau de lecture impossible', () => {
+    poser({ fiches: [fiche('f1', 'a_valider', { erreurLecture: CODE_LOT_ABSENT_APRES_RETOUR })] });
+    render(<EcranValidation ficheId="f1" />);
+    const alertes = screen.getAllByRole('alert').map((a) => a.textContent ?? '');
+    expect(alertes.some((t) => t.includes(MESSAGE_LOT_ABSENT_APRES_RETOUR))).toBe(true);
+    expect(screen.queryByText(/Claude n'a pas pu lire cette fiche/)).toBeNull();
   });
 });

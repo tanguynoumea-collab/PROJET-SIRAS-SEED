@@ -3,6 +3,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { ErreurDepot, MESSAGES_DEPOT } from '../../base/erreurs';
 import type { Depot } from '../../base/types';
+import type { FicheReception } from '../../base/reception';
+import { receptionStore } from '../../store/receptionStore';
 import type { Plateforme } from '../../plateforme/types';
 import { baseStore } from '../../store/baseStore';
 import type { EtatBase } from '../../store/baseStore';
@@ -195,5 +197,56 @@ describe('VersionsBase : retour à une version gardée', () => {
     for (const b of screen.getAllByRole('button', { name: 'Revenir à cette version…' })) {
       expect((b as HTMLButtonElement).disabled).toBe(true);
     }
+  });
+});
+
+describe('VersionsBase : fiches à revalider (04.5 C2)', () => {
+  const lotPresent = { numeroLot: '260101', espece: 'Acacia', dateReception: 46000 };
+  const enregistree = (id: string, numero: string) =>
+    ({
+      schema: 1,
+      id,
+      statut: 'enregistree',
+      source: 'photo',
+      creeLe: '2026-12-07T08:00:00Z',
+      majLe: '2026-12-07T08:00:00Z',
+      photo: null,
+      lecture: null,
+      erreurLecture: null,
+      saisie: { textes: {}, origineNumero: 'saisi', horsListe: [] },
+      journal: { numeroRetenu: numero, especeEcrite: 'Acacia', dateReceptionSerie: 46000 },
+      resultat: { numeroLot: numero, ligne: 2 },
+    }) as unknown as FicheReception;
+
+  afterEach(() => {
+    receptionStore.setState({ fiches: [] });
+  });
+
+  async function confirmation(fiches: FicheReception[]): Promise<string> {
+    receptionStore.setState({ fiches });
+    const lireVersion = vi.fn(async (v) => ({
+      version: v,
+      octets: new Uint8Array(),
+      classeur: { lots: [lotPresent], sorties: [] },
+    }));
+    poser({ lireVersion } as never);
+    render(<VersionsBase />);
+    fireEvent.click(screen.getAllByRole('button', { name: 'Revenir à cette version…' })[0]!);
+    return (await screen.findByRole('alertdialog')).textContent ?? '';
+  }
+
+  it('une fiche enregistrée après cette version : phrase au singulier', async () => {
+    const texte = await confirmation([enregistree('f1', '264904'), enregistree('f0', '260101')]);
+    expect(texte).toContain('1 fiche enregistrée après cette version repassera à valider.');
+  });
+
+  it('deux fiches : phrase au pluriel', async () => {
+    const texte = await confirmation([enregistree('f1', '264904'), enregistree('f2', '264905')]);
+    expect(texte).toContain('2 fiches enregistrées après cette version repasseront à valider.');
+  });
+
+  it('aucune fiche concernée : pas de phrase sur les fiches', async () => {
+    const texte = await confirmation([enregistree('f0', '260101')]);
+    expect(texte).not.toMatch(/repasser/);
   });
 });
