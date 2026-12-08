@@ -17,8 +17,8 @@
     "roadmap_projet": "docs/roadmap/ROADMAP_V2.md"
   },
   "route": "full",
-  "phase": "COUNCIL_APPROCHE",
-  "phase_status": "attente_humaine",
+  "phase": "IMPLEMENTATION",
+  "phase_status": "en_cours",
   "cycle": {
     "numero": 2,
     "demarre_le": "2026-12-08T15:00:32Z",
@@ -71,7 +71,7 @@
       "le": null,
       "commit": null,
       "preuve": null,
-      "differe": false
+      "differe": true
     },
     "triage": {
       "valide": false,
@@ -191,6 +191,18 @@
       "source": "references/phases.md 11 (10.4)",
       "ref": "v0.2.0",
       "condition_levee": "app installee sur le compte de l utilisatrice, verification 11a ok"
+    },
+    {
+      "id": "plan-design-cycle-2",
+      "type": "decision",
+      "titre": "Plan de design delta du cycle 2 (reception enrichie, mouvements types, tri, cloture, tests, fiche du lot) a produire et valider",
+      "gravite": "majeur",
+      "statut": "ouvert",
+      "proprietaire": "humain",
+      "ouvert_le": "2026-12-08T15:18:55Z",
+      "source": "docs/design/DESIGN_PLAN.md",
+      "ref": "phase 6",
+      "condition_levee": "plan de design valide par Tanguy avant le plan de la phase 6, ou corrige a DESIGN_REVIEW"
     }
   ],
   "livraisons": [
@@ -280,7 +292,7 @@
     }
   },
   "maj": {
-    "le": "2026-12-08T15:02:03Z",
-    "commit": "1b04906"
+    "le": "2026-12-08T15:18:55Z",
+    "commit": "0a871d5"
   }
 }

@@ -101,3 +101,6 @@
 {"ts":"2026-12-08T15:02:03Z","type":"checkpoint","ref":"cadrage","commit":"fcb8b2a","note":"cadrage cycle 2 valide par Tanguy le 08/12 avec les hypotheses H1-H7"}
 {"ts":"2026-12-08T15:02:03Z","type":"transition","ref":"COUNCIL_APPROCHE","commit":"1b04906","note":"CADRAGE -> COUNCIL_APPROCHE"}
 {"ts":"2026-12-08T15:09:51Z","type":"rapport","ref":".arthemis/reports/llm-council-2.md","commit":"8040cce","note":"architecture retenue : TS pur + construction COM (Excel seul auteur), parite par oracle Excel ; 4 points de cadrage remontes a Tanguy (H5, GERM-02, correction, fusion)"}
+{"ts":"2026-12-08T15:18:55Z","type":"transition","ref":"UX_DESIGN","commit":"0a871d5","note":"COUNCIL_APPROCHE -> UX_DESIGN : 4 recommandations du council validees par Tanguy"}
+{"ts":"2026-12-08T15:18:55Z","type":"checkpoint","ref":"plan_design","commit":"0a871d5","note":"differe (EVOLUTION) : phase 5 sans ecran ; plan de design delta valide avant le plan de la phase 6"}
+{"ts":"2026-12-08T15:18:55Z","type":"transition","ref":"IMPLEMENTATION","commit":"0a871d5","note":"UX_DESIGN differe -> IMPLEMENTATION : phase 5 Format v2 et migration"}
