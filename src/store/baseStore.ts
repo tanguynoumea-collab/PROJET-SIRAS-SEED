@@ -43,6 +43,13 @@ interface BaseEtat {
   ecritureEnCours: DetenteurEcriture | null;
   /** Une écriture a réussi mais la relecture a raté : la prochaine écriture relit d'abord (D-03). */
   baseARelire: boolean;
+  /** Nombre de relectures réussies (base à jour, hors repli) ; écouté par les Sorties (04.5 D-10). */
+  relectures: number;
+  /**
+   * Nombre de remplacements de version sans enregistrement (retour, repli accepté, restauration) ;
+   * écouté par la réception (04.5 D-02).
+   */
+  versionsRemplacees: number;
   /** Une seule écriture du classeur à la fois dans l'onglet (réception et sorties). Rend false si déjà prise. */
   prendreEcriture(qui: DetenteurEcriture): boolean;
   /** Libère seulement si `qui` détient le verrou. */
@@ -92,6 +99,9 @@ export const baseStore: UseBoundStore<StoreApi<BaseEtat>> = create<BaseEtat>((se
   db: null,
   ecritureEnCours: null,
   baseARelire: false,
+  // Compteurs jamais remis à zéro, pas même par demarrer (04.5).
+  relectures: 0,
+  versionsRemplacees: 0,
   prendreEcriture(qui) {
     if (get().ecritureEnCours !== null) return false;
     set({ ecritureEnCours: qui });
@@ -128,6 +138,7 @@ export const baseStore: UseBoundStore<StoreApi<BaseEtat>> = create<BaseEtat>((se
     try {
       const b = await depot.charger();
       get().remplacer(b);
+      if (!b.repli) set({ relectures: get().relectures + 1 });
       return b.repli ? 'repli' : 'ok';
     } catch {
       return 'echec';
@@ -169,7 +180,13 @@ export const baseStore: UseBoundStore<StoreApi<BaseEtat>> = create<BaseEtat>((se
   },
   async reessayer() {
     const { depot, db } = get();
-    if (depot) await get().demarrer(depot, db);
+    if (!depot) return;
+    await get().demarrer(depot, db);
+    // 04.5 D-10 : un « Réessayer » qui rouvre une base à jour est une relecture réussie.
+    const etat = get().etat;
+    if (etat.statut === 'pret' && etat.base.confirmee && !etat.base.repli) {
+      set({ relectures: get().relectures + 1 });
+    }
   },
 }));
 
@@ -185,6 +202,13 @@ async function sousVerrouRestauration(
     const issue = await travail(depot);
     if (issue.base !== null) baseStore.getState().remplacer(issue.base);
     else baseStore.getState().marquerARelire();
+    // 04.5 D-02 et D-10 : compteurs posés avant la libération du verrou (finally), pour qu'un
+    // abonné qui attend ecritureEnCours === null les voie à jour.
+    const { relectures, versionsRemplacees } = baseStore.getState();
+    baseStore.setState({
+      versionsRemplacees: versionsRemplacees + 1,
+      relectures: issue.base !== null && !issue.base.repli ? relectures + 1 : relectures,
+    });
     return { ok: true, ...issue };
   } catch (e) {
     const code = e instanceof ErreurDepot ? e.code : undefined;

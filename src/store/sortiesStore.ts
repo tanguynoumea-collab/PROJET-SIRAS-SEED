@@ -1,5 +1,6 @@
 // État de l'écran Sorties : formulaire, contrôle en direct, enregistrement et annulation sous verrou.
 // Aucun affichage optimiste : la base affichée n'est remplacée que par la base relue par le dépôt.
+// Toute relecture réussie de la base, d'où qu'elle vienne, lève le blocage d'incertitude (04.5 D-10).
 import { create } from 'zustand';
 import type { UseBoundStore, StoreApi } from 'zustand';
 import { enregistrerSortie } from '../base/enregistrerSortie';
@@ -69,6 +70,7 @@ function formulaireVide(horloge: () => Date, destination = ''): FormulaireSortie
 
 export function creerSortiesStore(): UseBoundStore<StoreApi<SortiesEtat>> {
   let deps: DependancesSorties | null = null;
+  let desabonner: (() => void) | null = null;
   const horloge = (): Date => (deps === null ? new Date() : deps.horloge());
 
   return create<SortiesEtat>((set, get) => {
@@ -155,6 +157,23 @@ export function creerSortiesStore(): UseBoundStore<StoreApi<SortiesEtat>> {
       demarrer(d) {
         deps = d;
         set({ formulaire: formulaireVide(horloge) });
+        // 04.5 D-10 : toute relecture réussie (bandeau, BoutonRelire, restauration, vérification,
+        // retour de version) lève le blocage. Un second demarrer remplace l'abonnement.
+        desabonner?.();
+        desabonner = baseStore.subscribe((s, avant) => {
+          if (s.relectures === avant.relectures || !get().bloqueJusquaRelecture) return;
+          const message = get().messageIncertain;
+          const dernier = get().dernierResultat;
+          set({
+            bloqueJusquaRelecture: false,
+            messageIncertain: null,
+            dernierResultat:
+              dernier?.type === 'refus' &&
+              (dernier.message === message || dernier.message === MESSAGE_BASE_A_RELIRE)
+                ? null
+                : dernier,
+          });
+        });
       },
 
       permission() {
