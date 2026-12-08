@@ -55,9 +55,9 @@ const EXPLICATIONS: Record<CategorieAnomalie, string> = {
   masse_triee_vide: 'La masse triée n’est pas renseignée.',
   double_mention:
     'La remarque indique à la fois un épuisement et la « masse triée d’origine » : l’épuisement l’emporte (à confirmer).',
-  clients_combines: 'La case Client semble contenir plusieurs clients (par exemple NMC/Routine).',
+  clients_combines: 'La case Client semble contenir plusieurs clients (par exemple Client A/Client B).',
   client_casse:
-    'Le client est écrit avec une casse différente de la forme la plus fréquente (par exemple « routine » au lieu de « Routine »).',
+    'Le client est écrit avec une casse différente de la forme la plus fréquente (par exemple « client a » au lieu de « Client A »).',
 };
 
 function celluleMd(v: string): string {

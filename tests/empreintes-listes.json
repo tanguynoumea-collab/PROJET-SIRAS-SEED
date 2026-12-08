@@ -699,24 +699,6 @@
       ]
     },
     {
-      "empreinte": "3c3ba3ff9a48546514452a05470711dae113ee969ce914d42e1ecc4394bb9713",
-      "raison": "libellé de client dans un fichier de code : à traiter (04.3-04), exception provisoire limitée à ces fichiers",
-      "chemins": [
-        "src/domaine/anomalies/detecterAnomalies.test.ts",
-        "src/domaine/anomalies/formats.ts"
-      ]
-    },
-    {
-      "empreinte": "0f6ebbb91340b20fd13a40df6e69b4a164f631ca2b2f13878b70ce71ec8cbbe9",
-      "raison": "libellé de client dans un fichier de code : à traiter (04.3-04), exception provisoire limitée à ces fichiers",
-      "chemins": ["src/domaine/anomalies/detecterAnomalies.test.ts"]
-    },
-    {
-      "empreinte": "923b45ac2ef3c1df33771c384fd8c6b3896986242ffafd8b4f2ee6f1843430db",
-      "raison": "libellé de client dans un fichier de code : à traiter (04.3-04), exception provisoire limitée à ces fichiers",
-      "chemins": ["src/domaine/anomalies/detecterAnomalies.test.ts"]
-    },
-    {
       "empreinte": "c7e51a8c7311b88b26bf1cb25c2fc5600d33b8a6e19434409eeadcaf347497dc",
       "raison": "nom botanique public, donnée de test",
       "chemins": [
@@ -727,7 +709,9 @@
     {
       "empreinte": "3348245e773bfbcff9bff70a9a04196b5c7a6ab7c84d98990bdaf7dd3ca2dd9d",
       "raison": "nom botanique public, donnée de test",
-      "chemins": ["src/domaine/recherche/recherche.test.ts"]
+      "chemins": [
+        "src/domaine/recherche/recherche.test.ts"
+      ]
     }
   ]
 }

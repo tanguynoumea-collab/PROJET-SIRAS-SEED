@@ -121,9 +121,9 @@ describe('detecterAnomalies', () => {
 
   it('signale les clients combinés', () => {
     for (const c of [
-      'NMC/Routine',
-      'Routine/SLN',
-      'SMCB/Routine',
+      'Alpha/Beta',
+      'Beta/Gamma',
+      'Delta/Alpha',
       'A / B',
       'A+B',
       'A, B',
