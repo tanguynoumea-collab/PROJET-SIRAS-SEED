@@ -311,3 +311,73 @@ Ce qui tient :
 | Mineur | 3 : DS-01-R1, DS-07-N2, DS-07-N3 (plus les mineurs DS-02, DS-03, DS-05, DS-06 et DS-08, inchangés et hors périmètre) |
 
 Non vérifié : le rejeu des écritures hors ligne par la plateforme (il conditionne DS-01-R1), et le contenu réel des valeurs (consigne). D-08 n'a pas été rejoué en 04.3-04 (SUMMARY) : le retrait repose sur le test par empreintes, dont N2 et N3 bornent la portée.
+
+## Re-vérification ciblée après la phase 04.4 (2026-12-08)
+
+| Rubrique | Valeur |
+|---|---|
+| Commit vérifié | `df1a751` (arbre propre, égal à `origin/main`), après le plan 04.4-01 (`880dbf3`) |
+| Périmètre | DS-07-N1, et les régressions de 04.4 (générateur, chemin injecté, git absent, saut visible) |
+| Méthode | `git ls-files`, `git grep` (chaînes hexadécimales de 64 caractères dans tout fichier suivi), `git check-ignore`, `git log --all`, lecture du code et des tests. Lecture seule, aucun commit |
+| Vérité-terrain | `npx vitest run tests/anonymat-listes.test.ts tests/anonymat-depot.test.ts scripts/recette/` : 7 fichiers, 27 tests verts, garde exécutée (0 sauté). Avec `SIRAS_GARDE_EMPREINTES` vers un fichier inexistant : 24 verts, 2 sautés, avertissement en sortie d'erreur. Générateur sans argument ou avec un classeur absent : usage, code 2, rien d'écrit |
+| Exclusions | `donnees/` ni lu, ni listé, ni cité. Aucune valeur ni empreinte réelle reprise ici |
+
+### DS-07-N1 : fermé pour le dépôt suivi ; l'exposition passée reste dans l'historique (risque accepté par Tanguy)
+
+- **Arbre suivi** : `tests/empreintes-listes.json` n'existe plus dans `HEAD` ; aucun fichier suivi ne contient « empreintes-listes » hors code et documentation ; `git ls-files donnees` est vide. `donnees/garde/` est ignoré (`.gitignore:11`, confirmé par `git check-ignore`).
+- **Chaînes de 64 caractères hexadécimaux dans les fichiers suivis** : 7 fichiers. Aucune ne vient de la garde des listes : le vecteur de test sha256 de « abc » (`base.test.ts:26`, `02-01-PLAN.md`), des sommes de contrôle de fichiers (`02-05-SUMMARY.md`, `04-08-SUMMARY.md`, base de recette synthétique), la somme d'un spike dans `publication/spike_v1/`, et les deux empreintes de `tests/anonymat-depot.test.ts`, traitées plus bas (DS-07-N4).
+- **Autres formes dérivées** : le SUMMARY 04.4-01 ne publie que des nombres (empreintes générées, exceptions reprises, formes écartées), non réversibles. Le générateur n'imprime que des comptes. Les trois mots courants neutralisés par exception sont nommés en clair dans le SUMMARY 04.3-03 depuis 04.3 : décision antérieure, valeurs préimprimées sur la fiche ou publiques. Ce n'est pas une régression de 04.4.
+- **Historique** : le fichier retiré reste lisible dans l'historique public (`git log --all -- tests/empreintes-listes.json` : `fcf2bf2`, `36a63ca`, `d6c1231`, puis retrait en `880dbf3`). N'importe quel clone le récupère. L'exposition est figée à l'état de la base en 04.3 : les valeurs ajoutées depuis ne sont plus publiées. Tanguy a refusé la réécriture de l'historique (04.4-CONTEXT). C'est donc un risque accepté, pas un défaut ouvert. Il reste réel : ce que N1 décrivait (espèces, sites, clients, noms de collecteurs retrouvables par dictionnaire) reste vrai pour qui consulte l'historique.
+
+### La garde reste effective sur le poste du développeur
+
+- Le fichier local est présent, le contrôle complet tourne (`anonymat-listes` exécuté, 0 sauté). `expect(f.empreintes.length).toBeGreaterThan(0)` empêche un fichier vide de passer au vert, et un JSON corrompu fait échouer `schemaFichierEmpreintes.parse`.
+- Le gate de 04.4 (`.arthemis/reports/gate-1-04.4.log`) indique 888 passés et aucun sauté : la garde a bien tourné au gate.
+
+### Le saut ailleurs est visible ; pas de vert silencieux, mais un vert quand même
+
+- Sans fichier : deux tests marqués « sauté », dont un nommé « garde locale absente : contrôle sauté sur ce poste… », plus `console.warn` en sortie d'erreur (`tests/anonymat-listes.test.ts:15`, `:57`). Conforme à D-03.
+- **Git absent avec la garde présente** : échec explicite (`:33-36`), au lieu du `return` silencieux d'avant. Le N2 « faux vert si git échoue » est donc corrigé.
+- **Chemin injecté** : la variable est lue, débarrassée des espaces, et résolue depuis la racine. Une variable vide retombe sur le chemin par défaut (`garde-locale.ts:15-21`, 5 tests).
+
+#### DS-07-N5 (Mineur, introduit par 04.4) : l'absence de la garde ne bloque pas le gate
+
+- **Preuve** : sans fichier, `vitest run` sort en code 0 (vérifié). Le projet n'a pas de CI (`.github/` absent), donc le seul endroit où la garde doit tourner est le gate local. Or le gate est vert avec « 2 skipped » : un gate lancé depuis un worktree (où `donnees/`, ignoré, n'existe pas), depuis un clone neuf ou après la perte de `donnees/garde/` passerait sans contrôler l'anonymat. Seul le compte « skipped » le signale, et rien ne le vérifie.
+- **Proposition (non appliquée)** : une variable `SIRAS_GARDE_OBLIGATOIRE=1`, posée par le script de gate, qui transforme l'absence en échec. Ou bien la porte 4 du gate exige « 0 skipped » pour `anonymat-listes`.
+
+### Régressions de 04.4
+
+- **Générateur, gestion d'erreur** : usage ou classeur absent donnent le code 2 avant toute écriture (vérifié). Toute exception passe par `principal().catch` (code 2, message seul). Un fichier local corrompu fait échouer `parse` avant l'écriture : le fichier n'est jamais écrasé par un fichier vide. Il est écrit en une seule fois, à la fin. Aucune régression.
+- **Info, exceptions sans copie** : les 6 exceptions ne vivent plus que dans `donnees/garde/` sur un seul disque. Si ce fichier est perdu, la régénération repart sans exceptions. Le résultat est un rouge (faux positifs sur les mots courants), pas un faux vert, et les exceptions se récupèrent dans l'historique. À sauvegarder avec la base.
+- **Info, chemin injecté côté générateur** : le générateur suit aussi `SIRAS_GARDE_EMPREINTES` (`generer-empreintes.ts:18`). Une variable mal posée vers un dossier suivi y écrirait les empreintes, qu'un `git add .` publierait. Le risque est faible (réglage de développeur), mais on peut le fermer en une ligne : le générateur refuse une sortie que `git check-ignore` ne déclare pas ignorée.
+- **Info, chemins relatifs** : le générateur résout la sortie et l'ancien fichier depuis `process.cwd()`. Il doit donc être lancé depuis la racine, comme le dit sa documentation. Ce comportement n'a pas changé.
+
+#### DS-07-N4 (Majeur, antérieur à 04.4, hors du périmètre de la phase) : la garde du nom de la cliente publie le même type d'empreinte réversible
+
+- **Localisation** : `tests/anonymat-depot.test.ts:12-15` (suivi, sur `origin/main`), recopié dans `.planning/phases/04.1-corrections-audit-council-1/04.1-07-PLAN.md:83-84` et `:143`.
+- **Preuve** : deux `sha256` nus, sans sel ni clé, de la forme normalisée du prénom (un mot) et du nom complet (deux mots) de la cliente. L'algorithme de normalisation est dans le même fichier (`mots()`, `:30-37`). Le prénom seul a une entropie minime : une liste publique de prénoms (quelques dizaines de milliers) le retrouve en moins d'une seconde. Avec le prénom, un annuaire de noms de famille donne le nom complet. C'est exactement le mécanisme de DS-07-N1, appliqué à la donnée personnelle que D-11 (04.1) voulait retirer du dépôt.
+- **Pourquoi c'est nouveau** : 04.4-CONTEXT a exclu ce fichier (« décision D-11 de 04.1, inchangée »), et la re-vérification après 04.3 ne l'avait pas relevé. Ce n'est pas une régression de 04.4.
+- **Gravité** : Majeur, par cohérence avec N1. Il descend en risque accepté si Tanguy juge que le nom de l'utilisatrice est déjà public par son rattachement à l'organisation.
+- **Refactoring proposé (non appliqué, décision de Tanguy requise)** :
+  - Appliquer le schéma de 04.4 : les deux empreintes passent dans `donnees/garde/`, par exemple dans le même fichier sous une clé `nomCliente`, et le test est sauté de façon visible quand ce fichier est absent.
+  - Retirer aussi les deux valeurs du PLAN 04.1-07.
+  - Décider du sort de l'historique, comme pour N1.
+
+### Verdict final de l'audit senior (cycle 1)
+
+| Finding | Statut |
+|---|---|
+| DS-01 | Fermé (résidu DS-01-R1 Mineur, backlog 999.3) |
+| DS-04 | Fermé |
+| DS-07 | Fermé pour l'arbre suivi (retrait fait, garde automatique) ; N2 et N3 Mineurs au backlog 999.3 |
+| DS-07-N1 | **Fermé** pour le dépôt suivi. Exposition passée figée dans l'historique : risque accepté par Tanguy |
+| DS-07-N4 | **Ouvert**, Majeur (empreintes réversibles du nom de la cliente, depuis 04.1) |
+| DS-07-N5 | Ouvert, Mineur (absence de garde non bloquante au gate) |
+
+| Gravité | Ouverts après 04.4 |
+|---|---|
+| Bloquant | 0 |
+| Majeur | 1 : DS-07-N4 (correction d'environ une heure, sur le modèle de 04.4, ou acceptation explicite de Tanguy) |
+| Mineur | DS-01-R1, DS-07-N2, DS-07-N3, DS-07-N5, plus DS-02, DS-03, DS-05, DS-06, DS-08 inchangés |
+
+Le parcours central (fiche photographiée vers lot juste en base) n'a pas de défaut ouvert. L'audit senior est vert sur le code applicatif. Il ne devient pleinement vert qu'une fois DS-07-N4 corrigé ou accepté par Tanguy. Non vérifié : le contenu réel des valeurs (consigne), et le rejeu des écritures hors ligne par la plateforme (DS-01-R1).

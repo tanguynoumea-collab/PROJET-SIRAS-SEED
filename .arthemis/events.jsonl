@@ -73,3 +73,4 @@
 {"ts":"2026-12-08T13:30:00Z","type":"fermeture","ref":"DS-04","commit":"b087765","note":"ferme : re-verification dev-senior apres 04.3 (dev-senior-1-1.md)"}
 {"ts":"2026-12-08T13:30:00Z","type":"transition","ref":"04.4","commit":"377879a","note":"AUDIT_SENIOR -> retour GSD : phase 04.4 (DS-07-N1, garde locale), au-dela du max 3 sur choix de Tanguy"}
 {"ts":"2026-12-08T14:30:00Z","type":"gate","ref":".arthemis/reports/gate-1-04.4.log","commit":"92bc9bd","note":"gate apres 04.4 : portes 1-5 vertes (888 tests), 6 renoncee, 7 sans objet, 8 informative"}
+{"ts":"2026-12-08T15:00:00Z","type":"rapport","ref":".arthemis/reports/dev-senior-1-1.md","commit":"df1a751","note":"re-verification 04.4 : DS-07-N1 ferme ; DS-07-N4 majeur (empreintes du nom, depuis 04.1) a trancher ; DS-07-N5 mineur"}
