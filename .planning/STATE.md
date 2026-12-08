@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: verifying
-stopped_at: Completed 04.3-04-PLAN.md
-last_updated: "2026-12-08T10:18:47.720Z"
+stopped_at: Completed 04.4-01-PLAN.md
+last_updated: "2026-12-08T10:26:29.877Z"
 last_activity: 2026-12-08
 progress:
-  total_phases: 10
-  completed_phases: 7
-  total_plans: 54
-  completed_plans: 54
+  total_phases: 11
+  completed_phases: 8
+  total_plans: 55
+  completed_plans: 55
   percent: 0
 ---
 
@@ -98,6 +98,7 @@ Progress: [â–‘â–‘â–‘â–‘â–‘â–‘â–‘â–‘â–
 | Phase 04.3 P02 | 10min | 2 tasks | 3 files |
 | Phase 04.3 P03 | 40min | 2 tasks | 14 files |
 | Phase 04.3 P04 | 35min | 3 tasks | 7 files |
+| Phase 04.4 P01 | 15min | 3 tasks | 7 files |
 
 ### Roadmap Evolution
 
@@ -150,6 +151,7 @@ Recent decisions affecting current work:
 - [Phase 04.3]: Garde des listes par empreintes sha256 (formes de 1 a 4 mots) ; mots courants et noms botaniques de test en exception d'empreinte
 - [Phase 04.3]: DS-01 clos : le store prend le document relu et marque la base a relire sur fiche deja enregistree ; exceptions d'empreinte client retirees du code
 - [Phase ?]: Re-verification audit senior apres 04.3 (Tanguy, 2026-12-08) : DS-07-N1 corrige par une garde locale (fichier d'empreintes retire du depot, controle sur le PC de Tanguy et dans le gate), historique accepte ; 'routine' laisse comme mot courant ; mineurs DS-01-R1, DS-07-N2, DS-07-N3 au backlog 999.3
+- [Phase 04.4]: Garde d'empreintes locale (donnees/garde/), saut visible si absente
 
 ### Pending Todos
 
@@ -178,6 +180,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-12-08T09:57:18.011Z
-Stopped at: Completed 04.3-04-PLAN.md
+Last session: 2026-12-08T10:26:29.870Z
+Stopped at: Completed 04.4-01-PLAN.md
 Resume file: None
