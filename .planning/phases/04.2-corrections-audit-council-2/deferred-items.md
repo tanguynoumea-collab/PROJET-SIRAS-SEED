@@ -1,0 +1,1 @@
+- tests/anonymat-depot.test.ts échoue sur .planning/phases/04.2-corrections-audit-council-2/04.2-03-PLAN.md (nom de personne en clair, fichier du plan 03, hors périmètre du plan 01).
