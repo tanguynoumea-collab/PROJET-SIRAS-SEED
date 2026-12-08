@@ -77,3 +77,4 @@
 {"ts":"2026-12-08T15:15:00Z","type":"fermeture","ref":"DS-07","commit":"bac7458","note":"ferme : libelles retires (04.3), garde locale (04.4), DS-07-N1 ferme a la re-verification"}
 {"ts":"2026-12-08T15:15:00Z","type":"renonciation","ref":"DS-07-N4","commit":"bac7458","note":"accepte par Tanguy : nom deja lisible dans l'historique git public non reecrit"}
 {"ts":"2026-12-08T15:15:00Z","type":"transition","ref":"CLOTURE_MILESTONE","commit":"bac7458","note":"AUDIT_SENIOR -> CLOTURE_MILESTONE : 0 bloquant, 0 majeur ouvert (dev-senior-1-1.md)"}
+{"ts":"2026-12-08T16:00:00Z","type":"rapport","ref":"artifact-v8","commit":"cee4c94","note":"app republiee (version 8, privee, accord de Tanguy) depuis publication/ pour les recettes 04.1-D1, 04.1-D2, 04.2-D1, 04.3-D1"}
