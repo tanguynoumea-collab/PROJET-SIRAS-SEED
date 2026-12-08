@@ -13,6 +13,8 @@ import { preparerArchive, preparerImagesLecture } from '../domaine/image/prepare
 import { ErreurPhoto, type MoteurImage } from '../domaine/image/moteurImage';
 import {
   reprendreFiches,
+  reexaminerFiches,
+  lotEnregistreAbsent,
   enregistrerFiche,
   MESSAGE_A_VERIFIER,
   MESSAGE_DEJA_TRAITEE,
@@ -28,6 +30,8 @@ import {
   type FicheReception,
   type StatutFiche,
 } from '../base/reception';
+import type { BaseChargee } from '../base/types';
+import type { Lot } from '../domaine/modele/types';
 import { lireFiche, type NiveauLecture } from '../plateforme/lireFiche';
 import type { Plateforme } from '../plateforme/types';
 import { baseStore, MESSAGE_ECRITURE_EN_COURS } from './baseStore';
@@ -99,6 +103,8 @@ export interface ReceptionEtat {
   rejeter(id: string): Promise<void>;
   verifierDansLaBase(id: string): Promise<IssueVerification>;
   changerNiveau(n: NiveauLecture): Promise<void>;
+  /** 04.5 D-03 : nombre de fiches enregistrées dont le lot n'est pas dans ces lots. */
+  compterARevalider(lots: readonly Lot[]): number;
 }
 
 const ORDRE: readonly StatutFiche[] = [
@@ -148,6 +154,12 @@ export function creerReceptionStore(): UseBoundStore<StoreApi<ReceptionEtat>> {
   let arretDemande = false;
   let desabonner: (() => void) | null = null;
   const minuteurs = new Map<string, ReturnType<typeof setTimeout>>();
+  // 04.5 D-02 : remplacements de version déjà réexaminés. Capturé à la création : un store créé
+  // après des remplacements ne les rejoue pas.
+  let versionsTraitees = baseStore.getState().versionsRemplacees;
+  let reexamenEnCours = false;
+  // Un réexamen raté n'est retenté qu'après une nouvelle relecture ou un nouveau remplacement.
+  let dernierEchec: { versions: number; relectures: number } | null = null;
 
   return create<ReceptionEtat>((set, get) => {
     const recalculerDisponibilites = (): void => {
@@ -328,6 +340,78 @@ export function creerReceptionStore(): UseBoundStore<StoreApi<ReceptionEtat>> {
       return true;
     }
 
+    /**
+     * 04.5 D-02 : après un retour de version, un repli accepté ou une restauration, la file est
+     * réexaminée comme au démarrage ; une fiche enregistrée dont le lot n'est plus dans la base
+     * repasse à valider. La décision s'appuie sur la base relue sous le verrou « reception »,
+     * jamais sur la base du store lue avant (04.5 W1).
+     */
+    async function tenterReexamen(): Promise<void> {
+      const reception = deps?.reception ?? null;
+      if (reexamenEnCours || reception === null || get().statut !== 'pret') return;
+      const { etat, baseARelire, ecritureEnCours, versionsRemplacees, relectures } =
+        baseStore.getState();
+      if (versionsRemplacees === versionsTraitees) return;
+      if (etat.statut !== 'pret' || etat.base.repli || !etat.base.confirmee) return;
+      if (baseARelire || ecritureEnCours !== null) return;
+      if (
+        dernierEchec !== null &&
+        dernierEchec.versions === versionsRemplacees &&
+        dernierEchec.relectures === relectures
+      ) {
+        return;
+      }
+      // Posé avant de prendre le verrou : l'abonnement déclenché par prendreEcriture ne rentre pas.
+      reexamenEnCours = true;
+      if (!baseStore.getState().prendreEcriture('reception')) {
+        reexamenEnCours = false;
+        return;
+      }
+      const echec = (): void => {
+        dernierEchec = { versions: versionsRemplacees, relectures };
+      };
+      try {
+        const depot = baseStore.getState().depot;
+        if (depot === null) {
+          echec();
+          return;
+        }
+        let relue: BaseChargee;
+        try {
+          relue = await depot.charger();
+        } catch {
+          echec();
+          return;
+        }
+        if (relue.repli || !relue.confirmee) {
+          echec();
+          return;
+        }
+        // La base affichée devient celle qui sert à décider.
+        baseStore.getState().remplacer(relue);
+        const resultat = await reexaminerFiches(get().fiches, relue, reception);
+        for (const f of resultat) if (f !== ficheDe(f.id)) remplacerFiche(f);
+        // reexaminerFiches avale les erreurs d'écriture : une fiche au lot absent restée
+        // « enregistree » (base assez fraîche) compte comme un échec, retenté plus tard.
+        const restees = resultat.some(
+          (f) =>
+            lotEnregistreAbsent(f, relue.classeur.lots) &&
+            f.journal !== null &&
+            relue.seq >= f.journal.seqAvant,
+        );
+        if (restees) echec();
+        else {
+          versionsTraitees = versionsRemplacees;
+          dernierEchec = null;
+        }
+      } catch {
+        echec();
+      } finally {
+        reexamenEnCours = false;
+        baseStore.getState().libererEcriture('reception');
+      }
+    }
+
     async function seanceDeLecture(cible: () => FicheReception | undefined): Promise<void> {
       if (get().lectureEnCours || !get().disponibilites.lecture.permis) return;
       arretDemande = false;
@@ -362,7 +446,10 @@ export function creerReceptionStore(): UseBoundStore<StoreApi<ReceptionEtat>> {
       async demarrer(dependances) {
         deps = dependances;
         desabonner?.();
-        desabonner = baseStore.subscribe(recalculerDisponibilites);
+        desabonner = baseStore.subscribe(() => {
+          recalculerDisponibilites();
+          void tenterReexamen();
+        });
         set({ statut: 'chargement', messageErreur: null });
         recalculerDisponibilites();
         const reception = dependances.reception;
@@ -388,6 +475,8 @@ export function creerReceptionStore(): UseBoundStore<StoreApi<ReceptionEtat>> {
           const niveau = await reception.lireNiveau();
           set({ statut: 'pret', fiches: trier(fiches), indices: indicesDe(fiches), niveau });
           recalculerDisponibilites();
+          // 04.5 D-02 : un remplacement survenu avant ou pendant la lecture de la file.
+          void tenterReexamen();
         } catch {
           set({
             statut: 'erreur',
@@ -693,6 +782,11 @@ export function creerReceptionStore(): UseBoundStore<StoreApi<ReceptionEtat>> {
           // le niveau reste valable pour cette session
           set({ reglageNonSauvegarde: true });
         }
+      },
+
+      // 04.5 D-03 : sert à la confirmation « Revenir à cette version… ».
+      compterARevalider(lots) {
+        return get().fiches.filter((f) => lotEnregistreAbsent(f, lots)).length;
       },
     };
   });
