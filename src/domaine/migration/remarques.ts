@@ -76,7 +76,7 @@ export const MOTIFS_REMARQUE: readonly DefMotif[] = [
     motif: 'test_germination',
     nom: 'test_germination',
     regex: new RegExp(
-      String.raw`(?:test\s+(?:de\s+)?germination|germination)\s*(?:du|le|en)?\s*(?:${DATE})?\s*[:=]?\s*${NOMBRE}\s*%`,
+      String.raw`(?:(?:second|autre)\s+)?(?:test\s+(?:de\s+)?germ(?:in(?:ation)?)?\.?|germination)\s*(?:pr${E}c${E}dents?\s*)?(?:du|le|en)?\s*\(?\s*(?:${DATE})?\s*\)?\s*[:=]?\s*${NOMBRE}\s*%`,
       'giu',
     ),
   },
@@ -84,7 +84,7 @@ export const MOTIFS_REMARQUE: readonly DefMotif[] = [
     motif: 'comptage',
     nom: 'comptage',
     regex: new RegExp(
-      String.raw`comptage\s*(?:du|le)?\s*(?:${DATE})?\s*[:=]?\s*${NOMBRE}\s*(?:graines?|gr?)\s*\/\s*g\b`,
+      String.raw`comptages?\s*(?:effectu${E}s?\s*)?(?:du|le)?\s*(?:${DATE})?\s*[:=]?\s*${NOMBRE}\s*(?:graines?|gr?)\s*\/\s*g\b`,
       'giu',
     ),
   },
@@ -125,7 +125,7 @@ export const MOTIFS_REMARQUE: readonly DefMotif[] = [
   {
     motif: 'nombre_sacs',
     nom: 'nombre_sacs',
-    regex: /\b(?<n>[0-9]+)\s*sacs?\b/giu,
+    regex: /\b(?:Nombre\s+de\s+sacs[^:\n]*:\s*(?<n>[0-9]+)|(?<n2>[0-9]+)\s*sacs?\b)/giu,
   },
 ];
 
@@ -187,7 +187,7 @@ function valeurDe(
     case 'ancien_numero':
       return { type: 'texte', texte: g.val ?? '' };
     case 'nombre_sacs':
-      return { type: 'entier', n: Number(g.n) };
+      return { type: 'entier', n: Number(g.n ?? g.n2) };
     default:
       return { type: 'texte', texte: texteCorrespondance };
   }
