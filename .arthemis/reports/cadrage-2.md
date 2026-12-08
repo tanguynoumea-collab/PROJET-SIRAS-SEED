@@ -38,7 +38,7 @@ Claude sur les données ; extension automatique des tableaux ; restructuration d
 | H3 | Les lots dits entièrement semés, fournis ou donnés sans masse connue reçoivent une clôture « Épuisé (historique) » | oui | une valeur de liste à retirer | non |
 | H4 | Les ajustements de reprise sont datés du jour de l'inventaire source (15/10/2026 pour la première base), avec le type « ajustement d'inventaire » et un libellé « reprise historique » | oui | dates à rejouer avec l'inventaire à jour | non |
 | H5 | L'identifiant unique est l'« Identifiant complet » actuel (code espèce et numéro) ; les doublons reçoivent un suffixe provisoire et sont signalés | oui | renumérotation à refaire | non |
-| H6 | Le second libellé des clients doubles va dans « Second client ou programme » en attendant la réponse de l'utilisatrice (question 24) | oui | colonne à renommer | oui |
+| H6 | Le second libellé des clients doubles va dans « Second client ou programme » en attendant la réponse de l'utilisatrice (question 24) | oui | colonne à renommer | non (question 24 de `QUESTIONS_UTILISATRICE.md`, suivie par l'item `action-mail-utilisatrice`) |
 | H7 | La technique de construction du classeur v2 (Excel piloté comme pour la base v1, ou écriture directe du XML) est tranchée par le council d'approche | oui | aucun, c'est l'objet du council | non |
 
 ## Impact sur l'existant
