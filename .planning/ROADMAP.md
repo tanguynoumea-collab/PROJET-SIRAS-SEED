@@ -128,13 +128,16 @@ Plans:
 
 ### Phase 04.3: Corrections audit senior 1 : fiche deja enregistree reecrite depuis un second appareil (DS-01), champ omis par Claude classe sur et replie (DS-04), libelles reels des listes dans le depot public et garde automatique (DS-07) (INSERTED)
 
-**Goal:** [Urgent work - to be planned]
-**Requirements**: TBD
+**Goal:** Aucune fiche enregistrée ne peut plus être réécrite depuis un second appareil ou onglet (plus de lot en double), un champ omis par Claude est toujours à vérifier, et le dépôt public ne porte plus aucune valeur réelle des listes, sous garde automatique par empreintes. Corrige, selon le triage de Tanguy du 2026-12-08 (`.arthemis/reports/dev-senior-1-1.md`) : DS-01, DS-04, DS-07.
+**Requirements**: DS-01, DS-04, DS-07 (findings de l'audit senior, hors REQUIREMENTS.md)
 **Depends on:** Phase 4
-**Plans:** 0 plans
+**Plans:** 4 plans
 
 Plans:
-- [ ] TBD (run /gsd:plan-phase 04.3 to break down)
+- [ ] 04.3-01-PLAN.md — Dépôt : garde « enregistree » de reception.ecrire, relecture hors cache avant le journal (deja_traitee), remise à valider conditionnée au journal, tests sur deux dépôts du même factice et scénario du rapport (DS-01)
+- [ ] 04.3-02-PLAN.md — Lecture : indice illisible sur tout champ absent de la réponse de Claude, visible hors du repli (DS-04)
+- [ ] 04.3-03-PLAN.md — Anonymat : libellés réels remplacés par des exemples fictifs, garde automatique par empreintes sha256 sur tous les fichiers suivis, contrôle des .md (DS-07)
+- [ ] 04.3-04-PLAN.md — Store et écran : fiche enregistrée ailleurs (message, base à relire), gate final, publication/ régénérée (DS-01, DS-04, DS-07)
 
 ### Phase 04.2: Corrections audit council 2 (INSERTED)
 
