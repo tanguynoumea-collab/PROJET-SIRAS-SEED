@@ -58,3 +58,10 @@
 {"ts":"2026-12-08T05:20:00Z","type":"fermeture","ref":"FIAB-003","commit":"63e1ab8","note":"certifie par saas-council-role donnees et fiabilite apres phase 04.1"}
 {"ts":"2026-12-08T05:20:00Z","type":"rapport","ref":"audits/saas-council-2026-12-08.md","commit":"63e1ab8","note":"re-verification 2/3 : 4 fermes, 2 majeurs nouveaux DATA-R01 et FIAB-009, 3 mineurs"}
 {"ts":"2026-12-08T05:40:00Z","type":"checkpoint","ref":"triage","commit":null,"note":"triage 2/3, Tanguy : Corriger en phase 4.2 (Recommande)"}
+{"ts":"2026-12-08T08:00:00Z","type":"gate","ref":".arthemis/reports/gate-1-04.2.log","commit":"a9b20d8","note":"apres phase 04.2 : portes 1-5 vertes (840 tests), 6 renoncee, 7 sans objet"}
+{"ts":"2026-12-08T08:00:00Z","type":"fermeture","ref":"DATA-R01","commit":"a9b20d8","note":"certifie par saas-council-role donnees et fiabilite 3/3"}
+{"ts":"2026-12-08T08:00:00Z","type":"fermeture","ref":"FIAB-009","commit":"a9b20d8","note":"certifie par saas-council-role fiabilite 3/3"}
+{"ts":"2026-12-08T08:00:00Z","type":"fermeture","ref":"IA-001","commit":"a9b20d8","note":"phase 04.1 plan 02, verifie 04.1-VERIFICATION ; recette 04.1-D1 en attente"}
+{"ts":"2026-12-08T08:00:00Z","type":"fermeture","ref":"A4-nom-public","commit":"a9b20d8","note":"phase 04.1 plan 07, test anonymat-depot vert"}
+{"ts":"2026-12-08T08:00:00Z","type":"rapport","ref":"audits/saas-council-2026-12-08.md","commit":"a9b20d8","note":"audit council 3/3 : 0 bloquant, 0 majeur ouvert"}
+{"ts":"2026-12-08T08:00:00Z","type":"transition","ref":"AUDIT_SENIOR","commit":"a9b20d8","note":"AUDIT_COUNCIL -> AUDIT_SENIOR"}

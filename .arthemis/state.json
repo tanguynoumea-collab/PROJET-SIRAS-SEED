@@ -17,8 +17,8 @@
     "roadmap_projet": null
   },
   "route": "full",
-  "phase": "IMPLEMENTATION",
-  "phase_status": "retour_gsd",
+  "phase": "AUDIT_SENIOR",
+  "phase_status": "en_cours",
   "cycle": {
     "numero": 1,
     "demarre_le": "2026-12-03T20:55:00Z",
@@ -181,66 +181,12 @@
       "source": "gate cycle 1",
       "ref": ".arthemis/reports/gate-1-4.log",
       "condition_levee": "outillage ajoute ou renoncement date au go"
-    },
-    {
-      "id": "IA-001",
-      "type": "finding",
-      "titre": "Masses, numero de lot et champs libres toujours a verifier (deplies) a l ecran de validation",
-      "gravite": "mineur",
-      "statut": "ouvert",
-      "proprietaire": "ia",
-      "ouvert_le": "2026-12-08T02:00:00Z",
-      "source": "audits/saas-council-2026-12-08.md",
-      "ref": "IA-001",
-      "condition_levee": "corrige en phase 4.1, re-gate, saas-council-role"
-    },
-    {
-      "id": "A4-nom-public",
-      "type": "finding",
-      "titre": "Anonymiser le nom de la cliente dans les fichiers suivis du depot public",
-      "gravite": "majeur",
-      "statut": "ouvert",
-      "proprietaire": "ia",
-      "ouvert_le": "2026-12-08T02:00:00Z",
-      "source": "audits/saas-council-2026-12-08.md",
-      "ref": "A4-nom-public",
-      "condition_levee": "corrige en phase 4.1, re-gate, saas-council-role"
-    },
-    {
-      "id": "DATA-R01",
-      "type": "finding",
-      "titre": "Pointeur lu hors connexion (fromCache) accepte : fiche ou sortie conclue absente a tort, doublon possible",
-      "gravite": "majeur",
-      "statut": "ouvert",
-      "proprietaire": "ia",
-      "ouvert_le": "2026-12-08T05:20:00Z",
-      "source": "audits/saas-council-2026-12-08.md",
-      "ref": "DATA-R01",
-      "condition_levee": "corrige, re-gate, saas-council-role"
-    },
-    {
-      "id": "FIAB-009",
-      "type": "finding",
-      "titre": "Fiche modifiable ou rejetable pendant son enregistrement : journal ecrase, doublon possible",
-      "gravite": "majeur",
-      "statut": "ouvert",
-      "proprietaire": "ia",
-      "ouvert_le": "2026-12-08T05:20:00Z",
-      "source": "audits/saas-council-2026-12-08.md",
-      "ref": "FIAB-009",
-      "condition_levee": "corrige, re-gate, saas-council-role"
     }
   ],
   "livraisons": [],
   "dod": ".arthemis/dod/cycle-1.md",
   "phases_sautees": [],
-  "horizon": {
-    "phase": "04.1",
-    "wave_bloquante": 4,
-    "plan": "04.1-06",
-    "kind": "human-verify",
-    "raison": "04.1-D1 et D2 sur l artifact de test (blocks publication)"
-  },
+  "horizon": null,
   "pending_bloquant": null,
   "extension": {
     "web_saas": {
@@ -297,7 +243,7 @@
     }
   },
   "maj": {
-    "le": "2026-12-08T05:40:00Z",
-    "commit": "05ef954"
+    "le": "2026-12-08T08:00:00Z",
+    "commit": "a9b20d8"
   }
 }
