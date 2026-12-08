@@ -174,3 +174,18 @@ Rôles relancés : saas-donnees, saas-fiabilite (`/saas-council-role`), sur le c
 - **FIAB-007 aggravé (Mineur, déjà au backlog 999.2)** : sans délai sur db et assets, un appel qui ne répond pas bloque toutes les écritures (file et verrou) jusqu'au rechargement.
 
 Verdict de la re-vérification : 0 Bloquant, 2 Majeurs nouveaux (DATA-R01/FIAB-010, FIAB-009), même famille que A1. Itération d'audit 2/3.
+
+## Re-vérification ciblée 3/3 après la phase 04.2 (2026-12-08)
+
+saas-donnees et saas-fiabilite, commit 262e223, gate vert (840 tests).
+
+| ID | Statut | Preuve |
+|---|---|---|
+| DATA-R01 / FIAB-010 | FERMÉ | `depot.ts:78-79,155,196` (lecture `fromCache`/`hasPendingWrites` refusée), `enregistrerFiche.ts:166-180,409`, `enregistrerSortie.ts:216` ; tests `depot.cache.test.ts`, `enregistrerFiche.test.ts:715-803`, `receptionStore.test.ts:823` |
+| FIAB-009 | FERMÉ | `reception.ts:171-185` (garde du document « enregistrement »), `receptionStore.ts:207-208,456-457,563-564`, `EcranValidation.tsx` (champs, Rejeter, Relire grisés) ; tests `receptionStore.test.ts:753-797`, `reception.test.ts:161-183` |
+| FIAB-011 | FERMÉ | `marquerARelire` sur toute issue incertaine (`receptionStore.ts:548`, `baseStore.ts:111,192`), bouton « Relire la base » |
+| DATA-R02 | FERMÉ | `lireAssetTexte.test.ts:11-47` |
+| DATA-R03 | FERMÉ | `Secours.tsx:140-142`, `VersionsBase.tsx:102` |
+| A1, A3 | FERMÉS | recherche du lot par journal avant écriture, journal conservé, aucune conclusion sur base non confirmée ; limite des 3 versions dite |
+
+Reste, mineur et hors catégorie 4 (backlog 999.2) : si l'écriture de `remettreAValider` échoue, un Rejeter ultérieur est refusé par la garde sans message (`receptionStore.ts:184`) ; la fiche réapparaît au démarrage, sans perte ni doublon. Verdict final : **0 Bloquant, 0 Majeur ouvert.**
