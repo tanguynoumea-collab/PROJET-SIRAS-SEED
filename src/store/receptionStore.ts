@@ -31,11 +31,22 @@ import {
 import { lireFiche, type NiveauLecture } from '../plateforme/lireFiche';
 import type { Plateforme } from '../plateforme/types';
 import { baseStore, MESSAGE_ECRITURE_EN_COURS } from './baseStore';
-import { calculerDisponibilites, type Disponibilites } from './disponibilitesReception';
+import {
+  calculerDisponibilites,
+  type Disponibilites,
+  type Permission,
+} from './disponibilitesReception';
 
 /** D-05 : la file peut contenir plus de fiches, mais un clic n'en lit que 10 au plus. */
 export const PLAFOND_LECTURE_PAR_CLIC = 10;
 export const PAUSE_ECRITURE_MS = 600;
+
+// 04.5 D-08 : avant que la base soit prête, une raison vraie, jamais « stockage indisponible ».
+export const RAISON_CHARGEMENT_BASE = 'Chargement de votre base…';
+// 04.5 D-01 : pas de nouvelles fiches par-dessus une file qui n'est pas lue.
+export const RAISON_FILE_EN_LECTURE = 'Lecture de vos fiches en cours…';
+export const RAISON_FILE_ILLISIBLE =
+  "Vos fiches en cours n'ont pas pu être lues : réessayez avant d'ajouter des fiches.";
 
 export interface DependancesReception {
   plateforme: Plateforme;
@@ -71,6 +82,8 @@ export interface ReceptionEtat {
   reglageNonSauvegarde: boolean;
   disponibilites: Disponibilites;
   demarrer(deps: DependancesReception): Promise<void>;
+  /** 04.5 D-01 : relance la lecture de la file après un échec. */
+  reessayerFile(): Promise<void>;
   ajouterPhotos(
     fichiers: readonly File[],
   ): Promise<{ ajoutees: number; refus: { nom: string; message: string }[] }>;
@@ -115,20 +128,17 @@ function indicesDe(fiches: readonly FicheReception[]): Indices {
 const messageDe = (e: unknown, defaut: string): string =>
   e instanceof ErreurPhoto ? e.message : defaut;
 
+// 04.5 D-08 : une capacité n'est dite absente que si elle l'est ; avant le démarrage, tout est
+// refusé parce que la base se charge.
 function disponibilitesVides(): Disponibilites {
-  const absente = (nom: 'sample' | 'assets' | 'db' | 'downloads') =>
-    ({ nom, statut: 'absente' as const }) as const;
-  return calculerDisponibilites({
-    capacites: {
-      sample: absente('sample'),
-      assets: absente('assets'),
-      db: absente('db'),
-      downloads: absente('downloads'),
-    },
-    limitesSample: null,
-    statutBase: 'chargement',
-    baseEnRepli: false,
-  });
+  const refus: Permission = { permis: false, raison: RAISON_CHARGEMENT_BASE };
+  return {
+    ajoutPhoto: refus,
+    lecture: refus,
+    enregistrement: refus,
+    saisieManuelle: refus,
+    niveauComplexe: refus,
+  };
 }
 
 export function creerReceptionStore(): UseBoundStore<StoreApi<ReceptionEtat>> {
@@ -143,14 +153,23 @@ export function creerReceptionStore(): UseBoundStore<StoreApi<ReceptionEtat>> {
     const recalculerDisponibilites = (): void => {
       if (deps === null) return;
       const etat = baseStore.getState().etat;
-      set({
-        disponibilites: calculerDisponibilites({
-          capacites: deps.plateforme.capacites,
-          limitesSample: deps.plateforme.limitesSample,
-          statutBase: etat.statut,
-          baseEnRepli: etat.statut === 'pret' && etat.base.repli,
-        }),
+      const calculees = calculerDisponibilites({
+        capacites: deps.plateforme.capacites,
+        limitesSample: deps.plateforme.limitesSample,
+        statutBase: etat.statut,
+        baseEnRepli: etat.statut === 'pret' && etat.base.repli,
       });
+      const statut = get().statut;
+      if (statut !== 'pret') {
+        // 04.5 D-01 : file non lue (chargement ou erreur) : ni photo ni saisie par-dessus.
+        const refus: Permission = {
+          permis: false,
+          raison: statut === 'erreur' ? RAISON_FILE_ILLISIBLE : RAISON_FILE_EN_LECTURE,
+        };
+        set({ disponibilites: { ...calculees, ajoutPhoto: refus, saisieManuelle: refus } });
+        return;
+      }
+      set({ disponibilites: calculees });
     };
 
     const remplacerFiche = (fiche: FicheReception): void => {
@@ -349,6 +368,7 @@ export function creerReceptionStore(): UseBoundStore<StoreApi<ReceptionEtat>> {
         const reception = dependances.reception;
         if (reception === null) {
           set({ statut: 'pret', fiches: [], indices: {} });
+          recalculerDisponibilites();
           return;
         }
         try {
@@ -367,12 +387,19 @@ export function creerReceptionStore(): UseBoundStore<StoreApi<ReceptionEtat>> {
           }
           const niveau = await reception.lireNiveau();
           set({ statut: 'pret', fiches: trier(fiches), indices: indicesDe(fiches), niveau });
+          recalculerDisponibilites();
         } catch {
           set({
             statut: 'erreur',
             messageErreur: "La file de réception n'a pas pu être relue. Réessayez dans un instant.",
           });
+          recalculerDisponibilites();
         }
+      },
+
+      // 04.5 D-01 : « Réessayer » relance la lecture de la file avec les mêmes dépendances.
+      async reessayerFile() {
+        if (deps !== null) await get().demarrer(deps);
       },
 
       async ajouterPhotos(fichiers) {

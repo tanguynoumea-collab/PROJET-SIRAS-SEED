@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useEtatBase } from '../../store/baseStore';
 import { PLAFOND_LECTURE_PAR_CLIC, receptionStore, useReception } from '../../store/receptionStore';
 import { useUiStore } from '../../store/uiStore';
 import { EtiquetteLot } from '../stock/EtiquetteLot';
@@ -16,9 +17,47 @@ export function EcranReception() {
   const arret = useReception((s) => s.arret);
   const lectureEnCours = useReception((s) => s.lectureEnCours);
   const dispo = useReception((s) => s.disponibilites);
+  const statut = useReception((s) => s.statut);
+  const etatBase = useEtatBase();
   const [erreurManuelle, setErreurManuelle] = useState<string | null>(null);
 
   if (ficheOuverte !== null) return <EcranValidation ficheId={ficheOuverte} />;
+
+  // 04.5 D-08 : tant que la file n'est pas lue, des messages vrais (base en chargement ou en erreur).
+  if (statut === 'inactif' || statut === 'chargement') {
+    return (
+      <section className="reception" aria-label="Réception">
+        {etatBase.statut === 'erreur' ? (
+          <p role="alert" className="reception-erreur">
+            {etatBase.message}
+          </p>
+        ) : (
+          <p role="status" className="doux">
+            {etatBase.statut === 'pret' ? 'Lecture de vos fiches…' : 'Chargement de votre base…'}
+          </p>
+        )}
+      </section>
+    );
+  }
+
+  // 04.5 D-01 : une file illisible ne se montre jamais vide.
+  if (statut === 'erreur') {
+    return (
+      <section className="reception" aria-label="Réception">
+        <div className="reception-arret" role="alert">
+          <p>Vos fiches en cours n'ont pas pu être lues.</p>
+          <button
+            type="button"
+            className="btn"
+            onClick={() => void receptionStore.getState().reessayerFile()}
+          >
+            Réessayer
+          </button>
+        </div>
+        <AjoutPhotos variante="compact" />
+      </section>
+    );
+  }
 
   const saisirAMain = async (): Promise<void> => {
     setErreurManuelle(null);
