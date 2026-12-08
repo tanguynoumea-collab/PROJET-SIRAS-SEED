@@ -114,7 +114,12 @@ try {
 
         for ($c = 0; $c -lt $nbCol; $c++) {
             $plageCol = $ws.Range($ws.Cells.Item($premiereData, $colDepart + $c), $ws.Cells.Item($derniereData, $colDepart + $c))
-            $plageCol.NumberFormat = (Get-FormatExcel $excel ([string]$colonnes[$c]['format']))
+            # Une colonne calculee de format texte reste en General : le format @ ferait stocker la formule comme du texte.
+            if (($colonnes[$c]['role'] -eq 'calculee') -and ($colonnes[$c]['format'] -eq 'texte')) {
+                # format General par defaut : rien a poser
+            } else {
+                $plageCol.NumberFormat = (Get-FormatExcel $excel ([string]$colonnes[$c]['format']))
+            }
             $ws.Columns.Item($colDepart + $c).ColumnWidth = [double]$colonnes[$c]['largeur']
             Liberer $plageCol
         }
