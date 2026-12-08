@@ -2,8 +2,9 @@
 import { useEffect, useState } from 'react';
 import { Download } from 'lucide-react';
 import { preparerExport } from '../../domaine/base/signature';
-import { useEtatBase } from '../../store/baseStore';
+import { baseStore, useEtatBase } from '../../store/baseStore';
 import { capacitesStore, useStatut } from '../../store/capacitesStore';
+import { BoutonRelire } from '../reglages/BoutonRelire';
 import './export.css';
 
 interface Prepare {
@@ -32,6 +33,7 @@ function messageRefus(code: string | undefined): string {
 
 export function EcranExport() {
   const etat = useEtatBase();
+  const baseARelire = baseStore((s) => s.baseARelire);
   const statutDownloads = useStatut('downloads');
   const plateforme = capacitesStore((s) => s.plateforme);
   const [prepareBrut, setPrepare] = useState<Prepare | null>(null);
@@ -64,6 +66,8 @@ export function EcranExport() {
   const disponible = statutDownloads === 'disponible' && downloads !== null;
   const basePrete = etat.statut === 'pret';
   const actif = disponible && basePrete && prepare !== null && !occupe;
+  // 04.5 D-07 : l'export reste possible, mais la base affichée peut être en retard.
+  const aVerifier = basePrete && (etat.base.repli || baseARelire);
 
   function telecharger() {
     if (!downloads || !prepare) return;
@@ -89,6 +93,15 @@ export function EcranExport() {
     <section className="carte" aria-labelledby="titre-export">
       <h3 id="titre-export">Exporter l&apos;Excel</h3>
       <div className="export-corps">
+        {aVerifier && (
+          <div className="bandeau-base bandeau-base-attention" role="alert">
+            <span>
+              Cet export peut ne pas contenir vos derniers enregistrements. Relisez la base avant
+              d&apos;exporter.
+            </span>
+            <BoutonRelire />
+          </div>
+        )}
         {prepare && basePrete && <p className="export-nom donnees">{prepare.nom}</p>}
         <button type="button" className="btn export-bouton" disabled={!actif} onClick={telecharger}>
           <Download size={20} strokeWidth={1.75} aria-hidden="true" />

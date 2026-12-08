@@ -8,9 +8,12 @@ export function PageReglages() {
   const aller = useUiStore((s) => s.aller);
   return (
     <>
-      <section className="carte" aria-label="Aide">
+      <section className="carte" aria-label="Aide et export">
         <button type="button" className="btn btn-secondaire" onClick={() => aller('aide')}>
           Aide et guide
+        </button>
+        <button type="button" className="btn btn-secondaire" onClick={() => aller('export')}>
+          Exporter l'Excel
         </button>
       </section>
       <EtatApp />

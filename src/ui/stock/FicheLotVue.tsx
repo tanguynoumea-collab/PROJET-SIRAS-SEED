@@ -2,9 +2,10 @@ import { useMemo } from 'react';
 import { AlertTriangle, ArrowLeft, Info } from 'lucide-react';
 import { construireFiche } from '../../domaine/fiche/construireFiche';
 import { MESSAGES_SORTIE } from '../../domaine/sorties/controlerSortie';
-import { useEtatBase } from '../../store/baseStore';
+import { baseStore, useEtatBase } from '../../store/baseStore';
 import { sortiesStore } from '../../store/sortiesStore';
 import { useUiStore } from '../../store/uiStore';
+import { BoutonRelire } from '../reglages/BoutonRelire';
 import { BoutonAnnulerSortie } from '../sorties/BoutonAnnulerSortie';
 import { EtiquetteLot } from './EtiquetteLot';
 import { PhotoLot } from './PhotoLot';
@@ -16,6 +17,7 @@ const RENSEIGNE = (v: string | null): string => v ?? 'Non renseigné';
 
 export function FicheLotVue({ ligne }: { ligne: number }) {
   const etat = useEtatBase();
+  const baseARelire = baseStore((s) => s.baseARelire);
   const fermerLot = useUiStore((s) => s.fermerLot);
   const ouvrirSortie = useUiStore((s) => s.ouvrirSortie);
   const fiche = useMemo(
@@ -34,6 +36,16 @@ export function FicheLotVue({ ligne }: { ligne: number }) {
   );
 
   if (fiche === null) {
+    // 04.5 D-05 : « n'existe plus » seulement sur une base à jour ; sinon le lot vient peut-être d'être écrit.
+    if (etat.statut !== 'pret' || baseARelire || etat.base.repli) {
+      return (
+        <article className="carte fiche">
+          <p>Ce lot n'apparaît pas dans la base affichée. Relisez la base.</p>
+          <BoutonRelire />
+          {retour}
+        </article>
+      );
+    }
     return (
       <article className="carte fiche">
         <p>Ce lot n'existe plus dans votre base.</p>
