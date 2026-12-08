@@ -1,7 +1,17 @@
 # Roadmap SIRAS Seed : version suivante (brief du 8 décembre 2026, challengé)
 
-**Statut :** à confirmer par Tanguy. Rien de ce fichier n'entre dans GSD avant sa sélection.
+**Statut :** orientation validée par Tanguy le 08/12/2026 ; chaque section sera re-briefée avant son lancement.
 **Source :** le brief collé par Tanguy le 08/12/2026 (quatre sections), repris tel quel ci-dessous, chacune suivie de son challenge.
+
+## Décisions de Tanguy du 08/12/2026
+
+- **v0.1.0 validée** par Tanguy sur son compte : c'est la base de la suite (D3 tranchée).
+- **Étape préalable ajoutée : « Amélioration du tableau »**, avant toutes les autres. On s'autorise à modifier le format Excel de
+  la base quand cela améliore vraiment la gestion du stock. Proposition : [AMELIORATION_TABLEAU.md](AMELIORATION_TABLEAU.md).
+- **Masses inconnues :** reprises depuis les Remarques dans cette étape préalable (question 9 tranchée).
+- **Claude App et module SIG : la direction est la bonne.** Le SIG est de l'**exploitation de données SIG** (topographie,
+  géologie, météo) ; **aucune géolocalisation** n'est voulue.
+- **Chaque section (fiche, visualisation, sortie par besoin, SIG) est re-briefée avec Tanguy avant de se lancer.**
 
 ---
 
@@ -154,7 +164,7 @@
 
 | Ordre | Élément | Pourquoi à cette place | Prérequis |
 |---|---|---|---|
-| 0 | Installer la v0.1.0 et l'utiliser 2 à 4 semaines | La v2 se nourrit des vrais usages et des vraies fiches | Installation, envoi du mail de questions |
+| 0 | **Amélioration du tableau** (ajoutée par Tanguy) | Fiabilise les masses, les statuts, les mouvements et prépare le SIG | Validation de la proposition |
 | 1 | Fiche v2 | En amont de tout ; prépare le champ zone du SIG | Fiches réelles, décision D2 |
 | 2 | Visualisation du stock | Valeur immédiate, prépare les règles d'ancienneté | Question 9 tranchée, table d'attributs des espèces |
 | 3 | Suggestion de sortie par besoin | Réutilise l'écriture des sorties et les règles de la section 2 | Germination renseignée sur assez de lots |
