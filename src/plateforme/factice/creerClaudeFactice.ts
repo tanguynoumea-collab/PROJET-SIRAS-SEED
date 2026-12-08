@@ -79,6 +79,7 @@ export interface OptionsFactice {
     sur?: (op: OperationFactice, n: number, chemin?: string) => PanneFactice | null;
   };
   fromCache?: (chemin: string) => boolean;
+  hasPendingWrites?: (chemin: string) => boolean;
   refusTelechargement?: 'declined' | 'host_unavailable' | 'rate_limited' | 'unavailable';
   capacites?: Partial<Record<NomCapacite, ModeCapaciteFactice>>;
   erreurs?: { sample?: ErreurSampleFactice };
@@ -307,7 +308,10 @@ export function creerClaudeFactice(options: OptionsFactice = {}): ClaudeFactice 
       id: chemin.split('/').pop() ?? chemin,
       exists: donnees !== undefined,
       data: () => (donnees === undefined ? undefined : structuredClone(donnees)),
-      metadata: { fromCache: options.fromCache?.(chemin) ?? false, hasPendingWrites: false },
+      metadata: {
+        fromCache: options.fromCache?.(chemin) ?? false,
+        hasPendingWrites: options.hasPendingWrites?.(chemin) ?? false,
+      },
     };
   }
 

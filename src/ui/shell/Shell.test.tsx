@@ -24,6 +24,7 @@ function pret(options: { repli?: boolean; bienvenue?: boolean } = {}): EtatBase 
     statut: 'pret',
     base: {
       repli: options.repli ?? false,
+      confirmee: true,
       seqPointeur: 4,
       version: {
         assetId: 'a',

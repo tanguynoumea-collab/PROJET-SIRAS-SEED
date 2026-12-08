@@ -2,6 +2,8 @@
 // verrou -> contrôle de séquence -> upload -> vérification -> renouvellement du bail -> relecture
 // du pointeur -> pointeur (un seul set) -> ménage.
 // Une panne à n'importe quel appel laisse l'ancienne ou la nouvelle base, jamais autre chose.
+// Une lecture du pointeur servie par le cache ou portant une écriture en attente n'est jamais tenue
+// pour confirmée (D-01) : charger et enregistrer refusent « injoignable ». Seul demarrer la tolère.
 import { ErreurAnnexe } from '../domaine/base/annexe';
 import { depuisBase64, versBase64 } from '../domaine/base/base64';
 import { sha256Hex } from '../domaine/base/empreinte';
@@ -53,6 +55,7 @@ export function creerDepot(dep: DependancesDepot): Depot {
     pointeur: Pointeur | null;
     existe: boolean;
     fromCache: boolean;
+    hasPendingWrites: boolean;
   }> {
     if (dep.db === null) throw new ErreurDepot('capacite_absente');
     try {
@@ -62,15 +65,18 @@ export function creerDepot(dep: DependancesDepot): Depot {
         pointeur: analyse?.success ? analyse.data : null,
         existe: snap.exists,
         fromCache: snap.metadata.fromCache,
+        hasPendingWrites: snap.metadata.hasPendingWrites,
       };
     } catch (e) {
       throw new ErreurDepot('injoignable', undefined, { cause: e });
     }
   }
 
-  async function charger(): Promise<BaseChargee> {
+  async function chargerDepuis(accepterNonConfirme: boolean): Promise<BaseChargee> {
     if (dep.db === null || dep.lireAssetTexte === null) throw new ErreurDepot('capacite_absente');
-    const { pointeur } = await lirePointeur();
+    const { pointeur, fromCache, hasPendingWrites } = await lirePointeur();
+    const confirmee = !fromCache && !hasPendingWrites;
+    if (!confirmee && !accepterNonConfirme) throw new ErreurDepot('injoignable');
     if (pointeur === null) throw new ErreurDepot('base_introuvable');
     for (const candidat of [pointeur.courant, ...pointeur.precedentes]) {
       // Repli seulement sur une corruption avérée (absent, empreinte fausse, illisible).
@@ -106,10 +112,13 @@ export function creerDepot(dep: DependancesDepot): Depot {
         version: candidat,
         precedentes: pointeur.precedentes,
         repli: candidat !== pointeur.courant,
+        confirmee,
       };
     }
     throw new ErreurDepot('base_introuvable');
   }
+
+  const charger = (): Promise<BaseChargee> => chargerDepuis(false);
 
   // Une seule écriture à la fois par dépôt (fiche, sortie, restauration, retour à une version),
   // en plus du verrou d'onglet de baseStore et du bail db entre onglets.
@@ -143,6 +152,9 @@ export function creerDepot(dep: DependancesDepot): Depot {
       bailPris = true;
 
       const lu = await db.doc(CHEMIN_POINTEUR).get();
+      if (lu.metadata.fromCache || lu.metadata.hasPendingWrites) {
+        throw new ErreurDepot('injoignable');
+      }
       const analyse = lu.exists ? schemaPointeur.safeParse(lu.data()) : null;
       const p = analyse?.success ? analyse.data : null;
       if ((p?.courant.seq ?? null) !== opts.seqCharge) {
@@ -181,6 +193,9 @@ export function creerDepot(dep: DependancesDepot): Depot {
       // Le bail a pu expirer pendant un envoi lent : un autre onglet a pu écrire. On relit avant
       // set (DATA-003).
       const reluApres = await db.doc(CHEMIN_POINTEUR).get();
+      if (reluApres.metadata.fromCache || reluApres.metadata.hasPendingWrites) {
+        throw new ErreurDepot('injoignable');
+      }
       const analyseApres = reluApres.exists ? schemaPointeur.safeParse(reluApres.data()) : null;
       const pApres = analyseApres?.success ? analyseApres.data : null;
       if ((pApres?.courant.seq ?? null) !== (p?.courant.seq ?? null)) {
@@ -238,7 +253,7 @@ export function creerDepot(dep: DependancesDepot): Depot {
     }
     const db = dep.db;
     const premier = await lirePointeur();
-    if (premier.existe) return { base: await charger(), amorcee: false };
+    if (premier.existe) return { base: await chargerDepuis(true), amorcee: false };
     // Absence incertaine (cache local) : jamais d'amorçage.
     if (premier.fromCache) throw new ErreurDepot('injoignable');
 
@@ -254,14 +269,14 @@ export function creerDepot(dep: DependancesDepot): Depot {
         await attendre(PAS_ATTENTE_MS);
         attendu += PAS_ATTENTE_MS;
         const relu = await lirePointeur();
-        if (relu.existe) return { base: await charger(), amorcee: false };
+        if (relu.existe) return { base: await chargerDepuis(true), amorcee: false };
       }
       throw new ErreurDepot('amorcage_en_cours');
     }
 
     // Bail obtenu : relecture du pointeur avant d'écrire quoi que ce soit.
     const apres = await lirePointeur();
-    if (apres.existe) return { base: await charger(), amorcee: false };
+    if (apres.existe) return { base: await chargerDepuis(true), amorcee: false };
     if (apres.fromCache) throw new ErreurDepot('injoignable');
 
     let annexe;
@@ -279,7 +294,7 @@ export function creerDepot(dep: DependancesDepot): Depot {
 
     // Même holder : enregistrer() renouvelle le bail (jamais verrou_occupe face à soi-même).
     await enregistrer(octets, { seqCharge: null, origine: 'amorcage' });
-    return { base: await charger(), amorcee: true };
+    return { base: await chargerDepuis(true), amorcee: true };
   }
 
   // Relecture après une écriture réussie : jamais de repli (D-03), base = null à relire plus tard.

@@ -45,6 +45,8 @@ export interface BaseChargee {
   version: VersionBase;
   precedentes: VersionBase[];
   repli: boolean;
+  /** Vrai si le pointeur a été lu hors cache et sans écriture en attente (fromCache et hasPendingWrites faux). Seul demarrer peut rendre false (D-01). */
+  confirmee: boolean;
 }
 
 export interface VersionLue {

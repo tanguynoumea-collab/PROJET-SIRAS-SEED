@@ -21,7 +21,16 @@ beforeAll(async () => {
     enregistreLe: '2026-12-04T10:00:00Z',
     origine: 'amorcage' as const,
   };
-  base = { octets, classeur, seq: 1, seqPointeur: 1, version, precedentes: [], repli: false };
+  base = {
+    octets,
+    classeur,
+    seq: 1,
+    seqPointeur: 1,
+    version,
+    precedentes: [],
+    repli: false,
+    confirmee: true,
+  };
 });
 
 beforeEach(() => {
