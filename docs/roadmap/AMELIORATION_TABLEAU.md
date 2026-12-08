@@ -1,12 +1,43 @@
 # Étape préalable : amélioration du tableau (proposition à valider)
 
-**Statut :** proposition du 08/12/2026, à valider par Tanguy. Rien n'est modifié dans la base ni dans l'app avant sa validation.
+**Statut :** validée par Tanguy le 08/12/2026, avec les précisions de la section 0. Elle sert de cadrage au cycle 2.
 **Cadre fixé par Tanguy (08/12/2026) :** on peut modifier le format Excel de la base quand cela améliore vraiment la gestion du
 stock (entrées, sorties, données). Excel reste la base. Les masses inconnues sont à reprendre depuis les Remarques.
 **Source de l'audit :** la base préparée `Stock_graines_base_v1.xlsx` (2 801 lots, 181 sorties), lue en lecture seule.
 Ce document est dans un dépôt public : il ne contient que des comptes, aucun nom d'espèce, de site, de client ni de chantier.
 
 ---
+
+## 0. Réponses et précisions de Tanguy (08/12/2026)
+
+- **Tous les changements proposés sont retenus** (indispensables, recommandés et optionnels), avec les précisions ci-dessous.
+- **Masse brute et masse triée sont deux choses distinctes.** Les graines récoltées ne sont pas exploitables en l'état : elles
+  sont triées. La masse brute est pesée à la réception, la masse triée après le tri. Un lot qui reçoit sa masse triée change de statut.
+- **Une sortie se fait sur la masse triée**, sauf exception prévue et explicite (sortie de brut).
+- **Remarques au minimum :** toute information qui a une forme régulière va dans une colonne normalisée ; la remarque reste pour le libre.
+- **Q1, date de l'inventaire :** sans objet pour l'instant. La migration se fait sur la base du 15 octobre et **doit pouvoir
+  être rejouée** sur l'inventaire à jour que Tanguy transmettra plus tard.
+- **Q2, masse actuelle supérieure à l'origine (166 lots) :** on garde la masse triée actuelle comme masse finale, sans ajustement.
+- **Q3, clients à deux valeurs :** inconnu. Question 24 posée à l'utilisatrice ; en attendant, deux colonnes, sans perte.
+- **Q4, statuts :** proposés ci-dessous.
+- **Q5 :** l'utilisatrice installera directement la nouvelle base (aucune migration de base vivante).
+
+### Statuts proposés (Q4)
+
+Le statut affiché est la **clôture** si elle est renseignée, sinon le **statut calculé**. Les deux sont tenus par l'app et par
+une formule dans Excel, pour que le classeur reste juste sans l'app.
+
+| Statut | Comment il est obtenu | Sorties possibles |
+|---|---|---|
+| **À trier** | Calculé : lot reçu, masse triée pas encore saisie | Seulement une sortie de brut, en exception explicite |
+| **Disponible** | Calculé : masse triée saisie, restant supérieur à 0 | Oui, sur la masse triée |
+| **Épuisé** | Calculé : restant à 0 ou moins | Non |
+| **Éliminé** | Clôture saisie, avec un motif de liste (graines immatures, parasitées, éliminé à l'inventaire, autre) | Non |
+| **Fusionné** | Clôture saisie, avec le lot de destination dans une colonne « Fusionné dans » | Non |
+| **Introuvable** | Clôture saisie : lot absent à l'inventaire | Non |
+
+Les lots historiques sans aucune masse ni remarque ne deviennent pas « À trier » en silence : ils vont dans le rapport
+d'anomalies pour qu'elle tranche.
 
 ## 1. Ce que l'audit a trouvé
 

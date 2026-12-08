@@ -49,6 +49,8 @@ Mises à jour le 3 décembre 2026.
 
 23. **Lieu de collecte :** la fiche a deux cases (commune, site) et l'Excel une seule colonne. L'app écrit « Commune (site) » quand la valeur n'est pas dans la liste, et la commune seule si le site est vide. Est-ce la bonne forme ?
 
+24. **Clients à deux valeurs :** 100 lots portent deux valeurs dans la case « Client », presque toujours un client et un même second libellé. Ce second libellé est-il un vrai client, ou un type de collecte (programme) ? En attendant, la nouvelle base les range dans deux colonnes (« Client » et « Second client ou programme ») sans rien perdre.
+
 ## C. Suggestions sur la fiche (à valider, rien n'est imposé)
 
 15. **Unité de masse :** avec les cases kg / g, une erreur multiplie ou divise la valeur par 1 000. Peut-on écrire toujours en grammes ?
