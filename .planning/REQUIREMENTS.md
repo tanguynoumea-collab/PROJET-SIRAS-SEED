@@ -18,22 +18,22 @@ Exigences du milestone v1.1. Chacune est rattachée à une seule phase.
 ### Lots (LOT)
 
 - [ ] **LOT-01**: Chaque lot porte une masse brute (pesée à la réception) et une masse triée (après tri), dans deux colonnes distinctes ; la masse triée est la masse finale du lot, reprise des Remarques quand elle y figure, et la masse actuelle est gardée quand elle dépasse l'origine.
-- [ ] **LOT-02**: Chaque lot a un statut lisible dans Excel et dans l'app : À trier, Disponible, Épuisé (calculés) ou une clôture saisie (Éliminé avec motif de liste, Fusionné avec le lot de destination, Introuvable).
+- [ ] **LOT-02**: Chaque lot a un statut lisible dans Excel et dans l'app : À trier, Disponible, Épuisé, Masse inconnue (calculés) ou une clôture saisie (Éliminé avec motif de liste, Fusionné avec le lot de destination, Introuvable, Épuisé (historique)) ; une clôture erronée s'annule par une colonne « clôture annulée » en ajout seul.
 - [ ] **LOT-03**: Le lieu de collecte est séparé en commune et site, reliés à un référentiel des sites prêt à recevoir des attributs SIG.
 - [ ] **LOT-04**: Le nombre de sacs, le lieu de stockage, l'ancien numéro d'un autre organisme et le second client ou programme ont chacun leur colonne ; les informations régulières sont retirées des Remarques, qui ne gardent que le texte libre.
-- [ ] **LOT-05**: Chaque lot a un identifiant unique, utilisé par toutes les références ; les identifiants en double sont signalés ou corrigés avec l'utilisatrice.
+- [ ] **LOT-05**: Chaque lot a un identifiant unique en colonne de saisie figée (plus une formule), écrit par la migration et par l'app à la réception, utilisé par toutes les références ; les doublons sont tranchés avec l'utilisatrice avant la migration finale (fichier de décisions).
 - [ ] **LOT-06**: Plus aucune formule n'affiche `#VALEUR!` (colonnes de graines disponibles et de pépinière/ventes, lignes vides comprises), et les colonnes mortes sont retirées.
 
 ### Mouvements (MVT)
 
-- [ ] **MVT-01**: Chaque mouvement a un type (sortie chantier, semis pépinière, vente, élimination, ajustement d'inventaire) et porte sur la masse triée ; une sortie de brut n'est possible qu'en exception explicite, sur un lot À trier.
+- [ ] **MVT-01**: Chaque mouvement a un type (sortie chantier, semis pépinière, vente, élimination, ajustement d'inventaire, fusion sortie, fusion entrée) et une colonne « porte sur » (trié par défaut) ; une sortie de brut n'est possible qu'en exception explicite, sur un lot À trier ; une erreur de masse triée se corrige par un ajustement.
 - [ ] **MVT-02**: Pour chaque lot dont la masse triée dépasse le restant connu, la migration inscrit un ajustement d'inventaire égal à la différence, de sorte que le restant affiché ne change pas.
 - [ ] **MVT-03**: Chaque mouvement référence l'identifiant unique du lot, plus jamais le seul numéro de lot.
 
 ### Tests de germination et comptages (GERM)
 
 - [ ] **GERM-01**: Un onglet garde l'historique des comptages et des tests de germination (lot, date, type, graines par gramme, taux) ; les tests antérieurs noyés dans les Remarques y sont repris.
-- [ ] **GERM-02**: Le Stock montre le dernier comptage et le dernier test de chaque lot, tenus à jour.
+- [ ] **GERM-02**: Le Stock montre le dernier comptage et le dernier test de chaque lot par des colonnes calculées par Excel depuis l'onglet des tests (fonctions Excel 2010 et plus) ; l'app calcule et affiche les mêmes valeurs de son côté.
 
 ### Listes et référentiels (LIST)
 
@@ -49,7 +49,7 @@ Exigences du milestone v1.1. Chacune est rattachée à une seule phase.
 - [ ] **APP-01**: L'app lit et écrit le format v2 par nom d'en-tête, avec l'écriture chirurgicale et ses contrôles (aucune écriture dans une cellule non vide ou une colonne calculée).
 - [ ] **APP-02**: L'utilisatrice enregistre une réception avec masse brute, commune et site, nombre de sacs et lieu de stockage ; la lecture des fiches par photo remplit ces champs.
 - [ ] **APP-03**: L'utilisatrice enregistre le tri d'un lot : la masse triée s'écrit sur la ligne existante et le lot passe de À trier à Disponible.
-- [ ] **APP-04**: L'utilisatrice clôture un lot (éliminé avec motif, fusionné avec le lot de destination, introuvable).
+- [ ] **APP-04**: L'utilisatrice clôture un lot (éliminé avec motif, fusionné avec le lot de destination et mouvements de fusion, introuvable) et peut annuler une clôture erronée.
 - [ ] **APP-05**: L'utilisatrice saisit un comptage ou un test de germination pour un lot.
 - [ ] **APP-06**: L'utilisatrice saisit un mouvement typé ; l'app refuse une sortie sur un lot non Disponible, sauf la sortie de brut en exception explicite.
 - [ ] **APP-07**: Le stock restant et le statut se calculent depuis la masse triée et tous les mouvements ; « stock inconnu » ne reste que pour les lots sans aucune masse.

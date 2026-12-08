@@ -2,12 +2,12 @@
 gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: Amélioration du tableau
-status: planning
-stopped_at: Milestone v1.1 roadmap created
-last_updated: "2026-12-08T16:00:00.000Z"
-last_activity: 2026-12-08
+status: Phase 5 — not started
+stopped_at: Completed 04.5-04-PLAN.md
+last_updated: "2026-12-08T15:18:04.240Z"
+last_activity: 2026-12-08 — Roadmap v1.1 created
 progress:
-  total_phases: 3
+  total_phases: 2
   completed_phases: 0
   total_plans: 0
   completed_plans: 0
@@ -171,6 +171,11 @@ Recent decisions affecting current work:
 - [Phase ?]: Étape préalable « Amélioration du tableau » avant fiche, visualisation, sortie par besoin et SIG ; chaque partie re-briefée avant lancement — décision de Tanguy du 08/12/2026
 - [Phase ?]: Module SIG = exploitation de données SIG embarquées (topographie, géologie, météo) ; aucune géolocalisation — décision de Tanguy du 08/12/2026
 - [Phase ?]: Les masses des lots à masse triée 0 sont à reprendre depuis les Remarques dans l'amélioration du tableau — décision de Tanguy du 08/12/2026, répond à la question 9
+- [Phase ?]: Identifiant du lot en colonne de saisie figée (plus une formule), écrit par l'app à la réception et par la migration ; doublons tranchés avec l'utilisatrice avant la migration finale — council d'approche cycle 2, validé par Tanguy le 08/12
+- [Phase ?]: Dernier comptage et dernier test au Stock = colonnes calculées par Excel depuis l'onglet des tests (fonctions Excel 2010+), l'app recalcule de son côté — council cycle 2 (invariant : jamais d'écriture sur une cellule non vide), validé par Tanguy le 08/12
+- [Phase ?]: Correction d'une erreur : masse triée par mouvement d'ajustement, clôture erronée par une colonne « clôture annulée » en ajout seul — council cycle 2, validé par Tanguy le 08/12
+- [Phase ?]: Fusion de lots = mouvement « fusion (sortie) » sur le lot d'origine et « fusion (entrée) » sur le lot de destination — council cycle 2, validé par Tanguy le 08/12
+- [Phase ?]: Architecture de migration : transformation TS pure, construction du classeur v2 par COM Excel (seul auteur du fichier livré), parité TS/Excel par oracle Excel, fichier de décisions hors dépôt — .arthemis/reports/llm-council-2.md
 
 ### Pending Todos
 
