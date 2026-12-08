@@ -88,3 +88,4 @@
 {"ts":"2026-12-08T19:40:00Z","type":"renonciation","ref":"go-file-ouverte","commit":"3df9253","note":"publie avec file ouverte : 03-D1, 03-D2, 03-D3, 03-D4, 04-D6, DoD delais reseau, GATE-1-P6, F1-F3, action-mail-utilisatrice, action-source-ecrasee"}
 {"ts":"2026-12-08T19:55:00Z","type":"tag","ref":"v0.1.0","commit":"39911d0","note":"tag v0.1.0 pose et pousse"}
 {"ts":"2026-12-08T19:55:00Z","type":"transition","ref":"PUBLICATION","commit":"39911d0","note":"CLOTURE_MILESTONE -> PUBLICATION : tag v0.1.0 pousse"}
+{"ts":"2026-12-08T14:16:00Z","type":"rapport","ref":"docs/roadmap/ROADMAP_V2.md","commit":"e5a1d26","note":"roadmap v2 challengee (4 sections), selection et decisions D1-D4 attendues ; quick 261208-l19 logo livre (37c1280)"}

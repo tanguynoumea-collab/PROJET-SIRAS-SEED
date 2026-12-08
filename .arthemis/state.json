@@ -14,7 +14,7 @@
     "fichiers_version": [
       "package.json"
     ],
-    "roadmap_projet": null
+    "roadmap_projet": "docs/roadmap/ROADMAP_V2.md"
   },
   "route": "full",
   "phase": "PUBLICATION",
@@ -48,7 +48,8 @@
       "261207-fs2",
       "261207-gka",
       "261207-gv9",
-      "261207-l25"
+      "261207-l25",
+      "261208-l19"
     ],
     "config_attendue": {
       "commit_docs": true,
@@ -196,6 +197,18 @@
       "source": "references/phases.md 11 (10.4)",
       "ref": "v0.1.0",
       "condition_levee": "app installee sur le compte de l utilisatrice, verification 11a ok"
+    },
+    {
+      "id": "roadmap-v2-selection",
+      "type": "roadmap",
+      "titre": "Roadmap v2 challengee (fiche, visualisation, sortie par besoin, SIG) : selection et decisions D1 a D4 par Tanguy",
+      "gravite": "majeur",
+      "statut": "ouvert",
+      "proprietaire": "humain",
+      "ouvert_le": "2026-12-08T14:16:00Z",
+      "source": "docs/roadmap/ROADMAP_V2.md",
+      "ref": null,
+      "condition_levee": "selection et decisions D1 a D4 donnees par Tanguy, cycle 2 ouvert"
     }
   ],
   "livraisons": [],
