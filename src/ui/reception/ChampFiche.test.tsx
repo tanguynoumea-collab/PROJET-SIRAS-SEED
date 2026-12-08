@@ -153,3 +153,36 @@ describe('PhotoZoom', () => {
     expect(screen.getByText('Photo indisponible')).toBeTruthy();
   });
 });
+
+describe('ChampFiche verrouillé', () => {
+  it('desactive : saisie, unité, candidats et « Garder mon texte » sont désactivés', () => {
+    const p: Probleme[] = [
+      {
+        champ: 'numeroLot',
+        gravite: 'avertissement',
+        code: 'liste',
+        message: 'Hors liste',
+        candidats: ['A', 'B'],
+      },
+    ];
+    render(
+      <ChampFiche
+        {...base}
+        problemes={p}
+        desactive
+        unite={{ valeur: 'g', onChange: () => {} }}
+        onGarderTexte={() => {}}
+      />,
+    );
+    expect((screen.getByLabelText('N° de lot') as HTMLInputElement).disabled).toBe(true);
+    expect((screen.getByLabelText('Unité de N° de lot') as HTMLSelectElement).disabled).toBe(true);
+    for (const b of screen.getAllByRole('button'))
+      expect((b as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.getAllByRole('button').length).toBeGreaterThanOrEqual(3);
+  });
+
+  it('sans desactive : tout reste actif', () => {
+    render(<ChampFiche {...base} unite={{ valeur: 'g', onChange: () => {} }} />);
+    expect((screen.getByLabelText('N° de lot') as HTMLInputElement).disabled).toBe(false);
+  });
+});

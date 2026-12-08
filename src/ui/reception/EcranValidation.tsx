@@ -233,6 +233,9 @@ export function EcranValidation({ ficheId }: { ficheId: string }) {
     modifier({ ...saisie, horsListe: [...saisie.horsListe, liste] });
   };
 
+  // D-04 : pendant l'enregistrement, ou si l'issue est à vérifier, la fiche ne se modifie plus.
+  const verrouillee = enregistrementEnCours === ficheId || fiche.statut === 'enregistrement';
+
   const rendreChamp = (l: LigneChamp): ReactNode => {
     const liste = LISTE_DU_CHAMP[l.champ];
     const note =
@@ -252,6 +255,7 @@ export function EcranValidation({ ficheId }: { ficheId: string }) {
         {...(l.multiligne === true ? { multiligne: true } : {})}
         {...(note !== undefined ? { note } : {})}
         alerte={refus !== null}
+        desactive={verrouillee}
         {...(l.unite !== undefined
           ? {
               unite: {
@@ -434,7 +438,7 @@ export function EcranValidation({ ficheId }: { ficheId: string }) {
             <button
               type="button"
               className="btn-secondaire"
-              disabled={lectureEnCours || !dispo.lecture.permis}
+              disabled={lectureEnCours || !dispo.lecture.permis || verrouillee}
               onClick={() => setConfirmation('relire')}
             >
               Relire
@@ -536,6 +540,7 @@ export function EcranValidation({ ficheId }: { ficheId: string }) {
                 <button
                   type="button"
                   className="btn-secondaire"
+                  disabled={verrouillee}
                   onClick={() => {
                     changerTexte('numeroLot', refus.numeroPropose as string);
                     setRefus(null);
@@ -579,7 +584,7 @@ export function EcranValidation({ ficheId }: { ficheId: string }) {
             <button
               type="button"
               className="btn-secondaire"
-              disabled={aVerifier}
+              disabled={aVerifier || verrouillee}
               aria-describedby={aVerifier ? 'raison-valider' : undefined}
               onClick={() => setConfirmation('rejeter')}
             >

@@ -19,6 +19,8 @@ interface Props {
   note?: string;
   /** Vrai après une tentative de validation : les erreurs deviennent des alertes. */
   alerte?: boolean;
+  /** Fiche verrouillée (enregistrement en cours ou à vérifier) : plus rien ne se modifie. */
+  desactive?: boolean;
   unite?: { valeur: string | undefined; onChange(u: 'kg' | 'g'): void };
   onChange(v: string): void;
   onGarderTexte?(): void;
@@ -27,6 +29,7 @@ interface Props {
 
 export function ChampFiche(props: Props) {
   const { champ, libelle, valeur, indice, problemes, horsListe, multiligne, unite } = props;
+  const desactive = props.desactive === true;
   const erreurs = problemes.filter((p) => p.gravite === 'erreur');
   const avertissements = problemes.filter((p) => p.gravite === 'avertissement');
   const douteux =
@@ -61,6 +64,7 @@ export function ChampFiche(props: Props) {
           id={id}
           className="champ-entree donnees"
           value={valeur}
+          disabled={desactive}
           aria-invalid={etat === 'erreur' ? true : undefined}
           onChange={(e) => props.onChange(e.target.value)}
           onFocus={() => props.onCadrer(champ)}
@@ -70,6 +74,7 @@ export function ChampFiche(props: Props) {
             className="champ-unite"
             aria-label={`Unité de ${libelle}`}
             value={unite.valeur ?? ''}
+            disabled={desactive}
             onChange={(e) => {
               const v = e.target.value;
               if (v === 'kg' || v === 'g') unite.onChange(v);
@@ -102,6 +107,7 @@ export function ChampFiche(props: Props) {
               key={c}
               type="button"
               className="btn-secondaire"
+              disabled={desactive}
               onClick={() => props.onChange(c)}
             >
               {c}
@@ -111,6 +117,7 @@ export function ChampFiche(props: Props) {
             <button
               type="button"
               className="btn-secondaire champ-garder"
+              disabled={desactive}
               onClick={props.onGarderTexte}
             >
               Garder mon texte
@@ -123,6 +130,7 @@ export function ChampFiche(props: Props) {
           key={a.libelle}
           type="button"
           className="btn-secondaire"
+          disabled={desactive}
           onClick={() => props.onChange(a.valeur)}
         >
           {a.libelle}

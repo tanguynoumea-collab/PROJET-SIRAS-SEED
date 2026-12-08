@@ -521,3 +521,51 @@ describe('EcranValidation', () => {
     });
   });
 });
+
+describe('EcranValidation : fiche verrouillée (D-04)', () => {
+  const tousActifs = (actif: boolean): void => {
+    const champs = screen.getAllByRole('textbox') as HTMLInputElement[];
+    expect(champs.length).toBeGreaterThan(0);
+    for (const c of champs) expect(c.disabled).toBe(!actif);
+  };
+
+  it('pendant l’enregistrement : champs, Rejeter et Valider désactivés', () => {
+    poser({ fiches: [fiche('f1')], enregistrementEnCours: 'f1' });
+    render(<EcranValidation ficheId="f1" />);
+    tousActifs(false);
+    expect((screen.getByRole('button', { name: 'Rejeter' }) as HTMLButtonElement).disabled).toBe(
+      true,
+    );
+  });
+
+  it('fiche « enregistrement » à vérifier : champs et Rejeter désactivés', () => {
+    poser({ fiches: [fiche('f1', 'enregistrement')] });
+    render(<EcranValidation ficheId="f1" />);
+    tousActifs(false);
+    expect((screen.getByRole('button', { name: 'Rejeter' }) as HTMLButtonElement).disabled).toBe(
+      true,
+    );
+  });
+
+  it('hors enregistrement : champs et Rejeter actifs', () => {
+    poser({ fiches: [fiche('f1')] });
+    render(<EcranValidation ficheId="f1" />);
+    tousActifs(true);
+    expect((screen.getByRole('button', { name: 'Rejeter' }) as HTMLButtonElement).disabled).toBe(
+      false,
+    );
+  });
+});
+
+describe('EcranValidation : Relire verrouillé', () => {
+  it('pendant l’enregistrement, Relire est désactivé', () => {
+    poser({
+      fiches: [fiche('f1', 'a_valider', { erreurLecture: 'schema_invalide' })],
+      enregistrementEnCours: 'f1',
+    });
+    render(<EcranValidation ficheId="f1" />);
+    expect((screen.getByRole('button', { name: 'Relire' }) as HTMLButtonElement).disabled).toBe(
+      true,
+    );
+  });
+});

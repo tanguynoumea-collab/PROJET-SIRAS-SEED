@@ -846,12 +846,11 @@ describe('receptionStore : fiche verrouillée pendant l’enregistrement (D-04, 
     b.store.setState({ fiches: [rejouee] });
     await b.reception.ecrire(rejouee);
     const envois = uploads();
-    const seq = baseStore.getState().etat.statut === 'pret' ? baseStore.getState().etat : null;
+    const seq = (baseStore.getState().etat as { base: { seq: number } }).base.seq;
     const issue = await b.store.getState().valider(id);
     expect(issue.type).toBe('enregistree');
     expect(uploads()).toBe(envois);
     expect(doc().statut).toBe('enregistree');
-    const apres = baseStore.getState().etat;
-    if (seq !== null && apres.statut === 'pret') expect(apres.base.seq).toBe(seq.base.seq);
+    expect((baseStore.getState().etat as { base: { seq: number } }).base.seq).toBe(seq);
   });
 });
