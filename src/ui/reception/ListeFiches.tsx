@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { AlertTriangle, CheckCircle2, FileImage, Hourglass, Loader2, XCircle } from 'lucide-react';
 import type { FicheReception } from '../../base/reception';
+import { CODE_LOT_ABSENT_APRES_RETOUR } from '../../base/enregistrerFiche';
 import { useReception } from '../../store/receptionStore';
 import { useUiStore } from '../../store/uiStore';
 
@@ -84,7 +85,11 @@ function Ligne({ fiche }: { fiche: FicheReception }) {
       <span className="fiche-corps">
         <span className="fiche-statut">{statut}</span>
         {detail !== '' ? <span className="donnees doux">{detail}</span> : null}
-        {fiche.erreurLecture !== null && aValider ? (
+        {fiche.erreurLecture === CODE_LOT_ABSENT_APRES_RETOUR && aValider ? (
+          <span className="fiche-alerte">
+            Lot retiré par un retour de version : à valider à nouveau
+          </span>
+        ) : fiche.erreurLecture !== null && aValider ? (
           <span className="fiche-alerte">
             Lecture impossible : saisie à la main, photo conservée
           </span>

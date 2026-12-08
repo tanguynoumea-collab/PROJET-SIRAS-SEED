@@ -5,13 +5,20 @@ import type { CodeErreurDepot } from '../../base/erreurs';
 import type { VersionBase } from '../../base/types';
 import { baseStore, useEtatBase } from '../../store/baseStore';
 import { useStatut } from '../../store/capacitesStore';
+import { receptionStore } from '../../store/receptionStore';
 import { ligneVersion, phraseEcart } from '../base/formaterVersion';
 import { BoutonRelire } from './BoutonRelire';
 
 type Etape =
   | { nom: 'repos' }
   | { nom: 'lecture'; seq: number }
-  | { nom: 'confirmation'; version: VersionBase; lots: number; sorties: number }
+  | {
+      nom: 'confirmation';
+      version: VersionBase;
+      lots: number;
+      sorties: number;
+      aRevalider: number;
+    }
   | { nom: 'retour' }
   | { nom: 'fini'; seqChoisie: number; seqNouvelle: number }
   | { nom: 'echec'; message: string; code?: CodeErreurDepot };
@@ -36,11 +43,14 @@ export function VersionsBase() {
     setEtape({ nom: 'lecture', seq: version.seq });
     try {
       const lue = await depot.lireVersion(version);
+      // 04.5 D-03 : fiches enregistrées après cette version, qui repasseront à valider.
+      const aRevalider = receptionStore.getState().compterARevalider(lue.classeur.lots);
       setEtape({
         nom: 'confirmation',
         version,
         lots: lue.classeur.lots.length,
         sorties: lue.classeur.sorties.length,
+        aRevalider,
       });
     } catch (e) {
       const message = e instanceof ErreurDepot ? e.message : MESSAGES_DEPOT.injoignable;
@@ -98,6 +108,11 @@ export function VersionsBase() {
                     sorties: etat.base.classeur.sorties.length,
                   },
                 )}{' '}
+                {etape.aRevalider > 0
+                  ? etape.aRevalider > 1
+                    ? `${etape.aRevalider} fiches enregistrées après cette version repasseront à valider. `
+                    : '1 fiche enregistrée après cette version repassera à valider. '
+                  : null}
                 Votre version actuelle restera dans la liste tant qu&apos;elle fait partie des 3
                 versions gardées (environ deux enregistrements).
               </p>

@@ -6,8 +6,14 @@ import type { ChampListe, ChampSaisie, Probleme, SaisieFiche } from '../../domai
 import { ZONES_FICHE } from '../../domaine/fiche-papier/gabarit';
 import { CHAMPS_TOUJOURS_A_VERIFIER, ZONE_DU_CHAMP } from '../../domaine/fiche-papier/versSaisie';
 import type { IssueEnregistrement } from '../../base/enregistrerFiche';
+import {
+  CODE_LOT_ABSENT_APRES_RETOUR,
+  MESSAGE_LOT_ABSENT_APRES_RETOUR,
+} from '../../base/enregistrerFiche';
+import { baseStore } from '../../store/baseStore';
 import { useReception, receptionStore } from '../../store/receptionStore';
 import { useUiStore } from '../../store/uiStore';
+import { BoutonRelire } from '../reglages/BoutonRelire';
 import { EtiquetteLot } from '../stock/EtiquetteLot';
 import { ChampFiche } from './ChampFiche';
 import { PhotoZoom } from './PhotoZoom';
@@ -103,6 +109,8 @@ export function EcranValidation({ ficheId }: { ficheId: string }) {
   const lectureEnCours = useReception((s) => s.lectureEnCours);
   const dispo = useReception((s) => s.disponibilites);
   const nonSauvegardee = useReception((s) => s.nonSauvegardees.has(ficheId));
+  // 04.5 D-04 : un lot écrit dont la base n'a pas pu être relue n'est pas encore dans la base affichée.
+  const baseARelire = baseStore((s) => s.baseARelire);
 
   const [champActif, setChampActif] = useState<ChampSaisie | null>(null);
   const [refus, setRefus] = useState<Extract<IssueEnregistrement, { type: 'refusee' }> | null>(
@@ -142,7 +150,12 @@ export function EcranValidation({ ficheId }: { ficheId: string }) {
 
   const actions = receptionStore.getState();
   const bandeauAjout =
-    ajout !== null ? (
+    ajout !== null && baseARelire && ajout.retrouve !== true ? (
+      <div className="validation-succes" role="status">
+        <p>Lot enregistré. Relisez la base pour l&apos;afficher.</p>
+        <BoutonRelire />
+      </div>
+    ) : ajout !== null ? (
       <p className="validation-succes" role="status">
         Lot {ajout.numeroLot} {ajout.retrouve === true ? 'retrouvé dans la base' : 'ajouté'}{' '}
         <button type="button" className="btn-secondaire" onClick={() => ouvrirLot(ajout.ligne)}>
@@ -168,7 +181,7 @@ export function EcranValidation({ ficheId }: { ficheId: string }) {
   const suivante = aValider.find((f) => f.id !== ficheId);
 
   if (fiche.statut === 'enregistree' || fiche.statut === 'rejetee') {
-    const ligne = ajout?.ligne;
+    const ligne = baseARelire ? undefined : ajout?.ligne;
     return (
       <section className="validation" aria-label="Validation de la fiche">
         {bandeauAjout}
@@ -196,8 +209,10 @@ export function EcranValidation({ ficheId }: { ficheId: string }) {
   const problemesDe = (l: LigneChamp): Probleme[] =>
     problemes.filter((p) => p.champ === l.champ || (l.unite !== undefined && p.champ === l.unite));
 
+  // 04.5 D-02 : fiche remise à valider après un retour de version, ce n'est pas un échec de lecture.
+  const lotRetire = fiche.erreurLecture === CODE_LOT_ABSENT_APRES_RETOUR;
   const erreurLecture =
-    !manuelle && fiche.erreurLecture !== null && fiche.erreurLecture !== 'manuelle';
+    !manuelle && fiche.erreurLecture !== null && fiche.erreurLecture !== 'manuelle' && !lotRetire;
   // Rien n'a été lu par Claude : pas de confiance, donc ni champ sûr ni champ à vérifier ;
   // seuls les contrôles parlent. indices n'existe que pour une fiche dont la lecture a réussi.
   const sansLecture = manuelle || erreurLecture || indices === undefined;
@@ -373,6 +388,11 @@ export function EcranValidation({ ficheId }: { ficheId: string }) {
       </div>
 
       {bandeauAjout}
+      {lotRetire ? (
+        <div className="validation-bandeau" role="alert">
+          <p>{MESSAGE_LOT_ABSENT_APRES_RETOUR}</p>
+        </div>
+      ) : null}
       {aVerifier ? (
         <div className="validation-bandeau" role="alert">
           <p>
