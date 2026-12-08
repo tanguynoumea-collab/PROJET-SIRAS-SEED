@@ -1,0 +1,65 @@
+# ARTHEMIS GATE
+# passage après la phase 04.3 (corrections audit senior 1)
+cycle: 1
+phase: 04.3
+profil: web_saas
+commit: 845738d
+date: 2026-12-08T12:30:00+11:00
+verdict: partiel
+
+## Porte 1 : installation figée
+commande: npm ci
+resolution: binaire npm (lockfile package-lock.json)
+code_sortie: 0
+duree: 26s
+extrait:
+    found 0 vulnerabilities
+
+## Porte 2 : types
+commande: npm run typecheck
+resolution: script
+code_sortie: 0
+duree: 8s
+
+## Porte 3 : lint
+commande: npm run lint
+resolution: script
+code_sortie: 0
+duree: 15s
+
+## Porte 4 : tests unitaires et d'intégration
+commande: npm test
+resolution: script
+code_sortie: 0
+duree: 61s
+extrait:
+    Tests  883 passed (883)
+
+## Porte 5 : build de production
+commande: npm run build
+resolution: script
+code_sortie: 0
+duree: 4s
+extrait:
+  dist/ propre : aucun factice, aucune sourcemap, aucune ressource externe
+
+## Porte 6 : tests E2E
+commande: (aucune)
+statut: NON COUVERTE (renoncée pour le cycle 1, item GATE-1-P6)
+
+## Porte 7 : migrations
+statut: SANS OBJET
+
+## Porte 8 : budgets
+statut: INFORMATIF
+extrait:
+  dist/assets/index-CZtBIH9A.js 598205 o
+  dist/assets/xlsx-BN1j4uYL.js 488379 o (chargé à la demande)
+  dist/assets/index-C7A_sGnc.css 18553 o
+
+## Bilan
+vertes: 1,2,3,4,5
+rouges: aucune
+non_couvertes: 6
+sans_objet: 7
+informatives: 8
