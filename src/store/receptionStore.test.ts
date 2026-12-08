@@ -4,7 +4,7 @@ import { CHEMIN_MINI } from '../../tests/fixtures/chemins';
 import { creerDepot } from '../base/depot';
 import { MESSAGE_BASE_EN_REPLI } from '../base/erreurs';
 import { creerDepotReception, type DepotReception } from '../base/reception';
-import type { AnnexeLue } from '../base/types';
+import type { AnnexeLue, BaseChargee, VersionBase } from '../base/types';
 import { creerFauxMoteur } from '../domaine/image/fauxMoteur';
 import {
   creerClaudeFactice,
@@ -15,7 +15,12 @@ import type { EtatCapacite, NomCapacite, Plateforme } from '../plateforme/types'
 import { baseStore, MESSAGE_ECRITURE_EN_COURS } from './baseStore';
 import { creerReceptionStore, PAUSE_ECRITURE_MS, PLAFOND_LECTURE_PAR_CLIC } from './receptionStore';
 import { ErreurDepot } from '../base/erreurs';
-import { MESSAGE_A_VERIFIER, MESSAGE_DEJA_TRAITEE } from '../base/enregistrerFiche';
+import {
+  CODE_LOT_ABSENT_APRES_RETOUR,
+  lotEnregistreAbsent,
+  MESSAGE_A_VERIFIER,
+  MESSAGE_DEJA_TRAITEE,
+} from '../base/enregistrerFiche';
 import { MESSAGES_DEPOT } from '../base/erreurs';
 import type { FicheReception } from '../base/reception';
 import type { PanneFactice, OperationFactice } from '../plateforme/factice/creerClaudeFactice';
@@ -46,8 +51,13 @@ let mini: Uint8Array;
 beforeAll(() => {
   mini = new Uint8Array(readFileSync(CHEMIN_MINI));
 });
+// Stores créés par les tests : rendus inactifs après chaque test, pour qu'un store d'un test passé
+// ne réexamine pas sa file quand un test suivant change de version (04.5 C2).
+const vivants: ReturnType<typeof creerReceptionStore>[] = [];
 afterEach(() => {
   vi.useRealTimers();
+  vi.restoreAllMocks();
+  for (const s of vivants.splice(0)) s.setState({ statut: 'inactif' });
   baseStore.setState({ ecritureEnCours: null });
 });
 
@@ -121,6 +131,7 @@ async function creerBanc(
   const plateforme = await plateformeDe(claude, sans);
   const reception = creerDepotReception({ db, assets, horloge: () => MAINTENANT });
   const store = creerReceptionStore();
+  vivants.push(store);
   const moteur = creerFauxMoteur();
   return {
     claude,
@@ -172,6 +183,7 @@ describe('receptionStore : démarrage', () => {
     await b.store.getState().ajouterPhotos([jpeg('a.jpg')]);
     await b.store.getState().lireFichesRestantes();
     const autre = creerReceptionStore();
+    vivants.push(autre);
     await autre.getState().demarrer({
       plateforme: b.plateforme,
       reception: b.reception,
@@ -984,5 +996,195 @@ describe('receptionStore : fiche enregistrée ailleurs (04.3 DS-01)', () => {
   it('sauverMaintenant sur un document enregistrée : résout sans exception', async () => {
     const { b, id } = await enregistreeAilleurs();
     await expect(b.store.getState().sauverMaintenant(id)).resolves.toBeUndefined();
+  });
+});
+
+describe('receptionStore : réexamen après un retour de version (04.5 C2)', () => {
+  const versionCourante = (): VersionBase => {
+    const e = baseStore.getState().etat;
+    if (e.statut !== 'pret') throw new Error('base attendue prête');
+    return e.base.version;
+  };
+  const pause = () => new Promise((r) => setTimeout(r, 30));
+
+  /** F0 enregistrée en version v1, puis F1 en version v2. */
+  async function bancDeuxLots() {
+    const b = await creerBanc();
+    await b.demarrer();
+    const enregistrer = async (): Promise<string> => {
+      const id = await b.store.getState().creerFicheManuelle();
+      const saisie = b.store.getState().fiches.find((f) => f.id === id)!.saisie;
+      b.store.getState().modifierSaisie(id, { ...saisie, textes: { ...SAISIE_OK } });
+      const issue = await b.store.getState().valider(id);
+      if (issue.type !== 'enregistree') throw new Error('enregistrement attendu');
+      return id;
+    };
+    const f0 = await enregistrer();
+    const v1 = versionCourante();
+    const f1 = await enregistrer();
+    const fiche = (id: string, store = b.store) => store.getState().fiches.find((f) => f.id === id);
+    const doc = (id: string) => b.claude.inspecter().docs[`reception/${id}`] as FicheReception;
+    const depot = baseStore.getState().depot!;
+    return { b, f0, f1, v1, fiche, doc, depot };
+  }
+
+  it('retour à une version : la fiche enregistrée après repasse à valider, l’antérieure reste', async () => {
+    const { b, f0, f1, v1, fiche, doc, depot } = await bancDeuxLots();
+    const lotsV1 = (await depot.lireVersion(v1)).classeur.lots;
+    expect(b.store.getState().compterARevalider(lotsV1)).toBe(1);
+    const r = await baseStore.getState().revenirAVersion(v1);
+    expect(r.ok).toBe(true);
+    await vi.waitFor(() => expect(fiche(f1)?.statut).toBe('a_valider'));
+    expect(fiche(f1)).toMatchObject({
+      erreurLecture: CODE_LOT_ABSENT_APRES_RETOUR,
+      resultat: null,
+    });
+    expect(doc(f1).statut).toBe('a_valider');
+    expect(fiche(f0)?.statut).toBe('enregistree');
+    expect(doc(f0).statut).toBe('enregistree');
+    await vi.waitFor(() => expect(baseStore.getState().ecritureEnCours).toBeNull());
+    expect(b.store.getState().compterARevalider(lotsV1)).toBe(0);
+  });
+
+  it('retour sans base relue : rien ne change, puis la relecture déclenche le réexamen', async () => {
+    const { f1, v1, fiche, doc, depot } = await bancDeuxLots();
+    const reel = depot.revenirA.bind(depot);
+    const espion = vi
+      .spyOn(depot, 'revenirA')
+      .mockImplementation(async (v, o) => ({ ...(await reel(v, o)), base: null }));
+    const r = await baseStore.getState().revenirAVersion(v1);
+    expect(r.ok).toBe(true);
+    expect(baseStore.getState().baseARelire).toBe(true);
+    await pause();
+    expect(fiche(f1)?.statut).toBe('enregistree');
+    expect(doc(f1).statut).toBe('enregistree');
+    espion.mockRestore();
+    expect(await baseStore.getState().relire()).toBe('ok');
+    await vi.waitFor(() => expect(fiche(f1)?.statut).toBe('a_valider'));
+    expect(doc(f1).statut).toBe('a_valider');
+  });
+
+  it.each(['echec', 'repli', 'non confirmée'] as const)(
+    'relecture du réexamen %s : aucun changement, aucune écriture, en attente sans boucle',
+    async (mode) => {
+      const { b, f1, v1, fiche, doc, depot } = await bancDeuxLots();
+      const reelle = await depot.charger();
+      const charger = vi
+        .spyOn(depot, 'charger')
+        .mockImplementation(async (): Promise<BaseChargee> => {
+          if (mode === 'echec') throw new Error('panne');
+          return mode === 'repli' ? { ...reelle, repli: true } : { ...reelle, confirmee: false };
+        });
+      const ecrire = vi.spyOn(b.reception, 'ecrire');
+      await baseStore.getState().revenirAVersion(v1);
+      await vi.waitFor(() => expect(charger).toHaveBeenCalledTimes(1));
+      await vi.waitFor(() => expect(baseStore.getState().ecritureEnCours).toBeNull());
+      // D'autres changements du baseStore ne relancent pas le réexamen.
+      baseStore.setState({ ecritureEnCours: 'sortie' });
+      baseStore.getState().libererEcriture('sortie');
+      await pause();
+      expect(charger).toHaveBeenCalledTimes(1);
+      expect(ecrire).not.toHaveBeenCalled();
+      expect(fiche(f1)?.statut).toBe('enregistree');
+      expect(doc(f1).statut).toBe('enregistree');
+      // Toujours en attente : une relecture réussie le relance.
+      charger.mockRestore();
+      expect(await baseStore.getState().relire()).toBe('ok');
+      await vi.waitFor(() => expect(fiche(f1)?.statut).toBe('a_valider'));
+    },
+  );
+
+  it('base du store périmée, lot présent dans la base relue : la fiche reste enregistrée (04.5 W1)', async () => {
+    const { b, f0, fiche, doc, depot } = await bancDeuxLots();
+    const e = baseStore.getState().etat;
+    if (e.statut !== 'pret') throw new Error('base attendue prête');
+    const numero = fiche(f0)!.journal!.numeroRetenu;
+    const lotsSansF0 = e.base.classeur.lots.filter((l) => l.numeroLot !== numero);
+    expect(lotEnregistreAbsent(fiche(f0)!, lotsSansF0)).toBe(true);
+    const ecrire = vi.spyOn(b.reception, 'ecrire');
+    const charger = vi.spyOn(depot, 'charger');
+    baseStore.setState({ ecritureEnCours: 'sortie' });
+    baseStore.setState({
+      versionsRemplacees: baseStore.getState().versionsRemplacees + 1,
+      etat: { ...e, base: { ...e.base, classeur: { ...e.base.classeur, lots: lotsSansF0 } } },
+    });
+    baseStore.getState().libererEcriture('sortie');
+    await vi.waitFor(() => expect(charger).toHaveBeenCalledTimes(1));
+    await vi.waitFor(() => expect(baseStore.getState().ecritureEnCours).toBeNull());
+    expect(fiche(f0)?.statut).toBe('enregistree');
+    expect(doc(f0).statut).toBe('enregistree');
+    expect(ecrire.mock.calls.filter(([f]) => f.statut === 'a_valider')).toHaveLength(0);
+  });
+
+  it('réexamen dont l’écriture échoue : fiche inchangée, pas de boucle, retenté après une relecture', async () => {
+    const { b, f1, v1, fiche } = await bancDeuxLots();
+    const ecrire = vi.spyOn(b.reception, 'ecrire').mockRejectedValue(new Error('panne'));
+    await baseStore.getState().revenirAVersion(v1);
+    await vi.waitFor(() => expect(ecrire).toHaveBeenCalled());
+    await vi.waitFor(() => expect(baseStore.getState().ecritureEnCours).toBeNull());
+    const appels = ecrire.mock.calls.length;
+    expect(fiche(f1)?.statut).toBe('enregistree');
+    baseStore.setState({ ecritureEnCours: 'sortie' });
+    baseStore.getState().libererEcriture('sortie');
+    await pause();
+    expect(ecrire.mock.calls.length).toBe(appels);
+    ecrire.mockRestore();
+    expect(await baseStore.getState().relire()).toBe('ok');
+    await vi.waitFor(() => expect(fiche(f1)?.statut).toBe('a_valider'));
+  });
+
+  it('store créé après un remplacement déjà compté : pas de réexamen parasite', async () => {
+    const { b, f1, v1, fiche, depot } = await bancDeuxLots();
+    b.store.setState({ statut: 'inactif' });
+    await baseStore.getState().revenirAVersion(v1);
+    const charger = vi.spyOn(depot, 'charger');
+    const autre = creerReceptionStore();
+    vivants.push(autre);
+    await autre.getState().demarrer({
+      plateforme: b.plateforme,
+      reception: b.reception,
+      moteur: b.moteur,
+      horloge: () => MAINTENANT,
+    });
+    await pause();
+    expect(charger).not.toHaveBeenCalled();
+    expect(fiche(f1, autre)?.statut).toBe('enregistree');
+  });
+
+  it('remplacement survenu pendant que le store était inactif : réexamen à la fin de demarrer', async () => {
+    const { b, f1, v1, fiche } = await bancDeuxLots();
+    b.store.setState({ statut: 'inactif' });
+    const autre = creerReceptionStore();
+    vivants.push(autre);
+    await baseStore.getState().revenirAVersion(v1);
+    await autre.getState().demarrer({
+      plateforme: b.plateforme,
+      reception: b.reception,
+      moteur: b.moteur,
+      horloge: () => MAINTENANT,
+    });
+    await vi.waitFor(() => expect(fiche(f1, autre)?.statut).toBe('a_valider'));
+  });
+
+  it('verrou : le réexamen relit sous « reception » et attend un verrou occupé', async () => {
+    const { f1, v1, fiche, depot } = await bancDeuxLots();
+    const reel = depot.charger.bind(depot);
+    const verrous: (string | null)[] = [];
+    vi.spyOn(depot, 'charger').mockImplementation(async () => {
+      verrous.push(baseStore.getState().ecritureEnCours);
+      return reel();
+    });
+    const e = baseStore.getState().etat;
+    if (e.statut !== 'pret') throw new Error('base attendue prête');
+    baseStore.setState({ ecritureEnCours: 'sortie' });
+    await depot.revenirA(v1, { seqAttendu: e.base.seqPointeur });
+    baseStore.setState({ versionsRemplacees: baseStore.getState().versionsRemplacees + 1 });
+    await pause();
+    expect(verrous).toEqual([]);
+    expect(fiche(f1)?.statut).toBe('enregistree');
+    baseStore.getState().libererEcriture('sortie');
+    await vi.waitFor(() => expect(fiche(f1)?.statut).toBe('a_valider'));
+    expect(verrous).toEqual(['reception']);
+    expect(baseStore.getState().ecritureEnCours).toBeNull();
   });
 });
