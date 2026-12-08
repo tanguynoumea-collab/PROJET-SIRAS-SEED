@@ -131,10 +131,13 @@ Plans:
 **Goal:** Aucune issue incertaine (fiche ou sortie) n'est tranchée sur une lecture non confirmée, et une fiche en cours d'enregistrement ne peut pas être modifiée ni rejetée : plus aucun chemin vers un lot ou une sortie écrits deux fois. Corrige, selon le triage de Tanguy du 2026-12-08 (`audits/saas-council-2026-12-08.md`, section re-vérification) : DATA-R01/FIAB-010, FIAB-009, FIAB-011, DATA-R02, DATA-R03.
 **Requirements**: DATA-R01, FIAB-009, FIAB-011, DATA-R02, DATA-R03 (findings de l'audit, hors REQUIREMENTS.md)
 **Depends on:** Phase 4
-**Plans:** 0 plans
+**Plans:** 4 plans
 
 Plans:
-- [ ] TBD (run /gsd:plan-phase 04.2 to break down)
+- [ ] 04.2-01-PLAN.md — Dépôt : lecture du pointeur fromCache/hasPendingWrites jamais confirmée (BaseChargee.confirmee), test direct de lireAssetTexteReel (DATA-R01, DATA-R02)
+- [ ] 04.2-02-PLAN.md — Fiches : reprise sur base confirmée, lot cherché avant toute écriture, reception.ecrire n'écrase plus un document « enregistrement » (DATA-R01, FIAB-009)
+- [ ] 04.2-03-PLAN.md — Sorties et restaurations incertaines : base à relire, bouton « Relire la base », limite des 3 versions dite (DATA-R01, FIAB-011, DATA-R03)
+- [ ] 04.2-04-PLAN.md — Réception : fiche verrouillée pendant l'enregistrement (store et écran), tests obligatoires, publication/ régénérée (FIAB-009, FIAB-011, DATA-R01)
 
 ### Phase 04.1: Corrections audit council 1 (INSERTED)
 
