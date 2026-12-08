@@ -15,10 +15,21 @@ Les équipes de collecteurs remplissent une fiche papier par lot. L'utilisatrice
 - **v1.0 livrée le 08/12/2026** (version produit 0.1.0) : saisie des fiches par photo, sorties, consultation, export, installation en un lien. Recettée par Tanguy sur son compte.
 - **Pas encore en production :** l'utilisatrice installera directement la version suivante, avec la nouvelle base (décision de Tanguy du 08/12/2026).
 
-## Next Milestone Goals
+## Current Milestone: v1.1 Amélioration du tableau
 
-- **Amélioration du tableau** (étape préalable décidée le 08/12/2026) : base Excel restructurée pour fiabiliser le stock. Masse brute et masse triée séparées, statut du lot, mouvements typés et reprise d'inventaire, informations sorties des Remarques et normalisées, référentiels des sites et des espèces. Proposition validée : `docs/roadmap/AMELIORATION_TABLEAU.md`.
-- Ensuite, chacune re-briefée avant lancement : fiche papier v2, visualisation du stock, sortie par besoin, module SIG (`docs/roadmap/ROADMAP_V2.md`).
+**Goal:** une base Excel restructurée qui rend le stock fiable (masse brute et triée séparées, statuts, mouvements typés, informations normalisées hors des Remarques), et l'app qui la gère.
+
+**Target features:**
+- Script de migration v1 vers v2, rejouable sur l'inventaire à jour, avec rapports de contrôle et d'anomalies.
+- Lots : masses brute et triée, statut et clôture, commune et site, sacs, lieu de stockage, identifiant unique, formules corrigées.
+- Mouvements typés, sortie sur masse triée (brut en exception), reprise d'inventaire historique.
+- Historique des tests de germination, listes en tableaux nommés, tableau des espèces avec attributs.
+- App sur le format v2 : enregistrer le tri, clôturer un lot, saisir un test, sorties typées, stock depuis les mouvements.
+- Publication v0.2.0 et installation chez l'utilisatrice avec la base v2.
+
+**Cadrage :** `docs/roadmap/AMELIORATION_TABLEAU.md` (validé par Tanguy le 08/12/2026).
+
+**Ensuite**, chacune re-briefée avant lancement : fiche papier v2, visualisation du stock, sortie par besoin, module SIG (`docs/roadmap/ROADMAP_V2.md`).
 
 ## Requirements
 

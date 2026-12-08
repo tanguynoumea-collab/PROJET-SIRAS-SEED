@@ -14,23 +14,23 @@ progress:
   percent: 0
 ---
 
-# Ã‰tat du projet
+# État du projet
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-12-03)
+See: .planning/PROJECT.md (updated 2026-12-08)
 
-**Core value:** Une fiche papier photographiÃ©e devient un lot juste dans la base Excel, sans ressaisie et sans quitter Claude.
-**Current focus:** Phase 04.2 — Corrections audit council 2
+**Core value:** Une fiche papier photographiée devient un lot juste dans la base Excel, sans ressaisie et sans quitter Claude.
+**Current focus:** Milestone v1.1 Amélioration du tableau
 
 ## Current Position
 
-Phase: 999.1
-Plan: Not started
-Status: Phase complete — ready for verification
-Last activity: 2026-12-08
+Phase: Not started (defining requirements)
+Plan: —
+Status: Defining requirements
+Last activity: 2026-12-08 — Milestone v1.1 started
 
-Progress: [â–‘â–‘â–‘â–‘â–‘â–‘â–‘â–‘â–‘â–‘] 0%
+Progress: [░░░░░░░░░░] 0%
 
 ## Performance Metrics
 
