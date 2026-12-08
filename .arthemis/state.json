@@ -17,8 +17,8 @@
     "roadmap_projet": "docs/roadmap/ROADMAP_V2.md"
   },
   "route": "full",
-  "phase": "CADRAGE",
-  "phase_status": "attente_humaine",
+  "phase": "COUNCIL_APPROCHE",
+  "phase_status": "en_cours",
   "cycle": {
     "numero": 2,
     "demarre_le": "2026-12-08T15:00:32Z",
@@ -60,10 +60,10 @@
   },
   "checkpoints": {
     "cadrage": {
-      "valide": false,
-      "le": null,
-      "commit": null,
-      "preuve": null,
+      "valide": true,
+      "le": "2026-12-08T15:02:03Z",
+      "commit": "fcb8b2a",
+      "preuve": ".arthemis/reports/cadrage-2.md ; validation de Tanguy le 08/12 (hypotheses H1-H7)",
       "differe": false
     },
     "plan_design": {
@@ -280,7 +280,7 @@
     }
   },
   "maj": {
-    "le": "2026-12-08T15:00:32Z",
-    "commit": "2e1075d"
+    "le": "2026-12-08T15:02:03Z",
+    "commit": "1b04906"
   }
 }

@@ -97,3 +97,6 @@
 {"ts":"2026-12-08T14:52:53Z","type":"rapport","ref":"11b","commit":"046e74d","note":"aucun signal disponible : v0.1.0 jamais en production ; seul retour, recette de Tanguy OK. Le cycle 2 repart sur des idees et l audit de la base"}
 {"ts":"2026-12-08T15:00:32Z","type":"cycle_ouvert","ref":"v1.1","commit":"2e1075d","note":"cycle 2 ouvert : milestone v1.1 Amelioration du tableau, phases 5 a 7, version cible 0.2.0, branche cycle/amelioration-tableau"}
 {"ts":"2026-12-08T15:00:32Z","type":"transition","ref":"CADRAGE","commit":"2e1075d","note":"ROADMAP -> CADRAGE : note cadrage-2.md, aucune zone d ombre bloquante, hypotheses H1-H7 soumises a Tanguy"}
+{"ts":"2026-12-08T15:02:03Z","type":"rapport","ref":".arthemis/reports/cadrage-2.md","commit":"fcb8b2a","note":"note de cadrage cycle 2 : aucune zone d ombre bloquante, hypotheses H1-H7"}
+{"ts":"2026-12-08T15:02:03Z","type":"checkpoint","ref":"cadrage","commit":"fcb8b2a","note":"cadrage cycle 2 valide par Tanguy le 08/12 avec les hypotheses H1-H7"}
+{"ts":"2026-12-08T15:02:03Z","type":"transition","ref":"COUNCIL_APPROCHE","commit":"1b04906","note":"CADRAGE -> COUNCIL_APPROCHE"}
