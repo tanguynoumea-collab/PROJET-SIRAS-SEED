@@ -18,7 +18,7 @@
   },
   "route": "full",
   "phase": "PUBLICATION",
-  "phase_status": "en_cours",
+  "phase_status": "attente_humaine",
   "cycle": {
     "numero": 1,
     "demarre_le": "2026-12-03T20:55:00Z",
@@ -184,6 +184,18 @@
       "source": "gate cycle 1",
       "ref": ".arthemis/reports/gate-1-4.log",
       "condition_levee": "outillage ajoute ou renoncement date au go"
+    },
+    {
+      "id": "installation-utilisatrice",
+      "type": "action_humaine",
+      "titre": "Deploiement de production v0.1.0 : installation chez l utilisatrice (INSTALLATION.md), base transmise a part",
+      "gravite": "majeur",
+      "statut": "ouvert",
+      "proprietaire": "humain",
+      "ouvert_le": "2026-12-08T20:00:00Z",
+      "source": "references/phases.md 11 (10.4)",
+      "ref": "v0.1.0",
+      "condition_levee": "app installee sur le compte de l utilisatrice, verification 11a ok"
     }
   ],
   "livraisons": [],
