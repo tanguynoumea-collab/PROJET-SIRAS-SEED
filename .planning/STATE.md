@@ -4,7 +4,7 @@ milestone: v1.0
 milestone_name: milestone
 status: verifying
 stopped_at: Completed 04.5-04-PLAN.md
-last_updated: "2026-12-08T13:37:46.354Z"
+last_updated: "2026-12-08T13:45:57.612Z"
 last_activity: 2026-12-08
 progress:
   total_phases: 12
@@ -165,6 +165,7 @@ Recent decisions affecting current work:
 - [Phase 04.5]: 04.5 D-02 : le réexamen de la file relit la base sous le verrou reception et n'écrit rien si la relecture échoue, est en repli ou non confirmée
 - [Phase 04.5]: 04.5 D-08 : avant le démarrage de la réception, toutes les permissions sont refusées avec « Chargement de votre base… »
 - [Phase 04.5]: 04.5 D-04 : écriture réussie mais base à relire, la validation annonce « Lot enregistré. Relisez la base pour l'afficher. » ; Voir la fiche du lot revient quand la base est relue
+- [Phase ?]: Go v0.1.0 (Tanguy, 2026-12-08) : publie avec file ouverte 03-D1 a 03-D4, 04-D6, delais reseau, E2E, F1-F3, mail utilisatrice, classeur source a remettre
 
 ### Pending Todos
 
