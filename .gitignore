@@ -9,6 +9,8 @@ coverage/
 donnees/source/
 donnees/prepare/
 donnees/garde/
+# Migration v2 (phase 5) : plan, décisions, classeurs et rapports, jamais dans le dépôt
+donnees/migration/
 
 # Spike de publication (plan 01-12)
 spike/dist-*/
