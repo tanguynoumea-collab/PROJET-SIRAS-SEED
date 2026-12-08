@@ -4,8 +4,8 @@ milestone: v1.0
 milestone_name: milestone
 status: verifying
 stopped_at: Completed 04.5-04-PLAN.md
-last_updated: "2026-12-08T13:45:57.612Z"
-last_activity: 2026-12-08
+last_updated: "2026-12-08T14:29:23.507Z"
+last_activity: "2026-12-08 - Completed quick task 261208-l19: logo officiel SIRAS en SVG dans le rail"
 progress:
   total_phases: 12
   completed_phases: 9
@@ -166,6 +166,11 @@ Recent decisions affecting current work:
 - [Phase 04.5]: 04.5 D-08 : avant le démarrage de la réception, toutes les permissions sont refusées avec « Chargement de votre base… »
 - [Phase 04.5]: 04.5 D-04 : écriture réussie mais base à relire, la validation annonce « Lot enregistré. Relisez la base pour l'afficher. » ; Voir la fiche du lot revient quand la base est relue
 - [Phase ?]: Go v0.1.0 (Tanguy, 2026-12-08) : publie avec file ouverte 03-D1 a 03-D4, 04-D6, delais reseau, E2E, F1-F3, mail utilisatrice, classeur source a remettre
+- [Phase ?]: v0.1.0 validée par Tanguy sur son compte (08/12/2026) : base du cycle 2 — test de Tanguy, on part de cette base
+- [Phase ?]: Le format Excel de la base peut être modifié quand cela améliore vraiment la gestion du stock (entrées, sorties, données) ; annule « structure du classeur source conservée » — décision de Tanguy du 08/12/2026
+- [Phase ?]: Étape préalable « Amélioration du tableau » avant fiche, visualisation, sortie par besoin et SIG ; chaque partie re-briefée avant lancement — décision de Tanguy du 08/12/2026
+- [Phase ?]: Module SIG = exploitation de données SIG embarquées (topographie, géologie, météo) ; aucune géolocalisation — décision de Tanguy du 08/12/2026
+- [Phase ?]: Les masses des lots à masse triée 0 sont à reprendre depuis les Remarques dans l'amélioration du tableau — décision de Tanguy du 08/12/2026, répond à la question 9
 
 ### Pending Todos
 
