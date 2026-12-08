@@ -38,7 +38,7 @@ Mises à jour le 3 décembre 2026.
     - 30 dont l'année ne correspond pas à la date de réception.
 
     Fait-on la liste et c'est elle qui décide ?
-11. **Clients combinés** (« NMC/Routine », « routine » en minuscule) : quelle règle appliquer ?
+11. **Clients combinés** (« Client exemple », « routine » en minuscule) : quelle règle appliquer ?
 12. **Plusieurs comptages ou tests de germination pour un même lot :** faut-il garder tout l'historique ?
 13. **Nombre de sacs et lieu de stockage** figurent sur la fiche mais pas dans l'Excel (la masse brute a bien sa colonne « Masse brute (g) »). Faut-il ajouter des colonnes, les mettre dans les Remarques, ou les laisser de côté ?
 14. **Espèces hors liste** (`sp.`, `cf.`, « À VÉRIFIER », 19 valeurs) : faut-il les ajouter à la liste des espèces ?

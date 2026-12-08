@@ -9,10 +9,10 @@
 | Point | Contrôle | Verdict |
 |---|---|---|
 | A1 | Ouverture directe, aucune boîte de réparation | ok |
-| A2 | Stock ligne 2803 : ASI / 264901 / ASI-264901 / Acacia simplex / 4 déc. 2026 / Canala (Nakéty) / DDDT (Botanic) / Externe / brute 1 250 / triée 1 000 / restante 750 / 12 graines/g / Nb graines disponibles 9 000 | ok |
+| A2 | Stock ligne 2803 : ASI / 264901 / ASI-264901 / Acacia simplex / 4 déc. 2026 / Site exemple A (Site exemple B) / Client exemple A (Client exemple B) / Collecteur exemple / brute 1 250 / triée 1 000 / restante 750 / 12 graines/g / Nb graines disponibles 9 000 | ok |
 | A3 | Mise en forme de la ligne 2803 identique aux lignes saisies (police bleue de saisie, colonnes calculées grises ; fond vert de la colonne Espèce = mise en forme conditionnelle, absente aussi sur d'autres lignes saisies) | ok |
-| A4 | Liste déroulante sur D2804 et D3994, propose les espèces (… Xylosma kaalaense, Zygogynum vieillardii) | ok |
-| A5 | Sorties ligne 183 : 264901 / 04.12.2026 / 250,00 / Vente SAEML / « Sortie de recette » / Vérification stock = OK | ok |
+| A4 | Liste déroulante sur D2804 et D3994, propose les espèces (… Espèce exemple A, Espèce exemple B) | ok |
+| A5 | Sorties ligne 183 : 264901 / 04.12.2026 / 250,00 / Destination exemple / « Sortie de recette » / Vérification stock = OK | ok |
 | A6 | Tableau TabStock, dernière ligne 3994 (poignée en R3994) | ok |
 
 Fermé sans enregistrer (Excel le propose à cause du recalcul `fullCalcOnLoad` : comportement attendu).

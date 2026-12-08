@@ -64,7 +64,7 @@ Détection pure et testée des anomalies de la base (11 catégories) et CLI qui 
 
 ## Deviations from Plan
 
-**[Rule 1 - Bug] Clients combinés non détectés** : la première version ne cherchait que « / » avec espaces et comptait 0. Corrigé (séparateur « / » sans espace), 100 cas (NMC/Routine 34, Routine/SLN 26, SMT/Routine 19, SMGM/Routine 12, SMCB/Routine 7, Routine/SMGM 2). Ajout d'une 11e catégorie `client_casse` (variante de casse par rapport à la forme la plus fréquente, 1 cas : « routine »). Tests unitaires et test réel (≥ 60) ajoutés. Commit : 513b291. `espece_vide` ne trouve aucun cas.
+**[Rule 1 - Bug] Clients combinés non détectés** : la première version ne cherchait que « / » avec espaces et comptait 0. Corrigé (séparateur « / » sans espace), 100 cas (Client exemple A 34, Client exemple B 26, Client exemple C 19, Client exemple D 12, Client exemple E 7, Client exemple F 2). Ajout d'une 11e catégorie `client_casse` (variante de casse par rapport à la forme la plus fréquente, 1 cas : « routine »). Tests unitaires et test réel (≥ 60) ajoutés. Commit : 513b291. `espece_vide` ne trouve aucun cas.
 
 ## Items manuels
 

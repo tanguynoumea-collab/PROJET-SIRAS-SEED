@@ -35,7 +35,7 @@ Les contrôles portent la fiabilité. La confiance auto-déclarée d'un modèle 
 | Code espèce → nom latin (liste de 591 espèces) | Une erreur de code = lot attribué à la mauvaise espèce, erreur invisible ensuite | Faible | Si code illisible : proposer les 3 codes les plus proches (distance d'édition) plutôt que d'en choisir un |
 | Format du numéro de lot `AASSII` + cohérence avec la date | 26 lots hors format et 30 incohérents dans l'existant | Moyenne | Corriger le bug connu (année civile vs semaine ISO) : règle explicite à fixer, avec cas de bord des changements d'année |
 | Détection de doublon de numéro de lot | 21 doublons existants | Faible | Bloquant tant que l'utilisatrice n'a pas tranché |
-| Rapprochement site et client avec les listes (66 sites, 15 clients) | Évite « routine », « NMC/Routine », fautes de frappe | Faible | Rapprochement approché + proposition ; ne jamais créer silencieusement une valeur |
+| Rapprochement site et client avec les listes (66 sites, 15 clients) | Évite « routine », « Client exemple », fautes de frappe | Faible | Rapprochement approché + proposition ; ne jamais créer silencieusement une valeur |
 | Conversion kg → g, stockage toujours en grammes | Erreur d'unité = facteur 1 000 | Faible | Alerte si masse hors plage plausible pour l'espèce ou pour la distribution historique |
 | Masse triée ≤ masse brute (si brute présente) | Incohérence physique | Faible | La masse brute est vide à 98 % dans l'existant : contrôle conditionnel |
 | Contrôle de plausibilité des dates (pas dans le futur, pas avant 2016, ordre collecte < réception) | Les chiffres manuscrits se confondent (1/7, 0/6, 3/8) | Faible | |
@@ -75,7 +75,7 @@ Non attendues au premier jour, mais très utiles à l'utilisatrice ; plusieurs s
 | Fonctionnalité | Valeur | Complexité | Notes |
 |---|---|---|---|
 | File de relecture priorisée : fiches les plus douteuses d'abord, champs douteux en tête | Réduit le temps de validation | Moyenne | Priorisation fondée sur règles + confiance ; ne pas se fier à la confiance seule |
-| Apprentissage à partir des corrections (dictionnaire d'alias : « routine » → « NMC/Routine », écriture de tel collecteur) | La précision s'améliore sans réentraîner | Moyenne | Stocker les correspondances dans un onglet ou un fichier de l'app ; pas de modèle entraîné |
+| Apprentissage à partir des corrections (dictionnaire d'alias : « routine » → « Client exemple », écriture de tel collecteur) | La précision s'améliore sans réentraîner | Moyenne | Stocker les correspondances dans un onglet ou un fichier de l'app ; pas de modèle entraîné |
 | Calibrage de la lecture sur les vraies fiches (jeu d'essai avec vérité terrain) | Mesurer le taux de champs corrects avant mise en service | Moyenne | Bloqué tant que les vraies fiches ne sont pas reçues (question 1) |
 | Stock en « nombre de plants possibles » (masse × graines/g × taux de germination × taux de levée) | Le chiffre qui compte pour une pépinière de restauration (équivalent du « pure live seed » des semenciers) | Moyenne | Phase 2. Dépend de graines/g et du taux de germination renseignés (voir qualité des données) |
 | Alerte « lots jamais comptés » (pas de graines/g) | Dans les besoins phase 2 ; comble une lacune réelle | Faible | |

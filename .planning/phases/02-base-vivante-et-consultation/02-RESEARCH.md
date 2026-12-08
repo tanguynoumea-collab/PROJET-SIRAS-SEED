@@ -273,7 +273,7 @@ try {
 - 2 801 lots, 181 sorties (concernant 110 numéros de lot), 591 espèces (toutes avec code), 12 lots sans date de réception, années 2013 à 2026 (pics 2021-2024).
 - Numéros de lot distincts : **2 777 pour 2 801 lots** : 24 numéros sont en double ; **2 lots en double ont des sorties** (la jointure par numéro leur attribue les sorties de leurs deux homonymes).
 - Statuts calculés par `calculerStock` : **745 connus, 1 790 inconnus (64 %), 266 épuisés** ; 0 stock négatif ; 0 sortie orpheline.
-- Certaines espèces sont hors liste (« À VÉRIFIER - ATU ») : le code n'est donc pas toujours dérivable de la liste ; chercher aussi dans le texte brut de `espece`.
+- Certaines espèces sont hors liste (« Espèce exemple ») : le code n'est donc pas toujours dérivable de la liste ; chercher aussi dans le texte brut de `espece`.
 - `detecterAnomalies` : 2 430 signalements en 30 ms ; groupables par `ligneExcel` pour le bloc « contrôles » d'une fiche.
 
 ### Index de recherche
@@ -283,7 +283,7 @@ try {
 - Requête : séparer par espaces ; **ET** entre jetons. Règles :
   - jeton de **4 chiffres entre 1990 et 2100** = année : correspond si `annees` contient l'année (année de `dateReception` via `serieVersDateUtc`, **et** `2000 + AA` du numéro de lot) ; il ne s'applique **pas** en sous-chaîne du numéro (sinon « 2021 » trouve les lots `2021xx` de l'année 2020 : bruit mesuré en théorie par la structure AASSII) ;
   - requête entière faite de 3 à 6 chiffres (espaces ignorés : « 26 49 03 » → `264903`) : préfixe du numéro de lot ;
-  - tout autre jeton : sous-chaîne du `haystack` (donc « agathis », « asi », « canala », « routine » ).
+  - tout autre jeton : sous-chaîne du `haystack` (donc « agathis », « asi », « Site exemple », « Client exemple » ).
 - Aucune bibliothèque, aucun debounce nécessaire (balayage linéaire de 2 801 chaînes courtes : de l'ordre de la milliseconde) ; utiliser `useDeferredValue` pour garder la saisie fluide. **Mesurer** en test sur la base réelle (budget de test : < 50 ms par requête, large marge).
 - Tri par défaut : date de réception décroissante (sans date en dernier), puis numéro de lot décroissant. Affichage « N lots » + région `aria-live="polite"`.
 - Pagination : 100 lignes puis « Afficher 100 de plus » (état dans le composant, remis à 100 quand la requête change). « Aucun lot pour "agathis 2019" » + « Effacer les filtres » (DESIGN_PLAN §7).
@@ -295,7 +295,7 @@ try {
 - Stock : `calculerStock(lot, sortiesDuLot)` + `libelleStock` (D-08), jamais les caches `K`, `Q` du fichier. Affichage « ≈ N graines » seulement si `connu` et `grainesParGramme != null`.
 - **Stock inconnu (64 % des lots) :** présenter comme une information, pas une alerte (ⓘ + motif : « masse triée d'origine 235,88 g notée en remarque, stock non suivi » via `masseOrigineG`), sans rouge. `epuise` : « Épuisé » + motif (éliminé, entièrement fourni, semé). Défendre `restantG < 0` (aucun cas aujourd'hui, mais possible après la phase 4) : « À vérifier : sorties supérieures à la masse », jamais « -5 g » nu.
 - **Numéro en double (jointure ambiguë) :** si `numeroLot` est porté par plusieurs lots, bandeau « Ce numéro est porté par N lots : les sorties listées sont communes aux N, le stock restant est à vérifier » et ne pas présenter le restant comme sûr (D-13 : pas d'état permissif). Choix produit à valider (Questions ouvertes) ; le calcul reste `calculerStock` sur toutes les sorties du numéro, plus un drapeau `numeroEnDouble`. Ne pas inventer d'attribution.
-- Sorties du lot : date (série → `jj/mm/aaaa` via `serieVersDateUtc`), poids (g), destination, remarque ; total sorti. Lignes d'exemple présentes dans la base (« Exemple - Chantier A (à remplacer) ») : les afficher telles quelles, c'est la donnée (BASE-02 interdit la correction silencieuse).
+- Sorties du lot : date (série → `jj/mm/aaaa` via `serieVersDateUtc`), poids (g), destination, remarque ; total sorti. Lignes d'exemple présentes dans la base (« Destination exemple (à remplacer) ») : les afficher telles quelles, c'est la donnée (BASE-02 interdit la correction silencieuse).
 - Bloc Qualité : date de comptage, graines/g, date de mise en germination, taux de germination (`tauxGermination` est une **fraction 0..1** : afficher `× 100` en %) ; valeurs nulles = « Non renseigné » (jamais 0) ; mention « Jamais compté » si `dateComptage` est nulle ; plus les anomalies du lot issues de `detecterAnomalies` regroupées par ligne (libellés `LIBELLES_CATEGORIES`).
 - Étiquette kraft (`--kraft`, 2 px, encoche) : `code · numéro groupé AA SS II`, nom latin en italique, site · date de réception, masse triée.
 - Bouton « Enregistrer une sortie » : présent mais **désactivé** avec « Disponible dans une prochaine version » (phase 4).
