@@ -86,10 +86,10 @@
       "differe": false
     },
     "go_publication": {
-      "valide": false,
-      "le": null,
-      "commit": null,
-      "preuve": null,
+      "valide": true,
+      "le": "2026-12-08T19:40:00Z",
+      "commit": "3df9253",
+      "preuve": "go de Tanguy dans la conversation ; publie avec file ouverte (events.jsonl)",
       "differe": false
     },
     "roadmap": {

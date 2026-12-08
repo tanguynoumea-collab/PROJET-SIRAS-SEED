@@ -15,8 +15,8 @@ Preuves admises : un sha de commit, un chemin de rapport sous `.arthemis/reports
 
 ## Socle commun [tous profils]
 
-- [ ] Toutes les phases de `gsd.phases[]` ont un SUMMARY par PLAN, VERIFICATION `passed` ou `human_needed` soldé, aucun UAT pending (preuve : liste collée des `NN-SUMMARY.md` et des statuts de `NN-VERIFICATION.md`)
-- [ ] Aucun `*-UAT.md` ni `*-HUMAN-UAT.md` du cycle en `status: testing`, `partial` ou `diagnosed` ; aucun `result: pending` ni `result: [pending]` (preuve : grep collé)
+- [~] renoncé le 2026-12-08 : recettes 03-D1 à 03-D4 et 04-D6 (vraies fiches, iPhone, quota) reportées à l exploitation, go de Tanguy (ligne : Toutes les phases de `gsd.phases[]` ont un SUMMARY par PLAN, VERIFICATION `passed`…)
+- [~] renoncé le 2026-12-08 : mêmes recettes 03-D1 à 03-D4 et 04-D6 en pending, blocks none, reportées à l exploitation, go de Tanguy (ligne : Aucun `*-UAT.md` ni `*-HUMAN-UAT.md` du cycle en `status: testing`, `partial` ou…)
 - [x] Aucune VERIFICATION en `gaps_found` sans phase de gaps exécutée (`/gsd:plan-phase N --gaps` puis `/gsd:execute-phase N --gaps-only`) (preuve: grep status des VERIFICATION 2026-12-08 : aucune gaps_found ; 04.1, 04.2, 04.3 human_needed soldés par HUMAN-UAT complete)
 - [x] Gate du profil vert : chaque commande de `profil.gate[]` exécutée, code de sortie 0, journal dans `.arthemis/reports/gate-<cycle>-<phase>.log` (preuve: .arthemis/reports/gate-1-cloture.log)
 - [x] Tests 100 % verts ; aucun test retiré ou marqué ignoré sans décision datée dans `events.jsonl` (preuve: .arthemis/reports/gate-1-cloture.log : 954/954 (après 04.5), aucun test retiré)
@@ -33,7 +33,7 @@ Preuves admises : un sha de commit, un chemin de rapport sous `.arthemis/reports
 - [x] Tout nouvel écran porteur de données a ses états non nominaux : vide, chargement, erreur, « aucun résultat » s'il est filtrable (preuve: .arthemis/reports/design-review-1-2.md)
 - [x] Aucun serveur : l'app ne parle qu'aux capacités claude.ai ; toute capacité absente donne un état « indisponible », jamais permissif (preuve: src/plateforme/contrat/contrat.factice.test.ts, src/plateforme/factice/creerClaudeFactice.test.ts)
 - [~] renoncé le 2026-12-04 : mono-tenant (cadrage-1.md)
-- [ ] Tout nouvel appel réseau sortant a un timeout (preuve : grep collé)
+- [~] renoncé le 2026-12-08 : aucun réseau sortant (bloqué par la plateforme) ; lecture /_blob et appel sample sans délai max (sample arrêtable), backlog 999.3, go de Tanguy (ligne : Tout nouvel appel réseau sortant a un timeout (preuve : grep…)
 - [x] Toute nouvelle variable d'environnement est dans `.env.example` ; aucun secret ne franchit la frontière serveur → client (preuve: aucun .env, aucune variable hors import.meta.env.DEV, 2026-12-08)
 - [~] renoncé le 2026-12-04 : aucune migration de schéma (impact_donnees.migration = false)
 - [x] Plan de retour arrière écrit dans `exploitation.plan_retour_arriere` : annulation du code, compatibilité du code d'avant avec la base d'après, sort des données écrites entre déploiement et annulation, signal de déclenchement (preuve: .arthemis/state.json extension.web_saas.exploitation.plan_retour_arriere)
@@ -73,7 +73,7 @@ Preuves admises : un sha de commit, un chemin de rapport sous `.arthemis/reports
 - [x] **LIVR-02** : Une mise à jour de l'app se republie sur la même URL d'artifact, sans perdre la base ni les photos. (preuve: LIVR-02)
 - [x] **LIVR-03** : Un guide en français, à étapes courtes, explique l'installation et l'usage quotidien. (preuve: LIVR-03)
 - [x] **SOC-01** : gate du profil vert (preuve: .arthemis/reports/gate-1-cloture.log)
-- [ ] **PUB-02** : go publication daté et commité dans `checkpoints.go_publication` (preuve: )
+- [x] **PUB-02** : go publication daté et commité dans `checkpoints.go_publication` (preuve: 3df9253, checkpoints.go_publication)
 
 ## Clôture
 

@@ -84,3 +84,5 @@
 {"ts":"2026-12-08T19:00:00Z","type":"gate","ref":"cloture-1","commit":"2f46350","note":"gate de cloture vert apres 04.5 : ci, typecheck, lint, 954 tests, build ; publication/ a jour"}
 {"ts":"2026-12-08T19:00:00Z","type":"transition","ref":"CLOTURE_MILESTONE","commit":"2f46350","note":"retour GSD 04.5 termine (VERIFICATION human_needed 11/11, 04.5-D1 partiel, blocks none) -> CLOTURE_MILESTONE"}
 {"ts":"2026-12-08T19:15:00Z","type":"rapport","ref":"artifact-v9","commit":"c5427a8","note":"app republiee (version 9, privee, accord de Tanguy) apres la phase 04.5, pour la recette 04.5-D1"}
+{"ts":"2026-12-08T19:40:00Z","type":"checkpoint","ref":"go_publication","commit":"3df9253","note":"go v0.1.0 donne par Tanguy"}
+{"ts":"2026-12-08T19:40:00Z","type":"renonciation","ref":"go-file-ouverte","commit":"3df9253","note":"publie avec file ouverte : 03-D1, 03-D2, 03-D3, 03-D4, 04-D6, DoD delais reseau, GATE-1-P6, F1-F3, action-mail-utilisatrice, action-source-ecrasee"}
