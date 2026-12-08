@@ -13,7 +13,8 @@ import {
 } from '../plateforme/factice/creerClaudeFactice';
 import type { EtatCapacite, NomCapacite, Plateforme } from '../plateforme/types';
 import { baseStore, MESSAGE_ECRITURE_EN_COURS } from './baseStore';
-import { creerReceptionStore, PLAFOND_LECTURE_PAR_CLIC } from './receptionStore';
+import { creerReceptionStore, PAUSE_ECRITURE_MS, PLAFOND_LECTURE_PAR_CLIC } from './receptionStore';
+import { ErreurDepot } from '../base/erreurs';
 import { MESSAGE_A_VERIFIER } from '../base/enregistrerFiche';
 import { MESSAGES_DEPOT } from '../base/erreurs';
 import type { FicheReception } from '../base/reception';
@@ -553,9 +554,12 @@ describe('receptionStore : saisie, validation, rejet', () => {
 type Regle = (op: OperationFactice, n: number, chemin?: string) => PanneFactice | null;
 
 /** Banc dont les pannes se pilotent après le démarrage. */
-async function bancAvecPannes() {
+async function bancAvecPannes(extra: OptionsFactice = {}) {
   const etat: { regle: Regle | null } = { regle: null };
-  const b = await creerBanc({ pannes: { sur: (op, n, c) => etat.regle?.(op, n, c) ?? null } });
+  const b = await creerBanc({
+    ...extra,
+    pannes: { sur: (op, n, c) => etat.regle?.(op, n, c) ?? null },
+  });
   await b.demarrer();
   const id = await b.store.getState().creerFicheManuelle();
   const saisie = b.store.getState().fiches[0]!.saisie;
@@ -724,5 +728,130 @@ describe('receptionStore : base à relire et repli (D-03, DATA-001)', () => {
       message: MESSAGE_BASE_EN_REPLI,
     });
     expect(b.claude.journal().filter((l) => l.startsWith('assets.upload')).length).toBe(envois);
+  });
+});
+
+describe('receptionStore : fiche verrouillée pendant l’enregistrement (D-04, FIAB-009)', () => {
+  /** Lance valider avec un depot.enregistrer différé ; rend la libération et la promesse de valider. */
+  async function validerLent() {
+    const banc = await bancAvecPannes();
+    const depot = baseStore.getState().depot!;
+    const original = depot.enregistrer;
+    let liberer: () => void = () => undefined;
+    const porte = new Promise<void>((r) => {
+      liberer = r;
+    });
+    vi.spyOn(depot, 'enregistrer').mockImplementation(async (...args) => {
+      await porte;
+      return original(...args);
+    });
+    const promesse = banc.b.store.getState().valider(banc.id);
+    await vi.waitFor(() => expect(banc.doc().statut).toBe('enregistrement'));
+    return { ...banc, liberer, promesse };
+  }
+
+  it('modifierSaisie pendant un enregistrement lent : mémoire, document et journal intacts, minuteur muet', async () => {
+    const { b, id, doc, liberer, promesse } = await validerLent();
+    const journal = doc().journal;
+    const avant = b.store.getState().fiches.find((f) => f.id === id)!;
+    vi.useFakeTimers();
+    b.store.getState().modifierSaisie(id, { ...avant.saisie, textes: { espece: 'AUTRE' } });
+    expect(b.store.getState().fiches.find((f) => f.id === id)?.saisie).toEqual(avant.saisie);
+    await vi.advanceTimersByTimeAsync(PAUSE_ECRITURE_MS + 200);
+    vi.useRealTimers();
+    expect(doc().statut).toBe('enregistrement');
+    expect(doc().journal).toEqual(journal);
+    liberer();
+    const issue = await promesse;
+    expect(issue.type).toBe('enregistree');
+    vi.restoreAllMocks();
+  });
+
+  it('rejeter pendant un enregistrement lent : mémoire et document inchangés', async () => {
+    const { b, id, doc, liberer, promesse } = await validerLent();
+    const journal = doc().journal;
+    const avant = b.store.getState().fiches.find((f) => f.id === id);
+    await b.store.getState().rejeter(id);
+    expect(b.store.getState().fiches.find((f) => f.id === id)).toEqual(avant);
+    expect(doc().statut).toBe('enregistrement');
+    expect(doc().journal).toEqual(journal);
+    liberer();
+    expect((await promesse).type).toBe('enregistree');
+    vi.restoreAllMocks();
+  });
+
+  it('un minuteur en attente qui expire pendant l’enregistrement n’écrit pas', async () => {
+    const b = await creerBanc();
+    await b.demarrer();
+    const id = await b.store.getState().creerFicheManuelle();
+    const saisie = b.store.getState().fiches[0]!.saisie;
+    vi.useFakeTimers();
+    const ecrire = vi.spyOn(b.reception, 'ecrire');
+    b.store.getState().modifierSaisie(id, { ...saisie, textes: { espece: 'ASP' } });
+    b.store.setState({ enregistrementEnCours: id });
+    await vi.advanceTimersByTimeAsync(PAUSE_ECRITURE_MS + 100);
+    expect(ecrire).not.toHaveBeenCalled();
+    b.store.setState({ enregistrementEnCours: null });
+  });
+
+  it('l’écriture interne qui reçoit fiche_en_enregistrement laisse la fiche telle quelle, sans exception', async () => {
+    const { b, etat, id, doc } = await bancAvecPannes();
+    etat.regle = surPointeur(false);
+    await b.store.getState().valider(id);
+    etat.regle = null;
+    expect(doc().statut).toBe('enregistrement');
+    const avant = b.store.getState().fiches.find((f) => f.id === id);
+    await expect(b.store.getState().sauverMaintenant(id)).resolves.toBeUndefined();
+    expect(b.store.getState().fiches.find((f) => f.id === id)).toEqual(avant);
+    expect(doc().statut).toBe('enregistrement');
+  });
+
+  it('issue_inconnue : fiche « enregistrement » et base à relire', async () => {
+    const { b, id, doc } = await bancAvecPannes();
+    const depot = baseStore.getState().depot!;
+    vi.spyOn(depot, 'enregistrer').mockRejectedValue(new ErreurDepot('issue_inconnue'));
+    const issue = await b.store.getState().valider(id);
+    expect(issue).toMatchObject({ type: 'refusee', code: 'injoignable' });
+    expect(doc().statut).toBe('enregistrement');
+    expect(baseStore.getState().baseARelire).toBe(true);
+    vi.restoreAllMocks();
+  });
+
+  it('pointeur lu depuis le cache au démarrage : la fiche « enregistrement » n’est pas remise à valider', async () => {
+    let cache = false;
+    const { b, etat, id, doc } = await bancAvecPannes({
+      fromCache: (c) => cache && c === 'base/pointeur',
+    });
+    etat.regle = surPointeur(false);
+    await b.store.getState().valider(id);
+    etat.regle = null;
+    expect(doc().statut).toBe('enregistrement');
+    cache = true;
+    const depot = baseStore.getState().depot!;
+    const db = baseStore.getState().db!;
+    await baseStore.getState().demarrer(depot, db);
+    expect(baseStore.getState().baseARelire).toBe(true);
+    await b.demarrer();
+    expect(b.store.getState().fiches.find((f) => f.id === id)?.statut).toBe('enregistrement');
+    expect(doc().statut).toBe('enregistrement');
+  });
+
+  it('nouveau clic sur une fiche à journal dont le lot est en base : enregistrée sans upload', async () => {
+    const { b, id, uploads, doc } = await bancAvecPannes();
+    const premiere = await b.store.getState().valider(id);
+    expect(premiere.type).toBe('enregistree');
+    const fiche = b.store.getState().fiches.find((f) => f.id === id)!;
+    expect(fiche.journal).not.toBeNull();
+    const rejouee: FicheReception = { ...fiche, statut: 'a_valider', resultat: null };
+    b.store.setState({ fiches: [rejouee] });
+    await b.reception.ecrire(rejouee);
+    const envois = uploads();
+    const seq = baseStore.getState().etat.statut === 'pret' ? baseStore.getState().etat : null;
+    const issue = await b.store.getState().valider(id);
+    expect(issue.type).toBe('enregistree');
+    expect(uploads()).toBe(envois);
+    expect(doc().statut).toBe('enregistree');
+    const apres = baseStore.getState().etat;
+    if (seq !== null && apres.statut === 'pret') expect(apres.base.seq).toBe(seq.base.seq);
   });
 });

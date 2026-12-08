@@ -19,7 +19,12 @@ import {
   type IssueEnregistrement,
 } from '../base/enregistrerFiche';
 import { MESSAGES_DEPOT, MESSAGE_BASE_EN_REPLI } from '../base/erreurs';
-import type { DepotReception, FicheReception, StatutFiche } from '../base/reception';
+import {
+  CODE_FICHE_EN_ENREGISTREMENT,
+  type DepotReception,
+  type FicheReception,
+  type StatutFiche,
+} from '../base/reception';
 import { lireFiche, type NiveauLecture } from '../plateforme/lireFiche';
 import type { Plateforme } from '../plateforme/types';
 import { baseStore, MESSAGE_ECRITURE_EN_COURS } from './baseStore';
@@ -27,7 +32,7 @@ import { calculerDisponibilites, type Disponibilites } from './disponibilitesRec
 
 /** D-05 : la file peut contenir plus de fiches, mais un clic n'en lit que 10 au plus. */
 export const PLAFOND_LECTURE_PAR_CLIC = 10;
-const PAUSE_ECRITURE_MS = 600;
+export const PAUSE_ECRITURE_MS = 600;
 
 export interface DependancesReception {
   plateforme: Plateforme;
@@ -173,7 +178,10 @@ export function creerReceptionStore(): UseBoundStore<StoreApi<ReceptionEtat>> {
         await reception.ecrire(fiche);
         // Une modification arrivée entre-temps garde son marquage (un minuteur est alors en attente).
         if (!minuteurs.has(fiche.id)) marquer(fiche.id, true);
-      } catch {
+      } catch (erreur) {
+        // D-04 : la garde du dépôt refuse d'écraser un document « enregistrement » ; la fiche en
+        // mémoire reste telle quelle et rien n'est marqué « non sauvegardé ».
+        if ((erreur as { code?: unknown } | null)?.code === CODE_FICHE_EN_ENREGISTREMENT) return;
         marquer(fiche.id, false);
       }
     };
@@ -182,6 +190,25 @@ export function creerReceptionStore(): UseBoundStore<StoreApi<ReceptionEtat>> {
       const m = minuteurs.get(id);
       if (m !== undefined) clearTimeout(m);
       minuteurs.delete(id);
+    };
+
+    /** Applique une saisie en mémoire et programme l'écriture regroupée (sans garde). */
+    const appliquerSaisie = (id: string, saisie: SaisieFiche): void => {
+      const fiche = ficheDe(id);
+      if (fiche === undefined) return;
+      remplacerFiche({ ...fiche, saisie });
+      marquer(id, false);
+      annulerMinuteur(id);
+      minuteurs.set(
+        id,
+        setTimeout(() => {
+          minuteurs.delete(id);
+          const courante = ficheDe(id);
+          if (courante === undefined || courante.statut === 'enregistrement') return;
+          if (get().enregistrementEnCours === id) return;
+          void ecrire(courante);
+        }, PAUSE_ECRITURE_MS),
+      );
     };
 
     const niveauEffectif = (): NiveauLecture =>
@@ -425,18 +452,10 @@ export function creerReceptionStore(): UseBoundStore<StoreApi<ReceptionEtat>> {
 
       modifierSaisie(id, saisie) {
         const fiche = ficheDe(id);
-        if (fiche === undefined) return;
-        remplacerFiche({ ...fiche, saisie });
-        marquer(id, false);
-        annulerMinuteur(id);
-        minuteurs.set(
-          id,
-          setTimeout(() => {
-            minuteurs.delete(id);
-            const courante = ficheDe(id);
-            if (courante !== undefined) void ecrire(courante);
-          }, PAUSE_ECRITURE_MS),
-        );
+        // D-04 : pendant l'enregistrement, la saisie et le journal ne bougent plus.
+        if (fiche === undefined || fiche.statut === 'enregistrement') return;
+        if (get().enregistrementEnCours === id) return;
+        appliquerSaisie(id, saisie);
       },
 
       async sauverMaintenant(id) {
@@ -525,9 +544,11 @@ export function creerReceptionStore(): UseBoundStore<StoreApi<ReceptionEtat>> {
             marquer(id, true);
           } else {
             remplacerFiche(issue.fiche);
+            // FIAB-011 : issue incertaine (fiche restée « enregistrement »), la base est à relire.
+            if (issue.fiche.statut === 'enregistrement') baseStore.getState().marquerARelire();
             if (issue.code === 'numero_change') {
               // Le nouveau numéro proposé n'est pas encore en db : écriture regroupée.
-              get().modifierSaisie(id, issue.fiche.saisie);
+              appliquerSaisie(id, issue.fiche.saisie);
             }
           }
           return issue;
@@ -540,6 +561,7 @@ export function creerReceptionStore(): UseBoundStore<StoreApi<ReceptionEtat>> {
       async rejeter(id) {
         const fiche = ficheDe(id);
         if (fiche === undefined || fiche.statut === 'enregistrement') return;
+        if (get().enregistrementEnCours === id) return;
         annulerMinuteur(id);
         const rejetee: FicheReception = { ...fiche, statut: 'rejetee' };
         remplacerFiche(rejetee);
