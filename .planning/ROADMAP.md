@@ -126,6 +126,16 @@ Plans:
 
 ## Backlog
 
+### Phase 04.3: Corrections audit senior 1 : fiche deja enregistree reecrite depuis un second appareil (DS-01), champ omis par Claude classe sur et replie (DS-04), libelles reels des listes dans le depot public et garde automatique (DS-07) (INSERTED)
+
+**Goal:** [Urgent work - to be planned]
+**Requirements**: TBD
+**Depends on:** Phase 4
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (run /gsd:plan-phase 04.3 to break down)
+
 ### Phase 04.2: Corrections audit council 2 (INSERTED)
 
 **Goal:** Aucune issue incertaine (fiche ou sortie) n'est tranchée sur une lecture non confirmée, et une fiche en cours d'enregistrement ne peut pas être modifiée ni rejetée : plus aucun chemin vers un lot ou une sortie écrits deux fois. Corrige, selon le triage de Tanguy du 2026-12-08 (`audits/saas-council-2026-12-08.md`, section re-vérification) : DATA-R01/FIAB-010, FIAB-009, FIAB-011, DATA-R02, DATA-R03.

@@ -4,7 +4,7 @@ milestone: v1.0
 milestone_name: milestone
 status: verifying
 stopped_at: "Cycle 1 ARTHEMIS : GATE, DESIGN_REVIEW et AUDIT_COUNCIL (3/3) clos, 0 bloquant ; phases 4.1 et 4.2 verifiees ; suite AUDIT_SENIOR (dev-senior sur AUDIT_POINTS.md, absent : a creer avec Tanguy) ; recettes 04.1-D1, 04.1-D2, 04.2-D1 apres republication (go de Tanguy)"
-last_updated: "2026-12-08T07:58:39.996Z"
+last_updated: "2026-12-08T09:16:49.282Z"
 last_activity: 2026-12-08
 progress:
   total_phases: 8
@@ -140,6 +140,7 @@ Recent decisions affecting current work:
 - [Phase ?]: Tanguy 08/12 triage audit 1 : corriger en phase 4.1 DATA-001 (bloquant), DATA-002, DATA-003, FIAB-003 et angles morts A1-A3 ; IA-001 : masses, numero de lot et champs libres toujours a verifier (deplies), autres champs surs replies jusqu a mesure sur vraies fiches ; anonymiser le nom de la cliente dans les fichiers suivis du depot public (historique git conserve) ; porte 6 E2E : renoncement date, la recette reelle tient lieu de test de bout en bout pour le cycle 1 ; mineurs au backlog
 - [Phase 04.1]: Fiche à l'issue incertaine résolue uniquement par la base relue (verifierDansLaBase), jamais par revalidation
 - [Phase ?]: Tanguy 08/12 triage audit 2/3 : corriger en phase 4.2 DATA-R01/FIAB-010 (pointeur lu hors connexion), FIAB-009 (fiche modifiable pendant son enregistrement) et les mineurs FIAB-011, DATA-R02, DATA-R03
+- [Phase ?]: Triage audit senior 1-1 (Tanguy, 2026-12-08) : DS-01, DS-04, DS-07 corriges en phase 4.3 avant cloture ; DS-07 = libelles reels remplaces par des exemples fictifs + garde automatique, historique git accepte ; mineurs DS-02, DS-03, DS-05, DS-06, DS-08 au backlog
 
 ### Pending Todos
 
