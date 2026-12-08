@@ -4,7 +4,7 @@ milestone: v1.0
 milestone_name: milestone
 status: verifying
 stopped_at: Completed 04.1-07-PLAN.md
-last_updated: "2026-12-07T15:28:20.296Z"
+last_updated: "2026-12-08T07:20:28.159Z"
 last_activity: 2026-12-07
 progress:
   total_phases: 7
@@ -97,6 +97,7 @@ Progress: [â–‘â–‘â–‘â–‘â–‘â–‘â–‘â–‘â–
 ### Roadmap Evolution
 
 - Phase 04.1 inserted after Phase 4: Corrections audit council 1 (URGENT)
+- Phase 04.2 inserted after Phase 4: Corrections audit council 2 (URGENT)
 
 ### Decisions
 
@@ -137,6 +138,7 @@ Recent decisions affecting current work:
 - [Phase 04]: Écran Sorties : lot choisi par clic sur suggestion, historique par ligne décroissante (20 puis Afficher plus)
 - [Phase ?]: Tanguy 08/12 triage audit 1 : corriger en phase 4.1 DATA-001 (bloquant), DATA-002, DATA-003, FIAB-003 et angles morts A1-A3 ; IA-001 : masses, numero de lot et champs libres toujours a verifier (deplies), autres champs surs replies jusqu a mesure sur vraies fiches ; anonymiser le nom de la cliente dans les fichiers suivis du depot public (historique git conserve) ; porte 6 E2E : renoncement date, la recette reelle tient lieu de test de bout en bout pour le cycle 1 ; mineurs au backlog
 - [Phase 04.1]: Fiche à l'issue incertaine résolue uniquement par la base relue (verifierDansLaBase), jamais par revalidation
+- [Phase ?]: Tanguy 08/12 triage audit 2/3 : corriger en phase 4.2 DATA-R01/FIAB-010 (pointeur lu hors connexion), FIAB-009 (fiche modifiable pendant son enregistrement) et les mineurs FIAB-011, DATA-R02, DATA-R03
 
 ### Pending Todos
 
