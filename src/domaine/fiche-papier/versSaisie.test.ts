@@ -171,3 +171,83 @@ describe('saisieDepuisLecture', () => {
     expect(CHAMPS_SAISIE).toHaveLength(18);
   });
 });
+
+/** Lecture factice complète : 18 champs présents, lisibles et cohérents (valeurs fictives). */
+const lectureComplete = () => ({
+  numero_lot: ch('26 49 03', '264903'),
+  espece: ch('Espèce test', 'Espèce test'),
+  date_reception: ch('10/12/26', '10/12/2026'),
+  commune: ch('Commune test', 'Commune test'),
+  site: ch('Site test', 'Site test'),
+  client: ch('Client test', 'Client test'),
+  collecteur: ch('Collecteur test', 'Collecteur test'),
+  masse_brute: ch('2,5', '2.5'),
+  masse_brute_unite: ch('kg', 'kg'),
+  masse_triee: ch('1,25', '1.25'),
+  masse_triee_unite: ch('kg', 'kg'),
+  nombre_sacs: ch('3', '3'),
+  remarques: ch('Note test', 'Note test'),
+  date_comptage: ch('11/12/26', '11/12/2026'),
+  resultat_comptage: ch('120', '120'),
+  date_germination: ch('12/12/26', '12/12/2026'),
+  resultat_germination: ch('85', '85'),
+  lieu_stockage: ch('Étagère test', 'Étagère test'),
+});
+
+describe('saisieDepuisLecture : champ absent (04.3 D-05, DS-04)', () => {
+  it('réponse vide : les 18 champs reçoivent un indice illisible sans brut, rien n’est saisi', () => {
+    const r = saisieDepuisLecture({});
+    for (const champ of CHAMPS_SAISIE) {
+      expect(r.indices[champ], champ).toEqual({ confiance: 'illisible', brut: null });
+    }
+    expect(r.saisie.textes).toEqual({});
+    expect(r.saisie.origineNumero).toBe('propose');
+  });
+  it('sans client ni collecteur : ces deux champs sont illisibles et vides, les autres inchangés', () => {
+    const { client: _c, collecteur: _k, ...sans } = lectureComplete();
+    const r = saisieDepuisLecture(sans);
+    const ref = saisieDepuisLecture(lectureComplete());
+    expect(r.indices.client).toEqual({ confiance: 'illisible', brut: null });
+    expect(r.indices.collecteur).toEqual({ confiance: 'illisible', brut: null });
+    expect(r.saisie.textes.client).toBeUndefined();
+    expect(r.saisie.textes.collecteur).toBeUndefined();
+    for (const champ of CHAMPS_SAISIE) {
+      if (champ === 'client' || champ === 'collecteur') continue;
+      expect(r.indices[champ], champ).toEqual(ref.indices[champ]);
+    }
+  });
+  it('lecture complète : aucun indice illisible, indices identiques à ceux d’avant la correction', () => {
+    const r = saisieDepuisLecture(lectureComplete());
+    expect(r.indices).toEqual({
+      numeroLot: { confiance: 'sur', brut: '26 49 03' },
+      espece: { confiance: 'sur', brut: 'Espèce test' },
+      dateReception: { confiance: 'sur', brut: '10/12/26' },
+      commune: { confiance: 'sur', brut: 'Commune test' },
+      site: { confiance: 'sur', brut: 'Site test' },
+      client: { confiance: 'sur', brut: 'Client test' },
+      collecteur: { confiance: 'sur', brut: 'Collecteur test' },
+      masseBrute: { confiance: 'sur', brut: '2,5' },
+      masseBruteUnite: { confiance: 'sur', brut: 'kg' },
+      masseTriee: { confiance: 'sur', brut: '1,25' },
+      masseTrieeUnite: { confiance: 'sur', brut: 'kg' },
+      nombreSacs: { confiance: 'sur', brut: '3' },
+      remarques: { confiance: 'sur', brut: 'Note test' },
+      dateComptage: { confiance: 'sur', brut: '11/12/26' },
+      grainesParGramme: { confiance: 'sur', brut: '120' },
+      dateGermination: { confiance: 'sur', brut: '12/12/26' },
+      tauxGermination: { confiance: 'sur', brut: '85' },
+      lieuStockage: { confiance: 'sur', brut: 'Étagère test' },
+    });
+  });
+  it('champ présent mais illisible : indice illisible avec son brut, comme avant', () => {
+    const r = saisieDepuisLecture({ ...lectureComplete(), site: ch('s?', null, 'illisible') });
+    expect(r.indices.site).toEqual({ confiance: 'illisible', brut: 's?' });
+  });
+  it('numero_lot absent : indice illisible sur le numéro, numéro proposé', () => {
+    const { numero_lot: _n, ...sans } = lectureComplete();
+    const r = saisieDepuisLecture(sans);
+    expect(r.indices.numeroLot).toEqual({ confiance: 'illisible', brut: null });
+    expect(r.saisie.origineNumero).toBe('propose');
+    expect(r.saisie.textes.numeroLot).toBeUndefined();
+  });
+});
