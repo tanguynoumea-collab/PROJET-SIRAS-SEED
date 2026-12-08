@@ -200,14 +200,17 @@ describe('lireAssetTexte', () => {
     }
   });
 
-  it('réel : un fetch rejeté remonte tel quel', async () => {
+  it('réel : un fetch rejeté est « injoignable »', async () => {
     const panne = new TypeError('Failed to fetch');
     const p = await resoudreAvec(
       envReel((async () => {
         throw panne;
       }) as unknown as typeof fetch),
     );
-    await expect(p.lireAssetTexte?.('x')).rejects.toBe(panne);
+    await expect(p.lireAssetTexte?.('x')).rejects.toMatchObject({
+      code: 'injoignable',
+      cause: panne,
+    });
   });
 
   it('factice : relit un asset téléversé', async () => {
