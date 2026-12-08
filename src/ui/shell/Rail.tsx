@@ -8,6 +8,7 @@ import {
   Settings,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
+import { LogoFeuille } from './LogoFeuille';
 import { useEcran, useUiStore } from '../../store/uiStore';
 import type { Ecran } from '../../store/uiStore';
 import { useEtatBase } from '../../store/baseStore';
@@ -52,7 +53,7 @@ export function Rail() {
     <>
       <nav className="rail" aria-label="Navigation principale">
         <div className="marque">
-          <div className="marque-feuille" aria-hidden="true" />
+          <LogoFeuille />
           <div className="marque-texte">
             <span className="marque-nom">SIRAS</span>
             <span className="marque-sous">Seed</span>

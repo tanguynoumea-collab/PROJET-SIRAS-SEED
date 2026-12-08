@@ -73,6 +73,10 @@
   --rayon-champ: 6px;
   --rayon-carte: 10px;
   --rayon-etiquette: 2px;
+  /* Logo de marque SIRAS : mêmes couleurs dans les deux thèmes. */
+  --logo-feuille-clair: #b3dd5c;
+  --logo-feuille: #78c01e;
+  --logo-nervure: #ffffff;
   --police-titre: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
   --police-corps: system-ui, 'Segoe UI', Roboto, sans-serif;
   --police-donnees: ui-monospace, 'Cascadia Mono', Consolas, monospace;
