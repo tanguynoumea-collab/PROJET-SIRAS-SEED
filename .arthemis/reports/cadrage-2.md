@@ -66,3 +66,13 @@ Claude sur les données ; extension automatique des tableaux ; restructuration d
 
 Aucune zone d'ombre bloquante : le cadrage repose sur la proposition validée et sur les réponses du 08/12. Les hypothèses
 H1 à H7 sont soumises à Tanguy avec la note.
+
+## Révision après le council d'approche (08/12/2026, validée par Tanguy)
+
+- **H5 remplacée :** l'identifiant du lot devient une colonne de saisie figée (plus une formule), écrite par la migration et par
+  l'app à la réception. Les doublons sont tranchés avec l'utilisatrice avant la migration finale, dans le fichier de décisions.
+- **GERM-02 précisée :** dernier comptage et dernier test sont des colonnes calculées par Excel (fonctions Excel 2010 et plus).
+- **Corrections :** erreur de masse triée par un mouvement d'ajustement ; clôture erronée par une colonne « clôture annulée ».
+- **Fusion :** mouvements « fusion (sortie) » sur le lot d'origine et « fusion (entrée) » sur le lot de destination.
+- **H1 précisée :** la sortie de brut est un mouvement « porte sur : brut », la cellule de masse brute n'est jamais réécrite.
+- **H7 tranchée :** architecture du rapport `.arthemis/reports/llm-council-2.md`.
