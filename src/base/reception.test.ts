@@ -160,7 +160,13 @@ describe('ecrire : garde du document « enregistrement » (D-04)', () => {
 
   it('depuisEnregistrement : la remise à valider est écrite', async () => {
     const { depot, enCours, doc } = await enEnregistrement();
-    await depot.ecrire({ ...enCours, statut: 'a_valider' }, { depuisEnregistrement: true });
+    await depot.ecrire(
+      { ...enCours, statut: 'a_valider' },
+      {
+        depuisEnregistrement: true,
+        journalAttendu: JOURNAL.debuteLe,
+      },
+    );
     expect(doc().statut).toBe('a_valider');
   });
 
@@ -323,5 +329,154 @@ describe('menage', () => {
       pannes: { sur: (op) => (op === 'db.get' ? { code: 'unavailable' } : null) },
     });
     expect(await depot.menage(new Date())).toBe(0);
+  });
+});
+
+describe('ecrire : fiche enregistrée jamais réécrite (04.3 D-01, D-03)', () => {
+  const JOURNAL = {
+    numeroRetenu: '264903',
+    especeEcrite: 'Fictivia exempla',
+    dateReceptionSerie: 46000,
+    seqAvant: 3,
+    debuteLe: '2026-12-07T09:00:00Z',
+  };
+  const RESULTAT = {
+    numeroLot: '264903',
+    ligne: 2,
+    seqBase: 4,
+    enregistreLe: '2026-12-07T09:01:00Z',
+    photoAttachee: true,
+  };
+  async function enregistree() {
+    const m = await monter();
+    const f = await m.depot.creer({ source: 'manuelle', photo: null });
+    const finale: FicheReception = {
+      ...f,
+      statut: 'enregistree',
+      journal: JOURNAL,
+      resultat: RESULTAT,
+    };
+    await m.depot.ecrire(finale);
+    const doc = () => m.claude.inspecter().docs[`reception/${f.id}`] as FicheReception;
+    return { ...m, f, finale, doc };
+  }
+
+  it.each(['a_lire', 'a_valider', 'rejetee', 'enregistrement'] as const)(
+    'refuse d’écraser « enregistree » par %s, document intact et porté par l’erreur',
+    async (statut) => {
+      const { depot, f, doc } = await enregistree();
+      const avant = doc();
+      const e = await depot
+        .ecrire({ ...f, statut, journal: statut === 'enregistrement' ? JOURNAL : null })
+        .catch((x: unknown) => x as { code: string; document: FicheReception | null });
+      expect(e).toMatchObject({ code: 'fiche_deja_enregistree' });
+      expect((e as { document: FicheReception }).document.statut).toBe('enregistree');
+      expect((e as { document: FicheReception }).document.resultat).toEqual(RESULTAT);
+      expect(doc()).toEqual(avant);
+    },
+  );
+
+  it('rejeter refuse aussi un document « enregistree »', async () => {
+    const { depot, f, doc } = await enregistree();
+    await expect(depot.rejeter(f.id)).rejects.toMatchObject({ code: 'fiche_deja_enregistree' });
+    expect(doc().statut).toBe('enregistree');
+  });
+
+  it('« enregistree » au même journal passe, à un autre journal est refusée', async () => {
+    const { depot, finale, doc } = await enregistree();
+    await depot.ecrire({ ...finale, erreurLecture: 'x' });
+    expect(doc().erreurLecture).toBe('x');
+    await expect(
+      depot.ecrire({ ...finale, journal: { ...JOURNAL, debuteLe: '2026-12-08T09:00:00Z' } }),
+    ).rejects.toMatchObject({ code: 'fiche_deja_enregistree' });
+  });
+
+  async function enEnregistrement() {
+    const m = await monter();
+    const f = await m.depot.creer({ source: 'manuelle', photo: null });
+    const enCours: FicheReception = { ...f, statut: 'enregistrement', journal: JOURNAL };
+    await m.depot.ecrire(enCours);
+    const doc = () => m.claude.inspecter().docs[`reception/${f.id}`] as FicheReception;
+    return { ...m, f, enCours, doc };
+  }
+
+  it('remise avec le journal du document : écrite', async () => {
+    const { depot, enCours, doc } = await enEnregistrement();
+    await depot.ecrire(
+      { ...enCours, statut: 'a_valider' },
+      { depuisEnregistrement: true, journalAttendu: JOURNAL.debuteLe },
+    );
+    expect(doc().statut).toBe('a_valider');
+  });
+
+  it('remise sur un autre journal : journal_different, document inchangé et porté', async () => {
+    const { depot, enCours, doc } = await enEnregistrement();
+    const e = await depot
+      .ecrire(
+        { ...enCours, statut: 'a_valider' },
+        { depuisEnregistrement: true, journalAttendu: '2026-01-01T00:00:00.000Z' },
+      )
+      .catch((x: unknown) => x as { code: string; document: FicheReception | null });
+    expect(e).toMatchObject({ code: 'journal_different' });
+    expect((e as { document: FicheReception }).document.statut).toBe('enregistrement');
+    expect(doc().statut).toBe('enregistrement');
+  });
+
+  it('remise sur un document « enregistree » ou absent : journal_different', async () => {
+    const a = await enregistree();
+    await expect(
+      a.depot.ecrire(
+        { ...a.finale, statut: 'a_valider' },
+        { depuisEnregistrement: true, journalAttendu: JOURNAL.debuteLe },
+      ),
+    ).rejects.toMatchObject({ code: 'journal_different' });
+    expect(a.doc().statut).toBe('enregistree');
+    const m = await monter();
+    const f = await m.depot.creer({ source: 'manuelle', photo: null });
+    const e = await m.depot
+      .ecrire(
+        { ...f, id: 'absent', statut: 'a_valider' },
+        { depuisEnregistrement: true, journalAttendu: null },
+      )
+      .catch((x: unknown) => x as { code: string; document: FicheReception | null });
+    expect(e).toMatchObject({ code: 'journal_different', document: null });
+  });
+
+  it('journalAttendu null sur un document « enregistrement » sans journal : écrit', async () => {
+    const m = await monter();
+    const f = await m.depot.creer({ source: 'manuelle', photo: null });
+    await m.depot.ecrire({ ...f, statut: 'enregistrement', journal: null });
+    await m.depot.ecrire(
+      { ...f, statut: 'a_valider' },
+      { depuisEnregistrement: true, journalAttendu: null },
+    );
+    expect((m.claude.inspecter().docs[`reception/${f.id}`] as FicheReception).statut).toBe(
+      'a_valider',
+    );
+  });
+});
+
+describe('lireHorsCache (04.3 D-02)', () => {
+  it('nominal : rend la fiche ; absent : null', async () => {
+    const { depot } = await monter();
+    const f = await depot.creer({ source: 'manuelle', photo: null });
+    expect((await depot.lireHorsCache(f.id))?.id).toBe(f.id);
+    expect(await depot.lireHorsCache('absent')).toBeNull();
+  });
+
+  it('fromCache : injoignable', async () => {
+    const { depot } = await monter({ fromCache: (c) => c.startsWith('reception/') });
+    await expect(depot.lireHorsCache('x')).rejects.toMatchObject({ code: 'injoignable' });
+  });
+
+  it('hasPendingWrites : injoignable', async () => {
+    const { depot } = await monter({ hasPendingWrites: (c) => c.startsWith('reception/') });
+    await expect(depot.lireHorsCache('x')).rejects.toMatchObject({ code: 'injoignable' });
+  });
+
+  it('document invalide : injoignable', async () => {
+    const { depot, db } = await monter();
+    await db.doc('reception/casse').set({ schema: 1, id: 'casse' });
+    await expect(depot.lireHorsCache('casse')).rejects.toMatchObject({ code: 'injoignable' });
   });
 });

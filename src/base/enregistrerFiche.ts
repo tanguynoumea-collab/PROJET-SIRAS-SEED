@@ -8,13 +8,20 @@
 // 04.2 : l'issue incertaine ne se tranche « absent » que sur une base confirmée au moins aussi
 // récente que le journal (D-02) ; une fiche à journal dont le lot est déjà en base n'est jamais
 // réécrite (D-03) ; seules les transitions depuis « enregistrement » passent la garde de stockage (D-04).
+// 04.3 : la fiche est relue hors cache avant son journal ; une fiche enregistrée ailleurs rend
+// deja_traitee (D-02) ; la remise à valider ne touche qu'un document portant son propre journal (D-03).
 import { ENTETES_STOCK } from '../domaine/modele/colonnes';
 import type { ValeurCellule } from '../domaine/modele/types';
 import { controlerFiche } from '../domaine/controles/controlerFiche';
 import { ErreurEcriture } from '../domaine/xlsx/ecriture';
 import { ajouterLigne } from '../domaine/xlsx/ajouterLigne';
 import { ErreurDepot, MESSAGES_DEPOT, MESSAGE_BASE_EN_REPLI } from './erreurs';
-import type { FicheReception, DepotReception } from './reception';
+import {
+  CODE_JOURNAL_DIFFERENT,
+  type DepotReception,
+  type ErreurFicheStockee,
+  type FicheReception,
+} from './reception';
 import type { BaseChargee, Depot, VersionBase } from './types';
 
 export type CodeRefus =
@@ -31,7 +38,8 @@ export type CodeRefus =
   | 'injoignable'
   | 'capacite_absente'
   | 'a_verifier'
-  | 'base_en_repli';
+  | 'base_en_repli'
+  | 'deja_traitee';
 
 export type IssueEnregistrement =
   | {
@@ -61,6 +69,9 @@ export const MESSAGE_A_VERIFIER =
 export const MESSAGE_NON_ENREGISTREE =
   "Impossible de joindre votre base : la fiche n'a pas été enregistrée. Réessayez.";
 
+export const MESSAGE_DEJA_TRAITEE =
+  'Cette fiche a déjà été enregistrée depuis un autre appareil. La base va être relue.';
+
 export interface DependancesEnregistrement {
   depot: Depot;
   reception: DepotReception;
@@ -79,14 +90,21 @@ const texteDe = (v: ValeurCellule | undefined): string | null =>
 async function remettreAValider(
   fiche: FicheReception,
   reception: DepotReception,
-): Promise<FicheReception> {
+): Promise<{ fiche: FicheReception; dejaTraitee: boolean }> {
   const remise: FicheReception = { ...fiche, statut: 'a_valider' };
   try {
-    await reception.ecrire(remise, { depuisEnregistrement: true });
-  } catch {
-    // Le document garde « enregistrement » : la reprise au démarrage le remettra à valider.
+    await reception.ecrire(remise, {
+      depuisEnregistrement: true,
+      journalAttendu: fiche.journal?.debuteLe ?? null,
+    });
+  } catch (e) {
+    // Le document porte un autre journal ou une autre issue : il n'est pas touché (D-03).
+    if ((e as { code?: unknown }).code === CODE_JOURNAL_DIFFERENT) {
+      return { fiche: (e as ErreurFicheStockee).document ?? fiche, dejaTraitee: true };
+    }
+    // Sinon le document garde « enregistrement » : la reprise au démarrage le remettra à valider.
   }
-  return remise;
+  return { fiche: remise, dejaTraitee: false };
 }
 
 type JournalFiche = NonNullable<FicheReception['journal']>;
@@ -160,13 +178,37 @@ export async function enregistrerFiche(
 
   // Une fiche à l'issue incertaine ne se revalide jamais : seule la base relue la résout (D-05).
   if (fiche.statut === 'enregistrement') return refus('a_verifier', MESSAGE_A_VERIFIER, fiche);
+  if (fiche.statut === 'enregistree') return refus('deja_traitee', MESSAGE_DEJA_TRAITEE, fiche);
   if (base.repli) return refus('base_en_repli', MESSAGE_BASE_EN_REPLI, fiche);
+
+  // D-02 : relecture hors cache du document avant toute écriture. Une fiche conclue ailleurs, ou
+  // reprise par un autre journal, n'est jamais réécrite.
+  const documentDejaTraite = async (): Promise<IssueEnregistrement | null> => {
+    let stocke: FicheReception | null;
+    try {
+      stocke = await reception.lireHorsCache(fiche.id);
+    } catch {
+      return refus('injoignable', MESSAGE_NON_ENREGISTREE, fiche);
+    }
+    if (stocke?.statut === 'enregistree') {
+      return refus('deja_traitee', MESSAGE_DEJA_TRAITEE, stocke);
+    }
+    if (
+      stocke?.statut === 'enregistrement' &&
+      (stocke.journal?.debuteLe ?? null) !== (fiche.journal?.debuteLe ?? null)
+    ) {
+      return refus('deja_traitee', MESSAGE_DEJA_TRAITEE, stocke);
+    }
+    return null;
+  };
 
   // D-03 : une fiche à journal est cherchée dans la base avant toute écriture.
   if (fiche.journal !== null) {
     if (!base.confirmee) return refus('injoignable', MESSAGE_NON_ENREGISTREE, fiche);
     const dejaLa = trouverLotDuJournal(base, fiche.journal);
     if (dejaLa !== undefined) {
+      const dejaTraite = await documentDejaTraite();
+      if (dejaTraite !== null) return dejaTraite;
       const finale = await conclureEnregistree(fiche, fiche.journal, dejaLa, base, reception);
       return {
         type: 'enregistree',
@@ -245,6 +287,8 @@ export async function enregistrerFiche(
       debuteLe: horloge().toISOString(),
     },
   };
+  const dejaTraite = await documentDejaTraite();
+  if (dejaTraite !== null) return dejaTraite;
   try {
     await reception.ecrire(enCours);
   } catch {
@@ -255,6 +299,16 @@ export async function enregistrerFiche(
     );
   }
 
+  const refusApresRemise = async (
+    code: CodeRefus,
+    message: string,
+  ): Promise<IssueEnregistrement> => {
+    const r = await remettreAValider(enCours, reception);
+    return r.dejaTraitee
+      ? refus('deja_traitee', MESSAGE_DEJA_TRAITEE, r.fiche)
+      : refus(code, message, r.fiche);
+  };
+
   // 3. Ligne de TabStock, colonnes de saisie seulement.
   let octets: Uint8Array;
   let ligne: number;
@@ -263,10 +317,9 @@ export async function enregistrerFiche(
     octets = ajout.bytes;
     ligne = ajout.ligne;
   } catch (e) {
-    const remise = await remettreAValider(enCours, reception);
     if (e instanceof ErreurEcriture) {
       if (e.code === 'lignes_epuisees') {
-        return refus('lignes_epuisees', MESSAGE_LIGNES_EPUISEES, remise);
+        return refusApresRemise('lignes_epuisees', MESSAGE_LIGNES_EPUISEES);
       }
       if (
         e.code === 'cellule_non_vide' ||
@@ -274,10 +327,11 @@ export async function enregistrerFiche(
         e.code === 'integrite' ||
         e.code === 'relecture'
       ) {
-        return refus(e.code, e.message, remise);
+        return refusApresRemise(e.code, e.message);
       }
-      return refus('controle', e.message, remise);
+      return refusApresRemise('controle', e.message);
     }
+    await remettreAValider(enCours, reception);
     throw e;
   }
 
@@ -289,43 +343,19 @@ export async function enregistrerFiche(
   } catch (e) {
     const code = e instanceof ErreurDepot ? e.code : 'issue_inconnue';
     if (code === 'base_modifiee') {
-      return refus(
-        'base_modifiee',
-        MESSAGES_DEPOT.base_modifiee,
-        await remettreAValider(enCours, reception),
-      );
+      return refusApresRemise('base_modifiee', MESSAGES_DEPOT.base_modifiee);
     }
-    if (code === 'verrou_occupe') {
-      return refus('verrou_occupe', MESSAGE_VERROU, await remettreAValider(enCours, reception));
-    }
+    if (code === 'verrou_occupe') return refusApresRemise('verrou_occupe', MESSAGE_VERROU);
     if (code === 'lecture_seule') {
-      return refus(
-        'lecture_seule',
-        MESSAGES_DEPOT.lecture_seule,
-        await remettreAValider(enCours, reception),
-      );
+      return refusApresRemise('lecture_seule', MESSAGES_DEPOT.lecture_seule);
     }
     if (code === 'capacite_absente') {
-      return refus(
-        'capacite_absente',
-        MESSAGES_DEPOT.capacite_absente,
-        await remettreAValider(enCours, reception),
-      );
+      return refusApresRemise('capacite_absente', MESSAGES_DEPOT.capacite_absente);
     }
-    if (code === 'verification') {
-      return refus(
-        'integrite',
-        MESSAGES_DEPOT.verification,
-        await remettreAValider(enCours, reception),
-      );
-    }
+    if (code === 'verification') return refusApresRemise('integrite', MESSAGES_DEPOT.verification);
     if (code === 'issue_inconnue') return refus('injoignable', MESSAGE_INTERROMPU, enCours);
     // Tout autre code est certain : rien n'a été écrit.
-    return refus(
-      'injoignable',
-      MESSAGE_NON_ENREGISTREE,
-      await remettreAValider(enCours, reception),
-    );
+    return refusApresRemise('injoignable', MESSAGE_NON_ENREGISTREE);
   }
 
   // 5. Base relue : le prochain seqCharge, l'index et les compteurs en dépendent.
@@ -415,10 +445,18 @@ export async function reprendreFiches(
           ? { ...fiche, statut: 'a_valider', journal: null }
           : { ...fiche, statut: 'a_valider' };
       try {
-        await reception.ecrire(remise, { depuisEnregistrement: true });
+        await reception.ecrire(remise, {
+          depuisEnregistrement: true,
+          journalAttendu: journal?.debuteLe ?? null,
+        });
         resultat.push(remise);
-      } catch {
-        resultat.push(fiche);
+      } catch (e) {
+        // Document repris ailleurs : on rend le document réellement stocké (D-03).
+        resultat.push(
+          (e as { code?: unknown }).code === CODE_JOURNAL_DIFFERENT
+            ? ((e as ErreurFicheStockee).document ?? fiche)
+            : fiche,
+        );
       }
       continue;
     }

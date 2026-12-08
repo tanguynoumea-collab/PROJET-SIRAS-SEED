@@ -18,6 +18,7 @@ import {
   MESSAGE_A_VERIFIER,
   MESSAGE_INTERROMPU,
   MESSAGE_NON_ENREGISTREE,
+  MESSAGE_DEJA_TRAITEE,
   type IssueEnregistrement,
 } from './enregistrerFiche';
 import { creerDepotReception, type DepotReception, type FicheReception } from './reception';
@@ -756,6 +757,15 @@ describe('enregistrerFiche et reprendreFiches : 04.2 D-02, D-03', () => {
     const f = await fichePrete(b);
     const ok = attendue(await lancer(b, f));
     const relancee: FicheReception = { ...ok.fiche, statut: 'a_valider', resultat: null };
+    // État préparé directement (04.3 D-01 : une fiche « enregistree » n'est plus réécrite par le dépôt) :
+    // le lot est en base mais le document est resté « enregistrement ».
+    const db = (await b.claude.use('db'))!;
+    await db
+      .doc(`reception/${f.id}`)
+      .set({ ...ok.fiche, statut: 'enregistrement', resultat: null } as unknown as Record<
+        string,
+        unknown
+      >);
     b.base = ok.base;
     const enregistrer = vi.spyOn(b.depot, 'enregistrer');
     const avant = b.claude.journal().filter((l) => l.startsWith('assets.upload')).length;
@@ -812,5 +822,108 @@ describe('enregistrerFiche et reprendreFiches : 04.2 D-02, D-03', () => {
     if (issue.type !== 'enregistree') throw new Error('enregistrement attendu');
     expect(issue.base).toBeNull();
     expect(issue.fiche.statut).toBe('enregistree');
+  });
+});
+
+describe('enregistrerFiche : 04.3 D-02, D-03', () => {
+  const JOURNAL_AUTRE = {
+    numeroRetenu: '260001',
+    especeEcrite: 'ASP',
+    dateReceptionSerie: 46000,
+    seqAvant: 0,
+    debuteLe: '2026-01-01T00:00:00.000Z',
+  };
+
+  it('fiche en mémoire « enregistree » : refus deja_traitee, aucun appel au factice', async () => {
+    const b = await creerBanc();
+    const f = await fichePrete(b);
+    const avant = b.claude.compterAppels();
+    const issue = refusee(await lancer(b, { ...f, statut: 'enregistree' }));
+    expect(issue.code).toBe('deja_traitee');
+    expect(issue.message).toBe(MESSAGE_DEJA_TRAITEE);
+    expect(b.claude.compterAppels()).toBe(avant);
+  });
+
+  it('document « enregistrement » d’un autre journal : refus deja_traitee, document relu rendu', async () => {
+    const b = await creerBanc();
+    const f = await fichePrete(b);
+    const db = (await b.claude.use('db'))!;
+    await db
+      .doc(`reception/${f.id}`)
+      .set({ ...f, statut: 'enregistrement', journal: JOURNAL_AUTRE } as unknown as Record<
+        string,
+        unknown
+      >);
+    const avant = b.claude.journal().length;
+    const issue = refusee(await lancer(b, f));
+    expect(issue.code).toBe('deja_traitee');
+    expect(issue.fiche.statut).toBe('enregistrement');
+    expect(b.claude.journal().slice(avant)).not.toContain('assets.upload');
+    expect(docDe(b, f.id).journal).toEqual(JOURNAL_AUTRE);
+  });
+
+  it('relecture servie par le cache : refus injoignable, ni journal ni upload', async () => {
+    let cache = false;
+    const claude = creerClaudeFactice({
+      maintenant: () => Date.parse('2026-12-07T09:00:00Z'),
+      fromCache: (chemin) => cache && chemin.startsWith('reception/'),
+    });
+    const db = (await claude.use('db'))!;
+    const assets = (await claude.use('assets'))!;
+    const absente = async (): Promise<AnnexeLue> => 'absente';
+    const depot = creerDepot({
+      db,
+      assets,
+      lireAssetTexte: (id) => claude.lireTexte(id),
+      lireAnnexe: absente,
+      horloge: () => MAINTENANT,
+      idOnglet: 'onglet-A',
+      attendre: async () => undefined,
+    });
+    await depot.enregistrer(mini, { seqCharge: null, origine: 'amorcage' });
+    const base = await depot.charger();
+    const reception = creerDepotReception({ db, assets, horloge: () => MAINTENANT });
+    const f = await reception.creer({ source: 'manuelle', photo: null });
+    const prete: FicheReception = {
+      ...f,
+      statut: 'a_valider',
+      saisie: { textes: { ...SAISIE_OK }, origineNumero: 'propose', horsListe: [] },
+    };
+    await reception.ecrire(prete);
+    cache = true;
+    const avant = claude.journal().length;
+    const issue = refusee(
+      await enregistrerFiche(prete, {
+        depot,
+        reception,
+        base,
+        horloge: () => MAINTENANT,
+        numerosFile: [],
+      }),
+    );
+    expect(issue.code).toBe('injoignable');
+    expect(issue.message).toBe(MESSAGE_NON_ENREGISTREE);
+    const appels = claude.journal().slice(avant);
+    expect(appels).not.toContain(`db.set reception/${f.id}`);
+    expect(appels).not.toContain('assets.upload');
+  });
+
+  it('document « enregistrement » du même journal (remise ratée) : l’enregistrement continue', async () => {
+    const b = await creerBanc();
+    const f = await fichePrete(b);
+    const journal = {
+      numeroRetenu: '999999',
+      especeEcrite: 'Acacia spirorbis',
+      dateReceptionSerie: 46359,
+      seqAvant: b.base.seq,
+      debuteLe: b.horloge.t.toISOString(),
+    };
+    const db = (await b.claude.use('db'))!;
+    await db
+      .doc(`reception/${f.id}`)
+      .set({ ...f, statut: 'enregistrement', journal } as unknown as Record<string, unknown>);
+    const issue = attendue(await lancer(b, { ...f, journal }));
+    expect(await nbLignesNumero(b, issue.numeroLot)).toBe(1);
+    expect(docDe(b, f.id).statut).toBe('enregistree');
   });
 });

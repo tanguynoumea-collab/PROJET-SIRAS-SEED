@@ -104,7 +104,9 @@ function refusee(i: IssueEnregistrement): Extract<IssueEnregistrement, { type: '
   return i;
 }
 
-function enregistree(i: IssueEnregistrement): Extract<IssueEnregistrement, { type: 'enregistree' }> {
+function enregistree(
+  i: IssueEnregistrement,
+): Extract<IssueEnregistrement, { type: 'enregistree' }> {
   if (i.type !== 'enregistree') throw new Error('refus inattendu : ' + i.message);
   return i;
 }

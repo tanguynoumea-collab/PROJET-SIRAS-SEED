@@ -1,10 +1,13 @@
 // File de réception persistante : un document `reception/<id>` par fiche, réglage du niveau de
 // lecture, rattachement de la photo au lot, ménage. Aucune image dans db (3 à 6 Kio par fiche).
+// 04.3 D-01 : une fiche « enregistree » n'est jamais réécrite par une écriture ordinaire, quel que
+// soit l'appareil ; D-03 : la remise à valider ne touche qu'un document portant son propre journal.
 import { z } from 'zod';
 import { segmentLot } from '../domaine/base/segmentLot';
 import { CHAMPS_SAISIE, type SaisieFiche } from '../domaine/controles/types';
 import { schemaLecture, type ChampsLus } from '../domaine/fiche-papier/schemaLecture';
 import type { Plateforme } from '../plateforme/types';
+import { ErreurDepot } from './erreurs';
 
 export const STATUTS_FICHE = [
   'a_lire',
@@ -26,7 +29,31 @@ const erreurFicheEnEnregistrement = (): Error =>
       code: CODE_FICHE_EN_ENREGISTREMENT,
     },
   );
+/** Code de l'erreur levée quand une écriture ordinaire viserait un document « enregistree » (04.3 D-01). */
+export const CODE_FICHE_DEJA_ENREGISTREE = 'fiche_deja_enregistree';
+/** Code de l'erreur levée quand la remise à valider ne trouve pas son propre journal (04.3 D-03). */
+export const CODE_JOURNAL_DIFFERENT = 'journal_different';
+
+/** Erreur portant le document réellement stocké (null : absent ou illisible). */
+export interface ErreurFicheStockee extends Error {
+  code: string;
+  document: FicheReception | null;
+}
+
+const erreurFicheDejaEnregistree = (document: FicheReception | null): ErreurFicheStockee =>
+  Object.assign(
+    new Error('Cette fiche a déjà été enregistrée : elle ne peut plus être modifiée.'),
+    { code: CODE_FICHE_DEJA_ENREGISTREE, document },
+  );
+const erreurJournalDifferent = (document: FicheReception | null): ErreurFicheStockee =>
+  Object.assign(new Error('Cette fiche a été reprise ailleurs : elle n’a pas été modifiée.'), {
+    code: CODE_JOURNAL_DIFFERENT,
+    document,
+  });
 const JOUR_MS = 86_400_000;
+
+/** Écriture depuis « enregistrement » : exige que le document stocké porte ce journal (debuteLe). */
+export type OptionsEcriture = { depuisEnregistrement: true; journalAttendu: string | null };
 
 export interface PhotoFiche {
   assetId: string;
@@ -129,8 +156,14 @@ const schemaNiveau = z.strictObject({ niveau: z.enum(['default', 'complex']) });
 export interface DepotReception {
   lister(): Promise<{ fiches: FicheReception[]; ignorees: number }>;
   creer(f: { source: 'photo' | 'manuelle'; photo: PhotoFiche | null }): Promise<FicheReception>;
-  /** set complet, chaîné par document ; majLe est mis à jour. */
-  ecrire(f: FicheReception, opts?: { depuisEnregistrement?: boolean }): Promise<void>;
+  /**
+   * set complet, chaîné par document ; majLe est mis à jour. Une écriture ordinaire ne remplace jamais
+   * un document « enregistree » (D-01) ; depuisEnregistrement exige un document « enregistrement » au
+   * même journal (D-03).
+   */
+  ecrire(f: FicheReception, opts?: OptionsEcriture): Promise<void>;
+  /** Lecture confirmée (ni cache ni écriture en attente) ; sinon ErreurDepot « injoignable » (D-02). */
+  lireHorsCache(id: string): Promise<FicheReception | null>;
   rejeter(id: string): Promise<void>;
   /** Enregistrées > 30 j (asset gardé), rejetées > 7 j (asset supprimé). Retourne le nombre de fiches supprimées. */
   menage(maintenant: Date): Promise<number>;
@@ -162,24 +195,33 @@ export function creerDepotReception(deps: {
   const chemin = (id: string): string => `reception/${id}`;
 
   // depuisEnregistrement : seules la remise à valider après un échec certain et la reprise
-  // peuvent quitter « enregistrement ».
-  async function ecrire(
-    f: FicheReception,
-    opts?: { depuisEnregistrement?: boolean },
-  ): Promise<void> {
+  // peuvent quitter « enregistrement », et seulement si le document porte leur journal (D-03).
+  async function ecrire(f: FicheReception, opts?: OptionsEcriture): Promise<void> {
     const document: FicheReception = { ...f, majLe: horloge().toISOString() };
-    const garde =
-      (f.statut === 'a_lire' || f.statut === 'a_valider' || f.statut === 'rejetee') &&
-      opts?.depuisEnregistrement !== true;
     await enChaine(f.id, async () => {
-      if (garde) {
-        const snap = await db.doc(chemin(f.id)).get();
-        if (
-          snap.exists &&
-          (snap.data() as { statut?: unknown } | undefined)?.statut === 'enregistrement'
-        ) {
-          throw erreurFicheEnEnregistrement();
+      const snap = await db.doc(chemin(f.id)).get();
+      const brut = snap.exists ? snap.data() : undefined;
+      const stocke =
+        brut === undefined ? null : (schemaFicheReception.safeParse(brut).data ?? null);
+      const statutStocke = (brut as { statut?: unknown } | undefined)?.statut;
+      if (opts?.depuisEnregistrement === true) {
+        const journalStocke =
+          (brut as { journal?: { debuteLe?: unknown } | null } | undefined)?.journal?.debuteLe ??
+          null;
+        if (!(statutStocke === 'enregistrement' && journalStocke === opts.journalAttendu)) {
+          throw erreurJournalDifferent(stocke);
         }
+      } else if (
+        statutStocke === 'enregistrement' &&
+        (f.statut === 'a_lire' || f.statut === 'a_valider' || f.statut === 'rejetee')
+      ) {
+        throw erreurFicheEnEnregistrement();
+      } else if (statutStocke === 'enregistree') {
+        const memeJournal =
+          f.statut === 'enregistree' &&
+          f.journal !== null &&
+          stocke?.journal?.debuteLe === f.journal.debuteLe;
+        if (!memeJournal) throw erreurFicheDejaEnregistree(stocke);
       }
       await db.doc(chemin(f.id)).set(document as unknown as Record<string, unknown>);
     });
@@ -193,6 +235,18 @@ export function creerDepotReception(deps: {
   }
 
   return {
+    // D-02 (04.3) : lecture confirmée exigée, comme le pointeur en 04.2 D-01.
+    async lireHorsCache(id) {
+      const snap = await db.doc(chemin(id)).get();
+      if (snap.metadata.fromCache || snap.metadata.hasPendingWrites) {
+        throw new ErreurDepot('injoignable');
+      }
+      if (!snap.exists) return null;
+      const analyse = schemaFicheReception.safeParse(snap.data());
+      if (!analyse.success) throw new ErreurDepot('injoignable');
+      return analyse.data;
+    },
+
     async lister() {
       const snap = await db.collection('reception').get();
       const fiches: FicheReception[] = [];
