@@ -19,6 +19,11 @@ afterEach(() => {
   useUiStore.getState().aller('reception');
 });
 
+// 04.5 C6 : l'écran Réception (store non démarré) annonce lui aussi le chargement ou l'erreur de
+// la base ; on cible donc la région du bandeau par son texte.
+const regionDe = (texte: string | RegExp, role: 'status' | 'alert'): HTMLElement =>
+  screen.getByText(texte).closest(`[role="${role}"]`) as HTMLElement;
+
 function pret(options: { repli?: boolean; bienvenue?: boolean } = {}): EtatBase {
   return {
     statut: 'pret',
@@ -81,7 +86,7 @@ describe('Shell', () => {
   it('chargement : « Ouverture de votre base… » dans un status', () => {
     baseStore.setState({ etat: { statut: 'chargement' } });
     render(<Shell />);
-    expect(screen.getByRole('status').textContent).toContain('Ouverture de votre base…');
+    expect(regionDe(/Ouverture de votre base…/, 'status')).toBeTruthy();
   });
 
   it('pret : compteur en en-tête et en pied de rail', () => {
@@ -128,9 +133,8 @@ describe('Shell', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Oui, repartir de cette version' }));
     await waitFor(() => expect(accepter).toHaveBeenCalledTimes(1));
     baseStore.setState({ etat: pret() });
-    expect((await screen.findByRole('status')).textContent).toContain(
-      'Votre base repart de la version n° 5.',
-    );
+    await screen.findByText(/Votre base repart de la version n° 5\./);
+    expect(regionDe(/Votre base repart de la version n° 5\./, 'status')).toBeTruthy();
   });
 
   it('repli : Annuler referme la confirmation ; échec annoncé', async () => {
@@ -158,9 +162,12 @@ describe('Shell', () => {
     const relire = vi.fn(async () => 'ok' as const);
     baseStore.setState({ etat: pret(), baseARelire: true, relire });
     render(<Shell />);
-    expect(screen.getByRole('status').textContent).toContain(
-      "La base affichée n'a pas encore été relue après le dernier enregistrement.",
-    );
+    expect(
+      regionDe(
+        /La base affichée n'a pas encore été relue après le dernier enregistrement\./,
+        'status',
+      ),
+    ).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Relire la base' }));
     expect(relire).toHaveBeenCalled();
   });
@@ -179,8 +186,11 @@ describe('Shell', () => {
       reessayer,
     });
     render(<Shell />);
-    expect(screen.getByRole('alert').textContent).toContain('Impossible de joindre votre base.');
-    fireEvent.click(screen.getByRole('button', { name: 'Réessayer' }));
+    const alerte = screen
+      .getAllByRole('alert')
+      .find((a) => a.querySelector('button') !== null) as HTMLElement;
+    expect(alerte.textContent).toContain('Impossible de joindre votre base.');
+    fireEvent.click(within(alerte).getByRole('button', { name: 'Réessayer' }));
     expect(reessayer).toHaveBeenCalled();
   });
 
