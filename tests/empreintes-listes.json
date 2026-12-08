@@ -709,9 +709,7 @@
     {
       "empreinte": "3348245e773bfbcff9bff70a9a04196b5c7a6ab7c84d98990bdaf7dd3ca2dd9d",
       "raison": "nom botanique public, donnée de test",
-      "chemins": [
-        "src/domaine/recherche/recherche.test.ts"
-      ]
+      "chemins": ["src/domaine/recherche/recherche.test.ts"]
     }
   ]
 }

@@ -894,12 +894,10 @@ describe('receptionStore : fiche enregistrée ailleurs (04.3 DS-01)', () => {
     const { b, id } = await enregistreeAilleurs();
     const fiche = b.store.getState().fiches.find((f) => f.id === id)!;
     vi.useFakeTimers();
-    b.store
-      .getState()
-      .modifierSaisie(id, {
-        ...fiche.saisie,
-        textes: { ...fiche.saisie.textes, remarques: 'corrigée' },
-      });
+    b.store.getState().modifierSaisie(id, {
+      ...fiche.saisie,
+      textes: { ...fiche.saisie.textes, remarques: 'corrigée' },
+    });
     await vi.advanceTimersByTimeAsync(PAUSE_ECRITURE_MS + 200);
     vi.useRealTimers();
     await vi.waitFor(() => expect(baseStore.getState().baseARelire).toBe(true));
