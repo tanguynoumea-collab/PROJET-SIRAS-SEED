@@ -79,3 +79,4 @@
 {"ts":"2026-12-08T15:15:00Z","type":"transition","ref":"CLOTURE_MILESTONE","commit":"bac7458","note":"AUDIT_SENIOR -> CLOTURE_MILESTONE : 0 bloquant, 0 majeur ouvert (dev-senior-1-1.md)"}
 {"ts":"2026-12-08T16:00:00Z","type":"rapport","ref":"artifact-v8","commit":"cee4c94","note":"app republiee (version 8, privee, accord de Tanguy) depuis publication/ pour les recettes 04.1-D1, 04.1-D2, 04.2-D1, 04.3-D1"}
 {"ts":"2026-12-08T16:45:00Z","type":"gate","ref":"cloture-1","commit":"907ecb7","note":"gate de cloture vert : ci, typecheck, lint, 888 tests, build (gate-1-cloture.log)"}
+{"ts":"2026-12-08T17:30:00Z","type":"rapport","ref":"v1.0-MILESTONE-AUDIT","commit":"f9b9ac6","note":"audit milestone v1.0 : tech_debt, 30/30 exigences, 7/7 parcours, 11 dettes d integration C1 a C11"}
