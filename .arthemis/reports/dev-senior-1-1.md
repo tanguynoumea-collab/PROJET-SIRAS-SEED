@@ -208,3 +208,106 @@ Le parcours « fiche photographiée -> lot juste en base » tient dans le cas no
 - **DS-07** : retrait des valeurs et garde automatique.
 
 Non vérifié : le comportement réel de la plateforme quand l'accusé de `set` est perdu (rejeu éventuel d'une écriture en attente), dont seul le contrat 0.2.x a été lu ; et l'absence d'autres valeurs des listes dans les fichiers suivis. La recherche n'a porté que sur les libellés visibles dans la recette, puisque la base n'a pas été lue. Lancer `scripts/recette/verifier-anonymat.ts` sur tous les `.md` suivis le trancherait.
+
+## Re-vérification ciblée après la phase 04.3 (2026-12-08)
+
+| Rubrique | Valeur |
+|---|---|
+| Commit vérifié | `8cad48a` (arbre propre), après les plans 04.3-01 à 04.3-04 |
+| Périmètre | DS-01, DS-04, DS-07, et les régressions de 04.3 dans ces zones |
+| Méthode | lecture du code actuel (numéros de ligne relevés dans les fichiers), rejeu mental des scénarios. Lecture seule, aucun commit |
+| Vérité-terrain | `npx vitest run` sur `deuxAppareils`, `reception`, `enregistrerFiche`, `receptionStore`, `versSaisie`, `EcranValidation`, `anonymat-listes`, `anonymat-depot`, `empreintes` : 9 fichiers, 202 tests verts |
+| Exclusions | `donnees/` ni lu, ni listé, ni cité. Le contenu des valeurs n'a pas été vérifié (consigne) : seule la mécanique de la garde l'est |
+
+### DS-01 : fermé pour le scénario du rapport et tous les chemins déterministes ; un résidu Mineur (DS-01-R1)
+
+Preuves dans le code actuel :
+
+- **Écriture ordinaire** : `reception.ecrire` relit le document avant chaque `set` et refuse de remplacer un document « enregistree », sauf la conclusion du même `journal.debuteLe` (`src/base/reception.ts:199-228`, garde `:219-225`). Une fiche rejetée depuis l'onglet périmé passe par la même garde (`reception.ts:284-288`, `src/store/receptionStore.ts:591-599`).
+- **Sauvegarde regroupée** : le store reçoit `fiche_deja_enregistree`, prend le document relu, ne marque rien « non sauvegardé » et marque la base à relire (`receptionStore.ts:177-203`).
+- **Nouvel enregistrement** : `valider` sauve d'abord, puis refuse `deja_traitee` si la fiche est devenue « enregistree » (`receptionStore.ts:541-552`). `enregistrerFiche` refuse une fiche « enregistree » en mémoire (`src/base/enregistrerFiche.ts:181`), puis relit le document hors cache (`lireHorsCache`, `reception.ts:239-248`, qui refuse `fromCache` et `hasPendingWrites`) avant le journal (`enregistrerFiche.ts:290-291`) et avant la conclusion d'une fiche à journal (`:210-211`). Un document « enregistree », ou « enregistrement » avec un autre journal, rend `deja_traitee` (`:186-203`). Une lecture impossible rend `injoignable`, et rien n'est écrit.
+- **Remise à valider** : elle exige un document « enregistrement » qui porte son propre journal (`reception.ts:207-213`, `enregistrerFiche.ts:90-108`). Si un autre appareil a conclu entre-temps, le résultat est `deja_traitee` (`:302-310`).
+- **Reprise et « Vérifier dans la base »** : `reprendreFiches` passe par la même garde de journal et rend le document stocké sur `journal_different` (`enregistrerFiche.ts:443-460`). `verifierDansLaBase` s'appuie sur `reprendreFiches` après une relecture forcée (`receptionStore.ts:602-658`).
+- **Scénario du rapport rejoué** (PC périmé, téléphone qui enregistre Y puis X) : au clic Valider sur le PC, la sauvegarde préalable reçoit `fiche_deja_enregistree`, la fiche devient « enregistree » et `deja_traitee` est rendu. Aucun journal, aucun upload, aucun N+2. La variante « correction d'un champ » est refusée par la même garde. Tests `src/base/deuxAppareils.test.ts:118-205` (A1 à A5), verts.
+- **Course entre deux validations simultanées** : rejouée et sans doublon. Le journal est toujours écrit avant l'upload, et la base est chargée avant la relecture du document. Un appareil dont la base précède le commit de l'autre reçoit donc `base_modifiee` (contrôle du seq de `depot.ts`). Les autres cas voient le journal ou la conclusion de l'autre appareil.
+
+#### DS-01-R1 (Mineur, résidu) : la garde de `reception.ecrire` est un get-then-set non atomique, lu sans contrôle de provenance
+
+- **Localisation** : `src/base/reception.ts:202` (`get()` sans examen de `metadata`), `:226` (`set`).
+- **Preuve** : le contrat de la plateforme le dit lui-même : « Writes are last-writer-wins; there are no transactions » (`src/types/claude/db.d.ts:401`), et un get-then-set nu « races and both callers believe they won » (`:442`). Il ajoute qu'une écriture réessayée peut s'appliquer deux fois (`:420`). `lireHorsCache` contrôle la provenance de sa lecture, mais pas la garde d'`ecrire`.
+- **Scénario** : le PC périmé montre X « à valider » pendant une coupure réseau. Elle clique Valider. `sauverMaintenant` lit le cache (X « a_valider ») et la garde laisse passer le `set`. `enregistrerFiche` refuse ensuite (`injoignable`, lecture en cache), donc rien n'est écrit dans le classeur. Mais si la plateforme rejoue le `set` à la reconnexion, le document « enregistree » de X redevient « a_valider », sans journal. Au Valider suivant, sur une base relue, `documentDejaTraite` voit « a_valider » et le contrôle propose un nouveau numéro : X est en double. Le rejeu hors ligne dépend de la plateforme et n'a pas été vérifié. La variante en ligne demande deux écritures du même document dans la même fenêtre de quelques dizaines de millisecondes.
+- **Refactoring proposé (non appliqué)** :
+  1. Dans `ecrire`, lever `injoignable` quand la lecture de garde est `fromCache` ou `hasPendingWrites` : la sauvegarde regroupée marque alors la fiche « non sauvegardée », comme pour tout autre échec.
+  2. Encadrer le get-then-set par un bail court `acquire` sur `reception/<id>`, le motif que recommande le contrat (`db.d.ts`, `acquire`).
+  - Test : factice avec `fromCache` vrai sur `reception/<id>` stocké « enregistree ». `ecrire` d'une fiche « a_valider » doit lever, sans aucun `set`.
+
+**Info (DS-01)** :
+
+- `documentDejaTraite` ne regarde que « enregistree » et « enregistrement » (`enregistrerFiche.ts:193-201`). Une fiche rejetée sur un autre appareil, ou supprimée par le ménage, peut donc être validée depuis l'onglet périmé. Ce n'est pas un doublon : c'est un geste explicite de l'unique utilisatrice. À noter seulement.
+- Chaque écriture de fiche coûte désormais une lecture de plus (`reception.ts:202`), sauvegarde regroupée comprise. C'est acceptable au rythme de 600 ms.
+
+### DS-04 : fermé
+
+- `saisieDepuisLecture` complète les indices sur les 18 champs : un champ papier absent de la réponse, et sans indice, reçoit `{ confiance: 'illisible', brut: null }` (`src/domaine/fiche-papier/versSaisie.ts:223-229`, correspondance `ZONE_DU_CHAMP` en `:17-36`). Un champ présent mais vide ou illisible l'avait déjà (`:141-143`, schéma `schemaLecture.ts:23-29`).
+- `douteux` retient tout champ `illisible` (`src/ui/reception/EcranValidation.tsx:205-214`). Le champ omis sort donc du repli des champs sûrs. Le test d'écran le vérifie : sans client ni collecteur, « 7 champs à vérifier ».
+- La correction s'applique aussi aux fiches déjà lues avant 04.3 : les indices sont recalculés depuis `lecture.champs` stocké à chaque démarrage (`receptionStore.ts:107-110`).
+- Seul cas sans indice, voulu : une case numéro qui ne contient que le préfixe imprimé (`versSaisie.ts:148-160`). Le numéro est alors proposé et figure parmi les champs toujours à vérifier (`:42-48`). La saisie manuelle ne change pas (`sansLecture`, `EcranValidation.tsx:203`).
+
+Aucune régression vue.
+
+### DS-07 : partiellement fermé (retrait fait, garde réelle mais trouée) ; un nouveau défaut Majeur (DS-07-N1)
+
+Ce qui tient :
+
+- La garde est automatique et tourne sans `donnees/` (`tests/anonymat-listes.test.ts:17`). Elle hache chaque fenêtre de 1 à 4 mots de chaque ligne des fichiers suivis et ne rend que `chemin:ligne` (`scripts/recette/empreintes.ts:65`).
+- La normalisation absorbe la casse, les accents décomposables (NFD puis retrait des diacritiques) et toute ponctuation, tirets et apostrophes compris (`empreintes.ts:13-20`). Les variantes « MAJUSCULES », « sans accent » et « tiret au lieu d'espace » sont donc détectées.
+- Le périmètre des valeurs est large : espèces, sites, clients, collecteurs, lieux de stockage, destinations, et les mêmes champs dans les lots et les sorties (`scripts/recette/anonymat.ts`, `valeursSensibles`).
+- Exceptions : 6 au total, dont 3 limitées à des chemins. Les 3 globales (mots courants) neutralisent leur empreinte partout. « routine », valeur de la liste des clients, attend la confirmation de Tanguy (SUMMARY 04.3-03).
+
+#### DS-07-N1 (Majeur, introduit par 04.3) : les empreintes publiées sont réversibles par dictionnaire
+
+- **Localisation** : `tests/empreintes-listes.json` (suivi et déjà présent sur `origin/main`), `scripts/recette/generer-empreintes.ts:21` et `:48`, `scripts/recette/empreintes.ts:9-11` et `:23-26`.
+- **Preuve** : chaque empreinte est un `sha256` nu, sans sel ni clé, de la forme normalisée d'une valeur. L'algorithme de normalisation est public dans le même dépôt. Les valeurs ont une entropie très faible : noms botaniques (une flore régionale publiée suffit comme dictionnaire), communes et lieux-dits, raisons sociales, et **noms de collecteurs, donc de personnes** (`anonymat.ts:15`). Un produit croisé prénoms × noms de quelques millions de candidats se hache en quelques secondes.
+- **Scénario** : quelqu'un récupère le dépôt public, applique `mots()` puis `sha256` à une liste d'espèces et à un annuaire de noms, et croise le résultat avec le fichier d'empreintes. Il retrouve la liste des espèces collectées, les sites, les clients, et les prénoms et noms des collecteurs. Il obtient donc, sous une autre forme, ce que DS-07 voulait retirer, avec des données personnelles en plus. C'est la même condition que DS-07 : si les listes sont confidentielles, ce point est Bloquant.
+- **Refactoring proposé (non appliqué, décision de Tanguy requise)** :
+  1. Remplacer `sha256` par un HMAC-SHA256 dont la clé reste hors du dépôt, à côté de `donnees/` ou dans une variable d'environnement. Le test échoue de façon explicite quand la clé manque sur le poste de Tanguy, et se déclare « ignoré » ailleurs : jamais un faux vert.
+  2. Ou bien sortir le fichier d'empreintes du dépôt et faire de la garde un contrôle local avant push.
+  3. Dans les deux cas, décider du sort de la version déjà poussée : réécrire l'historique, ou l'accepter comme le reste de DS-07.
+
+#### DS-07-N2 (Mineur) : couverture des fichiers incomplète
+
+- **Localisation** : `tests/anonymat-listes.test.ts:11-12`, `:22`, `:28`.
+- **Preuve** :
+  - **Extensions** : la liste ignore `.mts` (`scripts/spike/evaluer.d.mts` est suivi et non contrôlé), les fichiers sans extension (`.prettierignore`, `.gitattributes`), et les fichiers binaires. Elle ignore surtout `.xlsx` : une fixture de classeur est le vecteur le plus probable d'une fuite de vraies valeurs, et `tests/fixtures/mini-classeur.xlsx` n'est couvert que parce que ses valeurs ont été jugées publiques.
+  - **Fichiers non suivis** : seul `git ls-files` est lu, sans `--others --exclude-standard`. Un nouveau rapport n'est donc contrôlé qu'après son premier commit, souvent déjà poussé.
+  - **Faux vert** : si `git` échoue, le test passe sans rien contrôler (`:28`).
+- **Proposition** : ajouter les fichiers non suivis et non ignorés, inverser la liste (tout fichier suivi lisible en UTF-8, sauf une liste d'exclusions binaires), ouvrir les `.xlsx` (chaînes partagées) avec le lecteur existant, et faire échouer le test quand `git` est absent.
+
+#### DS-07-N3 (Mineur) : contournements évidents non couverts
+
+- **Retour à la ligne** : le découpage se fait ligne par ligne avant la fenêtre de mots (`empreintes.ts:65`). Une valeur de plusieurs mots coupée par un retour à la ligne échappe à la garde : paragraphe markdown à retour forcé, cellule de tableau, chaîne de code sur deux lignes.
+- **Mention partielle** : seule la forme complète (les 4 premiers mots) est hachée (`generer-empreintes.ts:21`, `empreintes.ts:23-26`). Le nom de famille seul d'un collecteur (la façon courante de citer une personne), le genre seul d'une espèce ou la fin d'un nom de site ne sont pas détectés.
+- **Lettres non décomposables** : `œ`, `æ`, `ß` et `ø` deviennent des séparateurs (`empreintes.ts:18`). Une valeur écrite « oe » dans un document et « œ » dans la base (ou l'inverse) n'est pas reconnue.
+- **Encodages et échappements** : `é`, `\xE9`, entités HTML, encodage d'URL, identifiants en camelCase. Le bundle de `publication/` contient 70 `\u` et 112 `\x` : la source reste contrôlée, mais pas cette forme-là.
+- **Fichier UTF-16** : il est lu comme de l'UTF-8 (`tests/anonymat-listes.test.ts:35`) et ne correspond donc jamais. Les `.log` et `.ps1` suivis sont en UTF-8 aujourd'hui, mais PowerShell 5.1 écrit en UTF-16 par défaut avec `Out-File`.
+- **Valeurs de moins de 6 caractères** : jamais couvertes (décision prise, rappel).
+- **Proposition** :
+  - Normaliser le texte entier avant de le découper : remplacer `œ`/`æ` par `oe`/`ae`, décoder `\uXXXX` et les entités, et faire glisser la fenêtre sur les fins de ligne (en gardant le numéro de la ligne de départ).
+  - Ajouter des empreintes par mot distinctif pour les collecteurs (nom de famille de 6 caractères ou plus), avec des exceptions pour les mots courants.
+  - Refuser un fichier qui n'est pas en UTF-8.
+
+### Verdict de la re-vérification
+
+| Finding | Statut |
+|---|---|
+| DS-01 | **Fermé** pour le scénario du rapport et tous les chemins déterministes (écriture ordinaire, journal, remise, reprise, vérification, rejet). Résidu DS-01-R1 Mineur (garde get-then-set non atomique, lue sans contrôle de cache) |
+| DS-04 | **Fermé** |
+| DS-07 | **Partiellement fermé** : retrait des valeurs fait, garde automatique réelle (casse, accents et ponctuation couverts), mais trouée (N2, N3) et porteuse d'un nouveau défaut (N1) |
+
+| Gravité | Ouverts après 04.3 |
+|---|---|
+| Bloquant | 0 (DS-07-N1 passe Bloquant si les listes sont jugées confidentielles, même condition que DS-07) |
+| Majeur | 1 : DS-07-N1 (empreintes sha256 non salées, réversibles par dictionnaire, déjà poussées, dont des noms de personnes) |
+| Mineur | 3 : DS-01-R1, DS-07-N2, DS-07-N3 (plus les mineurs DS-02, DS-03, DS-05, DS-06 et DS-08, inchangés et hors périmètre) |
+
+Non vérifié : le rejeu des écritures hors ligne par la plateforme (il conditionne DS-01-R1), et le contenu réel des valeurs (consigne). D-08 n'a pas été rejoué en 04.3-04 (SUMMARY) : le retrait repose sur le test par empreintes, dont N2 et N3 bornent la portée.

@@ -68,3 +68,4 @@
 {"ts":"2026-12-08T10:00:00Z","type":"rapport","ref":".arthemis/reports/dev-senior-1-1.md","commit":"f14839c","note":"dev-senior 1-1 : 0 bloquant, 3 majeurs (DS-01, DS-04, DS-07), 5 mineurs ; DS-07 gravite a trancher par Tanguy"}
 {"ts":"2026-12-08T10:30:00Z","type":"transition","ref":"04.3","commit":"ad2477c","note":"AUDIT_SENIOR -> retour GSD : phase 04.3 (DS-01, DS-04, DS-07), audit_council 3/3 ; mineurs au backlog 999.3"}
 {"ts":"2026-12-08T12:30:00Z","type":"gate","ref":".arthemis/reports/gate-1-04.3.log","commit":"845738d","note":"gate apres 04.3 : portes 1-5 vertes (883 tests), 6 renoncee, 7 sans objet, 8 informative"}
+{"ts":"2026-12-08T13:00:00Z","type":"rapport","ref":".arthemis/reports/dev-senior-1-1.md","commit":"8cad48a","note":"re-verification 04.3 : DS-01 et DS-04 fermes, DS-07 partiel ; nouveau majeur DS-07-N1 (empreintes sans cle) ; mineurs DS-01-R1, DS-07-N2, N3"}
