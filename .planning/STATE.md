@@ -4,7 +4,7 @@ milestone: v1.0
 milestone_name: milestone
 status: verifying
 stopped_at: Completed 04.4-01-PLAN.md
-last_updated: "2026-12-08T10:28:42.418Z"
+last_updated: "2026-12-08T10:35:14.758Z"
 last_activity: 2026-12-08
 progress:
   total_phases: 11
@@ -152,6 +152,7 @@ Recent decisions affecting current work:
 - [Phase 04.3]: DS-01 clos : le store prend le document relu et marque la base a relire sur fiche deja enregistree ; exceptions d'empreinte client retirees du code
 - [Phase ?]: Re-verification audit senior apres 04.3 (Tanguy, 2026-12-08) : DS-07-N1 corrige par une garde locale (fichier d'empreintes retire du depot, controle sur le PC de Tanguy et dans le gate), historique accepte ; 'routine' laisse comme mot courant ; mineurs DS-01-R1, DS-07-N2, DS-07-N3 au backlog 999.3
 - [Phase 04.4]: Garde d'empreintes locale (donnees/garde/), saut visible si absente
+- [Phase ?]: DS-07-N4 accepte par Tanguy (2026-12-08) : empreintes du nom de la cliente dans tests/anonymat-depot.test.ts gardees, le nom etant deja lisible dans l'historique git public non reecrit ; DS-07-N5 (garde sautee sans signal bloquant au gate) au backlog 999.3
 
 ### Pending Todos
 
