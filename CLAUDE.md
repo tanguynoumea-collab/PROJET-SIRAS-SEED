@@ -36,6 +36,7 @@ Questions ouvertes et hypothèses retenues : `QUESTIONS_UTILISATRICE.md`.
 - Toute donnée entrante (photo lue par Claude, classeur chargé) est validée avant usage.
 - Les couleurs passent par des variables CSS déclarées pour les deux thèmes.
 - Masses toujours stockées en grammes.
+- Garde d'anonymat des listes : le fichier d'empreintes vit hors du dépôt, dans `donnees/garde/empreintes-listes.json` (ignoré par git). Il se régénère avec `npx tsx scripts/recette/generer-empreintes.ts "<classeur>"`, qui reprend les exceptions. Absent, `tests/anonymat-listes.test.ts` est sauté avec un avertissement : la garde ne tourne que sur le poste de développement.
 
 ## Pièges connus sur les données
 

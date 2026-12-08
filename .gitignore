@@ -8,6 +8,7 @@ coverage/
 # Données de l'utilisatrice : jamais dans le dépôt (dépôt public, D-06)
 donnees/source/
 donnees/prepare/
+donnees/garde/
 
 # Spike de publication (plan 01-12)
 spike/dist-*/
