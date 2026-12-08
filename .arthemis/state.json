@@ -18,7 +18,7 @@
   },
   "route": "full",
   "phase": "IMPLEMENTATION",
-  "phase_status": "en_cours",
+  "phase_status": "attente_humaine",
   "cycle": {
     "numero": 2,
     "demarre_le": "2026-12-08T15:00:32Z",
@@ -203,6 +203,18 @@
       "source": "docs/design/DESIGN_PLAN.md",
       "ref": "phase 6",
       "condition_levee": "plan de design valide par Tanguy avant le plan de la phase 6, ou corrige a DESIGN_REVIEW"
+    },
+    {
+      "id": "uat-05",
+      "type": "uat",
+      "titre": "05-HUMAN-UAT partial : 05-D2 recette du classeur v2 dans Excel (blocks 6), 05-D1 doublons d identifiant (blocks 7)",
+      "gravite": "majeur",
+      "statut": "ouvert",
+      "proprietaire": "humain",
+      "ouvert_le": "2026-12-08T17:28:36Z",
+      "source": ".planning/phases/05-format-v2-et-migration-de-la-base/05-HUMAN-UAT.md",
+      "ref": "05-D2",
+      "condition_levee": "05-D2 passe avant la phase 6 ; 05-D1 tranche avec l utilisatrice avant la phase 7"
     }
   ],
   "livraisons": [
@@ -292,7 +304,7 @@
     }
   },
   "maj": {
-    "le": "2026-12-08T15:18:55Z",
-    "commit": "0a871d5"
+    "le": "2026-12-08T17:28:36Z",
+    "commit": "a981b84"
   }
 }
