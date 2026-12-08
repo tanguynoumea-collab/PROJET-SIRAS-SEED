@@ -26,7 +26,7 @@ Détail complet : [milestones/v1.0-ROADMAP.md](milestones/v1.0-ROADMAP.md).
 
 ### 🚧 v1.1 Amélioration du tableau (In Progress)
 
-- [ ] **Phase 5: Format v2 et migration de la base** - Le classeur v2 et le script de migration rejouable, avec rapports de contrôle et d'anomalies
+- [x] **Phase 5: Format v2 et migration de la base** - Le classeur v2 et le script de migration rejouable, avec rapports de contrôle et d'anomalies (completed 2026-12-08)
 - [ ] **Phase 6: L'app sur le format v2** - Lecture et écriture du format v2, stock et statuts calculés depuis les mouvements, réception enrichie, fiche du lot
 - [ ] **Phase 7: Nouveaux gestes et publication v0.2.0** - Tri, clôture, tests de germination, export et installation sur base v2, puis gate, audits et publication
 
@@ -42,7 +42,7 @@ Détail complet : [milestones/v1.0-ROADMAP.md](milestones/v1.0-ROADMAP.md).
   3. Le rapport d'anomalies v2 liste les lots sans masse, identifiants en double, numéros hors format et alertes de remarque, sans aucune correction silencieuse.
   4. Ouvert dans Excel, le classeur v2 ne demande aucune réparation, n'affiche aucun `#VALEUR!`, et montre pour chaque lot sa masse brute, sa masse triée, sa commune et son site, son statut calculé, ses derniers comptage et test, avec des listes déroulantes qui suivent les listes nommées (recette humaine).
   5. L'onglet Instructions décrit le format v2, l'onglet Assistant N° de lot a disparu, et la base offre au moins 5 000 lignes de lots et 10 000 lignes de mouvements préformatées.
-**Plans:** 7/8 plans executed
+**Plans:** 8/8 plans complete
 
 Plans:
 - [x] 05-01-PLAN.md — Spike COM à l'échelle (Excel français) et donnees/migration/ ignoré par git
@@ -52,7 +52,7 @@ Plans:
 - [x] 05-05-PLAN.md — Transformation pure v1 vers plan v2 (lots, mouvements, reprise, tests, listes)
 - [x] 05-06-PLAN.md — Constructeur COM, fixture v2, contrat de structure et parité TS / Excel
 - [x] 05-07-PLAN.md — Commande de migration rejouable, contrôle, rapports, gardes du dépôt public
-- [ ] 05-08-PLAN.md — Migration de la vraie base, rejeu à l'identique, recette Excel en file (MIGR-04)
+- [x] 05-08-PLAN.md — Migration de la vraie base, rejeu à l'identique, recette Excel en file (MIGR-04)
 
 ### Phase 6: L'app sur le format v2
 **Goal**: L'utilisatrice enregistre réceptions et mouvements typés dans une base v2 depuis l'app, et voit un stock et des statuts justes, calculés depuis la masse triée et les mouvements.
@@ -84,7 +84,7 @@ Plans:
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 5. Format v2 et migration de la base | 7/8 | In Progress|  |
+| 5. Format v2 et migration de la base | 8/8 | Complete   | 2026-12-08 |
 | 6. L'app sur le format v2 | 0/TBD | Not started | - |
 | 7. Nouveaux gestes et publication v0.2.0 | 0/TBD | Not started | - |
 
