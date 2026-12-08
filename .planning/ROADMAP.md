@@ -3,6 +3,7 @@
 ## Milestones
 
 - ✅ **v1.0 SIRAS Seed v1 : saisie par photo, sorties, consultation** — Phases 1 à 4 et 04.1 à 04.5 (shipped 2026-12-08, version produit 0.1.0)
+- 🚧 **v1.1 Amélioration du tableau** — Phases 5 à 7 (in progress, version produit visée 0.2.0)
 
 ## Phases
 
@@ -22,6 +23,60 @@
 Détail complet : [milestones/v1.0-ROADMAP.md](milestones/v1.0-ROADMAP.md).
 
 </details>
+
+### 🚧 v1.1 Amélioration du tableau (In Progress)
+
+- [ ] **Phase 5: Format v2 et migration de la base** - Le classeur v2 et le script de migration rejouable, avec rapports de contrôle et d'anomalies
+- [ ] **Phase 6: L'app sur le format v2** - Lecture et écriture du format v2, stock et statuts calculés depuis les mouvements, réception enrichie, fiche du lot
+- [ ] **Phase 7: Nouveaux gestes et publication v0.2.0** - Tri, clôture, tests de germination, export et installation sur base v2, puis gate, audits et publication
+
+## Phase Details
+
+### Phase 5: Format v2 et migration de la base
+**Goal**: Une base au format v2 existe et s'ouvre dans Excel : masses brute et triée distinctes, statuts calculés, mouvements typés, historique des tests, listes nommées, obtenue par un script de migration rejouable depuis la base v1.
+**Depends on**: Nothing (première phase du milestone ; s'appuie sur la base v1 du 15 octobre 2026)
+**Requirements:** MIGR-01, MIGR-02, MIGR-03, MIGR-04, LOT-01, LOT-02, LOT-03, LOT-04, LOT-05, LOT-06, MVT-02, GERM-01, LIST-01, LIST-02, CLAS-01
+**Success Criteria** (what must be TRUE):
+  1. Le script de migration produit un classeur v2 sans toucher au fichier v1, et se rejoue à l'identique sur un autre inventaire v1.
+  2. Le rapport de contrôle avant/après montre le même nombre de lots, la même masse triée totale et le même restant par espèce et par lot, sauf écarts listés et justifiés.
+  3. Le rapport d'anomalies v2 liste les lots sans masse, identifiants en double, numéros hors format et alertes de remarque, sans aucune correction silencieuse.
+  4. Ouvert dans Excel, le classeur v2 ne demande aucune réparation, n'affiche aucun `#VALEUR!`, et montre pour chaque lot sa masse brute, sa masse triée, sa commune et son site, son statut calculé, ses derniers comptage et test, avec des listes déroulantes qui suivent les listes nommées (recette humaine).
+  5. L'onglet Instructions décrit le format v2, l'onglet Assistant N° de lot a disparu, et la base offre au moins 5 000 lignes de lots et 10 000 lignes de mouvements préformatées.
+**Plans**: TBD
+
+### Phase 6: L'app sur le format v2
+**Goal**: L'utilisatrice enregistre réceptions et mouvements typés dans une base v2 depuis l'app, et voit un stock et des statuts justes, calculés depuis la masse triée et les mouvements.
+**Depends on**: Phase 5
+**Requirements:** APP-01, APP-02, APP-06, APP-07, APP-08, MVT-01, MVT-03, GERM-02
+**Success Criteria** (what must be TRUE):
+  1. L'utilisatrice charge une base v2 et l'app écrit une réception ou un mouvement par nom d'en-tête, sans jamais toucher une cellule non vide ni une colonne calculée.
+  2. Elle enregistre une réception avec masse brute, commune et site, nombre de sacs et lieu de stockage ; la lecture d'une fiche par photo remplit ces champs.
+  3. Elle saisit un mouvement typé (sortie chantier, semis pépinière, vente, élimination, ajustement) rattaché à l'identifiant unique du lot ; l'app refuse une sortie sur un lot non Disponible, sauf sortie de brut explicite sur un lot À trier.
+  4. Le stock restant et le statut de chaque lot se calculent depuis la masse triée et tous les mouvements ; « stock inconnu » ne reste que pour les lots sans aucune masse.
+  5. La fiche d'un lot montre son statut, ses masses brute et triée, ses mouvements typés, l'historique de ses tests ainsi que son dernier comptage et son dernier test dans le Stock.
+**Plans**: TBD
+**UI hint**: yes
+
+### Phase 7: Nouveaux gestes et publication v0.2.0
+**Goal**: L'utilisatrice dispose de tous les gestes de vie d'un lot (tri, clôture, test) sur une base v2 exportable, restaurable et installable directement, et la version 0.2.0 est publiée après gate, revue de design et audits.
+**Depends on**: Phase 6
+**Requirements:** APP-03, APP-04, APP-05, APP-09, SOC-01, SOC-02, SOC-03, SOC-04, UX-01, UX-02, UX-03, AUD-01, AUD-02, AUD-03, PUB-01, PUB-02, PUB-03, PUB-04, PUB-05
+**Success Criteria** (what must be TRUE):
+  1. L'utilisatrice enregistre le tri d'un lot : la masse triée s'écrit sur la ligne existante et le lot passe de À trier à Disponible.
+  2. Elle clôture un lot (éliminé avec motif, fusionné avec lot de destination, introuvable) et saisit un comptage ou un test de germination qui apparaît dans la fiche du lot.
+  3. L'export, la restauration de secours et l'installation fonctionnent avec la base v2 : elle installe l'app directement avec cette base.
+  4. Le gate est vert, les tests sont 100 % verts, la revue de design et les audits (council, dev-senior) ne laissent aucun écart bloquant ni critique ouvert, et les migrations se rejouent sur base vide et sur base au schéma du tag précédent.
+  5. La version 0.2.0 est bumpée, taguée et poussée, avec CHANGELOG, go daté, vérification 11a en production et plan de retour arrière écrit.
+**Plans**: TBD
+**UI hint**: yes
+
+## Progress
+
+| Phase | Plans Complete | Status | Completed |
+|-------|----------------|--------|-----------|
+| 5. Format v2 et migration de la base | 0/TBD | Not started | - |
+| 6. L'app sur le format v2 | 0/TBD | Not started | - |
+| 7. Nouveaux gestes et publication v0.2.0 | 0/TBD | Not started | - |
 
 ## Backlog
 

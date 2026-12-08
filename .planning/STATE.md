@@ -1,16 +1,16 @@
 ---
 gsd_state_version: 1.0
-milestone: v1.0
-milestone_name: milestone
-status: verifying
-stopped_at: Completed 04.5-04-PLAN.md
-last_updated: "2026-12-08T14:47:28.948Z"
+milestone: v1.1
+milestone_name: Amélioration du tableau
+status: planning
+stopped_at: Milestone v1.1 roadmap created
+last_updated: "2026-12-08T16:00:00.000Z"
 last_activity: 2026-12-08
 progress:
-  total_phases: 12
-  completed_phases: 9
-  total_plans: 59
-  completed_plans: 59
+  total_phases: 3
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
   percent: 0
 ---
 
@@ -25,10 +25,10 @@ See: .planning/PROJECT.md (updated 2026-12-08)
 
 ## Current Position
 
-Phase: Not started (defining requirements)
+Phase: 5 of 7 (Format v2 et migration de la base)
 Plan: —
-Status: Defining requirements
-Last activity: 2026-12-08 — Milestone v1.1 started
+Status: Phase 5 — not started
+Last activity: 2026-12-08 — Roadmap v1.1 created
 
 Progress: [░░░░░░░░░░] 0%
 

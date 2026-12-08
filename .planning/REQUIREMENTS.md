@@ -117,10 +117,37 @@ Reportées, suivies mais hors de cette feuille de route.
 
 ## Traceability
 
-Rempli par la feuille de route.
+Rempli par la feuille de route (2026-12-08).
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
+| MIGR-01 | Phase 5 | Pending |
+| MIGR-02 | Phase 5 | Pending |
+| MIGR-03 | Phase 5 | Pending |
+| MIGR-04 | Phase 5 | Pending |
+| LOT-01 | Phase 5 | Pending |
+| LOT-02 | Phase 5 | Pending |
+| LOT-03 | Phase 5 | Pending |
+| LOT-04 | Phase 5 | Pending |
+| LOT-05 | Phase 5 | Pending |
+| LOT-06 | Phase 5 | Pending |
+| MVT-02 | Phase 5 | Pending |
+| GERM-01 | Phase 5 | Pending |
+| LIST-01 | Phase 5 | Pending |
+| LIST-02 | Phase 5 | Pending |
+| CLAS-01 | Phase 5 | Pending |
+| APP-01 | Phase 6 | Pending |
+| APP-02 | Phase 6 | Pending |
+| APP-06 | Phase 6 | Pending |
+| APP-07 | Phase 6 | Pending |
+| APP-08 | Phase 6 | Pending |
+| MVT-01 | Phase 6 | Pending |
+| MVT-03 | Phase 6 | Pending |
+| GERM-02 | Phase 6 | Pending |
+| APP-03 | Phase 7 | Pending |
+| APP-04 | Phase 7 | Pending |
+| APP-05 | Phase 7 | Pending |
+| APP-09 | Phase 7 | Pending |
 | SOC-01 | Phase 7 | Pending |
 | SOC-02 | Phase 7 | Pending |
 | SOC-03 | Phase 7 | Pending |
@@ -139,7 +166,8 @@ Rempli par la feuille de route.
 
 **Coverage:**
 - v1 requirements: 42 total (27 fonctionnelles, 15 de socle)
-- Mapped to phases: 15 (socle) ; fonctionnelles à rattacher par la feuille de route
+- Mapped to phases: 42 (Phase 5 : 15, Phase 6 : 8, Phase 7 : 19)
+- Unmapped: 0
 
 ---
 *Requirements defined: 2026-12-08*
