@@ -1,7 +1,7 @@
 import { useDeferredValue, useMemo, useState } from 'react';
 import { Search } from 'lucide-react';
 import { rechercher } from '../../domaine/recherche/rechercher';
-import { useEtatBase } from '../../store/baseStore';
+import { baseStore, useEtatBase } from '../../store/baseStore';
 import { useUiStore } from '../../store/uiStore';
 import { ListeLots } from './ListeLots';
 import { FicheLotVue } from './FicheLotVue';
@@ -20,7 +20,19 @@ export function EcranStock() {
   const index = etat.statut === 'pret' ? etat.index : null;
   const resultats = useMemo(() => (index ? rechercher(index, differee) : []), [index, differee]);
 
-  if (etat.statut !== 'pret') {
+  // 04.5 D-09 : une base en erreur dit pourquoi et propose une action, jamais un squelette sans fin.
+  if (etat.statut === 'erreur') {
+    return (
+      <section className="carte" role="alert" aria-label="Stock">
+        <p>Votre base n'a pas pu être ouverte : {etat.message}</p>
+        <button type="button" className="btn" onClick={() => void baseStore.getState().reessayer()}>
+          Réessayer
+        </button>
+      </section>
+    );
+  }
+
+  if (etat.statut === 'chargement') {
     return (
       <div className="stock-squelette" aria-busy="true">
         <div className="squelette-ligne" />

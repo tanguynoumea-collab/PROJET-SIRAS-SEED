@@ -3,6 +3,7 @@ import { AlertTriangle, Info, Loader2 } from 'lucide-react';
 import type { BaseChargee } from '../../base/types';
 import { baseStore, useEtatBase } from '../../store/baseStore';
 import { useUiStore } from '../../store/uiStore';
+import { BoutonRelire } from '../reglages/BoutonRelire';
 import { quand } from '../base/formaterVersion';
 
 const nombre = (n: number): string => new Intl.NumberFormat('fr-FR').format(n);
@@ -98,6 +99,7 @@ export function EtatBase() {
   const etat = useEtatBase();
   const aller = useUiStore((s) => s.aller);
   const baseARelire = baseStore((s) => s.baseARelire);
+  const depot = baseStore((s) => s.depot);
   const [issueRepli, setIssueRepli] = useState<IssueRepli>(null);
 
   if (etat.statut === 'chargement') {
@@ -111,6 +113,9 @@ export function EtatBase() {
 
   if (etat.statut === 'erreur') {
     const reessayable = etat.code === 'injoignable' || etat.code === 'amorcage_en_cours';
+    // 04.5 D-11 : en erreur, une base existe peut-être (restauration réussie, relecture ratée) :
+    // la relecture débloque sans recharger.
+    const relisible = !reessayable && depot !== null && etat.code !== 'capacite_absente';
     return (
       <div className="bandeau-base bandeau-base-erreur" role="alert">
         <AlertTriangle size={18} strokeWidth={1.75} aria-hidden="true" />
@@ -128,6 +133,11 @@ export function EtatBase() {
           <button type="button" className="btn" onClick={() => aller('reglages')}>
             Réparer
           </button>
+        ) : null}
+        {relisible ? (
+          <div className="bandeau-base-actions">
+            <BoutonRelire />
+          </div>
         ) : null}
       </div>
     );

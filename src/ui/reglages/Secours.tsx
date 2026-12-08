@@ -155,11 +155,15 @@ export function Secours({ lire = lireOctets }: { lire?: (f: File) => Promise<Uin
       )}
       {etape.nom === 'restauration' && <p role="status">Restauration en cours…</p>}
       {etape.nom === 'fini' && (
-        <p role="status">
-          {etape.lots === null
-            ? 'Base restaurée. Elle sera relue avant le prochain enregistrement.'
-            : `Base restaurée : ${nombre(etape.lots, 'lot')}.`}
-        </p>
+        <>
+          <p role="status">
+            {etape.lots === null
+              ? 'Base restaurée. Elle sera relue avant le prochain enregistrement.'
+              : `Base restaurée : ${nombre(etape.lots, 'lot')}.`}
+          </p>
+          {/* 04.5 D-11 : restauration réussie mais base non relue : la relecture évite une impasse. */}
+          {etape.lots === null && <BoutonRelire />}
+        </>
       )}
       {etape.nom === 'echec' && (
         <>

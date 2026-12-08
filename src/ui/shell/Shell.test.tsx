@@ -205,6 +205,8 @@ describe('Shell', () => {
 });
 
 describe('EtatBase : relecture en état d’erreur (04.5 C9)', () => {
+  // Lu à la collecte : la vraie relecture du store (un test plus haut la remplace par un espion).
+  const relireOrigine = baseStore.getState().relire;
   function baseRelue() {
     const e = pretAvecLots([lot(2)]) as unknown as { base: Record<string, unknown> };
     return {
@@ -227,6 +229,7 @@ describe('EtatBase : relecture en état d’erreur (04.5 C9)', () => {
     baseStore.setState({
       etat: { statut: 'erreur', code: 'base_introuvable', message: 'Votre base est introuvable.' },
       depot: { charger } as never,
+      relire: relireOrigine,
     });
     render(<Shell />);
     const alerte = screen.getAllByRole('alert')[0]!;
