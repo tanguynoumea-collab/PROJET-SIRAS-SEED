@@ -18,7 +18,7 @@
   },
   "route": "full",
   "phase": "CLOTURE_MILESTONE",
-  "phase_status": "en_cours",
+  "phase_status": "retour_gsd",
   "cycle": {
     "numero": 1,
     "demarre_le": "2026-12-03T20:55:00Z",
@@ -38,7 +38,8 @@
       "04.1",
       "04.2",
       "04.3",
-      "04.4"
+      "04.4",
+      "04.5"
     ],
     "quick_ids": [
       "261204-kkf",
