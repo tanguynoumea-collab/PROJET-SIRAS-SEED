@@ -87,6 +87,32 @@ describe('lireRemarque : motifs', () => {
     });
   });
 
+  it('formes régulières de fiches : nombre de sacs libellé, tests précédents, autres comptages', () => {
+    expect(un('Nombre de sacs (fiche de réception) : 4').valeur).toEqual({ type: 'entier', n: 4 });
+    const sacs = lire('Nombre de sacs (fiche de réception) : 2 ; Remarque fictive');
+    expect(sacs.fragments).toHaveLength(1);
+    expect(sacs.reste).toBe('Remarque fictive');
+    expect(un('Test germ. Précédent (12/03/2025) = 85%').valeur).toEqual({
+      type: 'test',
+      date: serieDepuisIso('2025-03-12'),
+      tauxFraction: 0.85,
+    });
+    expect(un('Test germ. Précédent le 12/03/2025 = 9%').valeur).toMatchObject({
+      date: serieDepuisIso('2025-03-12'),
+      tauxFraction: 0.09,
+    });
+    expect(un('Second test germin. le 12/03/2025 : 5%').valeur).toMatchObject({
+      date: serieDepuisIso('2025-03-12'),
+      tauxFraction: 0.05,
+    });
+    expect(un('autre comptage effectué le 01/02/2024 = 150 gr/g').valeur).toEqual({
+      type: 'comptage',
+      date: serieDepuisIso('2024-02-01'),
+      grainesParGramme: 150,
+    });
+    expect(lire('Test germ. Précédent (12/03/2025) = 85%').reste).toBeNull();
+  });
+
   it('clôtures', () => {
     const c = (r: string) => un(r).valeur;
     expect(c('Éliminé (graines parasitées)')).toEqual({
