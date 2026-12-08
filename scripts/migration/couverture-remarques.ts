@@ -43,7 +43,8 @@ for (const lot of classeur.lots) {
   alertes += l.alertes.length;
   for (const f of l.fragments) {
     parMotif[f.motif] = (parMotif[f.motif] ?? 0) + 1;
-    if (f.valeur.type === 'cloture') clotures[f.valeur.cloture] = (clotures[f.valeur.cloture] ?? 0) + 1;
+    if (f.valeur.type === 'cloture')
+      clotures[f.valeur.cloture] = (clotures[f.valeur.cloture] ?? 0) + 1;
   }
   if (l.reste !== null) {
     restesNonVides++;
@@ -69,7 +70,9 @@ const resultat = {
 
 mkdirSync(dirname(sortie), { recursive: true });
 writeFileSync(sortie, JSON.stringify(resultat, null, 2), 'utf8');
-console.log(`Remarques : ${remarques} ; avec fragment : ${avecFragment} ; alertes : ${alertes} ; restes non vides : ${restesNonVides}`);
+console.log(
+  `Remarques : ${remarques} ; avec fragment : ${avecFragment} ; alertes : ${alertes} ; restes non vides : ${restesNonVides}`,
+);
 console.log(`Fragments par motif : ${JSON.stringify(parMotif)}`);
 console.log(`Clôtures : ${JSON.stringify(clotures)}`);
 console.log(`Formes distinctes de restes : ${formes.size}. Fichier écrit : ${sortie}`);

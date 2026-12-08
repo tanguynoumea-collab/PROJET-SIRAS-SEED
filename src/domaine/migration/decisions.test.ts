@@ -25,7 +25,9 @@ describe('chargerDecisions', () => {
   });
 
   it('json invalide', () => {
-    expect(() => chargerDecisions('{')).toThrowError(expect.objectContaining({ code: 'json_invalide' }));
+    expect(() => chargerDecisions('{')).toThrowError(
+      expect.objectContaining({ code: 'json_invalide' }),
+    );
   });
 
   it('schéma strict', () => {
@@ -39,14 +41,20 @@ describe('chargerDecisions', () => {
     const e = { ligneV1: 2, numeroLot: '260101', identifiant: 'TST*1' };
     expect(code({ ...base, identifiants: [e] })).toBe('schema_invalide');
     expect(() => charger({ ...base, identifiants: [e] })).toThrowError(/caractere_interdit/);
-    expect(code({ ...base, identifiants: [{ ...e, identifiant: '260101' }] })).toBe('schema_invalide');
+    expect(code({ ...base, identifiants: [{ ...e, identifiant: '260101' }] })).toBe(
+      'schema_invalide',
+    );
     expect(code({ ...base, identifiants: [{ ...e, identifiant: 'TST-260101' }] })).toBeNull();
   });
 
   it('doublons', () => {
     const i = { ligneV1: 2, numeroLot: '260101', identifiant: 'TST-1' };
-    expect(code({ ...base, identifiants: [i, { ...i, identifiant: 'TST-2' }] })).toBe('decision_en_double');
-    expect(code({ ...base, identifiants: [i, { ...i, ligneV1: 3, identifiant: 'tst-1' }] })).toBe('decision_en_double');
+    expect(code({ ...base, identifiants: [i, { ...i, identifiant: 'TST-2' }] })).toBe(
+      'decision_en_double',
+    );
+    expect(code({ ...base, identifiants: [i, { ...i, ligneV1: 3, identifiant: 'tst-1' }] })).toBe(
+      'decision_en_double',
+    );
     const m = { ligneV1: 2, numeroLot: '260101', masseTrieeG: 5 };
     expect(code({ ...base, massesInconnues: [m, m] })).toBe('decision_en_double');
     const s = { ligneV1: 2, numeroLot: '260101' };
@@ -61,7 +69,9 @@ describe('chargerDecisions', () => {
     expect(code({ ...base, sorties: [{ ...s, type: 'vol' }] })).toBe('schema_invalide');
     expect(code({ ...base, sorties: [{ ...s, type: 'vente' }] })).toBeNull();
     const m = { ...s, masseTrieeG: 5 };
-    expect(code({ ...base, massesInconnues: [{ ...m, cloture: 'Perdu' }] })).toBe('schema_invalide');
+    expect(code({ ...base, massesInconnues: [{ ...m, cloture: 'Perdu' }] })).toBe(
+      'schema_invalide',
+    );
     expect(code({ ...base, massesInconnues: [{ ...m, masseTrieeG: -1 }] })).toBe('schema_invalide');
   });
 });

@@ -32,7 +32,7 @@ export const schemaDecisions = z.strictObject({
   version: z.literal(1),
   /** Date d'inventaire, 'AAAA-MM-JJ' : date des ajustements de reprise. */
   dateInventaire: z.string().refine((s) => serieDepuisIso(s) !== null, {
-    message: "dateInventaire doit être une date valide AAAA-MM-JJ",
+    message: 'dateInventaire doit être une date valide AAAA-MM-JJ',
   }),
   /**
    * Question 24, consignée au rapport : les deux colonnes sont gardées dans tous les cas
@@ -93,7 +93,7 @@ export function chargerDecisions(texte: string): Decisions {
   try {
     brut = JSON.parse(texte);
   } catch {
-    throw new ErreurDecisions('json_invalide', 'Le fichier de décisions n\'est pas un JSON valide.');
+    throw new ErreurDecisions('json_invalide', "Le fichier de décisions n'est pas un JSON valide.");
   }
   const r = schemaDecisions.safeParse(brut);
   if (!r.success) {
@@ -105,7 +105,10 @@ export function chargerDecisions(texte: string): Decisions {
   const d = r.data;
   const controles: [string, string | null][] = [
     ['identifiants (ligne)', chercherDoublon(d.identifiants, (e) => String(e.ligneV1))],
-    ['identifiants (valeur)', chercherDoublon(d.identifiants, (e) => cleIdentifiant(e.identifiant))],
+    [
+      'identifiants (valeur)',
+      chercherDoublon(d.identifiants, (e) => cleIdentifiant(e.identifiant)),
+    ],
     ['massesInconnues (ligne)', chercherDoublon(d.massesInconnues, (e) => String(e.ligneV1))],
     ['sorties (ligne)', chercherDoublon(d.sorties, (e) => String(e.ligneV1))],
     ['lieux (valeur)', chercherDoublon(d.lieux, (e) => e.valeurV1)],

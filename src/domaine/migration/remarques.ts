@@ -59,12 +59,18 @@ export const MOTIFS_REMARQUE: readonly DefMotif[] = [
   {
     motif: 'masse_origine',
     nom: 'masse_origine',
-    regex: new RegExp(String.raw`Masse\s+tri${E}e\s+d${APOS}origine[^:]*:\s*${NOMBRE}\s*(?<u>kg|g)\b\.?`, 'giu'),
+    regex: new RegExp(
+      String.raw`Masse\s+tri${E}e\s+d${APOS}origine[^:]*:\s*${NOMBRE}\s*(?<u>kg|g)\b\.?`,
+      'giu',
+    ),
   },
   {
     motif: 'sorties_anterieures',
     nom: 'sorties_anterieures',
-    regex: new RegExp(String.raw`Sorties?\s+not${E}es?\s+avant\s+[^:]*:\s*${NOMBRE}\s*(?<u>kg|g)?\b\.?`, 'giu'),
+    regex: new RegExp(
+      String.raw`Sorties?\s+not${E}es?\s+avant\s+[^:]*:\s*${NOMBRE}\s*(?<u>kg|g)?\b\.?`,
+      'giu',
+    ),
   },
   {
     motif: 'test_germination',
@@ -103,7 +109,10 @@ export const MOTIFS_REMARQUE: readonly DefMotif[] = [
   {
     motif: 'cloture',
     nom: 'cloture_introuvable',
-    regex: new RegExp(String.raw`introuvables?(?:\s+(?:[àaÀA]|lors\s+de)\s+l${APOS}inventaire)?`, 'giu'),
+    regex: new RegExp(
+      String.raw`introuvables?(?:\s+(?:[àaÀA]|lors\s+de)\s+l${APOS}inventaire)?`,
+      'giu',
+    ),
   },
   {
     motif: 'ancien_numero',
@@ -165,7 +174,12 @@ function valeurDe(
     case 'cloture_epuise':
       return { type: 'cloture', cloture: 'Épuisé (historique)', motif: null, fusionneDans: null };
     case 'cloture_elimine':
-      return { type: 'cloture', cloture: 'Éliminé', motif: motifCloture(origine), fusionneDans: null };
+      return {
+        type: 'cloture',
+        cloture: 'Éliminé',
+        motif: motifCloture(origine),
+        fusionneDans: null,
+      };
     case 'cloture_fusionne':
       return { type: 'cloture', cloture: 'Fusionné', motif: null, fusionneDans: g.lot ?? null };
     case 'cloture_introuvable':
@@ -189,7 +203,13 @@ function nettoyerReste(morceaux: readonly string[]): string | null {
 
 export function lireRemarque(remarque: string | null, contexte: ContexteRemarque): LectureRemarque {
   if (remarque == null || remarque.trim() === '') {
-    return { origine: remarque ?? '', fragments: [], resteBrut: [remarque ?? ''], reste: null, alertes: [] };
+    return {
+      origine: remarque ?? '',
+      fragments: [],
+      resteBrut: [remarque ?? ''],
+      reste: null,
+      alertes: [],
+    };
   }
   const defs: { motif: MotifRemarque; nom: string; regex: RegExp }[] = [...MOTIFS_REMARQUE];
   for (const lieu of contexte.lieuxStockage) {
@@ -204,7 +224,8 @@ export function lireRemarque(remarque: string | null, contexte: ContexteRemarque
     });
   }
   const retenus: Fragment[] = [];
-  const chevauche = (d: number, f: number): boolean => retenus.some((r) => d < r.fin && f > r.debut);
+  const chevauche = (d: number, f: number): boolean =>
+    retenus.some((r) => d < r.fin && f > r.debut);
   for (const def of defs) {
     def.regex.lastIndex = 0;
     for (const m of remarque.matchAll(def.regex)) {
@@ -231,7 +252,13 @@ export function lireRemarque(remarque: string | null, contexte: ContexteRemarque
   resteBrut.push(remarque.slice(curseur));
   const alertes: string[] = [];
   for (const m of remarque.matchAll(/ATTENTION\s*:[^.!?\n]*[.!?]?/g)) alertes.push(m[0].trim());
-  return { origine: remarque, fragments: retenus, resteBrut, reste: nettoyerReste(resteBrut), alertes };
+  return {
+    origine: remarque,
+    fragments: retenus,
+    resteBrut,
+    reste: nettoyerReste(resteBrut),
+    alertes,
+  };
 }
 
 export function formeRemarque(texte: string): string {

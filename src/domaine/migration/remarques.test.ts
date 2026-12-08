@@ -13,7 +13,7 @@ const un = (r: string, lieux: string[] = []) => {
 };
 
 describe('lireRemarque : motifs', () => {
-  it('masse d\'origine en g et en kg', () => {
+  it("masse d'origine en g et en kg", () => {
     expect(un("Masse triée d'origine (fiche de réception) : 1 250,5 g").valeur).toEqual({
       type: 'masse',
       grammes: 1250.5,
@@ -25,7 +25,18 @@ describe('lireRemarque : motifs', () => {
   });
 
   it('cohérent avec extraireMasseOrigine', () => {
-    const exemples = ['12 g', '0,5 g', '3 kg', '1,25 kg', '1000 g', '250 g', '75,5 g', '2 kg', '10 g', '999 g'];
+    const exemples = [
+      '12 g',
+      '0,5 g',
+      '3 kg',
+      '1,25 kg',
+      '1000 g',
+      '250 g',
+      '75,5 g',
+      '2 kg',
+      '10 g',
+      '999 g',
+    ];
     for (const e of exemples) {
       const r = `Masse triée d'origine (fiche de réception) : ${e}`;
       const f = un(r).valeur;
@@ -34,14 +45,23 @@ describe('lireRemarque : motifs', () => {
   });
 
   it('sorties antérieures, sacs', () => {
-    expect(un('Sorties notées avant juin 2026 : 40 g').valeur).toEqual({ type: 'masse', grammes: 40 });
+    expect(un('Sorties notées avant juin 2026 : 40 g').valeur).toEqual({
+      type: 'masse',
+      grammes: 40,
+    });
     expect(un('3 sacs').valeur).toEqual({ type: 'entier', n: 3 });
     expect(un('1 sac').valeur).toEqual({ type: 'entier', n: 1 });
   });
 
   it('lieu de stockage avec contexte seulement', () => {
-    expect(un('stocké en Armoire Test', ['Armoire Test']).valeur).toEqual({ type: 'texte', texte: 'Armoire Test' });
-    expect(un('rangé armoire test', ['Armoire Test']).valeur).toEqual({ type: 'texte', texte: 'Armoire Test' });
+    expect(un('stocké en Armoire Test', ['Armoire Test']).valeur).toEqual({
+      type: 'texte',
+      texte: 'Armoire Test',
+    });
+    expect(un('rangé armoire test', ['Armoire Test']).valeur).toEqual({
+      type: 'texte',
+      texte: 'Armoire Test',
+    });
     expect(lire('stocké en Armoire Test').fragments).toHaveLength(0);
   });
 
@@ -57,7 +77,9 @@ describe('lireRemarque : motifs', () => {
       tauxFraction: 0.85,
     });
     expect(un('germination 40%').valeur).toEqual({ type: 'test', date: null, tauxFraction: 0.4 });
-    expect(un('test germination 12/03/25 : 70 %').valeur).toMatchObject({ date: serieDepuisIso('2025-03-12') });
+    expect(un('test germination 12/03/25 : 70 %').valeur).toMatchObject({
+      date: serieDepuisIso('2025-03-12'),
+    });
     expect(un('comptage du 01/02/2024 : 120 graines/g').valeur).toEqual({
       type: 'comptage',
       date: serieDepuisIso('2024-02-01'),
@@ -67,11 +89,19 @@ describe('lireRemarque : motifs', () => {
 
   it('clôtures', () => {
     const c = (r: string) => un(r).valeur;
-    expect(c('Éliminé (graines parasitées)')).toEqual({ type: 'cloture', cloture: 'Éliminé', motif: 'Graines parasitées', fusionneDans: null });
+    expect(c('Éliminé (graines parasitées)')).toEqual({
+      type: 'cloture',
+      cloture: 'Éliminé',
+      motif: 'Graines parasitées',
+      fusionneDans: null,
+    });
     expect(c('éliminé immature')).toMatchObject({ motif: 'Graines immatures' });
     expect(c("éliminé à l'inventaire")).toMatchObject({ motif: "Éliminé à l'inventaire" });
     expect(c('éliminé')).toMatchObject({ motif: 'Autre' });
-    expect(c('fusionné avec le lot 250312')).toMatchObject({ cloture: 'Fusionné', fusionneDans: '250312' });
+    expect(c('fusionné avec le lot 250312')).toMatchObject({
+      cloture: 'Fusionné',
+      fusionneDans: '250312',
+    });
     expect(c('fusionné')).toMatchObject({ cloture: 'Fusionné', fusionneDans: null });
     expect(c("introuvable à l'inventaire")).toMatchObject({ cloture: 'Introuvable' });
     expect(c('entièrement semé')).toMatchObject({ cloture: 'Épuisé (historique)' });
@@ -118,7 +148,11 @@ describe('lireRemarque : conservation', () => {
     'introuvable',
     'entièrement semé',
   ];
-  const libre = fc.stringMatching(/^[a-zéè ]{0,20}$/).filter((s) => !/sac|test|germ|compt|orig|limin|fusion|introuv|enti|ancien|attent|stock/.test(s));
+  const libre = fc
+    .stringMatching(/^[a-zéè ]{0,20}$/)
+    .filter(
+      (s) => !/sac|test|germ|compt|orig|limin|fusion|introuv|enti|ancien|attent|stock/.test(s),
+    );
   const sep = fc.constantFrom('', ' ', ' ; ', ', ', ' - ', '. ');
   const morceau = fc.oneof(fc.constantFrom(...gabarits), libre);
 
