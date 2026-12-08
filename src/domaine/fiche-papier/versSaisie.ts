@@ -1,4 +1,5 @@
 // Pont entre les champs lus sur le papier et la saisie à contrôler. L'app convertit, jamais Claude (D-06).
+// Un champ absent de la réponse reçoit un indice illisible (04.3 D-05).
 import { analyserDateFiche } from '../controles/datesFiche';
 import { analyserMasse } from '../controles/masses';
 import type { ChampSaisie, SaisieFiche } from '../controles/types';
@@ -217,6 +218,14 @@ export function saisieDepuisLecture(champs: ChampsLus): {
       ok = relu !== null && claude !== null && Math.abs(relu - claude) < 0.005;
     }
     poser(cibleMasse, c, texte, rabattre(c.confiance, ok));
+  }
+
+  // 04.3 D-05 (DS-04) : un champ absent de la réponse de Claude n'est jamais « sûr ».
+  // Il reçoit un indice illisible (brut null) et passe parmi les champs à vérifier.
+  for (const cible of Object.keys(ZONE_DU_CHAMP) as ChampSaisie[]) {
+    if (champs[ZONE_DU_CHAMP[cible]] === undefined && indices[cible] === undefined) {
+      indices[cible] = { confiance: 'illisible', brut: null };
+    }
   }
 
   return { saisie: { textes, origineNumero, horsListe: [] }, indices };
