@@ -18,7 +18,7 @@
   },
   "route": "full",
   "phase": "CLOTURE_MILESTONE",
-  "phase_status": "retour_gsd",
+  "phase_status": "en_cours",
   "cycle": {
     "numero": 1,
     "demarre_le": "2026-12-03T20:55:00Z",

@@ -19,7 +19,7 @@ Preuves admises : un sha de commit, un chemin de rapport sous `.arthemis/reports
 - [ ] Aucun `*-UAT.md` ni `*-HUMAN-UAT.md` du cycle en `status: testing`, `partial` ou `diagnosed` ; aucun `result: pending` ni `result: [pending]` (preuve : grep collé)
 - [x] Aucune VERIFICATION en `gaps_found` sans phase de gaps exécutée (`/gsd:plan-phase N --gaps` puis `/gsd:execute-phase N --gaps-only`) (preuve: grep status des VERIFICATION 2026-12-08 : aucune gaps_found ; 04.1, 04.2, 04.3 human_needed soldés par HUMAN-UAT complete)
 - [x] Gate du profil vert : chaque commande de `profil.gate[]` exécutée, code de sortie 0, journal dans `.arthemis/reports/gate-<cycle>-<phase>.log` (preuve: .arthemis/reports/gate-1-cloture.log)
-- [x] Tests 100 % verts ; aucun test retiré ou marqué ignoré sans décision datée dans `events.jsonl` (preuve: .arthemis/reports/gate-1-cloture.log : 888/888, aucun test retiré)
+- [x] Tests 100 % verts ; aucun test retiré ou marqué ignoré sans décision datée dans `events.jsonl` (preuve: .arthemis/reports/gate-1-cloture.log : 954/954 (après 04.5), aucun test retiré)
 - [x] Aucune valeur visuelle en dur introduite : couleur, taille, espacement hors tokens du plan de design (preuve : garde ou grep collé) [si `cycle.impact_ui`] (preuve: grep #hex et rgb() hors var(--) dans src/**/*.tsx|css : vide, 2026-12-08 ; .arthemis/reports/design-review-1-2.md)
 - [x] Les nouvelles chaînes visibles respectent le vocabulaire du plan de design : mêmes mots pour mêmes actions (preuve : chemin du rapport de DESIGN_REVIEW) [si `cycle.impact_ui`] (preuve: .arthemis/reports/design-review-1-2.md)
 - [x] Aucun secret introduit dans le code ou dans le dépôt (preuve: git grep clé/secret/token/password littéraux : vide, 2026-12-08)
