@@ -264,7 +264,7 @@
           "le": "2026-12-08",
           "resultat": "ok"
         },
-        "collecte_due": true
+        "collecte_due": false
       }
     }
   },
