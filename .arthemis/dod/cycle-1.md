@@ -18,8 +18,8 @@ Preuves admises : un sha de commit, un chemin de rapport sous `.arthemis/reports
 - [ ] Toutes les phases de `gsd.phases[]` ont un SUMMARY par PLAN, VERIFICATION `passed` ou `human_needed` soldé, aucun UAT pending (preuve : liste collée des `NN-SUMMARY.md` et des statuts de `NN-VERIFICATION.md`)
 - [ ] Aucun `*-UAT.md` ni `*-HUMAN-UAT.md` du cycle en `status: testing`, `partial` ou `diagnosed` ; aucun `result: pending` ni `result: [pending]` (preuve : grep collé)
 - [x] Aucune VERIFICATION en `gaps_found` sans phase de gaps exécutée (`/gsd:plan-phase N --gaps` puis `/gsd:execute-phase N --gaps-only`) (preuve: grep status des VERIFICATION 2026-12-08 : aucune gaps_found ; 04.1, 04.2, 04.3 human_needed soldés par HUMAN-UAT complete)
-- [ ] Gate du profil vert : chaque commande de `profil.gate[]` exécutée, code de sortie 0, journal dans `.arthemis/reports/gate-<cycle>-<phase>.log` (preuve : chemin du journal)
-- [ ] Tests 100 % verts ; aucun test retiré ou marqué ignoré sans décision datée dans `events.jsonl` (preuve : extrait du journal de gate)
+- [x] Gate du profil vert : chaque commande de `profil.gate[]` exécutée, code de sortie 0, journal dans `.arthemis/reports/gate-<cycle>-<phase>.log` (preuve: .arthemis/reports/gate-1-cloture.log)
+- [x] Tests 100 % verts ; aucun test retiré ou marqué ignoré sans décision datée dans `events.jsonl` (preuve: .arthemis/reports/gate-1-cloture.log : 888/888, aucun test retiré)
 - [x] Aucune valeur visuelle en dur introduite : couleur, taille, espacement hors tokens du plan de design (preuve : garde ou grep collé) [si `cycle.impact_ui`] (preuve: grep #hex et rgb() hors var(--) dans src/**/*.tsx|css : vide, 2026-12-08 ; .arthemis/reports/design-review-1-2.md)
 - [x] Les nouvelles chaînes visibles respectent le vocabulaire du plan de design : mêmes mots pour mêmes actions (preuve : chemin du rapport de DESIGN_REVIEW) [si `cycle.impact_ui`] (preuve: .arthemis/reports/design-review-1-2.md)
 - [x] Aucun secret introduit dans le code ou dans le dépôt (preuve: git grep clé/secret/token/password littéraux : vide, 2026-12-08)
@@ -28,7 +28,7 @@ Preuves admises : un sha de commit, un chemin de rapport sous `.arthemis/reports
 
 ## Socle web_saas [web_saas]
 
-- [ ] Les 8 portes du GATE sont vertes ou explicitement NON COUVERTES avec motif, chaque porte non couverte ayant son item `porte_non_couverte` dans `items_ouverts[]` (preuve : `.arthemis/reports/gate-<cycle>-<phase>.log`) :
+- [x] Les 8 portes du GATE sont vertes ou explicitement NON COUVERTES avec motif, chaque porte non couverte ayant son item `porte_non_couverte` dans `items_ouverts[]` (preuve : `.arthemis/reports/gate-<cycle>-<phase>.log`) : (preuve: .arthemis/reports/gate-1-cloture.log (portes 1 à 5) ; .arthemis/reports/gate-1-04.4.log (6 non couverte GATE-1-P6, 7 sans objet, 8 informative))
   1 installation figée · 2 types · 3 lint · 4 tests · 5 build de production · 6 E2E · 7 migrations · 8 budgets
 - [x] Tout nouvel écran porteur de données a ses états non nominaux : vide, chargement, erreur, « aucun résultat » s'il est filtrable (preuve: .arthemis/reports/design-review-1-2.md)
 - [x] Aucun serveur : l'app ne parle qu'aux capacités claude.ai ; toute capacité absente donne un état « indisponible », jamais permissif (preuve: src/plateforme/contrat/contrat.factice.test.ts, src/plateforme/factice/creerClaudeFactice.test.ts)
@@ -72,7 +72,7 @@ Preuves admises : un sha de commit, un chemin de rapport sous `.arthemis/reports
 - [x] **LIVR-01** : Le dépôt GitHub privé contient tout ce qu'il faut pour que l'utilisatrice réinstalle l'app telle quelle en demandant à Claude Code de la construire et de la publier s (preuve: LIVR-01)
 - [x] **LIVR-02** : Une mise à jour de l'app se republie sur la même URL d'artifact, sans perdre la base ni les photos. (preuve: LIVR-02)
 - [x] **LIVR-03** : Un guide en français, à étapes courtes, explique l'installation et l'usage quotidien. (preuve: LIVR-03)
-- [ ] **SOC-01** : gate du profil vert (preuve: )
+- [x] **SOC-01** : gate du profil vert (preuve: .arthemis/reports/gate-1-cloture.log)
 - [ ] **PUB-02** : go publication daté et commité dans `checkpoints.go_publication` (preuve: )
 
 ## Clôture
