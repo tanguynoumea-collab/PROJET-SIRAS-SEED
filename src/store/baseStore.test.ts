@@ -365,3 +365,111 @@ describe('baseStore', () => {
     });
   });
 });
+
+describe('baseStore : compteurs de relecture et de version (04.5 C2 C7)', () => {
+  const compteurs = () => {
+    const s = baseStore.getState();
+    return { relectures: s.relectures, versionsRemplacees: s.versionsRemplacees };
+  };
+  const avecCharger = (charger: Depot['charger']) =>
+    baseStore.setState({ depot: { ...depotQui(vi.fn()), charger } });
+
+  async function banc() {
+    const claude = creerClaudeFactice();
+    const dbF = (await claude.use('db'))!;
+    const assets = (await claude.use('assets'))!;
+    const absente = async (): Promise<AnnexeLue> => 'absente';
+    const depot = creerDepot({
+      db: dbF,
+      assets,
+      lireAssetTexte: (id) => claude.lireTexte(id),
+      lireAnnexe: absente,
+      horloge: () => new Date('2026-12-04T10:00:00Z'),
+      idOnglet: 'onglet-A',
+      attendre: async () => undefined,
+    });
+    await depot.enregistrer(base.octets, { seqCharge: null, origine: 'amorcage' });
+    await baseStore.getState().demarrer(depot, dbF);
+    return { depot };
+  }
+
+  it('relire : « ok » incrémente relectures ; « repli » et « echec » non', async () => {
+    avecCharger(async () => base);
+    const a = compteurs();
+    expect(await baseStore.getState().relire()).toBe('ok');
+    expect(compteurs()).toEqual({ ...a, relectures: a.relectures + 1 });
+    avecCharger(async () => ({ ...base, repli: true }));
+    expect(await baseStore.getState().relire()).toBe('repli');
+    avecCharger(() => Promise.reject(new Error('réseau')));
+    expect(await baseStore.getState().relire()).toBe('echec');
+    expect(compteurs()).toEqual({ ...a, relectures: a.relectures + 1 });
+  });
+
+  it('revenirAVersion réussi avec base relue : versionsRemplacees +1 et relectures +1', async () => {
+    const { depot } = await banc();
+    await depot.enregistrer(base.octets, { seqCharge: 1, origine: 'ecriture' });
+    await baseStore.getState().relire();
+    const e = baseStore.getState().etat;
+    if (e.statut !== 'pret') throw new Error('prête attendue');
+    const a = compteurs();
+    const r = await baseStore.getState().revenirAVersion(e.base.precedentes[0]!);
+    expect(r.ok).toBe(true);
+    expect(compteurs()).toEqual({
+      relectures: a.relectures + 1,
+      versionsRemplacees: a.versionsRemplacees + 1,
+    });
+  });
+
+  it('restauration réussie sans base relue : versionsRemplacees +1, relectures inchangé, à relire', async () => {
+    const { depot } = await banc();
+    vi.spyOn(depot, 'restaurer').mockResolvedValue({ version: base.version, base: null });
+    const a = compteurs();
+    const r = await baseStore.getState().restaurerExport(base.octets, 1);
+    expect(r.ok).toBe(true);
+    expect(compteurs()).toEqual({ ...a, versionsRemplacees: a.versionsRemplacees + 1 });
+    expect(baseStore.getState().baseARelire).toBe(true);
+  });
+
+  it('restauration refusée (base_modifiee, verrou occupé) : aucun compteur ne bouge', async () => {
+    const { depot } = await banc();
+    vi.spyOn(depot, 'restaurer').mockRejectedValue(new ErreurDepot('base_modifiee'));
+    const a = compteurs();
+    expect((await baseStore.getState().restaurerExport(base.octets, 1)).ok).toBe(false);
+    baseStore.getState().prendreEcriture('sortie');
+    expect((await baseStore.getState().restaurerExport(base.octets, 1)).ok).toBe(false);
+    expect(compteurs()).toEqual(a);
+  });
+
+  it('reessayer depuis l’erreur : relectures +1 seulement sur une base prête, confirmée, hors repli (04.5 D-10)', async () => {
+    const essai = async (demarrer: Depot['demarrer']) => {
+      baseStore.setState({
+        etat: { statut: 'erreur', code: 'injoignable', message: MESSAGES_DEPOT.injoignable },
+        depot: depotQui(demarrer),
+      });
+      const avant = baseStore.getState().relectures;
+      await baseStore.getState().reessayer();
+      return baseStore.getState().relectures - avant;
+    };
+    expect(await essai(async () => ({ base, amorcee: false }))).toBe(1);
+    expect(await essai(() => Promise.reject(new ErreurDepot('injoignable')))).toBe(0);
+    expect(await essai(async () => ({ base: { ...base, repli: true }, amorcee: false }))).toBe(0);
+    expect(await essai(async () => ({ base: { ...base, confirmee: false }, amorcee: false }))).toBe(
+      0,
+    );
+  });
+
+  it('à la libération du verrou de restauration, versionsRemplacees est déjà incrémenté', async () => {
+    const { depot } = await banc();
+    vi.spyOn(depot, 'restaurer').mockResolvedValue({ version: base.version, base: null });
+    const avant = baseStore.getState().versionsRemplacees;
+    const vus: number[] = [];
+    const desabonner = baseStore.subscribe((s, prec) => {
+      if (prec.ecritureEnCours === 'restauration' && s.ecritureEnCours === null) {
+        vus.push(s.versionsRemplacees);
+      }
+    });
+    await baseStore.getState().restaurerExport(base.octets, 1);
+    desabonner();
+    expect(vus).toEqual([avant + 1]);
+  });
+});

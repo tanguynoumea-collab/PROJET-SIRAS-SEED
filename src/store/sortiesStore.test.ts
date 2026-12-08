@@ -409,3 +409,62 @@ describe('sortiesStore : base à jour avant d’écrire et relecture ratée (04.
     expect(b.store.getState().bloqueJusquaRelecture).toBe(true);
   });
 });
+
+describe('sortiesStore : relecture réussie hors de son bouton (04.5 C7)', () => {
+  const incertain = (b: Banc) =>
+    b.store.setState({
+      bloqueJusquaRelecture: true,
+      messageIncertain: 'Résultat inconnu.',
+      dernierResultat: { type: 'refus', message: 'Résultat inconnu.' },
+    });
+
+  it('relecture par le chemin du bandeau : déblocage, puis la sortie est de nouveau acceptée', async () => {
+    const b = await creerBanc();
+    incertain(b);
+    expect(await baseStore.getState().relire()).toBe('ok');
+    const s = b.store.getState();
+    expect(s.bloqueJusquaRelecture).toBe(false);
+    expect(s.messageIncertain).toBeNull();
+    expect(s.dernierResultat).toBeNull();
+    remplir(b);
+    const issue = await b.store.getState().valider();
+    expect(issue?.type).toBe('enregistree');
+  });
+
+  it('relecture en échec : blocage et message conservés', async () => {
+    const b = await creerBanc();
+    incertain(b);
+    vi.spyOn(b.depot, 'charger').mockRejectedValueOnce(new Error('réseau'));
+    expect(await baseStore.getState().relire()).toBe('echec');
+    expect(b.store.getState().bloqueJusquaRelecture).toBe(true);
+    expect(b.store.getState().messageIncertain).toBe('Résultat inconnu.');
+  });
+
+  it('relecture en repli : blocage conservé', async () => {
+    const b = await creerBanc();
+    incertain(b);
+    const reel = await b.depot.charger();
+    vi.spyOn(b.depot, 'charger').mockResolvedValueOnce({ ...reel, repli: true });
+    expect(await baseStore.getState().relire()).toBe('repli');
+    expect(b.store.getState().bloqueJusquaRelecture).toBe(true);
+    expect(b.store.getState().messageIncertain).toBe('Résultat inconnu.');
+  });
+
+  it('un second demarrer remplace l’abonnement sans le doubler', async () => {
+    const b = await creerBanc();
+    const espion = vi.spyOn(baseStore, 'subscribe');
+    const desabonnements: ReturnType<typeof vi.fn>[] = [];
+    espion.mockImplementation(() => {
+      const d = vi.fn();
+      desabonnements.push(d);
+      return d;
+    });
+    const deps = { plateforme: plateformeDe(), horloge: () => MAINTENANT };
+    b.store.getState().demarrer(deps);
+    b.store.getState().demarrer(deps);
+    espion.mockRestore();
+    expect(desabonnements).toHaveLength(2);
+    expect(desabonnements[0]).toHaveBeenCalledTimes(1);
+    expect(desabonnements[1]).not.toHaveBeenCalled();
+  });
+});
