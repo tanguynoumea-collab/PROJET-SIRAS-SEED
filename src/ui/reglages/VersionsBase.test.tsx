@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { ErreurDepot, MESSAGES_DEPOT } from '../../base/erreurs';
 import type { Depot } from '../../base/types';
 import type { Plateforme } from '../../plateforme/types';
@@ -90,7 +90,7 @@ describe('VersionsBase : retour à une version gardée', () => {
     expect(dialogue.textContent).toContain('Cette version : 10 lots, 2 sorties.');
     expect(dialogue.textContent).toContain('Votre base actuelle : 12 lots, 2 sorties.');
     expect(dialogue.textContent).toContain('Revenir à cette version retirera 2 lots.');
-    expect(dialogue.textContent).toContain('restera dans la liste des versions gardées');
+    expect(dialogue.textContent).toContain('3 versions gardées');
     expect(revenir).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: 'Oui, revenir à cette version' }));
     expect((await screen.findByText(/Votre base est revenue/)).textContent).toBe(
@@ -113,6 +113,62 @@ describe('VersionsBase : retour à une version gardée', () => {
     fireEvent.click(screen.getAllByRole('button', { name: 'Revenir à cette version…' })[0]!);
     fireEvent.click(await screen.findByRole('button', { name: 'Oui, revenir à cette version' }));
     expect((await screen.findByText('Raté.')).getAttribute('role')).toBe('alert');
+  });
+
+  it('issue inconnue : bouton « Relire la base », relecture annoncée en status', async () => {
+    const lireVersion = vi.fn(async (v) => ({
+      version: v,
+      octets: new Uint8Array(),
+      classeur: { lots: [], sorties: [] },
+    }));
+    poser({ lireVersion } as never);
+    const relire = vi.fn(async () => 'ok' as const);
+    baseStore.setState({
+      relire,
+      revenirAVersion: vi.fn(async () => ({
+        ok: false as const,
+        message: MESSAGES_DEPOT.issue_inconnue,
+        code: 'issue_inconnue' as const,
+      })),
+    });
+    render(<VersionsBase />);
+    fireEvent.click(screen.getAllByRole('button', { name: 'Revenir à cette version…' })[0]!);
+    fireEvent.click(await screen.findByRole('button', { name: 'Oui, revenir à cette version' }));
+    await screen.findByRole('alert');
+    expect(screen.queryByText(/Vérifiez dans la base/)).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Relire la base' }));
+    const msg = await screen.findByText('Base relue : 12 lots.');
+    expect(msg.getAttribute('role')).toBe('status');
+    expect(relire).toHaveBeenCalledTimes(1);
+  });
+
+  it('relecture en échec : message injoignable, bouton gardé et désactivé si écriture en cours', async () => {
+    const lireVersion = vi.fn(async (v) => ({
+      version: v,
+      octets: new Uint8Array(),
+      classeur: { lots: [], sorties: [] },
+    }));
+    poser({ lireVersion } as never);
+    baseStore.setState({
+      relire: vi.fn(async () => 'echec' as const),
+      revenirAVersion: vi.fn(async () => ({
+        ok: false as const,
+        message: 'x',
+        code: 'issue_inconnue' as const,
+      })),
+    });
+    render(<VersionsBase />);
+    fireEvent.click(screen.getAllByRole('button', { name: 'Revenir à cette version…' })[0]!);
+    fireEvent.click(await screen.findByRole('button', { name: 'Oui, revenir à cette version' }));
+    await screen.findByRole('alert');
+    fireEvent.click(screen.getByRole('button', { name: 'Relire la base' }));
+    expect(await screen.findByText(MESSAGES_DEPOT.injoignable)).toBeTruthy();
+    baseStore.setState({ ecritureEnCours: 'sortie' });
+    await waitFor(() =>
+      expect(
+        (screen.getByRole('button', { name: 'Relire la base' }) as HTMLButtonElement).disabled,
+      ).toBe(true),
+    );
   });
 
   it('version illisible : alerte, revenirAVersion jamais appelé', async () => {

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { ErreurDepot } from '../../base/erreurs';
+import { ErreurDepot, MESSAGES_DEPOT } from '../../base/erreurs';
 import { validerExportSiras } from '../../domaine/base/signature';
 import { baseStore } from '../../store/baseStore';
 import type { EtatBase } from '../../store/baseStore';
@@ -120,7 +120,7 @@ describe('Secours', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Restaurer ce fichier…' }));
     expect(
       screen.getByText(
-        /Votre base sera remplacée par ce fichier\. Votre version actuelle restera récupérable : Réglages › Votre base › « Revenir à cette version »\./,
+        /Votre base sera remplacée par ce fichier\. Votre version actuelle reste récupérable dans Réglages › Votre base › « Revenir à cette version », tant qu'elle fait partie des 3 versions gardées \(environ deux enregistrements\)\./,
       ),
     ).toBeTruthy();
     expect(screen.queryByText(/parmi les 3 versions gardées/)).toBeNull();
@@ -185,6 +185,69 @@ describe('Secours', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Oui, remplacer ma base par ce fichier' }));
     expect((await screen.findByRole('alert')).textContent).toContain(
       'a changé dans un autre onglet',
+    );
+  });
+
+  async function jusquAEchecInconnu() {
+    poser();
+    valider.mockResolvedValue(resumeOk);
+    restaurer.mockImplementation(() => Promise.reject(new ErreurDepot('issue_inconnue')));
+    render(<Secours lire={lire} />);
+    await choisir();
+    fireEvent.click(await screen.findByRole('button', { name: 'Restaurer ce fichier…' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Oui, remplacer ma base par ce fichier' }));
+    await screen.findByRole('alert');
+  }
+
+  it('issue inconnue : bouton « Relire la base », plus de renvoi vers une vérification', async () => {
+    await jusquAEchecInconnu();
+    expect(screen.getByRole('button', { name: 'Relire la base' })).toBeTruthy();
+    expect(screen.queryByText(/Vérifiez dans la base/)).toBeNull();
+  });
+
+  it('Relire la base : relire appelé, puis annonce en status', async () => {
+    await jusquAEchecInconnu();
+    const relire = vi.fn(async () => 'ok' as const);
+    baseStore.setState({ relire });
+    fireEvent.click(screen.getByRole('button', { name: 'Relire la base' }));
+    const msg = await screen.findByText('Base relue : 2 801 lots.');
+    expect(msg.getAttribute('role')).toBe('status');
+    expect(relire).toHaveBeenCalledTimes(1);
+  });
+
+  it('Relire la base : repli annoncé en alerte, échec garde le bouton', async () => {
+    await jusquAEchecInconnu();
+    baseStore.setState({ relire: vi.fn(async () => 'repli' as const) });
+    fireEvent.click(screen.getByRole('button', { name: 'Relire la base' }));
+    await waitFor(() => expect(screen.getAllByRole('alert').length).toBeGreaterThan(1));
+    baseStore.setState({ relire: vi.fn(async () => 'echec' as const) });
+    fireEvent.click(screen.getByRole('button', { name: 'Relire la base' }));
+    expect(await screen.findByText(MESSAGES_DEPOT.injoignable)).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Relire la base' })).toBeTruthy();
+  });
+
+  it('Relire la base : désactivé pendant la relecture et quand une écriture est en cours', async () => {
+    await jusquAEchecInconnu();
+    let fin: (r: 'ok') => void = () => {};
+    baseStore.setState({
+      relire: vi.fn(() => new Promise<'ok'>((res) => (fin = res))),
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Relire la base' }));
+    const bouton = (await screen.findByRole('button', {
+      name: 'Relire la base',
+    })) as HTMLButtonElement;
+    expect(bouton.disabled).toBe(true);
+    fin('ok');
+    await screen.findByText(/Base relue/);
+  });
+
+  it('Relire la base : désactivé si une écriture est en cours', async () => {
+    await jusquAEchecInconnu();
+    baseStore.setState({ ecritureEnCours: 'reception' });
+    await waitFor(() =>
+      expect(
+        (screen.getByRole('button', { name: 'Relire la base' }) as HTMLButtonElement).disabled,
+      ).toBe(true),
     );
   });
 

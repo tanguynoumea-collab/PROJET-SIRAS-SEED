@@ -28,7 +28,7 @@ export const MESSAGES_DEPOT: Record<CodeErreurDepot, string> = {
     "Votre base s'installe dans un autre onglet : patientez puis rechargez la page.",
   restauration_refusee: 'Ce fichier ne peut pas servir de secours.',
   issue_inconnue:
-    "La connexion a été coupée au moment d'enregistrer : on ne sait pas encore si c'est fait. Vérifiez dans la base avant de recommencer.",
+    "La connexion a été coupée au moment d'enregistrer : on ne sait pas encore si c'est fait. Relisez la base avant de recommencer.",
   version_illisible: "Cette version n'a pas pu être relue : elle est abîmée ou n'existe plus.",
 };
 

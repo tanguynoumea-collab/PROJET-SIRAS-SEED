@@ -2,10 +2,12 @@
 // Tout passe par baseStore.restaurerExport : verrou d'écriture de l'onglet et seq lu au choix du fichier.
 import { useState } from 'react';
 import { MESSAGES_DEPOT } from '../../base/erreurs';
+import type { CodeErreurDepot } from '../../base/erreurs';
 import { MESSAGES_REFUS, validerExportSiras } from '../../domaine/base/signature';
 import type { ResumeExport } from '../../domaine/base/signature';
 import { baseStore } from '../../store/baseStore';
 import { useStatut } from '../../store/capacitesStore';
+import { BoutonRelire } from './BoutonRelire';
 import { lireOctets } from './lireOctets';
 
 type Etape =
@@ -16,7 +18,7 @@ type Etape =
   | { nom: 'confirmation'; resume: ResumeExport; octets: Uint8Array; seqLu: number | null }
   | { nom: 'restauration' }
   | { nom: 'fini'; lots: number | null }
-  | { nom: 'echec'; message: string };
+  | { nom: 'echec'; message: string; code?: CodeErreurDepot };
 
 const FORMAT_DATE = new Intl.DateTimeFormat('fr-FR', {
   day: '2-digit',
@@ -79,7 +81,7 @@ export function Secours({ lire = lireOctets }: { lire?: (f: File) => Promise<Uin
     setEtape(
       r.ok
         ? { nom: 'fini', lots: r.base?.classeur.lots.length ?? null }
-        : { nom: 'echec', message: r.message },
+        : { nom: 'echec', message: r.message, ...(r.code !== undefined ? { code: r.code } : {}) },
     );
   }
 
@@ -135,8 +137,9 @@ export function Secours({ lire = lireOctets }: { lire?: (f: File) => Promise<Uin
       {etape.nom === 'confirmation' && (
         <>
           <p>
-            Votre base sera remplacée par ce fichier. Votre version actuelle restera récupérable :
-            Réglages › Votre base › « Revenir à cette version ».
+            Votre base sera remplacée par ce fichier. Votre version actuelle reste récupérable dans
+            Réglages › Votre base › « Revenir à cette version », tant qu&apos;elle fait partie des 3
+            versions gardées (environ deux enregistrements).
           </p>
           <button
             type="button"
@@ -158,7 +161,12 @@ export function Secours({ lire = lireOctets }: { lire?: (f: File) => Promise<Uin
             : `Base restaurée : ${nombre(etape.lots, 'lot')}.`}
         </p>
       )}
-      {etape.nom === 'echec' && <p role="alert">{etape.message}</p>}
+      {etape.nom === 'echec' && (
+        <>
+          <p role="alert">{etape.message}</p>
+          {etape.code === 'issue_inconnue' && <BoutonRelire />}
+        </>
+      )}
     </div>
   );
 }

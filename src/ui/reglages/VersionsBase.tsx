@@ -1,10 +1,12 @@
 // Version de la base en cours, versions précédentes gardées et retour à l'une d'elles (D-08).
 import { useState } from 'react';
 import { ErreurDepot, MESSAGES_DEPOT } from '../../base/erreurs';
+import type { CodeErreurDepot } from '../../base/erreurs';
 import type { VersionBase } from '../../base/types';
 import { baseStore, useEtatBase } from '../../store/baseStore';
 import { useStatut } from '../../store/capacitesStore';
 import { ligneVersion, phraseEcart } from '../base/formaterVersion';
+import { BoutonRelire } from './BoutonRelire';
 
 type Etape =
   | { nom: 'repos' }
@@ -12,7 +14,7 @@ type Etape =
   | { nom: 'confirmation'; version: VersionBase; lots: number; sorties: number }
   | { nom: 'retour' }
   | { nom: 'fini'; seqChoisie: number; seqNouvelle: number }
-  | { nom: 'echec'; message: string };
+  | { nom: 'echec'; message: string; code?: CodeErreurDepot };
 
 const nombre = (n: number, singulier: string): string =>
   `${new Intl.NumberFormat('fr-FR').format(n)} ${singulier}${n > 1 ? 's' : ''}`;
@@ -52,7 +54,7 @@ export function VersionsBase() {
     setEtape(
       r.ok
         ? { nom: 'fini', seqChoisie: version.seq, seqNouvelle: r.version.seq }
-        : { nom: 'echec', message: r.message },
+        : { nom: 'echec', message: r.message, ...(r.code !== undefined ? { code: r.code } : {}) },
     );
   }
 
@@ -96,7 +98,8 @@ export function VersionsBase() {
                     sorties: etat.base.classeur.sorties.length,
                   },
                 )}{' '}
-                Votre version actuelle restera dans la liste des versions gardées.
+                Votre version actuelle restera dans la liste tant qu&apos;elle fait partie des 3
+                versions gardées (environ deux enregistrements).
               </p>
               <button
                 type="button"
@@ -124,7 +127,12 @@ export function VersionsBase() {
           {etape.seqNouvelle}).
         </p>
       )}
-      {etape.nom === 'echec' && <p role="alert">{etape.message}</p>}
+      {etape.nom === 'echec' && (
+        <>
+          <p role="alert">{etape.message}</p>
+          {etape.code === 'issue_inconnue' && <BoutonRelire />}
+        </>
+      )}
     </section>
   );
 }
