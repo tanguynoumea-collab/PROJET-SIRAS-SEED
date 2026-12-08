@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: verifying
-stopped_at: Completed 04.4-01-PLAN.md
-last_updated: "2026-12-08T12:42:30.100Z"
+stopped_at: Completed 04.5-01-PLAN.md
+last_updated: "2026-12-08T13:03:46.921Z"
 last_activity: 2026-12-08
 progress:
   total_phases: 12
   completed_phases: 8
-  total_plans: 55
-  completed_plans: 55
+  total_plans: 59
+  completed_plans: 56
   percent: 0
 ---
 
@@ -99,6 +99,7 @@ Progress: [â–‘â–‘â–‘â–‘â–‘â–‘â–‘â–‘â–
 | Phase 04.3 P03 | 40min | 2 tasks | 14 files |
 | Phase 04.3 P04 | 35min | 3 tasks | 7 files |
 | Phase 04.4 P01 | 15min | 3 tasks | 7 files |
+| Phase 04.5 P01 | 5min | 2 tasks | 8 files |
 
 ### Roadmap Evolution
 
@@ -154,6 +155,8 @@ Recent decisions affecting current work:
 - [Phase 04.4]: Garde d'empreintes locale (donnees/garde/), saut visible si absente
 - [Phase ?]: DS-07-N4 accepte par Tanguy (2026-12-08) : empreintes du nom de la cliente dans tests/anonymat-depot.test.ts gardees, le nom etant deja lisible dans l'historique git public non reecrit ; DS-07-N5 (garde sautee sans signal bloquant au gate) au backlog 999.3
 - [Phase ?]: Go v0.1.0 differe : phase 04.5 corrige C1 C2 C3 C4 C6 C7 C9 de l'audit milestone ; C5 C8 C10 C11 au backlog 999.3 (Tanguy, 2026-12-08)
+- [Phase 04.5]: D-10 : déblocage des Sorties par compteur relectures du baseStore écouté par abonnement
+- [Phase 04.5]: D-02 : remise à valider d'une fiche enregistrée seulement par l'option depuisEnregistree au même journal
 
 ### Pending Todos
 
@@ -182,6 +185,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-12-08T10:26:29.870Z
-Stopped at: Completed 04.4-01-PLAN.md
+Last session: 2026-12-08T13:03:46.915Z
+Stopped at: Completed 04.5-01-PLAN.md
 Resume file: None
