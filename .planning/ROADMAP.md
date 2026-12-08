@@ -42,15 +42,15 @@ Détail complet : [milestones/v1.0-ROADMAP.md](milestones/v1.0-ROADMAP.md).
   3. Le rapport d'anomalies v2 liste les lots sans masse, identifiants en double, numéros hors format et alertes de remarque, sans aucune correction silencieuse.
   4. Ouvert dans Excel, le classeur v2 ne demande aucune réparation, n'affiche aucun `#VALEUR!`, et montre pour chaque lot sa masse brute, sa masse triée, sa commune et son site, son statut calculé, ses derniers comptage et test, avec des listes déroulantes qui suivent les listes nommées (recette humaine).
   5. L'onglet Instructions décrit le format v2, l'onglet Assistant N° de lot a disparu, et la base offre au moins 5 000 lignes de lots et 10 000 lignes de mouvements préformatées.
-**Plans:** 4/8 plans executed
+**Plans:** 6/8 plans executed
 
 Plans:
 - [x] 05-01-PLAN.md — Spike COM à l'échelle (Excel français) et donnees/migration/ ignoré par git
 - [x] 05-02-PLAN.md — Règles partagées : restant, statut, derniers tests, identifiant, table de vérité
 - [x] 05-03-PLAN.md — Spécification unique du classeur v2, Instructions, contrat du plan, lecteur générique de tableaux
 - [x] 05-04-PLAN.md — Lecture des Remarques v1 par motifs nommés et fichier de décisions
-- [ ] 05-05-PLAN.md — Transformation pure v1 vers plan v2 (lots, mouvements, reprise, tests, listes)
-- [ ] 05-06-PLAN.md — Constructeur COM, fixture v2, contrat de structure et parité TS / Excel
+- [x] 05-05-PLAN.md — Transformation pure v1 vers plan v2 (lots, mouvements, reprise, tests, listes)
+- [x] 05-06-PLAN.md — Constructeur COM, fixture v2, contrat de structure et parité TS / Excel
 - [ ] 05-07-PLAN.md — Commande de migration rejouable, contrôle, rapports, gardes du dépôt public
 - [ ] 05-08-PLAN.md — Migration de la vraie base, rejeu à l'identique, recette Excel en file (MIGR-04)
 
@@ -84,7 +84,7 @@ Plans:
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 5. Format v2 et migration de la base | 4/8 | In Progress|  |
+| 5. Format v2 et migration de la base | 6/8 | In Progress|  |
 | 6. L'app sur le format v2 | 0/TBD | Not started | - |
 | 7. Nouveaux gestes et publication v0.2.0 | 0/TBD | Not started | - |
 
