@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: verifying
-stopped_at: Completed 04.5-03-PLAN.md
-last_updated: "2026-12-08T13:12:36.393Z"
+stopped_at: Completed 04.5-02-PLAN.md
+last_updated: "2026-12-08T13:24:15.548Z"
 last_activity: 2026-12-08
 progress:
   total_phases: 12
   completed_phases: 8
   total_plans: 59
-  completed_plans: 57
+  completed_plans: 58
   percent: 0
 ---
 
@@ -101,6 +101,7 @@ Progress: [â–‘â–‘â–‘â–‘â–‘â–‘â–‘â–‘â–
 | Phase 04.4 P01 | 15min | 3 tasks | 7 files |
 | Phase 04.5 P01 | 5min | 2 tasks | 8 files |
 | Phase 04.5 P03 | 10min | 2 tasks | 12 files |
+| Phase 04.5 P02 | 20min | 2 tasks | 5 files |
 
 ### Roadmap Evolution
 
@@ -160,6 +161,8 @@ Recent decisions affecting current work:
 - [Phase 04.5]: D-02 : remise à valider d'une fiche enregistrée seulement par l'option depuisEnregistree au même journal
 - [Phase 04.5]: D-05 : lot introuvable dit « n'existe plus » seulement sur base prête, à jour et hors repli
 - [Phase 04.5]: D-11 : Relire la base proposé en état d'erreur dès qu'un dépôt existe, hors codes réessayables et capacite_absente
+- [Phase 04.5]: 04.5 D-02 : le réexamen de la file relit la base sous le verrou reception et n'écrit rien si la relecture échoue, est en repli ou non confirmée
+- [Phase 04.5]: 04.5 D-08 : avant le démarrage de la réception, toutes les permissions sont refusées avec « Chargement de votre base… »
 
 ### Pending Todos
 
@@ -188,6 +191,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-12-08T13:12:36.384Z
-Stopped at: Completed 04.5-03-PLAN.md
+Last session: 2026-12-08T13:24:15.541Z
+Stopped at: Completed 04.5-02-PLAN.md
 Resume file: None
