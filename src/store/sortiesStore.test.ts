@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CHEMIN_MINI } from '../../tests/fixtures/chemins';
 import { creerDepot } from '../base/depot';
-import { MESSAGE_BASE_EN_REPLI, MESSAGES_DEPOT } from '../base/erreurs';
+import { ErreurDepot, MESSAGE_BASE_EN_REPLI, MESSAGES_DEPOT } from '../base/erreurs';
 import type { AnnexeLue, Depot } from '../base/types';
 import { isoDepuisSerie, serieDuJourLocal } from '../domaine/dates/serie';
 import { indexerLots } from '../domaine/recherche/indexer';
@@ -344,6 +344,17 @@ describe('sortiesStore : base à jour avant d’écrire et relecture ratée (04.
     expect(r?.message.endsWith('La base affichée sera relue avant la prochaine saisie.')).toBe(
       true,
     );
+  });
+
+  it('issue incertaine : base à relire et saisie bloquée (D-05, 04.2)', async () => {
+    const b = await creerBanc();
+    remplir(b);
+    vi.spyOn(b.depot, 'enregistrer').mockRejectedValueOnce(new ErreurDepot('issue_inconnue'));
+    vi.spyOn(b.depot, 'charger').mockRejectedValueOnce(new Error('réseau'));
+    const issue = await b.store.getState().valider();
+    expect(issue).toMatchObject({ type: 'incertaine' });
+    expect(baseStore.getState().baseARelire).toBe(true);
+    expect(b.store.getState().bloqueJusquaRelecture).toBe(true);
   });
 
   it('base à relire : relue avant la saisie suivante', async () => {

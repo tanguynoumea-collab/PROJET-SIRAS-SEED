@@ -188,7 +188,10 @@ export async function enregistrerSortie(
     if (code === 'base_modifiee') {
       try {
         const baseRelue = await depot.charger();
-        if (baseRelue.repli) return refus('base_modifiee', MESSAGE_BASE_CHANGEE_SORTIE);
+        // D-02 (04.2) : une relecture non confirmée n'est jamais jointe comme base à jour.
+        if (baseRelue.repli || !baseRelue.confirmee) {
+          return refus('base_modifiee', MESSAGE_BASE_CHANGEE_SORTIE);
+        }
         return refus('base_modifiee', MESSAGE_BASE_CHANGEE_SORTIE, { baseRelue });
       } catch {
         return refus('base_modifiee', MESSAGE_BASE_CHANGEE_SORTIE);
@@ -209,8 +212,9 @@ export async function enregistrerSortie(
     } catch {
       return { type: 'incertaine', message: MESSAGE_INTERROMPU_SORTIE };
     }
-    // Une base en repli n'est jamais la base à jour : l'issue reste incertaine.
-    if (relu.repli) return { type: 'incertaine', message: MESSAGE_INTERROMPU_SORTIE };
+    // Une base en repli ou non confirmée n'est jamais la base à jour : l'issue reste incertaine (D-02, 04.2).
+    if (relu.repli || !relu.confirmee)
+      return { type: 'incertaine', message: MESSAGE_INTERROMPU_SORTIE };
     if (relu.seq > base.seq && ligneConforme(sortieDe(relu, ligne), valeurs)) {
       return {
         type: 'enregistree',
@@ -228,7 +232,7 @@ export async function enregistrerSortie(
   let nouvelle: BaseChargee | null;
   try {
     const relue = await depot.charger();
-    nouvelle = relue.repli ? null : relue;
+    nouvelle = relue.repli || !relue.confirmee ? null : relue;
   } catch {
     nouvelle = null;
   }

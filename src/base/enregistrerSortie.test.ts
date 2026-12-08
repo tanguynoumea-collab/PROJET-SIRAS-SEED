@@ -436,3 +436,55 @@ describe('enregistrerSortie : base en repli et issues certaines ou incertaines (
     expect(issue.retrouveeApresCoupure).toBe(false);
   });
 });
+
+describe('enregistrerSortie : relecture non confirmée (D-02, 04.2)', () => {
+  const nonConfirmee = (b: Banc): Depot => ({
+    ...b.depot,
+    charger: async () => ({ ...(await b.depot.charger()), confirmee: false }),
+  });
+
+  it('accusé perdu puis relecture non confirmée : incertaine, jamais « non écrite »', async () => {
+    const b = await creerBanc();
+    let faite = false;
+    b.etat.regle = (op, _n, c) => {
+      if (!faite && op === 'db.set' && c === 'base/pointeur') {
+        faite = true;
+        return { code: 'unavailable', apresEffet: false };
+      }
+      return null;
+    };
+    const issue = await enregistrerSortie(
+      { type: 'sortie', saisie: saisie(b) },
+      { depot: nonConfirmee(b), base: b.base, horloge: () => MAINTENANT },
+    );
+    b.etat.regle = null;
+    expect(issue).toEqual({ type: 'incertaine', message: MESSAGE_INTERROMPU_SORTIE });
+  });
+
+  it('base_modifiee puis relecture non confirmée : refus sans baseRelue', async () => {
+    const b = await creerBanc();
+    b.etat.temps += 10_000;
+    const autre = await b.depotAutreOnglet();
+    await autre.enregistrer(b.base.octets, { seqCharge: b.base.seq, origine: 'ecriture' });
+    b.etat.temps += 10_000;
+    const issue = refusee(
+      await enregistrerSortie(
+        { type: 'sortie', saisie: saisie(b) },
+        { depot: nonConfirmee(b), base: b.base, horloge: () => MAINTENANT },
+      ),
+    );
+    expect(issue.code).toBe('base_modifiee');
+    expect(issue.baseRelue).toBeUndefined();
+  });
+
+  it('succès puis relecture non confirmée : enregistrée avec base null', async () => {
+    const b = await creerBanc();
+    const issue = attendueOuNull(
+      await enregistrerSortie(
+        { type: 'sortie', saisie: saisie(b) },
+        { depot: nonConfirmee(b), base: b.base, horloge: () => MAINTENANT },
+      ),
+    );
+    expect(issue.base).toBeNull();
+  });
+});

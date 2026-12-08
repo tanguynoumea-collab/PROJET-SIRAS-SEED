@@ -72,6 +72,20 @@ describe('baseStore', () => {
     expect(e.bienvenue).toBe(true);
   });
 
+  it('démarre sur une base non confirmée : prête et à relire ; confirmée : pas à relire', async () => {
+    await baseStore.getState().demarrer(
+      depotQui(async () => ({ base: { ...base, confirmee: false }, amorcee: false })),
+      null,
+    );
+    expect(baseStore.getState().etat.statut).toBe('pret');
+    expect(baseStore.getState().baseARelire).toBe(true);
+    await baseStore.getState().demarrer(
+      depotQui(async () => ({ base, amorcee: false })),
+      null,
+    );
+    expect(baseStore.getState().baseARelire).toBe(false);
+  });
+
   it('bienvenue déjà vue : false', async () => {
     const db = await dbFactice();
     await db.doc('app/preferences').set({ bienvenueVue: true });
@@ -294,7 +308,12 @@ describe('baseStore', () => {
       const cible2 = apres.base.precedentes[0]!;
       await depot.enregistrer(base.octets, { seqCharge: apres.base.seq, origine: 'ecriture' });
       const refus = await baseStore.getState().revenirAVersion(cible2);
-      expect(refus).toEqual({ ok: false, message: MESSAGES_DEPOT.base_modifiee });
+      expect(refus).toEqual({
+        ok: false,
+        message: MESSAGES_DEPOT.base_modifiee,
+        code: 'base_modifiee',
+      });
+      expect(baseStore.getState().baseARelire).toBe(false);
       expect(baseStore.getState().ecritureEnCours).toBeNull();
     });
 
@@ -315,6 +334,34 @@ describe('baseStore', () => {
       expect(baseStore.getState().baseARelire).toBe(true);
       expect(baseStore.getState().etat).toBe(avant);
       expect(baseStore.getState().ecritureEnCours).toBeNull();
+    });
+
+    it('restaurerExport rejetée en issue_inconnue : à relire, code rendu', async () => {
+      const { depot } = await banc();
+      vi.spyOn(depot, 'restaurer').mockRejectedValue(new ErreurDepot('issue_inconnue'));
+      const r = await baseStore.getState().restaurerExport(base.octets, 7);
+      expect(r).toEqual({
+        ok: false,
+        message: MESSAGES_DEPOT.issue_inconnue,
+        code: 'issue_inconnue',
+      });
+      expect(baseStore.getState().baseARelire).toBe(true);
+    });
+
+    it('restaurerExport rejetée avec un autre code : pas à relire, code rendu', async () => {
+      const { depot } = await banc();
+      vi.spyOn(depot, 'restaurer').mockRejectedValue(new ErreurDepot('base_modifiee'));
+      const r = await baseStore.getState().restaurerExport(base.octets, 7);
+      expect(r.ok === false && r.code).toBe('base_modifiee');
+      expect(baseStore.getState().baseARelire).toBe(false);
+    });
+
+    it('revenirAVersion rejetée en issue_inconnue : à relire, code rendu', async () => {
+      const { depot } = await banc();
+      vi.spyOn(depot, 'revenirA').mockRejectedValue(new ErreurDepot('issue_inconnue'));
+      const r = await baseStore.getState().revenirAVersion(base.version);
+      expect(r.ok === false && r.code).toBe('issue_inconnue');
+      expect(baseStore.getState().baseARelire).toBe(true);
     });
   });
 });

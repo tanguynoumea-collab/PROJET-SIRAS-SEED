@@ -134,6 +134,8 @@ export function creerSortiesStore(): UseBoundStore<StoreApi<SortiesEtat>> {
         if (issue.baseRelue !== undefined) baseStore.getState().remplacer(issue.baseRelue);
         set({ dernierResultat: { type: 'refus', message: issue.message } });
       } else {
+        // D-05 (04.2) : une issue incertaine oblige à relire la base avant toute écriture.
+        baseStore.getState().marquerARelire();
         set({
           bloqueJusquaRelecture: true,
           messageIncertain: issue.message,

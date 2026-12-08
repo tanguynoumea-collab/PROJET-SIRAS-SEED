@@ -33,7 +33,8 @@ export type DetenteurEcriture = 'reception' | 'sortie' | 'restauration';
 
 export type ResultatRelecture = 'ok' | 'repli' | 'echec';
 export type ResultatRestauration =
-  { ok: true; version: VersionBase; base: BaseChargee | null } | { ok: false; message: string };
+  | { ok: true; version: VersionBase; base: BaseChargee | null }
+  | { ok: false; message: string; code?: CodeErreurDepot };
 
 interface BaseEtat {
   etat: EtatBase;
@@ -104,7 +105,11 @@ export const baseStore: UseBoundStore<StoreApi<BaseEtat>> = create<BaseEtat>((se
     try {
       const { base } = await depot.demarrer();
       const bienvenue = await bienvenueAAfficher(db);
-      set({ etat: { statut: 'pret', ...calculer(base), bienvenue }, baseARelire: false });
+      // Base lue depuis le cache (non confirmée) : relue avant la première écriture (D-05, 04.2).
+      set({
+        etat: { statut: 'pret', ...calculer(base), bienvenue },
+        baseARelire: !base.confirmee,
+      });
     } catch (e) {
       const code: CodeErreurDepot = e instanceof ErreurDepot ? e.code : 'injoignable';
       const message = e instanceof ErreurDepot ? e.message : MESSAGES_DEPOT.injoignable;
@@ -182,9 +187,13 @@ async function sousVerrouRestauration(
     else baseStore.getState().marquerARelire();
     return { ok: true, ...issue };
   } catch (e) {
+    const code = e instanceof ErreurDepot ? e.code : undefined;
+    // Issue inconnue : la base affichée n'est plus sûre, elle sera relue (D-05, 04.2).
+    if (code === 'issue_inconnue') baseStore.getState().marquerARelire();
     return {
       ok: false,
       message: e instanceof ErreurDepot ? e.message : MESSAGES_DEPOT.injoignable,
+      ...(code !== undefined ? { code } : {}),
     };
   } finally {
     baseStore.getState().libererEcriture('restauration');
