@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: verifying
-stopped_at: Completed 04.5-01-PLAN.md
-last_updated: "2026-12-08T13:03:46.921Z"
+stopped_at: Completed 04.5-03-PLAN.md
+last_updated: "2026-12-08T13:12:36.393Z"
 last_activity: 2026-12-08
 progress:
   total_phases: 12
   completed_phases: 8
   total_plans: 59
-  completed_plans: 56
+  completed_plans: 57
   percent: 0
 ---
 
@@ -100,6 +100,7 @@ Progress: [â–‘â–‘â–‘â–‘â–‘â–‘â–‘â–‘â–
 | Phase 04.3 P04 | 35min | 3 tasks | 7 files |
 | Phase 04.4 P01 | 15min | 3 tasks | 7 files |
 | Phase 04.5 P01 | 5min | 2 tasks | 8 files |
+| Phase 04.5 P03 | 10min | 2 tasks | 12 files |
 
 ### Roadmap Evolution
 
@@ -157,6 +158,8 @@ Recent decisions affecting current work:
 - [Phase ?]: Go v0.1.0 differe : phase 04.5 corrige C1 C2 C3 C4 C6 C7 C9 de l'audit milestone ; C5 C8 C10 C11 au backlog 999.3 (Tanguy, 2026-12-08)
 - [Phase 04.5]: D-10 : déblocage des Sorties par compteur relectures du baseStore écouté par abonnement
 - [Phase 04.5]: D-02 : remise à valider d'une fiche enregistrée seulement par l'option depuisEnregistree au même journal
+- [Phase 04.5]: D-05 : lot introuvable dit « n'existe plus » seulement sur base prête, à jour et hors repli
+- [Phase 04.5]: D-11 : Relire la base proposé en état d'erreur dès qu'un dépôt existe, hors codes réessayables et capacite_absente
 
 ### Pending Todos
 
@@ -185,6 +188,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-12-08T13:03:46.915Z
-Stopped at: Completed 04.5-01-PLAN.md
+Last session: 2026-12-08T13:12:36.384Z
+Stopped at: Completed 04.5-03-PLAN.md
 Resume file: None
