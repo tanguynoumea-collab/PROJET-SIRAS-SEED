@@ -104,3 +104,4 @@
 {"ts":"2026-12-08T15:18:55Z","type":"transition","ref":"UX_DESIGN","commit":"0a871d5","note":"COUNCIL_APPROCHE -> UX_DESIGN : 4 recommandations du council validees par Tanguy"}
 {"ts":"2026-12-08T15:18:55Z","type":"checkpoint","ref":"plan_design","commit":"0a871d5","note":"differe (EVOLUTION) : phase 5 sans ecran ; plan de design delta valide avant le plan de la phase 6"}
 {"ts":"2026-12-08T15:18:55Z","type":"transition","ref":"IMPLEMENTATION","commit":"0a871d5","note":"UX_DESIGN differe -> IMPLEMENTATION : phase 5 Format v2 et migration"}
+{"ts":"2026-12-08T16:25:29Z","type":"rapport","ref":".planning/phases/05-format-v2-et-migration-de-la-base","commit":"95262db","note":"phase 5 planifiee : recherche + 8 plans en 5 vagues, verification passed, aucun bloquant ; items differables 05-D1 (doublons, blocks 7) et 05-D2 (recette MIGR-04, blocks 6)"}
