@@ -89,3 +89,4 @@
 {"ts":"2026-12-08T19:55:00Z","type":"tag","ref":"v0.1.0","commit":"39911d0","note":"tag v0.1.0 pose et pousse"}
 {"ts":"2026-12-08T19:55:00Z","type":"transition","ref":"PUBLICATION","commit":"39911d0","note":"CLOTURE_MILESTONE -> PUBLICATION : tag v0.1.0 pousse"}
 {"ts":"2026-12-08T14:16:00Z","type":"rapport","ref":"docs/roadmap/ROADMAP_V2.md","commit":"e5a1d26","note":"roadmap v2 challengee (4 sections), selection et decisions D1-D4 attendues ; quick 261208-l19 logo livre (37c1280)"}
+{"ts":"2026-12-08T14:45:00Z","type":"publication","ref":"v0.1.0","commit":"39911d0","note":"v0.1.0 recettee par Tanguy sur l artifact de test (11a ok) ; production reportee en v0.2.0 avec la nouvelle base (decision Tanguy 08/12)"}

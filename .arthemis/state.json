@@ -189,13 +189,13 @@
     {
       "id": "installation-utilisatrice",
       "type": "action_humaine",
-      "titre": "Deploiement de production v0.1.0 : installation chez l utilisatrice (INSTALLATION.md), base transmise a part",
+      "titre": "Deploiement de production : installation chez l utilisatrice directement en v0.2.0 avec la nouvelle base (decision Tanguy 08/12)",
       "gravite": "majeur",
       "statut": "ouvert",
       "proprietaire": "humain",
       "ouvert_le": "2026-12-08T20:00:00Z",
       "source": "references/phases.md 11 (10.4)",
-      "ref": "v0.1.0",
+      "ref": "v0.2.0",
       "condition_levee": "app installee sur le compte de l utilisatrice, verification 11a ok"
     },
     {
@@ -211,7 +211,22 @@
       "condition_levee": "selection et decisions D1 a D4 donnees par Tanguy, cycle 2 ouvert"
     }
   ],
-  "livraisons": [],
+  "livraisons": [
+    {
+      "version": "0.1.0",
+      "tag": "v0.1.0",
+      "date": "2026-12-08",
+      "commit": "39911d0",
+      "milestone_gsd": "v1.0",
+      "quick_id": null,
+      "preuve": ".arthemis/reports/publication-0.1.0.md",
+      "deploiement": {
+        "cible": "artifact de test (compte Tanguy) ; production reportee en v0.2.0",
+        "le": "2026-12-08",
+        "resultat": "ok"
+      }
+    }
+  ],
   "dod": ".arthemis/dod/cycle-1.md",
   "phases_sautees": [
     {
@@ -261,7 +276,12 @@
         }
       ],
       "exploitation": {
-        "dernier_deploiement": null,
+        "dernier_deploiement": {
+          "cible": "artifact de test (compte Tanguy)",
+          "le": "2026-12-08",
+          "commit": "39911d0",
+          "resultat": "ok"
+        },
         "plan_retour_arriere": {
           "annulation_code": "Republier sur la meme URL le publication/ du tag precedent, ou restaurer la version precedente depuis l historique de versions de l artifact",
           "code_avant_compatible_base_apres": true,
@@ -270,8 +290,8 @@
         },
         "migrations_appliquees": [],
         "verification_11a": {
-          "le": null,
-          "resultat": null
+          "le": "2026-12-08",
+          "resultat": "ok"
         },
         "collecte_due": false
       }
