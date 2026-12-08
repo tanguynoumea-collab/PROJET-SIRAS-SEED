@@ -3,8 +3,8 @@ gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: Amélioration du tableau
 status: Phase 5 — not started
-stopped_at: Completed 04.5-04-PLAN.md
-last_updated: "2026-12-08T15:18:04.240Z"
+stopped_at: Phase 5 context gathered
+last_updated: "2026-12-08T15:38:17.633Z"
 last_activity: 2026-12-08 — Roadmap v1.1 created
 progress:
   total_phases: 2
@@ -205,6 +205,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-12-08T13:30:51.087Z
-Stopped at: Completed 04.5-04-PLAN.md
-Resume file: None
+Last session: 2026-12-08T15:38:17.628Z
+Stopped at: Phase 5 context gathered
+Resume file: .planning/phases/05-format-v2-et-migration-de-la-base/05-CONTEXT.md
