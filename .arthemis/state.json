@@ -17,30 +17,13 @@
     "roadmap_projet": "docs/roadmap/ROADMAP_V2.md"
   },
   "route": "full",
-  "phase": "PUBLICATION",
-  "phase_status": "attente_humaine",
-  "cycle": {
-    "numero": 1,
-    "demarre_le": "2026-12-03T20:55:00Z",
-    "version_cible": "0.1.0",
-    "impact_ui": true,
-    "mode_design": "CREATION",
-    "branche": null
-  },
+  "phase": "IDLE",
+  "phase_status": "terminee",
+  "cycle": null,
   "gsd": {
     "planning_dir": ".planning",
-    "milestone": "v1.0",
-    "phases": [
-      "1",
-      "2",
-      "3",
-      "4",
-      "04.1",
-      "04.2",
-      "04.3",
-      "04.4",
-      "04.5"
-    ],
+    "milestone": null,
+    "phases": [],
     "quick_ids": [
       "261204-kkf",
       "261204-ku6",
@@ -59,38 +42,38 @@
     }
   },
   "iterations": {
-    "cadrage_tours": 1,
-    "design_review": 1,
-    "audit_council": 3,
+    "cadrage_tours": 0,
+    "design_review": 0,
+    "audit_council": 0,
     "max": 3
   },
   "checkpoints": {
     "cadrage": {
-      "valide": true,
-      "le": "2026-12-03T21:29:03Z",
-      "commit": "bfb5905",
-      "preuve": ".arthemis/reports/cadrage-1.md",
+      "valide": false,
+      "le": null,
+      "commit": null,
+      "preuve": null,
       "differe": false
     },
     "plan_design": {
-      "valide": true,
-      "le": "2026-12-04T07:46:46Z",
-      "commit": "406d156",
-      "preuve": "docs/design/DESIGN_PLAN.md",
+      "valide": false,
+      "le": null,
+      "commit": null,
+      "preuve": null,
       "differe": false
     },
     "triage": {
-      "valide": true,
-      "le": "2026-12-08T02:00:00Z",
-      "commit": "ef050ad",
-      "preuve": "audits/saas-council-2026-12-08.md ; reponses de Tanguy consignees dans events.jsonl",
+      "valide": false,
+      "le": null,
+      "commit": null,
+      "preuve": null,
       "differe": false
     },
     "go_publication": {
-      "valide": true,
-      "le": "2026-12-08T19:40:00Z",
-      "commit": "3df9253",
-      "preuve": "go de Tanguy dans la conversation ; publie avec file ouverte (events.jsonl)",
+      "valide": false,
+      "le": null,
+      "commit": null,
+      "preuve": null,
       "differe": false
     },
     "roadmap": {
@@ -197,18 +180,6 @@
       "source": "references/phases.md 11 (10.4)",
       "ref": "v0.2.0",
       "condition_levee": "app installee sur le compte de l utilisatrice, verification 11a ok"
-    },
-    {
-      "id": "roadmap-v2-selection",
-      "type": "roadmap",
-      "titre": "Roadmap v2 challengee (fiche, visualisation, sortie par besoin, SIG) : selection et decisions D1 a D4 par Tanguy",
-      "gravite": "majeur",
-      "statut": "ouvert",
-      "proprietaire": "humain",
-      "ouvert_le": "2026-12-08T14:16:00Z",
-      "source": "docs/roadmap/ROADMAP_V2.md",
-      "ref": null,
-      "condition_levee": "selection et decisions D1 a D4 donnees par Tanguy, cycle 2 ouvert"
     }
   ],
   "livraisons": [
@@ -293,12 +264,12 @@
           "le": "2026-12-08",
           "resultat": "ok"
         },
-        "collecte_due": false
+        "collecte_due": true
       }
     }
   },
   "maj": {
-    "le": "2026-12-08T19:55:00Z",
-    "commit": "39911d0"
+    "le": "2026-12-08T14:52:22Z",
+    "commit": "5671ab0"
   }
 }

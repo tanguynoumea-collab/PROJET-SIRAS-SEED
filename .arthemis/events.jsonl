@@ -90,3 +90,7 @@
 {"ts":"2026-12-08T19:55:00Z","type":"transition","ref":"PUBLICATION","commit":"39911d0","note":"CLOTURE_MILESTONE -> PUBLICATION : tag v0.1.0 pousse"}
 {"ts":"2026-12-08T14:16:00Z","type":"rapport","ref":"docs/roadmap/ROADMAP_V2.md","commit":"e5a1d26","note":"roadmap v2 challengee (4 sections), selection et decisions D1-D4 attendues ; quick 261208-l19 logo livre (37c1280)"}
 {"ts":"2026-12-08T14:45:00Z","type":"publication","ref":"v0.1.0","commit":"39911d0","note":"v0.1.0 recettee par Tanguy sur l artifact de test (11a ok) ; production reportee en v0.2.0 avec la nouvelle base (decision Tanguy 08/12)"}
+{"ts":"2026-12-08T14:52:22Z","type":"transition","ref":"EXPLOITATION","commit":"5671ab0","note":"PUBLICATION -> EXPLOITATION : 11a ok sur l artifact de test, milestone v1.0 clos (tag v1.0)"}
+{"ts":"2026-12-08T14:52:22Z","type":"checkpoint","ref":"roadmap","commit":"5671ab0","note":"roadmap v2 confirmee par Tanguy le 08/12 : etape prealable Amelioration du tableau, puis fiche, visualisation, sortie par besoin, SIG re-briefes"}
+{"ts":"2026-12-08T14:52:22Z","type":"fermeture","ref":"roadmap-v2-selection","commit":"5671ab0","note":"selection donnee par Tanguy le 08/12"}
+{"ts":"2026-12-08T14:52:22Z","type":"cycle_clos","ref":"v0.1.0","commit":"5671ab0","note":"cycle 1 clos v0.1.0 ; backlog 999.1-999.3 garde ; phases archivees sous milestones/v1.0-phases"}
