@@ -203,3 +203,65 @@ describe('Shell', () => {
     expect(screen.queryByRole('button', { name: 'Réparer' })).toBeNull();
   });
 });
+
+describe('EtatBase : relecture en état d’erreur (04.5 C9)', () => {
+  function baseRelue() {
+    const e = pretAvecLots([lot(2)]) as unknown as { base: Record<string, unknown> };
+    return {
+      ...e.base,
+      confirmee: true,
+      seqPointeur: 5,
+      version: {
+        assetId: 'b',
+        sha256: '0'.repeat(64),
+        octets: 1,
+        seq: 5,
+        enregistreLe: '2026-12-08T10:00:00Z',
+        origine: 'restauration',
+      },
+    };
+  }
+
+  it('base_introuvable avec un dépôt : « Relire la base » à côté de « Réparer », et la relecture débloque', async () => {
+    const charger = vi.fn(async () => baseRelue());
+    baseStore.setState({
+      etat: { statut: 'erreur', code: 'base_introuvable', message: 'Votre base est introuvable.' },
+      depot: { charger } as never,
+    });
+    render(<Shell />);
+    const alerte = screen.getAllByRole('alert')[0]!;
+    expect(within(alerte).getByRole('button', { name: 'Réparer' })).toBeTruthy();
+    fireEvent.click(within(alerte).getByRole('button', { name: 'Relire la base' }));
+    await waitFor(() => expect(baseStore.getState().etat.statut).toBe('pret'));
+    expect(charger).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText('Votre base est introuvable.')).toBeNull();
+  });
+
+  it('injoignable : « Réessayer » seul, pas de doublon « Relire la base »', () => {
+    baseStore.setState({
+      etat: { statut: 'erreur', code: 'injoignable', message: 'Impossible de joindre votre base.' },
+      depot: { charger: vi.fn() } as never,
+    });
+    render(<Shell />);
+    expect(screen.getByRole('button', { name: 'Réessayer' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Relire la base' })).toBeNull();
+  });
+
+  it('capacite_absente : pas de « Relire la base »', () => {
+    baseStore.setState({
+      etat: { statut: 'erreur', code: 'capacite_absente', message: 'Stockage indisponible.' },
+      depot: { charger: vi.fn() } as never,
+    });
+    render(<Shell />);
+    expect(screen.queryByRole('button', { name: 'Relire la base' })).toBeNull();
+  });
+
+  it('dépôt nul : pas de « Relire la base »', () => {
+    baseStore.setState({
+      etat: { statut: 'erreur', code: 'base_introuvable', message: 'Votre base est introuvable.' },
+      depot: null,
+    });
+    render(<Shell />);
+    expect(screen.queryByRole('button', { name: 'Relire la base' })).toBeNull();
+  });
+});

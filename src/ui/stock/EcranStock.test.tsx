@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { baseStore } from '../../store/baseStore';
 import { useUiStore } from '../../store/uiStore';
@@ -63,5 +63,32 @@ describe('EcranStock', () => {
   it('base non prête : squelette occupé', () => {
     const { container } = render(<EcranStock />);
     expect(container.querySelector('[aria-busy="true"]')).toBeTruthy();
+  });
+});
+
+describe('EcranStock : erreur de base (04.5 C6)', () => {
+  const reessayerOrigine = baseStore.getState().reessayer;
+  afterEach(() => {
+    baseStore.setState({ reessayer: reessayerOrigine });
+  });
+
+  it('erreur : message de la base et « Réessayer », jamais de squelette aria-busy', () => {
+    const reessayer = vi.fn(async () => undefined);
+    baseStore.setState({
+      etat: { statut: 'erreur', code: 'injoignable', message: 'M' },
+      reessayer,
+    });
+    const { container } = render(<EcranStock />);
+    expect(screen.getByRole('alert').textContent).toContain('M');
+    expect(container.querySelector('[aria-busy="true"]')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Réessayer' }));
+    expect(reessayer).toHaveBeenCalledTimes(1);
+  });
+
+  it('chargement : le squelette aria-busy reste', () => {
+    baseStore.setState({ etat: { statut: 'chargement' } });
+    const { container } = render(<EcranStock />);
+    expect(container.querySelector('[aria-busy="true"]')).toBeTruthy();
+    expect(screen.queryByRole('alert')).toBeNull();
   });
 });

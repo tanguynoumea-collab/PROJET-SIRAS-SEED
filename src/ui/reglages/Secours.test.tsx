@@ -282,3 +282,33 @@ describe('VersionsBase', () => {
     expect(screen.getByText("Votre base n'est pas encore ouverte.")).toBeTruthy();
   });
 });
+
+describe('Secours : restauration sans base relue (04.5 C9)', () => {
+  const remplacerOrigine = baseStore.getState().remplacer;
+  async function restaurerAvec(resultat: unknown) {
+    poser();
+    valider.mockResolvedValue(resumeOk);
+    restaurer.mockResolvedValue(resultat);
+    baseStore.setState({ remplacer: vi.fn() });
+    render(<Secours lire={lire} />);
+    await choisir();
+    fireEvent.click(await screen.findByRole('button', { name: 'Restaurer ce fichier…' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Oui, remplacer ma base par ce fichier' }));
+  }
+
+  afterEach(() => {
+    baseStore.setState({ remplacer: remplacerOrigine });
+  });
+
+  it('base non relue : « Base restaurée » et « Relire la base » proposé', async () => {
+    await restaurerAvec({ version: { seq: 5 }, base: null });
+    expect(await screen.findByText(/^Base restaurée/)).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Relire la base' })).toBeTruthy();
+  });
+
+  it('base relue : pas de « Relire la base » (inchangé)', async () => {
+    await restaurerAvec({ version: { seq: 5 }, base: { classeur: { lots: new Array(3) } } });
+    expect(await screen.findByText('Base restaurée : 3 lots.')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Relire la base' })).toBeNull();
+  });
+});
