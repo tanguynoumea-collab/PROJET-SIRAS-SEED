@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { FicheReception, StatutFiche } from '../../base/reception';
+import { baseStore } from '../../store/baseStore';
 import { receptionStore } from '../../store/receptionStore';
 import type { ReceptionEtat } from '../../store/receptionStore';
 import { useUiStore } from '../../store/uiStore';
@@ -48,6 +49,8 @@ let creerFicheManuelle: ReturnType<typeof vi.fn>;
 
 function poser(etat: Partial<ReceptionEtat>): void {
   receptionStore.setState({
+    statut: 'pret',
+    messageErreur: null,
     fiches: [],
     arret: null,
     lectureEnCours: false,
@@ -72,6 +75,7 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   receptionStore.setState({ fiches: [], arret: null, lectureEnCours: false, enLecture: null });
+  baseStore.setState({ etat: { statut: 'chargement' } });
   useUiStore.getState().fermerFiche();
 });
 
@@ -356,5 +360,47 @@ describe('EcranReception, boutons', () => {
     poser({ fiches: [] });
     const vide = render(<EcranReception />);
     attendreClassesBouton(vide.container);
+  });
+});
+
+describe('EcranReception : file illisible et chargement (04.5 C1 C6)', () => {
+  it('file illisible : alerte, « Réessayer » relance la lecture, jamais l’invitation vide', () => {
+    const reessayerFile = vi.fn(async () => undefined);
+    poser({
+      statut: 'erreur',
+      messageErreur: "La file de réception n'a pas pu être relue.",
+      reessayerFile,
+      disponibilites: {
+        ...DISPO,
+        ajoutPhoto: { permis: false, raison: 'Vos fiches en cours n’ont pas pu être lues.' },
+      },
+    });
+    const { container } = render(<EcranReception />);
+    const alertes = screen.getAllByRole('alert').map((a) => a.textContent ?? '');
+    expect(alertes.some((t) => t.includes("Vos fiches en cours n'ont pas pu être lues."))).toBe(
+      true,
+    );
+    expect(screen.queryByText('ce que deviendra votre fiche')).toBeNull();
+    expect(screen.queryByText(/LOT 26 _ _ _ _/)).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Réessayer' }));
+    expect(reessayerFile).toHaveBeenCalledTimes(1);
+    attendreClassesBouton(container);
+  });
+
+  it('base en chargement : « Chargement de votre base… », rien sur le stockage', () => {
+    baseStore.setState({ etat: { statut: 'chargement' } });
+    poser({ statut: 'inactif' });
+    render(<EcranReception />);
+    expect(screen.getByRole('status').textContent).toContain('Chargement de votre base…');
+    expect(document.body.textContent ?? '').not.toMatch(/stockage/);
+    expect(screen.queryByText('ce que deviendra votre fiche')).toBeNull();
+  });
+
+  it('base en erreur : son message en alerte', () => {
+    baseStore.setState({ etat: { statut: 'erreur', code: 'injoignable', message: 'M' } });
+    poser({ statut: 'inactif' });
+    render(<EcranReception />);
+    expect(screen.getByRole('alert').textContent).toContain('M');
+    expect(screen.queryByText('ce que deviendra votre fiche')).toBeNull();
   });
 });

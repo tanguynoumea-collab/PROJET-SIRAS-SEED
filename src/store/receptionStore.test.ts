@@ -192,6 +192,65 @@ describe('receptionStore : démarrage', () => {
   });
 });
 
+describe('receptionStore : file illisible et chargement (04.5 C1 C6)', () => {
+  it('store neuf non démarré : rien ne parle de stockage, tout est refusé « Chargement de votre base… »', () => {
+    const store = creerReceptionStore();
+    const d = store.getState().disponibilites;
+    for (const p of Object.values(d)) {
+      expect(p.permis).toBe(false);
+      expect(p.raison ?? '').not.toMatch(/stockage/);
+    }
+    expect(d.ajoutPhoto.raison).toBe('Chargement de votre base…');
+    expect(d.saisieManuelle.raison).toBe('Chargement de votre base…');
+    expect(d.enregistrement.raison).toBe('Chargement de votre base…');
+  });
+
+  it('file illisible : statut erreur, ajout et saisie refusés, puis « Réessayer » relit la file', async () => {
+    const b = await creerBanc();
+    const existante = await b.reception.creer({ source: 'manuelle', photo: null });
+    vi.spyOn(b.reception, 'lister').mockRejectedValueOnce(new Error('panne'));
+    await b.demarrer();
+    const s = b.store.getState();
+    expect(s.statut).toBe('erreur');
+    expect(s.disponibilites.ajoutPhoto.permis).toBe(false);
+    expect(s.disponibilites.saisieManuelle.permis).toBe(false);
+    expect(s.disponibilites.ajoutPhoto.raison).toMatch(/fiches en cours/);
+    expect(s.disponibilites.saisieManuelle.raison).toMatch(/fiches en cours/);
+    const r = await b.store.getState().ajouterPhotos([jpeg('a.jpg')]);
+    expect(r.ajoutees).toBe(0);
+    expect(r.refus).toHaveLength(1);
+    await expect(b.store.getState().creerFicheManuelle()).rejects.toThrow(/fiches en cours/);
+
+    await b.store.getState().reessayerFile();
+    expect(b.store.getState().statut).toBe('pret');
+    expect(b.store.getState().fiches.map((f) => f.id)).toEqual([existante.id]);
+    expect(b.store.getState().disponibilites.ajoutPhoto.permis).toBe(true);
+    vi.restoreAllMocks();
+  });
+
+  it('file en cours de lecture : ajout refusé avec une raison de lecture', async () => {
+    const b = await creerBanc();
+    let liberer: () => void = () => undefined;
+    const original = b.reception.lister.bind(b.reception);
+    vi.spyOn(b.reception, 'lister').mockImplementationOnce(
+      () =>
+        new Promise((resolve, reject) => {
+          liberer = () => void original().then(resolve, reject);
+        }),
+    );
+    const demarrage = b.demarrer();
+    await vi.waitFor(() => expect(b.store.getState().statut).toBe('chargement'));
+    expect(b.store.getState().disponibilites.ajoutPhoto).toEqual({
+      permis: false,
+      raison: 'Lecture de vos fiches en cours…',
+    });
+    liberer();
+    await demarrage;
+    expect(b.store.getState().disponibilites.ajoutPhoto.permis).toBe(true);
+    vi.restoreAllMocks();
+  });
+});
+
 describe('receptionStore : ajout de photos', () => {
   it('3 JPEG : 3 archives téléversées en image/jpeg, 3 fiches « à lire »', async () => {
     const b = await creerBanc();
