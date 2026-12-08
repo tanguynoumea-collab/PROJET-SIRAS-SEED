@@ -83,3 +83,4 @@
 {"ts":"2026-12-08T17:45:00Z","type":"transition","ref":"04.5","commit":"ea46c6c","note":"CLOTURE_MILESTONE -> retour GSD : phase 04.5 (C1 C2 C3 C4 C6 C7 C9), choix de Tanguy au go v0.1.0"}
 {"ts":"2026-12-08T19:00:00Z","type":"gate","ref":"cloture-1","commit":"2f46350","note":"gate de cloture vert apres 04.5 : ci, typecheck, lint, 954 tests, build ; publication/ a jour"}
 {"ts":"2026-12-08T19:00:00Z","type":"transition","ref":"CLOTURE_MILESTONE","commit":"2f46350","note":"retour GSD 04.5 termine (VERIFICATION human_needed 11/11, 04.5-D1 partiel, blocks none) -> CLOTURE_MILESTONE"}
+{"ts":"2026-12-08T19:15:00Z","type":"rapport","ref":"artifact-v9","commit":"c5427a8","note":"app republiee (version 9, privee, accord de Tanguy) apres la phase 04.5, pour la recette 04.5-D1"}
