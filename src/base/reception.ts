@@ -17,6 +17,15 @@ export type StatutFiche = (typeof STATUTS_FICHE)[number];
 
 export const DUREE_GARDE_ENREGISTREE_JOURS = 30;
 export const DUREE_GARDE_REJETEE_JOURS = 7;
+/** Code de l'erreur levée quand une écriture ordinaire viserait un document « enregistrement » (D-04). */
+export const CODE_FICHE_EN_ENREGISTREMENT = 'fiche_en_enregistrement';
+const erreurFicheEnEnregistrement = (): Error =>
+  Object.assign(
+    new Error('Cette fiche est en cours d’enregistrement : elle ne peut pas être modifiée.'),
+    {
+      code: CODE_FICHE_EN_ENREGISTREMENT,
+    },
+  );
 const JOUR_MS = 86_400_000;
 
 export interface PhotoFiche {
@@ -121,7 +130,7 @@ export interface DepotReception {
   lister(): Promise<{ fiches: FicheReception[]; ignorees: number }>;
   creer(f: { source: 'photo' | 'manuelle'; photo: PhotoFiche | null }): Promise<FicheReception>;
   /** set complet, chaîné par document ; majLe est mis à jour. */
-  ecrire(f: FicheReception): Promise<void>;
+  ecrire(f: FicheReception, opts?: { depuisEnregistrement?: boolean }): Promise<void>;
   rejeter(id: string): Promise<void>;
   /** Enregistrées > 30 j (asset gardé), rejetées > 7 j (asset supprimé). Retourne le nombre de fiches supprimées. */
   menage(maintenant: Date): Promise<number>;
@@ -152,11 +161,28 @@ export function creerDepotReception(deps: {
 
   const chemin = (id: string): string => `reception/${id}`;
 
-  async function ecrire(f: FicheReception): Promise<void> {
+  // depuisEnregistrement : seules la remise à valider après un échec certain et la reprise
+  // peuvent quitter « enregistrement ».
+  async function ecrire(
+    f: FicheReception,
+    opts?: { depuisEnregistrement?: boolean },
+  ): Promise<void> {
     const document: FicheReception = { ...f, majLe: horloge().toISOString() };
-    await enChaine(f.id, () =>
-      db.doc(chemin(f.id)).set(document as unknown as Record<string, unknown>),
-    );
+    const garde =
+      (f.statut === 'a_lire' || f.statut === 'a_valider' || f.statut === 'rejetee') &&
+      opts?.depuisEnregistrement !== true;
+    await enChaine(f.id, async () => {
+      if (garde) {
+        const snap = await db.doc(chemin(f.id)).get();
+        if (
+          snap.exists &&
+          (snap.data() as { statut?: unknown } | undefined)?.statut === 'enregistrement'
+        ) {
+          throw erreurFicheEnEnregistrement();
+        }
+      }
+      await db.doc(chemin(f.id)).set(document as unknown as Record<string, unknown>);
+    });
   }
 
   async function lireFiche(id: string): Promise<FicheReception | null> {

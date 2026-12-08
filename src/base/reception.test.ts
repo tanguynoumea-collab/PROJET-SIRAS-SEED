@@ -129,6 +129,64 @@ describe('ecrire', () => {
   });
 });
 
+describe('ecrire : garde du document « enregistrement » (D-04)', () => {
+  const JOURNAL = {
+    numeroRetenu: '264903',
+    especeEcrite: 'Fictivia exempla',
+    dateReceptionSerie: 46000,
+    seqAvant: 3,
+    debuteLe: '2026-12-07T09:00:00Z',
+  };
+  async function enEnregistrement() {
+    const m = await monter();
+    const f = await m.depot.creer({ source: 'manuelle', photo: null });
+    const enCours: FicheReception = { ...f, statut: 'enregistrement', journal: JOURNAL };
+    await m.depot.ecrire(enCours);
+    const doc = () => m.claude.inspecter().docs[`reception/${f.id}`] as FicheReception;
+    return { ...m, f, enCours, doc };
+  }
+
+  it.each(['a_valider', 'rejetee', 'a_lire'] as const)(
+    'refuse d’écraser « enregistrement » par %s, document inchangé',
+    async (statut) => {
+      const { depot, f, doc } = await enEnregistrement();
+      await expect(depot.ecrire({ ...f, statut, journal: null })).rejects.toMatchObject({
+        code: 'fiche_en_enregistrement',
+      });
+      expect(doc().statut).toBe('enregistrement');
+      expect(doc().journal).toEqual(JOURNAL);
+    },
+  );
+
+  it('depuisEnregistrement : la remise à valider est écrite', async () => {
+    const { depot, enCours, doc } = await enEnregistrement();
+    await depot.ecrire({ ...enCours, statut: 'a_valider' }, { depuisEnregistrement: true });
+    expect(doc().statut).toBe('a_valider');
+  });
+
+  it('enregistree et enregistrement s’écrivent sans option', async () => {
+    const { depot, enCours, doc } = await enEnregistrement();
+    await depot.ecrire({ ...enCours, erreurLecture: 'x' });
+    expect(doc().statut).toBe('enregistrement');
+    await depot.ecrire({ ...enCours, statut: 'enregistree' });
+    expect(doc().statut).toBe('enregistree');
+  });
+
+  it('un document a_valider ou absent s’écrit comme avant', async () => {
+    const { depot } = await monter();
+    const f = await depot.creer({ source: 'manuelle', photo: null });
+    await depot.ecrire({ ...f, erreurLecture: 'ok' });
+    await depot.ecrire({ ...f, id: 'neuf', erreurLecture: 'ok' });
+    expect((await depot.lister()).fiches).toHaveLength(2);
+  });
+
+  it('rejeter refuse un document « enregistrement »', async () => {
+    const { depot, f, doc } = await enEnregistrement();
+    await expect(depot.rejeter(f.id)).rejects.toMatchObject({ code: 'fiche_en_enregistrement' });
+    expect(doc().statut).toBe('enregistrement');
+  });
+});
+
 describe('rattacherPhoto', () => {
   it('écrit photos/<segment> lu par lirePhotoLot', async () => {
     const { depot, db, claude } = await monter();
