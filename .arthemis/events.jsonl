@@ -57,3 +57,4 @@
 {"ts":"2026-12-08T05:20:00Z","type":"fermeture","ref":"DATA-003","commit":"63e1ab8","note":"certifie par saas-council-role donnees et fiabilite apres phase 04.1"}
 {"ts":"2026-12-08T05:20:00Z","type":"fermeture","ref":"FIAB-003","commit":"63e1ab8","note":"certifie par saas-council-role donnees et fiabilite apres phase 04.1"}
 {"ts":"2026-12-08T05:20:00Z","type":"rapport","ref":"audits/saas-council-2026-12-08.md","commit":"63e1ab8","note":"re-verification 2/3 : 4 fermes, 2 majeurs nouveaux DATA-R01 et FIAB-009, 3 mineurs"}
+{"ts":"2026-12-08T05:40:00Z","type":"checkpoint","ref":"triage","commit":null,"note":"triage 2/3, Tanguy : Corriger en phase 4.2 (Recommande)"}
