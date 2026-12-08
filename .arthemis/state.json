@@ -237,10 +237,10 @@
       "exploitation": {
         "dernier_deploiement": null,
         "plan_retour_arriere": {
-          "annulation_code": null,
-          "code_avant_compatible_base_apres": null,
-          "sort_des_donnees_ecrites": null,
-          "signal_de_declenchement": null
+          "annulation_code": "Republier sur la meme URL le publication/ du tag precedent, ou restaurer la version precedente depuis l historique de versions de l artifact",
+          "code_avant_compatible_base_apres": true,
+          "sort_des_donnees_ecrites": "Lots et sorties restent dans le classeur range dans l app et ses versions gardees ; exporter l Excel avant d annuler ; restauration par Excel exporte (PLAT-05)",
+          "signal_de_declenchement": "Classeur exporte qui demande reparation dans Excel, lot perdu ou en double, app qui ne demarre plus ou capacite indisponible"
         },
         "migrations_appliquees": [],
         "verification_11a": {
