@@ -2,6 +2,7 @@
 // lecture, rattachement de la photo au lot, ménage. Aucune image dans db (3 à 6 Kio par fiche).
 // 04.3 D-01 : une fiche « enregistree » n'est jamais réécrite par une écriture ordinaire, quel que
 // soit l'appareil ; D-03 : la remise à valider ne touche qu'un document portant son propre journal.
+// 04.5 D-02 : depuisEnregistree remet à valider une fiche enregistrée, sous garde de son journal.
 import { z } from 'zod';
 import { segmentLot } from '../domaine/base/segmentLot';
 import { CHAMPS_SAISIE, type SaisieFiche } from '../domaine/controles/types';
@@ -52,8 +53,14 @@ const erreurJournalDifferent = (document: FicheReception | null): ErreurFicheSto
   });
 const JOUR_MS = 86_400_000;
 
-/** Écriture depuis « enregistrement » : exige que le document stocké porte ce journal (debuteLe). */
-export type OptionsEcriture = { depuisEnregistrement: true; journalAttendu: string | null };
+/**
+ * depuisEnregistrement : écriture depuis « enregistrement », exige que le document stocké porte ce
+ * journal (debuteLe). depuisEnregistree : remise « a_valider » d'un document « enregistree » au même
+ * journal, après un retour de version (04.5 D-02).
+ */
+export type OptionsEcriture =
+  | { depuisEnregistrement: true; journalAttendu: string | null }
+  | { depuisEnregistree: true; journalAttendu: string };
 
 export interface PhotoFiche {
   assetId: string;
@@ -204,10 +211,20 @@ export function creerDepotReception(deps: {
       const stocke =
         brut === undefined ? null : (schemaFicheReception.safeParse(brut).data ?? null);
       const statutStocke = (brut as { statut?: unknown } | undefined)?.statut;
-      if (opts?.depuisEnregistrement === true) {
-        const journalStocke =
-          (brut as { journal?: { debuteLe?: unknown } | null } | undefined)?.journal?.debuteLe ??
-          null;
+      const journalStocke =
+        (brut as { journal?: { debuteLe?: unknown } | null } | undefined)?.journal?.debuteLe ??
+        null;
+      if (opts !== undefined && 'depuisEnregistree' in opts) {
+        // 04.5 D-02 : seul le réexamen après un retour de version remet à valider une fiche
+        // enregistrée, et seulement si le document porte son journal.
+        if (!(
+          statutStocke === 'enregistree' &&
+          journalStocke === opts.journalAttendu &&
+          f.statut === 'a_valider'
+        )) {
+          throw erreurJournalDifferent(stocke);
+        }
+      } else if (opts !== undefined && 'depuisEnregistrement' in opts) {
         if (!(statutStocke === 'enregistrement' && journalStocke === opts.journalAttendu)) {
           throw erreurJournalDifferent(stocke);
         }

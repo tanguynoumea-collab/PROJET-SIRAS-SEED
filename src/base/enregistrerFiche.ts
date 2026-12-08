@@ -10,8 +10,10 @@
 // réécrite (D-03) ; seules les transitions depuis « enregistrement » passent la garde de stockage (D-04).
 // 04.3 : la fiche est relue hors cache avant son journal ; une fiche enregistrée ailleurs rend
 // deja_traitee (D-02) ; la remise à valider ne touche qu'un document portant son propre journal (D-03).
+// 04.5 D-02 : `reexaminerFiches` remet à valider une fiche enregistrée dont le lot a disparu après
+// un remplacement de version sans enregistrement.
 import { ENTETES_STOCK } from '../domaine/modele/colonnes';
-import type { ValeurCellule } from '../domaine/modele/types';
+import type { Lot, ValeurCellule } from '../domaine/modele/types';
 import { controlerFiche } from '../domaine/controles/controlerFiche';
 import { ErreurEcriture } from '../domaine/xlsx/ecriture';
 import { ajouterLigne } from '../domaine/xlsx/ajouterLigne';
@@ -69,6 +71,11 @@ export const MESSAGE_A_VERIFIER =
 export const MESSAGE_NON_ENREGISTREE =
   "Impossible de joindre votre base : la fiche n'a pas été enregistrée. Réessayez.";
 
+/** Code posé dans erreurLecture d'une fiche remise à valider après un retour de version (04.5 D-02). */
+export const CODE_LOT_ABSENT_APRES_RETOUR = 'lot_absent_apres_retour';
+export const MESSAGE_LOT_ABSENT_APRES_RETOUR =
+  "Ce lot n'est plus dans la base après le retour à une version précédente. Vérifiez la fiche et validez-la à nouveau.";
+
 export const MESSAGE_DEJA_TRAITEE =
   'Cette fiche a déjà été enregistrée depuis un autre appareil. La base va être relue.';
 
@@ -110,12 +117,25 @@ async function remettreAValider(
 type JournalFiche = NonNullable<FicheReception['journal']>;
 
 /** Le lot est cherché par le journal seul : numéro retenu, espèce écrite, date de réception écrite. */
-function trouverLotDuJournal(base: BaseChargee, journal: JournalFiche) {
-  return base.classeur.lots.find(
+function lotDuJournal(lots: readonly Lot[], journal: JournalFiche): Lot | undefined {
+  return lots.find(
     (l) =>
       l.numeroLot === journal.numeroRetenu &&
       l.espece === journal.especeEcrite &&
       l.dateReception === journal.dateReceptionSerie,
+  );
+}
+
+function trouverLotDuJournal(base: BaseChargee, journal: JournalFiche) {
+  return lotDuJournal(base.classeur.lots, journal);
+}
+
+/** Fiche « enregistree » à journal dont aucun lot ne correspond (numéro, espèce, date). */
+export function lotEnregistreAbsent(fiche: FicheReception, lots: readonly Lot[]): boolean {
+  return (
+    fiche.statut === 'enregistree' &&
+    fiche.journal !== null &&
+    lotDuJournal(lots, fiche.journal) === undefined
   );
 }
 
@@ -461,6 +481,54 @@ export async function reprendreFiches(
       continue;
     }
     resultat.push(await conclureEnregistree(fiche, journal, lot, base, reception));
+  }
+  return resultat;
+}
+
+/**
+ * 04.5 D-02 : après un remplacement de version sans enregistrement ; une fiche enregistrée dont le
+ * lot n'est plus dans la base repasse à valider avec son message. Les fiches « enregistrement » sont
+ * traitées comme au démarrage (reprendreFiches) ; les autres sont rendues telles quelles.
+ */
+export async function reexaminerFiches(
+  fiches: readonly FicheReception[],
+  base: BaseChargee,
+  reception: DepotReception,
+): Promise<FicheReception[]> {
+  const reprises = await reprendreFiches(fiches, base, reception);
+  // Repli ou base non confirmée : impossible de conclure « absent ».
+  if (base.repli || !base.confirmee) return reprises;
+  const resultat: FicheReception[] = [];
+  for (const f of reprises) {
+    // Garde de fraîcheur : une base plus ancienne que le journal ne permet jamais de conclure.
+    if (
+      !lotEnregistreAbsent(f, base.classeur.lots) ||
+      f.journal === null ||
+      base.seq < f.journal.seqAvant
+    ) {
+      resultat.push(f);
+      continue;
+    }
+    const remise: FicheReception = {
+      ...f,
+      statut: 'a_valider',
+      resultat: null,
+      erreurLecture: CODE_LOT_ABSENT_APRES_RETOUR,
+    };
+    try {
+      await reception.ecrire(remise, {
+        depuisEnregistree: true,
+        journalAttendu: f.journal.debuteLe,
+      });
+      resultat.push(remise);
+    } catch (e) {
+      // Document repris ailleurs : on rend le document stocké ; sinon rattrapé au prochain réexamen.
+      resultat.push(
+        (e as { code?: unknown }).code === CODE_JOURNAL_DIFFERENT
+          ? ((e as ErreurFicheStockee).document ?? f)
+          : f,
+      );
+    }
   }
   return resultat;
 }
