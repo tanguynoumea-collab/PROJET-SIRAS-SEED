@@ -18,7 +18,7 @@
   },
   "route": "full",
   "phase": "COUNCIL_APPROCHE",
-  "phase_status": "en_cours",
+  "phase_status": "attente_humaine",
   "cycle": {
     "numero": 2,
     "demarre_le": "2026-12-08T15:00:32Z",

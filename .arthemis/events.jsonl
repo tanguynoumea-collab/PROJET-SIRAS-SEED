@@ -100,3 +100,4 @@
 {"ts":"2026-12-08T15:02:03Z","type":"rapport","ref":".arthemis/reports/cadrage-2.md","commit":"fcb8b2a","note":"note de cadrage cycle 2 : aucune zone d ombre bloquante, hypotheses H1-H7"}
 {"ts":"2026-12-08T15:02:03Z","type":"checkpoint","ref":"cadrage","commit":"fcb8b2a","note":"cadrage cycle 2 valide par Tanguy le 08/12 avec les hypotheses H1-H7"}
 {"ts":"2026-12-08T15:02:03Z","type":"transition","ref":"COUNCIL_APPROCHE","commit":"1b04906","note":"CADRAGE -> COUNCIL_APPROCHE"}
+{"ts":"2026-12-08T15:09:51Z","type":"rapport","ref":".arthemis/reports/llm-council-2.md","commit":"8040cce","note":"architecture retenue : TS pur + construction COM (Excel seul auteur), parite par oracle Excel ; 4 points de cadrage remontes a Tanguy (H5, GERM-02, correction, fusion)"}
