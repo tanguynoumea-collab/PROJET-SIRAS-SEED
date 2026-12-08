@@ -128,13 +128,16 @@ Plans:
 
 ### Phase 04.5: Dettes d'integration avant publication (C1 C2 C3 C4 C6 C7 C9) (INSERTED)
 
-**Goal:** [Urgent work - to be planned]
-**Requirements**: TBD
+**Goal:** Plus aucun état affiché faux ni impasse qui oblige à recharger l'app : une file illisible ne se montre jamais vide, un retour de version réexamine la file, un lot écrit mais non relu n'est jamais dit disparu, l'export est accessible partout et honnête, les messages de chargement sont vrais, toute relecture réussie débloque les Sorties, et une restauration suivie d'une relecture ratée propose « Relire la base ». Corrige C1, C2, C3, C4, C6, C7, C9 de `.planning/v1.0-MILESTONE-AUDIT.md`.
+**Requirements**: aucune exigence nouvelle (référence : RECEP-05, RECEP-06, STOCK-02, EXPORT-01, PLAT-04, PLAT-05, SORT-01, SORT-02)
 **Depends on:** Phase 4
-**Plans:** 0 plans
+**Plans:** 4 plans
 
 Plans:
-- [ ] TBD (run /gsd:plan-phase 04.5 to break down)
+- [ ] 04.5-01-PLAN.md — Stores et dépôt : compteurs relectures / versionsRemplacees, Sorties débloquées par toute relecture réussie (C7), option depuisEnregistree et reexaminerFiches (fondations C2)
+- [ ] 04.5-02-PLAN.md — Réception : file illisible jamais vide et Réessayer (C1), messages vrais au chargement (C6), réexamen de la file après un retour de version (C2)
+- [ ] 04.5-03-PLAN.md — Écrans : lot introuvable honnête (C3), export depuis Réglages et averti (C4), Stock en erreur lisible (C6), relecture proposée après restauration (C9)
+- [ ] 04.5-04-PLAN.md — Validation à relire (C3), fiche remise à valider expliquée et compte avant retour (C2), gate, publication/ régénérée
 
 ### Phase 04.4: Garde d'anonymat locale (DS-07-N1) (INSERTED)
 
