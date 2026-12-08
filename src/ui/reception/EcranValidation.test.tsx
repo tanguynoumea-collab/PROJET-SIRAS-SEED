@@ -4,6 +4,8 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import type { FicheReception, StatutFiche } from '../../base/reception';
 import type { IssueEnregistrement } from '../../base/enregistrerFiche';
 import type { Probleme, ResultatControle } from '../../domaine/controles/types';
+import { saisieDepuisLecture } from '../../domaine/fiche-papier/versSaisie';
+import type { ChampsLus } from '../../domaine/fiche-papier/schemaLecture';
 import { receptionStore } from '../../store/receptionStore';
 import type { ReceptionEtat } from '../../store/receptionStore';
 import { useUiStore } from '../../store/uiStore';
@@ -567,5 +569,56 @@ describe('EcranValidation : Relire verrouillé', () => {
     expect((screen.getByRole('button', { name: 'Relire' }) as HTMLButtonElement).disabled).toBe(
       true,
     );
+  });
+});
+
+describe('EcranValidation : champ absent de la lecture (04.3 D-05, DS-04)', () => {
+  const ch = (v: string) => ({ brut: v, valeur: v, confiance: 'sur' as const });
+  const complete = (): ChampsLus => ({
+    numero_lot: ch('264903'),
+    espece: ch('Espèce test'),
+    date_reception: { brut: '10/12/26', valeur: '10/12/2026', confiance: 'sur' },
+    commune: ch('Commune test'),
+    site: ch('Site test'),
+    client: ch('Client test'),
+    collecteur: ch('Collecteur test'),
+    masse_brute: { brut: '2,5', valeur: '2.5', confiance: 'sur' },
+    masse_brute_unite: ch('kg'),
+    masse_triee: { brut: '1,25', valeur: '1.25', confiance: 'sur' },
+    masse_triee_unite: ch('kg'),
+    nombre_sacs: ch('3'),
+    remarques: ch('Note test'),
+    date_comptage: { brut: '11/12/26', valeur: '11/12/2026', confiance: 'sur' },
+    resultat_comptage: ch('120'),
+    date_germination: { brut: '12/12/26', valeur: '12/12/2026', confiance: 'sur' },
+    resultat_germination: ch('85'),
+    lieu_stockage: ch('Étagère test'),
+  });
+
+  it('sans client ni collecteur : ils sont hors du repli et comptés à vérifier', () => {
+    const sans = complete();
+    delete sans.client;
+    delete sans.collecteur;
+    const { indices } = saisieDepuisLecture(sans);
+    poser({ fiches: [fiche('f1')], indices: { f1: indices } });
+    render(<EcranValidation ficheId="f1" />);
+    const replie = document.querySelector('details.validation-sur') as HTMLElement;
+    expect(replie).toBeTruthy();
+    for (const l of ['Client', 'Collecteur']) {
+      expect(screen.getByLabelText(l)).toBeTruthy();
+      expect(within(replie).queryByLabelText(l)).toBeNull();
+    }
+    expect(screen.getByText('7 champs à vérifier')).toBeTruthy();
+  });
+
+  it('lecture complète : client et collecteur restent dans le repli', () => {
+    const { indices } = saisieDepuisLecture(complete());
+    poser({ fiches: [fiche('f1')], indices: { f1: indices } });
+    render(<EcranValidation ficheId="f1" />);
+    const replie = document.querySelector('details.validation-sur') as HTMLElement;
+    for (const l of ['Client', 'Collecteur']) {
+      expect(within(replie).getByLabelText(l)).toBeTruthy();
+    }
+    expect(screen.getByText('5 champs à vérifier')).toBeTruthy();
   });
 });

@@ -204,7 +204,9 @@ describe('saisieDepuisLecture : champ absent (04.3 D-05, DS-04)', () => {
     expect(r.saisie.origineNumero).toBe('propose');
   });
   it('sans client ni collecteur : ces deux champs sont illisibles et vides, les autres inchangés', () => {
-    const { client: _c, collecteur: _k, ...sans } = lectureComplete();
+    const sans: Record<string, unknown> = lectureComplete();
+    delete sans.client;
+    delete sans.collecteur;
     const r = saisieDepuisLecture(sans);
     const ref = saisieDepuisLecture(lectureComplete());
     expect(r.indices.client).toEqual({ confiance: 'illisible', brut: null });
@@ -244,7 +246,8 @@ describe('saisieDepuisLecture : champ absent (04.3 D-05, DS-04)', () => {
     expect(r.indices.site).toEqual({ confiance: 'illisible', brut: 's?' });
   });
   it('numero_lot absent : indice illisible sur le numéro, numéro proposé', () => {
-    const { numero_lot: _n, ...sans } = lectureComplete();
+    const sans: Record<string, unknown> = lectureComplete();
+    delete sans.numero_lot;
     const r = saisieDepuisLecture(sans);
     expect(r.indices.numeroLot).toEqual({ confiance: 'illisible', brut: null });
     expect(r.saisie.origineNumero).toBe('propose');
