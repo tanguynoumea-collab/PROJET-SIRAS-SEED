@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-12-03)
 Phase: 999.1
 Plan: Not started
 Status: Phase complete — ready for verification
-Last activity: 2026-12-08
+Last activity: 2026-12-08 - Completed quick task 261208-l19: logo officiel SIRAS en SVG dans le rail
 
 Progress: [â–‘â–‘â–‘â–‘â–‘â–‘â–‘â–‘â–‘â–‘] 0%
 
@@ -184,6 +184,7 @@ None yet.
 
 | # | Description | Date | Commit | Status | Directory |
 |---|-------------|------|--------|--------|-----------|
+| 261208-l19 | Logo officiel SIRAS en SVG dans le rail (remplace la feuille CSS) | 2026-12-08 | 37c1280 | Verified | [261208-l19-remplacer-le-logo-feuille-du-rail-par-le](./quick/261208-l19-remplacer-le-logo-feuille-du-rail-par-le/) |
 | 261207-gv9 | Préfixe d'année du numéro de lot tiré de la date de réception (plus de « 26 » en dur) et anonymisation du résumé gka | 2026-12-07 | aef2e36 | Verified | [261207-gv9-prefixe-annee-du-numero-de-lot-tire-de-l](./quick/261207-gv9-prefixe-annee-du-numero-de-lot-tire-de-l/) |
 | 261207-l25 | Annoncer les erreurs et le succès du formulaire des sorties (DR1-B1, design review 1/3) | 2026-12-07 | d9e82a7 | Needs Review | [261207-l25-annoncer-les-erreurs-et-le-succ-s-du-for](./quick/261207-l25-annoncer-les-erreurs-et-le-succ-s-du-for/) |
 | 261207-gka | Rapprochement exact seulement si égalité (défaut 3, recette 03-09) et cas C8 robuste à l'horloge | 2026-12-07 | 87d8f94 | Needs Review (recette réelle) | [261207-gka-rapprochement-exact-seulement-si-egalite](./quick/261207-gka-rapprochement-exact-seulement-si-egalite/) |
