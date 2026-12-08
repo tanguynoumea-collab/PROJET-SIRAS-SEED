@@ -15,13 +15,16 @@ import {
   reprendreFiches,
   enregistrerFiche,
   MESSAGE_A_VERIFIER,
+  MESSAGE_DEJA_TRAITEE,
   type CodeRefus,
   type IssueEnregistrement,
 } from '../base/enregistrerFiche';
 import { MESSAGES_DEPOT, MESSAGE_BASE_EN_REPLI } from '../base/erreurs';
 import {
+  CODE_FICHE_DEJA_ENREGISTREE,
   CODE_FICHE_EN_ENREGISTREMENT,
   type DepotReception,
+  type ErreurFicheStockee,
   type FicheReception,
   type StatutFiche,
 } from '../base/reception';
@@ -181,7 +184,20 @@ export function creerReceptionStore(): UseBoundStore<StoreApi<ReceptionEtat>> {
       } catch (erreur) {
         // D-04 : la garde du dépôt refuse d'écraser un document « enregistrement » ; la fiche en
         // mémoire reste telle quelle et rien n'est marqué « non sauvegardé ».
-        if ((erreur as { code?: unknown } | null)?.code === CODE_FICHE_EN_ENREGISTREMENT) return;
+        const code = (erreur as { code?: unknown } | null)?.code;
+        if (code === CODE_FICHE_EN_ENREGISTREMENT) return;
+        if (code === CODE_FICHE_DEJA_ENREGISTREE) {
+          // 04.3 D-01 : la fiche a été enregistrée ailleurs ; la fiche en mémoire prend le document
+          // relu, rien n'est marqué non sauvegardé.
+          const doc = (erreur as ErreurFicheStockee).document;
+          if (doc !== null && doc !== undefined) {
+            annulerMinuteur(fiche.id);
+            remplacerFiche(doc);
+            marquer(fiche.id, true);
+          }
+          baseStore.getState().marquerARelire();
+          return;
+        }
         marquer(fiche.id, false);
       }
     };
@@ -524,6 +540,16 @@ export function creerReceptionStore(): UseBoundStore<StoreApi<ReceptionEtat>> {
           }
           await get().sauverMaintenant(id);
           const aValider = ficheDe(id) ?? fiche;
+          // 04.3 D-04 : fiche déjà enregistrée depuis un autre appareil, rien à écrire.
+          if (aValider.statut === 'enregistree') {
+            baseStore.getState().marquerARelire();
+            return {
+              type: 'refusee',
+              code: 'deja_traitee',
+              message: MESSAGE_DEJA_TRAITEE,
+              fiche: aValider,
+            };
+          }
           const numerosFile = get()
             .fiches.filter(
               (f) => f.id !== id && (f.statut === 'a_valider' || f.statut === 'enregistrement'),
@@ -544,6 +570,10 @@ export function creerReceptionStore(): UseBoundStore<StoreApi<ReceptionEtat>> {
             marquer(id, true);
           } else {
             remplacerFiche(issue.fiche);
+            if (issue.code === 'deja_traitee') {
+              baseStore.getState().marquerARelire();
+              marquer(id, true);
+            }
             // FIAB-011 : issue incertaine (fiche restée « enregistrement »), la base est à relire.
             if (issue.fiche.statut === 'enregistrement') baseStore.getState().marquerARelire();
             if (issue.code === 'numero_change') {

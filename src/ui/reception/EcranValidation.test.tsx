@@ -89,7 +89,7 @@ function attendreClassesBouton(container: HTMLElement): void {
 }
 
 const refusee = (
-  code: 'numero_change' | 'lignes_epuisees' | 'cellule_non_vide',
+  code: 'numero_change' | 'lignes_epuisees' | 'cellule_non_vide' | 'deja_traitee',
   message: string,
   numeroPropose?: string,
 ): IssueEnregistrement => ({
@@ -285,6 +285,10 @@ describe('EcranValidation', () => {
   it.each([
     ['lignes_epuisees', 'Toutes les lignes sont remplies.'],
     ['cellule_non_vide', 'La cellule B2803 contient déjà une valeur.'],
+    [
+      'deja_traitee',
+      'Cette fiche a déjà été enregistrée depuis un autre appareil. La base va être relue.',
+    ],
   ] as const)('refus %s : message précis, fiche ouverte', async (code, message) => {
     valider = vi.fn(async () => refusee(code, message));
     poser({ fiches: [fiche('f1')] });

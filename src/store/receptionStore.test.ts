@@ -15,7 +15,7 @@ import type { EtatCapacite, NomCapacite, Plateforme } from '../plateforme/types'
 import { baseStore, MESSAGE_ECRITURE_EN_COURS } from './baseStore';
 import { creerReceptionStore, PAUSE_ECRITURE_MS, PLAFOND_LECTURE_PAR_CLIC } from './receptionStore';
 import { ErreurDepot } from '../base/erreurs';
-import { MESSAGE_A_VERIFIER } from '../base/enregistrerFiche';
+import { MESSAGE_A_VERIFIER, MESSAGE_DEJA_TRAITEE } from '../base/enregistrerFiche';
 import { MESSAGES_DEPOT } from '../base/erreurs';
 import type { FicheReception } from '../base/reception';
 import type { PanneFactice, OperationFactice } from '../plateforme/factice/creerClaudeFactice';
@@ -844,7 +844,10 @@ describe('receptionStore : fiche verrouillée pendant l’enregistrement (D-04, 
     expect(fiche.journal).not.toBeNull();
     const rejouee: FicheReception = { ...fiche, statut: 'a_valider', resultat: null };
     b.store.setState({ fiches: [rejouee] });
-    await b.reception.ecrire(rejouee);
+    await baseStore
+      .getState()
+      .db!.doc(`reception/${id}`)
+      .set(rejouee as unknown as Record<string, unknown>);
     const envois = uploads();
     const seq = (baseStore.getState().etat as { base: { seq: number } }).base.seq;
     const issue = await b.store.getState().valider(id);
@@ -852,5 +855,77 @@ describe('receptionStore : fiche verrouillée pendant l’enregistrement (D-04, 
     expect(uploads()).toBe(envois);
     expect(doc().statut).toBe('enregistree');
     expect((baseStore.getState().etat as { base: { seq: number } }).base.seq).toBe(seq);
+  });
+});
+
+describe('receptionStore : fiche enregistrée ailleurs (04.3 DS-01)', () => {
+  /** « L'autre appareil » écrit directement le document « enregistree » de la fiche. */
+  async function enregistreeAilleurs() {
+    const banc = await bancAvecPannes();
+    const { b, id } = banc;
+    const courante = b.store.getState().fiches.find((f) => f.id === id)!;
+    const ailleurs: FicheReception = {
+      ...courante,
+      statut: 'enregistree',
+      journal: {
+        numeroRetenu: '261504',
+        especeEcrite: 'ASP',
+        dateReceptionSerie: 46000,
+        seqAvant: 1,
+        debuteLe: '2026-12-07T08:59:00.000Z',
+      },
+      resultat: {
+        numeroLot: '261504',
+        ligne: 3,
+        seqBase: 2,
+        enregistreLe: '2026-12-07T08:59:30.000Z',
+        photoAttachee: false,
+      },
+    };
+    await baseStore
+      .getState()
+      .db!.doc(`reception/${id}`)
+      .set(ailleurs as unknown as Record<string, unknown>);
+    baseStore.setState({ baseARelire: false });
+    return banc;
+  }
+
+  it('correction de champ puis expiration du minuteur : sans exception, fiche relue, base à relire', async () => {
+    const { b, id } = await enregistreeAilleurs();
+    const fiche = b.store.getState().fiches.find((f) => f.id === id)!;
+    vi.useFakeTimers();
+    b.store
+      .getState()
+      .modifierSaisie(id, {
+        ...fiche.saisie,
+        textes: { ...fiche.saisie.textes, remarques: 'corrigée' },
+      });
+    await vi.advanceTimersByTimeAsync(PAUSE_ECRITURE_MS + 200);
+    vi.useRealTimers();
+    await vi.waitFor(() => expect(baseStore.getState().baseARelire).toBe(true));
+    expect(b.store.getState().fiches.find((f) => f.id === id)?.statut).toBe('enregistree');
+    expect(b.store.getState().nonSauvegardees.has(id)).toBe(false);
+  });
+
+  it('Valider directement : deja_traitee, base à relire, aucun lot ni upload', async () => {
+    const { b, id, uploads, lots } = await enregistreeAilleurs();
+    const envois = uploads();
+    const avant = lots('261504');
+    const issue = await b.store.getState().valider(id);
+    expect(issue).toMatchObject({
+      type: 'refusee',
+      code: 'deja_traitee',
+      message: MESSAGE_DEJA_TRAITEE,
+    });
+    if (issue.type !== 'refusee') throw new Error('refus attendu');
+    expect(issue.fiche.statut).toBe('enregistree');
+    expect(baseStore.getState().baseARelire).toBe(true);
+    expect(lots('261504')).toBe(avant);
+    expect(uploads()).toBe(envois);
+  });
+
+  it('sauverMaintenant sur un document enregistrée : résout sans exception', async () => {
+    const { b, id } = await enregistreeAilleurs();
+    await expect(b.store.getState().sauverMaintenant(id)).resolves.toBeUndefined();
   });
 });
