@@ -27,7 +27,7 @@ Détail complet : [milestones/v1.0-ROADMAP.md](milestones/v1.0-ROADMAP.md).
 ### 🚧 v1.1 Amélioration du tableau (In Progress)
 
 - [x] **Phase 5: Format v2 et migration de la base** - Le classeur v2 et le script de migration rejouable, avec rapports de contrôle et d'anomalies (completed 2026-12-08)
-- [ ] **Phase 6: L'app sur le format v2** - Lecture et écriture du format v2, stock et statuts calculés depuis les mouvements, réception enrichie, fiche du lot
+- [x] **Phase 6: L'app sur le format v2** - Lecture et écriture du format v2, stock et statuts calculés depuis les mouvements, réception enrichie, fiche du lot (completed 2026-12-14)
 - [ ] **Phase 7: Nouveaux gestes et publication v0.2.0** - Tri, clôture, tests de germination, export et installation sur base v2, puis gate, audits et publication
 
 ## Phase Details
@@ -64,7 +64,7 @@ Plans:
   3. Elle saisit un mouvement typé (sortie chantier, semis pépinière, vente, élimination, ajustement) rattaché à l'identifiant unique du lot ; l'app refuse une sortie sur un lot non Disponible, sauf sortie de brut explicite sur un lot À trier.
   4. Le stock restant et le statut de chaque lot se calculent depuis la masse triée et tous les mouvements ; « stock inconnu » ne reste que pour les lots sans aucune masse.
   5. La fiche d'un lot montre son statut, ses masses brute et triée, ses mouvements typés, l'historique de ses tests ainsi que son dernier comptage et son dernier test dans le Stock.
-**Plans:** 13/15 plans executed
+**Plans:** 15/15 plans complete
 **UI hint**: yes
 
 Plans:
@@ -81,8 +81,8 @@ Plans:
 - [x] 06-11-PLAN.md — Nouveau mouvement : store et écran Sorties, Derniers mouvements
 - [x] 06-12-PLAN.md — Refus du format 1 (dépôt, signature), donnees/recette ignoré, outillage de recette
 - [x] 06-13-PLAN.md — État de base à modèle unique, bandeau de première ouverture, compteurs
-- [ ] 06-14-PLAN.md — Types de la base chargée à modèle unique, chemins d'écriture sans branche v1
-- [ ] 06-15-PLAN.md — Retrait des modules v1 inutilisés et garde d'isolation
+- [x] 06-14-PLAN.md — Types de la base chargée à modèle unique, chemins d'écriture sans branche v1
+- [x] 06-15-PLAN.md — Retrait des modules v1 inutilisés et garde d'isolation
 
 ### Phase 7: Nouveaux gestes et publication v0.2.0
 **Goal**: L'utilisatrice dispose de tous les gestes de vie d'un lot (tri, clôture, test) sur une base v2 exportable, restaurable et installable directement, et la version 0.2.0 est publiée après gate, revue de design et audits.
@@ -102,7 +102,7 @@ Plans:
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 5. Format v2 et migration de la base | 8/8 | Complete    | 2026-12-14 |
-| 6. L'app sur le format v2 | 13/15 | In Progress|  |
+| 6. L'app sur le format v2 | 15/15 | Complete   | 2026-12-14 |
 | 7. Nouveaux gestes et publication v0.2.0 | 0/TBD | Not started | - |
 
 ## Backlog
