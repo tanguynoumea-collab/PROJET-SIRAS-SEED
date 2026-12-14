@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { classeurV2, listesV2, lotV2, mouvementV2 } from '../../../tests/fabriques/classeurV2';
 import type { LotV2, MouvementV2 } from '../modele/typesV2';
 import { calculerVue } from '../stock/vueLots';
-import { controlerCloture } from './controlerCloture';
+import { controlerCloture, cloturesPossibles, fusionPossible } from './controlerCloture';
 import { MESSAGES_GESTE, type SaisieCloture } from './types';
 
 const AUJOURDHUI = 46000;
@@ -224,7 +224,7 @@ describe('controlerCloture : états du lot, clôture et date', () => {
     );
     expect(codes(annulee)).toContain('cloture_annulee');
     expect(annulee.problemes.find((p) => p.code === 'cloture_annulee')?.message).toBe(
-      'Cette clôture a été annulée : une nouvelle clôture se fait dans Excel.',
+      'Cette clôture a été annulée. Pour clôturer à nouveau ce lot, demandez à Tanguy.',
     );
   });
 
@@ -254,5 +254,20 @@ describe('controlerCloture : états du lot, clôture et date', () => {
     const r = controlerCloture(saisie({ lot: 'ZZZ-1' }), ctx([avecRestant()]));
     expect(codes(r)).toContain('lot_introuvable');
     expect(r.ecritures).toBeNull();
+  });
+});
+
+describe('règle de fusion unique', () => {
+  it('fusionPossible : seulement pour un lot disponible', () => {
+    expect(fusionPossible('disponible')).toBe(true);
+    for (const f of ['a_trier', 'epuise', 'masse_inconnue', 'cloture', null] as const) {
+      expect(fusionPossible(f)).toBe(false);
+    }
+  });
+  it('cloturesPossibles : listes du classeur, fusion selon la famille', () => {
+    const l = ['Éliminé', 'Fusionné', 'Introuvable', 'Épuisé (historique)'];
+    expect(cloturesPossibles('disponible', l)).toEqual(['Éliminé', 'Fusionné', 'Introuvable']);
+    expect(cloturesPossibles('a_trier', l)).toEqual(['Éliminé', 'Introuvable']);
+    expect(cloturesPossibles('disponible', ['Éliminé'])).toEqual(['Éliminé']);
   });
 });

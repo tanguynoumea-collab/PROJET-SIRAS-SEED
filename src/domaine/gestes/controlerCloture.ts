@@ -23,10 +23,25 @@ import {
   type SaisieCloture,
   type ValeurAttendue,
 } from './types';
-import type { LotCalcule } from '../stock/vueLots';
+import type { FamilleStatut, LotCalcule } from '../stock/vueLots';
 
 /** « Épuisé (historique) » est réservé à la migration : l'app ne le propose pas. */
 export const CLOTURES_SAISIES = ['Éliminé', 'Fusionné', 'Introuvable'] as const;
+
+/** Seul un lot Disponible peut être fusionné (règle unique, ARCH-106). */
+export function fusionPossible(famille: FamilleStatut | null): boolean {
+  return famille === 'disponible';
+}
+
+/** Clôtures proposées à l'écran : celles des listes du classeur, sans la fusion si elle est impossible. */
+export function cloturesPossibles(
+  famille: FamilleStatut | null,
+  clotures: readonly string[],
+): ClotureSaisie[] {
+  return CLOTURES_SAISIES.filter(
+    (c) => clotures.includes(c) && (c !== 'Fusionné' || fusionPossible(famille)),
+  );
+}
 
 function mouvement(
   identifiant: string,
@@ -118,7 +133,7 @@ export function controlerCloture(saisie: SaisieCloture, ctx: ContexteGeste): Res
         }
       }
     }
-    if (lc !== null && lc.lot.cloture === null && lc.famille !== 'disponible') {
+    if (lc !== null && lc.lot.cloture === null && !fusionPossible(lc.famille)) {
       problemes.push(
         probleme('fusion_sans_stock', 'lot', 'erreur', MESSAGES_GESTE.fusionSansStock),
       );
