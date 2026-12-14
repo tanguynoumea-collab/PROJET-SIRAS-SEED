@@ -18,7 +18,7 @@
   },
   "route": "full",
   "phase": "AUDIT_COUNCIL",
-  "phase_status": "attente_humaine",
+  "phase_status": "en_cours",
   "cycle": {
     "numero": 2,
     "demarre_le": "2026-12-08T15:00:32Z",
@@ -75,10 +75,10 @@
       "differe": false
     },
     "triage": {
-      "valide": false,
-      "le": null,
+      "valide": true,
+      "le": "2026-12-14T15:45:29Z",
       "commit": null,
-      "preuve": null,
+      "preuve": "audits/saas-council-2026-12-14.md ; Tanguy (14/12) : ARCH-101 = \"Corriger maintenant (Recommande)\" ; mineurs = \"Fiabilite des ecrans (Recommande), Garde-fous rapides (Recommande), Tests manquants (Recommande), Dette de lisibilite\"",
       "differe": false
     },
     "go_publication": {
@@ -228,18 +228,6 @@
       "source": "audits/saas-council-2026-12-14.md",
       "ref": "ARCH-101",
       "condition_levee": "triage par Tanguy ; si retenu, phase inseree puis re-verification /saas-council-role"
-    },
-    {
-      "id": "triage-audit-2",
-      "type": "decision",
-      "titre": "triage a faire : 1 majeur (ARCH-101, severite contestee) et 26 mineurs ; severite de TEST-101 (angle mort A2)",
-      "gravite": "majeur",
-      "statut": "ouvert",
-      "proprietaire": "humain",
-      "ouvert_le": "2026-12-14T15:41:40Z",
-      "source": "audits/saas-council-2026-12-14.md",
-      "ref": "triage",
-      "condition_levee": "phrase de Tanguy citee dans events.jsonl"
     }
   ],
   "livraisons": [
@@ -329,7 +317,7 @@
     }
   },
   "maj": {
-    "le": "2026-12-14T15:41:40Z",
-    "commit": "18bd4ff"
+    "le": "2026-12-14T15:45:29Z",
+    "commit": null
   }
 }
