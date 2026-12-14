@@ -45,8 +45,8 @@ export function PanneauGeste({ ligne, onFerme }: Props) {
   const bloque = useGeste((s) => s.bloqueJusquaRelecture);
   const messageIncertain = useGeste((s) => s.messageIncertain);
   const resultat = useGeste((s) => s.dernierResultat);
+  const confirmation = useGeste((s) => s.formulaire.confirmation);
   const [tente, setTente] = useState(false);
-  const [confirmer, setConfirmer] = useState(false);
   // Un autre geste ou un autre lot repart de zéro (réglage d'état pendant le rendu).
   const [cle, setCle] = useState<string | null>(null);
   const section = useRef<HTMLElement | null>(null);
@@ -57,7 +57,6 @@ export function PanneauGeste({ ligne, onFerme }: Props) {
   if (cle !== cleCourante) {
     setCle(cleCourante);
     setTente(false);
-    setConfirmer(false);
   }
 
   const controle = useMemo(
@@ -130,14 +129,13 @@ export function PanneauGeste({ ligne, onFerme }: Props) {
     setTente(true);
     if (controle?.pret !== true) return;
     if (type === 'annulation_cloture') {
-      setConfirmer(true);
+      gesteStore.getState().modifier({ confirmation: true });
       return;
     }
     void gesteStore.getState().valider();
   };
 
   const confirmerAnnulation = (): void => {
-    gesteStore.getState().modifier({ confirmation: true });
     void gesteStore.getState().valider();
   };
 
@@ -147,7 +145,7 @@ export function PanneauGeste({ ligne, onFerme }: Props) {
     : etat.statut !== 'pret'
       ? RAISON_BASE
       : null;
-  const enConfirmation = type === 'annulation_cloture' && confirmer;
+  const enConfirmation = type === 'annulation_cloture' && confirmation;
   const fusion = type === 'cloture' && formulaire.cloture === 'Fusionné';
 
   return (
@@ -192,7 +190,7 @@ export function PanneauGeste({ ligne, onFerme }: Props) {
         ) : null}
         {type === 'test' ? <GesteTest {...corps} /> : null}
         {type === 'annulation_cloture' ? (
-          <GesteAnnulerCloture {...corps} confirmer={confirmer} />
+          <GesteAnnulerCloture {...corps} confirmer={confirmation} />
         ) : null}
       </div>
       {controle?.recapitulatif ? (
@@ -205,7 +203,7 @@ export function PanneauGeste({ ligne, onFerme }: Props) {
               type="button"
               className="btn btn-secondaire"
               disabled={enCours}
-              onClick={() => setConfirmer(false)}
+              onClick={() => gesteStore.getState().modifier({ confirmation: false })}
             >
               Revenir
             </button>
