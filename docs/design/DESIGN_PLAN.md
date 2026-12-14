@@ -395,7 +395,7 @@ Action principale de la fiche selon le statut (une seule, bouton `primaire`) :
 | À trier | Enregistrer le tri | Saisir un test · Sortie de brut… · Clôturer le lot… |
 | Masse inconnue | Enregistrer la masse triée | Saisir un test · Clôturer le lot… |
 | Disponible | Enregistrer une sortie (ouvre Sorties prérempli, comme au cycle 1) | Saisir un test · Corriger la masse (ajustement) · Clôturer le lot… |
-| Épuisé | aucune (texte « Lot épuisé le … ») | Saisir un test · Clôturer le lot… |
+| Épuisé | aucune (texte « Lot épuisé le … ») | Saisir un test · Corriger la masse (ajustement) · Clôturer le lot… |
 | Clôturé | aucune | Annuler la clôture… |
 
 Champs de chaque geste :
