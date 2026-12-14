@@ -217,18 +217,6 @@
       "source": "07-CONTEXT.md D-14",
       "ref": "v0.2.0",
       "condition_levee": "fichier d inventaire depose sous donnees/source et chemin donne a Claude"
-    },
-    {
-      "id": "ARCH-101",
-      "type": "finding",
-      "titre": "Comparateurs de relecture stricts (confirmerEcriture, enregistrerGeste) : double sortie possible apres un accuse perdu",
-      "gravite": "majeur",
-      "statut": "ouvert",
-      "proprietaire": "ia",
-      "ouvert_le": "2026-12-14T15:41:40Z",
-      "source": "audits/saas-council-2026-12-14.md",
-      "ref": "ARCH-101",
-      "condition_levee": "triage par Tanguy ; si retenu, phase inseree puis re-verification /saas-council-role"
     }
   ],
   "livraisons": [
@@ -317,5 +305,5 @@
       }
     }
   },
-  "maj": "2026-12-14T17:49:47Z"
+  "maj": "2026-12-14T17:59:10Z"
 }
