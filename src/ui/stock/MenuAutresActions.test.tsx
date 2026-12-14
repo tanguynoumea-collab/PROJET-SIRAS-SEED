@@ -103,7 +103,13 @@ describe('MenuAutresActions', () => {
       const bouton = screen.getByRole('button', { name: 'Autres actions' });
       bouton.focus();
       fireEvent.keyDown(bouton, { key: 'ArrowDown' });
-      const entrees = await screen.findAllByRole('menuitem');
+      const entrees = (await screen.findAllByRole('menuitem')) as [
+        HTMLElement,
+        HTMLElement,
+        HTMLElement,
+        HTMLElement,
+        HTMLElement,
+      ];
       await waitFor(() => expect(document.activeElement).toBe(entrees[0]));
       return { bouton, entrees };
     };
