@@ -1263,3 +1263,47 @@ describe('receptionStore : réexamen après un retour de version (04.5 C2)', () 
     expect(baseStore.getState().ecritureEnCours).toBeNull();
   });
 });
+
+describe('receptionStore : numéros réservés par le journal (07.2 D-01)', () => {
+  it('X échoue (échec certain), Y de la même espèce reçoit N+1, X revalidée prend un autre numéro', async () => {
+    const etat: { regle: Regle | null } = { regle: null };
+    const b = await creerBanc({ pannes: { sur: (op, n, c) => etat.regle?.(op, n, c) ?? null } });
+    await b.demarrer();
+    const creer = async (remarques: string, masseTriee: string) => {
+      const id = await b.store.getState().creerFicheManuelle();
+      const saisie = b.store.getState().fiches.find((f) => f.id === id)!.saisie;
+      b.store
+        .getState()
+        .modifierSaisie(id, { ...saisie, textes: { ...SAISIE_OK, remarques, masseTriee } });
+      return id;
+    };
+    const ficheDe = (id: string) => b.store.getState().fiches.find((f) => f.id === id)!;
+    const lotsDe = (numero: string) => {
+      const e = baseStore.getState().etat;
+      if (e.statut !== 'pret') throw new Error('base attendue prête');
+      return (e.base.classeurV2?.lots ?? []).filter((l) => l.numeroLot === numero).length;
+    };
+
+    const idX = await creer('Fiche X', '900');
+    etat.regle = (op, _n, c) =>
+      op === 'db.acquire' && c === 'base/verrou' ? { code: 'unavailable' } : null;
+    const echec = await b.store.getState().valider(idX);
+    etat.regle = null;
+    expect(echec).toMatchObject({ type: 'refusee', code: 'injoignable' });
+    expect(ficheDe(idX).statut).toBe('a_valider');
+    const n = ficheDe(idX).journal!.numeroRetenu;
+
+    const idY = await creer('Fiche Y', '400');
+    const suivant = String(Number(n) + 1);
+    expect(b.store.getState().controler(idY)?.numeroLot).toBe(suivant);
+    const issueY = await b.store.getState().valider(idY);
+    expect(issueY).toMatchObject({ type: 'enregistree', numeroLot: suivant });
+
+    const issueX = await b.store.getState().valider(idX);
+    expect(issueX.type).toBe('enregistree');
+    if (issueX.type !== 'enregistree') return;
+    expect(issueX.numeroLot).not.toBe(suivant);
+    expect(lotsDe(suivant)).toBe(1);
+    expect(lotsDe(issueX.numeroLot)).toBe(1);
+  });
+});
