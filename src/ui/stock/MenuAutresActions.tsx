@@ -30,7 +30,8 @@ export function MenuAutresActions({
   const racine = useRef<HTMLDivElement>(null);
   const boutonInterne = useRef<HTMLButtonElement>(null);
   const bouton = boutonRef ?? boutonInterne;
-  const premiere = useRef<HTMLButtonElement>(null);
+  const entrees = useRef<(HTMLButtonElement | null)[]>([]);
+  const cibleOuverture = useRef<'premiere' | 'derniere' | null>(null);
 
   useEffect(() => {
     if (!ouvert) return;
@@ -41,7 +42,18 @@ export function MenuAutresActions({
     return () => document.removeEventListener('mousedown', dehors);
   }, [ouvert]);
 
+  // Focus itinérant (motif ARIA menu) : à l'ouverture au clavier, 1re ou dernière entrée.
+  useEffect(() => {
+    if (!ouvert || cibleOuverture.current === null) return;
+    const n = entrees.current.filter(Boolean).length;
+    entrees.current[cibleOuverture.current === 'premiere' ? 0 : n - 1]?.focus();
+    cibleOuverture.current = null;
+  }, [ouvert]);
+
   if (actions.length === 0) return null;
+
+  const n = actions.length;
+  const focaliser = (i: number) => entrees.current[(i + n) % n]?.focus();
 
   const fermer = (rendreFocus: boolean) => {
     setOuvert(false);
@@ -88,10 +100,13 @@ export function MenuAutresActions({
         aria-expanded={ouvert}
         onClick={() => setOuvert(!ouvert)}
         onKeyDown={(e) => {
-          if (e.key === 'ArrowDown') {
+          if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
             e.preventDefault();
-            setOuvert(true);
-            setTimeout(() => premiere.current?.focus(), 0);
+            cibleOuverture.current = e.key === 'ArrowDown' ? 'premiere' : 'derniere';
+            if (ouvert) {
+              focaliser(e.key === 'ArrowDown' ? 0 : n - 1);
+              cibleOuverture.current = null;
+            } else setOuvert(true);
           }
         }}
       >
@@ -99,14 +114,33 @@ export function MenuAutresActions({
         <ChevronDown size={18} strokeWidth={1.75} aria-hidden="true" />
       </button>
       {ouvert ? (
-        <div className="menu-actions-liste" role="menu">
+        <div
+          className="menu-actions-liste"
+          role="menu"
+          onKeyDown={(e) => {
+            const i = entrees.current.indexOf(document.activeElement as HTMLButtonElement);
+            if (e.key === 'ArrowDown') focaliser(i + 1);
+            else if (e.key === 'ArrowUp') focaliser(i - 1 + n);
+            else if (e.key === 'Home') focaliser(0);
+            else if (e.key === 'End') focaliser(n - 1);
+            else if (e.key === 'Tab') {
+              // Le défaut n'est pas empêché : le navigateur sort du menu, qui se referme.
+              setTimeout(() => setOuvert(false), 0);
+              return;
+            } else return;
+            e.preventDefault();
+          }}
+        >
           {actions.map((a, i) => (
             <button
               key={a}
               type="button"
               role="menuitem"
+              tabIndex={-1}
               className="menu-actions-entree"
-              ref={i === 0 ? premiere : undefined}
+              ref={(el) => {
+                entrees.current[i] = el;
+              }}
               onClick={() => choisir(a)}
             >
               {LIBELLES[a]}

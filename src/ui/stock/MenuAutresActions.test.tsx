@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { gesteStore } from '../../store/gesteStore';
 import { useUiStore } from '../../store/uiStore';
 import { MenuAutresActions } from './MenuAutresActions';
@@ -87,5 +87,64 @@ describe('MenuAutresActions', () => {
     expect(ouvrirSortie).toHaveBeenCalledWith(5, undefined, true);
     expect(onChoix).toHaveBeenCalledTimes(4);
     expect(onChoix).toHaveBeenLastCalledWith('sortie_brut');
+  });
+
+  // DR2-B3 : navigation au clavier du motif ARIA menu.
+  describe('navigation au clavier', () => {
+    const TOUTES = [
+      'saisir_test',
+      'sortie_brut',
+      'corriger_masse',
+      'cloturer',
+      'annuler_cloture',
+    ] as const;
+    const ouvrirAuClavier = async () => {
+      render(<MenuAutresActions ligne={2} actions={TOUTES} />);
+      const bouton = screen.getByRole('button', { name: 'Autres actions' });
+      bouton.focus();
+      fireEvent.keyDown(bouton, { key: 'ArrowDown' });
+      const entrees = await screen.findAllByRole('menuitem');
+      await waitFor(() => expect(document.activeElement).toBe(entrees[0]));
+      return { bouton, entrees };
+    };
+
+    it('les entrées ont tabIndex -1', async () => {
+      const { entrees } = await ouvrirAuClavier();
+      for (const e of entrees) expect(e.tabIndex).toBe(-1);
+    });
+
+    it('flèche bas avance et reboucle sur la première', async () => {
+      const { entrees } = await ouvrirAuClavier();
+      fireEvent.keyDown(entrees[0], { key: 'ArrowDown' });
+      expect(document.activeElement).toBe(entrees[1]);
+      entrees[4].focus();
+      fireEvent.keyDown(entrees[4], { key: 'ArrowDown' });
+      expect(document.activeElement).toBe(entrees[0]);
+    });
+
+    it('flèche haut, Début et Fin', async () => {
+      const { entrees } = await ouvrirAuClavier();
+      fireEvent.keyDown(entrees[0], { key: 'ArrowUp' });
+      expect(document.activeElement).toBe(entrees[4]);
+      fireEvent.keyDown(entrees[4], { key: 'Home' });
+      expect(document.activeElement).toBe(entrees[0]);
+      fireEvent.keyDown(entrees[0], { key: 'End' });
+      expect(document.activeElement).toBe(entrees[4]);
+    });
+
+    it('flèche haut sur le bouton fermé : ouvre sur la dernière entrée', async () => {
+      render(<MenuAutresActions ligne={2} actions={TOUTES} />);
+      const bouton = screen.getByRole('button', { name: 'Autres actions' });
+      bouton.focus();
+      fireEvent.keyDown(bouton, { key: 'ArrowUp' });
+      const entrees = await screen.findAllByRole('menuitem');
+      await waitFor(() => expect(document.activeElement).toBe(entrees[4]));
+    });
+
+    it('Tab referme le menu sans empêcher le défaut', async () => {
+      const { entrees } = await ouvrirAuClavier();
+      expect(fireEvent.keyDown(entrees[0], { key: 'Tab' })).toBe(true);
+      await waitFor(() => expect(screen.queryByRole('menu')).toBeNull());
+    });
   });
 });
