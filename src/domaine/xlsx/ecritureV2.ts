@@ -64,6 +64,79 @@ export function typeConforme(format: FormatV2, v: ValeurCellule): boolean {
   }
 }
 
+interface Remplacement {
+  debut: number;
+  fin: number;
+  patch: Patch;
+}
+
+/** Contrôle la colonne et le type de la valeur ; rend la lettre de la colonne (lève ErreurEcriture). */
+function controlerColonne(
+  schema: SchemaTableGenerique,
+  spec: TableV2,
+  nom: string,
+  valeur: ValeurCellule,
+  completableSeulement: boolean,
+): string {
+  const colonne: ColonneV2 | undefined = spec.colonnes.find((c) => c.entete === nom);
+  if (colonne === undefined) {
+    throw new ErreurEcriture('colonne_inconnue', `La colonne « ${nom} » n'existe pas.`);
+  }
+  if (colonne.role === 'calculee') {
+    throw new ErreurEcriture(
+      'colonne_formule',
+      `La colonne « ${nom} » est calculée par le classeur : l'app n'y écrit jamais.`,
+    );
+  }
+  if (completableSeulement && !COLONNES_COMPLETABLES.includes(nom)) {
+    throw new ErreurEcriture(
+      'colonne_non_completable',
+      `La colonne « ${nom} » ne se complète pas depuis l'app.`,
+    );
+  }
+  if (!typeConforme(colonne.format, valeur)) {
+    throw new ErreurEcriture(
+      'valeur_invalide',
+      `La colonne « ${nom} » attend ${ATTENDU[colonne.format]}.`,
+    );
+  }
+  const lettre = schema.colonnes.find((c) => c.entete === nom)?.lettre;
+  if (lettre === undefined) {
+    throw new ErreurEcriture('colonne_inconnue', `La colonne « ${nom} » n'existe pas.`);
+  }
+  return lettre;
+}
+
+/** Localise la cellule vide et rend son remplacement (lève ErreurEcriture si elle n'est pas vide). */
+function preparerCellule(xml: string, ref: string, valeur: ValeurCellule): Remplacement {
+  const trouvee = localiserCellule(xml, ref);
+  const forme = new RegExp(`^<c r="${ref}"(?: s="([0-9]+)")?(?:/>|></c>)$`).exec(trouvee.element);
+  if (forme === null) {
+    throw new ErreurEcriture(
+      'cellule_non_vide',
+      `La cellule ${ref} n'est pas vide : l'écriture est refusée.`,
+    );
+  }
+  return {
+    debut: trouvee.debut,
+    fin: trouvee.fin,
+    patch: {
+      cellule: ref,
+      avant: trouvee.element,
+      apres: construireCellule(ref, forme[1], valeur),
+    },
+  };
+}
+
+/** Applique les remplacements de la fin vers le début (les positions restent valides). */
+function appliquerRemplacements(xml: string, r: readonly Remplacement[]): string {
+  let resultat = xml;
+  for (const x of [...r].sort((a, b) => b.debut - a.debut)) {
+    resultat = resultat.slice(0, x.debut) + x.patch.apres + resultat.slice(x.fin);
+  }
+  return resultat;
+}
+
 export function ecrireLignesV2(
   xml: string,
   schema: SchemaTableGenerique,
@@ -81,26 +154,7 @@ export function ecrireLignesV2(
     const ligne: { lettre: string; valeur: ValeurCellule }[] = [];
     for (const nom of Object.keys(valeurs)) {
       const valeur = valeurs[nom] as ValeurCellule;
-      const colonne: ColonneV2 | undefined = spec.colonnes.find((c) => c.entete === nom);
-      if (colonne === undefined) {
-        throw new ErreurEcriture('colonne_inconnue', `La colonne « ${nom} » n'existe pas.`);
-      }
-      if (colonne.role === 'calculee') {
-        throw new ErreurEcriture(
-          'colonne_formule',
-          `La colonne « ${nom} » est calculée par le classeur : l'app n'y écrit jamais.`,
-        );
-      }
-      if (!typeConforme(colonne.format, valeur)) {
-        throw new ErreurEcriture(
-          'valeur_invalide',
-          `La colonne « ${nom} » attend ${ATTENDU[colonne.format]}.`,
-        );
-      }
-      const lettre = schema.colonnes.find((c) => c.entete === nom)?.lettre;
-      if (lettre === undefined) {
-        throw new ErreurEcriture('colonne_inconnue', `La colonne « ${nom} » n'existe pas.`);
-      }
+      const lettre = controlerColonne(schema, spec, nom, valeur, false);
       ligne.push({ lettre, valeur });
     }
     aEcrire.push(ligne);
@@ -116,40 +170,19 @@ export function ecrireLignesV2(
   }
 
   // Phase de contrôle complète avant toute modification.
-  const remplacements: { debut: number; fin: number; patch: Patch }[] = [];
+  const remplacements: Remplacement[] = [];
   const numeros: number[] = [];
   aEcrire.forEach((cellules, i) => {
     const numero = premiereOuEpuisee + i;
     numeros.push(numero);
     for (const { lettre, valeur } of cellules) {
       const ref = `${lettre}${numero}`;
-      const trouvee = localiserCellule(xml, ref);
-      const forme = new RegExp(`^<c r="${ref}"(?: s="([0-9]+)")?(?:/>|></c>)$`).exec(
-        trouvee.element,
-      );
-      if (forme === null) {
-        throw new ErreurEcriture(
-          'cellule_non_vide',
-          `La cellule ${ref} n'est pas vide : l'écriture est refusée.`,
-        );
-      }
-      remplacements.push({
-        debut: trouvee.debut,
-        fin: trouvee.fin,
-        patch: {
-          cellule: ref,
-          avant: trouvee.element,
-          apres: construireCellule(ref, forme[1], valeur),
-        },
-      });
+      remplacements.push(preparerCellule(xml, ref, valeur));
     }
   });
 
   // Application de la fin vers le début : les positions restent valides.
-  let resultat = xml;
-  for (const r of [...remplacements].sort((a, b) => b.debut - a.debut)) {
-    resultat = resultat.slice(0, r.debut) + r.patch.apres + resultat.slice(r.fin);
-  }
+  const resultat = appliquerRemplacements(xml, remplacements);
   return { xml: resultat, lignes: numeros, patchs: remplacements.map((r) => r.patch) };
 }
 
@@ -184,58 +217,13 @@ export function completerCellulesV2(
     throw new ErreurEcriture('ligne_introuvable', `La ligne ${ligne} est hors du tableau.`);
   }
 
-  const remplacements: { debut: number; fin: number; patch: Patch }[] = [];
+  const remplacements: Remplacement[] = [];
   for (const nom of noms) {
     const valeur = valeurs[nom] as ValeurCellule;
-    const colonne: ColonneV2 | undefined = spec.colonnes.find((c) => c.entete === nom);
-    if (colonne === undefined) {
-      throw new ErreurEcriture('colonne_inconnue', `La colonne « ${nom} » n'existe pas.`);
-    }
-    if (colonne.role === 'calculee') {
-      throw new ErreurEcriture(
-        'colonne_formule',
-        `La colonne « ${nom} » est calculée par le classeur : l'app n'y écrit jamais.`,
-      );
-    }
-    if (!COLONNES_COMPLETABLES.includes(nom)) {
-      throw new ErreurEcriture(
-        'colonne_non_completable',
-        `La colonne « ${nom} » ne se complète pas depuis l'app.`,
-      );
-    }
-    if (!typeConforme(colonne.format, valeur)) {
-      throw new ErreurEcriture(
-        'valeur_invalide',
-        `La colonne « ${nom} » attend ${ATTENDU[colonne.format]}.`,
-      );
-    }
-    const lettre = schema.colonnes.find((c) => c.entete === nom)?.lettre;
-    if (lettre === undefined) {
-      throw new ErreurEcriture('colonne_inconnue', `La colonne « ${nom} » n'existe pas.`);
-    }
-    const ref = `${lettre}${ligne}`;
-    const trouvee = localiserCellule(xml, ref);
-    const forme = new RegExp(`^<c r="${ref}"(?: s="([0-9]+)")?(?:/>|></c>)$`).exec(trouvee.element);
-    if (forme === null) {
-      throw new ErreurEcriture(
-        'cellule_non_vide',
-        `La cellule ${ref} n'est pas vide : l'écriture est refusée.`,
-      );
-    }
-    remplacements.push({
-      debut: trouvee.debut,
-      fin: trouvee.fin,
-      patch: {
-        cellule: ref,
-        avant: trouvee.element,
-        apres: construireCellule(ref, forme[1], valeur),
-      },
-    });
+    const lettre = controlerColonne(schema, spec, nom, valeur, true);
+    remplacements.push(preparerCellule(xml, `${lettre}${ligne}`, valeur));
   }
 
-  let resultat = xml;
-  for (const r of [...remplacements].sort((a, b) => b.debut - a.debut)) {
-    resultat = resultat.slice(0, r.debut) + r.patch.apres + resultat.slice(r.fin);
-  }
+  const resultat = appliquerRemplacements(xml, remplacements);
   return { xml: resultat, patchs: remplacements.map((r) => r.patch) };
 }

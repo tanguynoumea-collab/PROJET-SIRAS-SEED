@@ -5,8 +5,9 @@ import type { SerieExcel, ValeurCellule } from '../modele/types';
 import type { ListesV2, NomTableV2 } from '../modele/typesV2';
 import type { LotCalcule, VueBase } from '../stock/vueLots';
 
-/** Valeur attendue d'une cellule avant écriture : vide (null) ou déjà remplie ('rempli'). */
-export type ValeurAttendue = null | 'rempli';
+import type { ValeurAttendue } from '../xlsx/completerLigne';
+
+export type { ValeurAttendue } from '../xlsx/completerLigne';
 
 /** Complétion de cellules d'une ligne existante de TabStock. */
 export interface CompletionGeste {
