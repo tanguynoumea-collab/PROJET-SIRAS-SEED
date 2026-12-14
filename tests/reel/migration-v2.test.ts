@@ -7,7 +7,7 @@ import { lireTexte, ouvrirClasseur } from '../../src/domaine/xlsx/zip';
 // Preuve locale MIGR-01 à MIGR-03 : le classeur v2 produit par la migration de la vraie base, relu sans Excel.
 // Sauté sans données (le dépôt public n'en porte aucune). Aucune valeur réelle ici : des comptes et un condensat.
 const V2 = process.env['SIRAS_V2'] ?? 'donnees/migration/Stock_graines_v2.xlsx';
-const CONTROLE = 'donnees/migration/controle.json';
+const CONTROLE = process.env['SIRAS_CONTROLE'] ?? 'donnees/migration/controle.json';
 
 interface Controle {
   verdict: { ok: boolean; motifs: string[] };
