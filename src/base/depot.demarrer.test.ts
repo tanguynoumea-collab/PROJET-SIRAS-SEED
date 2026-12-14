@@ -4,7 +4,7 @@ import { CHEMIN_MINI } from '../../tests/fixtures/chemins';
 import { miniV2Signee, octetsMiniV2 } from '../../tests/fixtures/baseV2';
 import { versBase64 } from '../domaine/base/base64';
 import { sha256Hex } from '../domaine/base/empreinte';
-import { MESSAGES_REFUS, preparerExport } from '../domaine/base/signature';
+import { MESSAGES_REFUS } from '../domaine/base/signature';
 import { aFullCalcOnLoad } from '../domaine/xlsx/fullCalc';
 import { lireClasseurV2 } from '../domaine/xlsx/lectureV2';
 import { lireTexte, ouvrirClasseur } from '../domaine/xlsx/zip';
@@ -178,18 +178,43 @@ describe('bilingue', () => {
     expect(lue.classeurV2?.lots.length).toBe(base.classeurV2?.lots.length);
   });
 
-  it('transition : une base v1 se charge encore, classeurV2 nul', async () => {
-    const v1 = (
-      await preparerExport(
-        new Uint8Array(readFileSync(CHEMIN_MINI)),
-        new Date('2026-12-04T09:00:00Z'),
-      )
-    ).octets;
+  it('annexe v1 : format_ancien, aucune base créée (D-09)', async () => {
+    const v1 = new Uint8Array(readFileSync(CHEMIN_MINI));
     const claude = creerClaudeFactice();
     const depot = await depotSur(claude, { annexe: async () => ({ nom: 'v1.xlsx', octets: v1 }) });
-    const { base } = await depot.demarrer();
-    expect(base.classeurV2).toBeNull();
-    expect(base.classeur.lots.length).toBeGreaterThan(0);
+    expect(await code(depot.demarrer())).toBe('format_ancien');
+    expect(ecritures(claude)).toEqual([]);
+  });
+
+  it('pointeur sur une base v1 : format_ancien, sans repli sur la version précédente v2 (D-25)', async () => {
+    const claude = creerClaudeFactice();
+    const assets = await claude.use('assets');
+    const db = await claude.use('db');
+    if (assets === null || db === null || assets === undefined || db === undefined) {
+      throw new Error('capacités factices absentes');
+    }
+    const v1 = new Uint8Array(readFileSync(CHEMIN_MINI));
+    const version = async (octets: Uint8Array, seq: number) => {
+      const a = await assets.upload(new Blob([versBase64(octets)], { type: 'text/plain' }), {
+        type: 'text/plain',
+      });
+      return {
+        assetId: a.id,
+        sha256: await sha256Hex(octets),
+        octets: octets.length,
+        seq,
+        enregistreLe: '2026-12-04T10:00:00.000Z',
+        origine: 'amorcage' as const,
+      };
+    };
+    const ancienne = await version(signe, 1);
+    const courante = await version(v1, 2);
+    await db.doc('base/pointeur').set({ schema: 1, courant: courante, precedentes: [ancienne] });
+    const avant = ecritures(claude).length;
+    const depot = await depotSur(claude);
+    expect(await code(depot.charger())).toBe('format_ancien');
+    expect(await code(depot.demarrer())).toBe('format_ancien');
+    expect(ecritures(claude).length).toBe(avant);
   });
 });
 

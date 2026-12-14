@@ -13,7 +13,6 @@ import type { Classeur } from '../domaine/modele/types';
 import type { ClasseurV2 } from '../domaine/modele/typesV2';
 import { ErreurLecture, MESSAGE_FORMAT_INCONNU } from '../domaine/xlsx/erreurs';
 import { detecterFormat } from '../domaine/xlsx/format';
-import { lireClasseur } from '../domaine/xlsx/lecture';
 import { lireClasseurV2 } from '../domaine/xlsx/lectureV2';
 import { ouvrirClasseur } from '../domaine/xlsx/zip';
 import { ErreurDepot } from './erreurs';
@@ -55,14 +54,14 @@ function traduire(e: unknown): ErreurDepot {
   return new ErreurDepot('injoignable', undefined, { cause: e });
 }
 
-// Transition phase 6 : bilingue. En 06-12, une base v1 lève format_ancien sans repli (D-25).
+// Une base au format 1 lève format_ancien, sans repli sur une version précédente (D-09, D-25).
 async function lireContenu(
   octets: Uint8Array,
 ): Promise<{ classeur: Classeur; classeurV2: ClasseurV2 | null }> {
   const format = detecterFormat(await ouvrirClasseur(octets));
   if (format === 'v2')
     return { classeur: classeurV1Vide(), classeurV2: await lireClasseurV2(octets) };
-  if (format === 'v1') return { classeur: await lireClasseur(octets), classeurV2: null };
+  if (format === 'v1') throw new ErreurDepot('format_ancien');
   throw new ErreurLecture('format_inconnu', MESSAGE_FORMAT_INCONNU);
 }
 
@@ -117,7 +116,9 @@ export function creerDepot(dep: DependancesDepot): Depot {
       let contenu;
       try {
         contenu = await lireContenu(octets);
-      } catch {
+      } catch (e) {
+        // Jamais de repli sur un format ancien (D-25) ; toute autre erreur = corruption.
+        if (e instanceof ErreurDepot && e.code === 'format_ancien') throw e;
         continue;
       }
       return {
@@ -307,6 +308,14 @@ export function creerDepot(dep: DependancesDepot): Depot {
       throw new ErreurDepot('injoignable', undefined, { cause: e });
     }
     if (annexe === 'absente') throw new ErreurDepot('annexe_absente');
+    try {
+      if (detecterFormat(await ouvrirClasseur(annexe.octets)) === 'v1') {
+        throw new ErreurDepot('format_ancien');
+      }
+    } catch (e) {
+      if (e instanceof ErreurDepot) throw e;
+      throw new ErreurDepot('annexe_illisible', undefined, { cause: e });
+    }
     const valide = await validerExportSiras(annexe.octets);
     if (!valide.ok) throw new ErreurDepot('annexe_illisible');
     const octets = await assurerFullCalc(valide.octets);

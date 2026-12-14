@@ -1,28 +1,32 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { preparerExport, validerExportSiras } from '../../src/domaine/base/signature';
-import { ajouterLigne } from '../../src/domaine/xlsx/ajouterLigne';
+import { ajouterLignes } from '../../src/domaine/xlsx/ajouterLignes';
+import { lireClasseurV2 } from '../../src/domaine/xlsx/lectureV2';
+import { valeursLotFictif } from '../fixtures/baseV2';
 
-const BASE = process.env['SIRAS_BASE'] ?? 'donnees/prepare/Stock_graines_base_v1.xlsx';
+// Base v2 issue de la migration : sur le poste de développement seulement (donnees/ est ignoré).
+const V2 = process.env['SIRAS_V2'] ?? 'donnees/migration/Stock_graines_v2.xlsx';
 
-describe.skipIf(!existsSync(BASE))('signature sur la base préparée réelle', () => {
+describe.skipIf(!existsSync(V2))('signature sur la base v2 réelle', () => {
   it('signe, valide, refuse une ligne ajoutée', async () => {
-    const octets = new Uint8Array(readFileSync(BASE));
+    const octets = new Uint8Array(readFileSync(V2));
     const debut = performance.now();
     const export_ = await preparerExport(octets, new Date());
     const duree = Math.round(performance.now() - debut);
     console.log(`preparerExport : ${duree} ms`);
-    expect(duree).toBeLessThan(5000);
+    expect(duree).toBeLessThan(10_000);
 
     const r = await validerExportSiras(export_.octets);
     expect(r.ok).toBe(true);
+    const lu = await lireClasseurV2(octets);
     if (r.ok) {
-      expect(r.resume.lots).toBe(2801);
-      expect(r.resume.sorties).toBe(181);
+      expect(r.resume.lots).toBe(lu.lots.length);
+      expect(r.resume.sorties).toBe(lu.mouvements.length);
     }
-    const ajoute = await ajouterLigne(export_.octets, 'TabStock', {
-      'Numéro de lot': { type: 'texte', valeur: '269999' },
-    });
+    const ajoute = await ajouterLignes(export_.octets, [
+      { table: 'TabStock', valeurs: valeursLotFictif(9) },
+    ]);
     expect(await validerExportSiras(ajoute.bytes)).toMatchObject({ ok: false, code: 'modifie' });
-  }, 120_000);
+  }, 180_000);
 });

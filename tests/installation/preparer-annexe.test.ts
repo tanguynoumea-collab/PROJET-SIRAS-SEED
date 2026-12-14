@@ -1,13 +1,17 @@
 import { spawnSync } from 'node:child_process';
-import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { afterAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { decoderAnnexe } from '../../src/domaine/base/annexe';
+import { miniV2Signee } from '../fixtures/baseV2';
 
 const script = resolve('scripts/installation/preparer-annexe.ps1');
-const fixture = resolve('tests/fixtures/mini-classeur.xlsx');
 const tmp = mkdtempSync(join(tmpdir(), 'siras-annexe-'));
+const fixture = join(tmp, 'source-v2.xlsx');
+beforeAll(async () => {
+  writeFileSync(fixture, await miniV2Signee());
+});
 afterAll(() => rmSync(tmp, { recursive: true, force: true }));
 
 function lancer(args: string[], cwd: string, userprofile: string) {
