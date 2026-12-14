@@ -24,7 +24,7 @@ export interface CelluleEnErreur {
 
 export async function lireTables(
   bytes: Uint8Array,
-  options: { tables?: readonly string[]; garderVides?: boolean } = {},
+  options: { tables?: readonly string[]; garderVides?: boolean; saisieSeulement?: boolean } = {},
 ): Promise<{ tables: Map<string, TableLue>; erreurs: CelluleEnErreur[] }> {
   const zip = await ouvrirClasseur(bytes);
   const tous = lireSchemasTables(zip);
@@ -65,6 +65,8 @@ export async function lireTables(
       const valeurs: Record<string, ValeurLue> = {};
       let saisie = false;
       for (const c of schema.colonnes) {
+        // saisieSeulement : les colonnes calculées (valeurs en cache) ne sont ni lues ni signalées.
+        if (options.saisieSeulement === true && c.calculee) continue;
         const cel: CellObject | undefined = donnees?.[r - 1]?.[c.index];
         let v: ValeurLue = null;
         if (cel !== undefined && cel !== null) {

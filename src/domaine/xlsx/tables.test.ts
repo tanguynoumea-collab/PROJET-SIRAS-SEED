@@ -101,4 +101,11 @@ describe('lireTables', () => {
     const { tables } = await lireTables(await classeurEssai(), { garderVides: true });
     expect(tables.get('TabEssai')?.lignes).toHaveLength(2);
   });
+
+  it('saisieSeulement ignore les colonnes calculées et leurs erreurs en cache', async () => {
+    const { tables, erreurs } = await lireTables(await classeurEssai(), { saisieSeulement: true });
+    const t = tables.get('TabEssai');
+    expect(t?.lignes).toEqual([{ ligne: 2, valeurs: { Nom: 'x' } }]);
+    expect(erreurs).toEqual([]);
+  });
 });
