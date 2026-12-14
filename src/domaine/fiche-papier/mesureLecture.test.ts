@@ -24,7 +24,10 @@ describe('comparerLectures', () => {
 
   it('compare les nombres numériquement', () => {
     const r = comparerLectures([
-      { lue: { masseBrute: '1,5', grainesParGramme: '0120' }, reference: { masseBrute: '1.5', grainesParGramme: '120' } },
+      {
+        lue: { masseBrute: '1,5', grainesParGramme: '0120' },
+        reference: { masseBrute: '1.5', grainesParGramme: '120' },
+      },
     ]);
     expect(r.parChamp.masseBrute.taux).toBe(1);
     expect(r.parChamp.grainesParGramme.taux).toBe(1);

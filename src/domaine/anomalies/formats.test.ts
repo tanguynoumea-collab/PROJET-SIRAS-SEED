@@ -28,7 +28,7 @@ describe('versCsv', () => {
     expect(l[1]).toContain(';02/01/2025;');
     expect(l[1]).toContain('"ligne 1\nligne 2"');
   });
-  it('une remarque « -5 sacs » sort `\'-5 sacs`', () => {
+  it("une remarque « -5 sacs » sort `'-5 sacs`", () => {
     expect(versCsv([a({ detail: '-5 sacs' })])).toContain(";'-5 sacs");
   });
   it('laisse la date vide si absente', () => {

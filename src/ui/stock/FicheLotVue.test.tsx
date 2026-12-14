@@ -273,7 +273,9 @@ describe('FicheLotVue (format 2)', () => {
     baseStore.setState({ etat: etatPretV2(classeurV2([l], [], [])) });
     render(<FicheLotVue ligne={2} />);
     expect(
-      screen.getByText('Cette clôture a été annulée. Pour clôturer à nouveau ce lot, demandez à Tanguy.'),
+      screen.getByText(
+        'Cette clôture a été annulée. Pour clôturer à nouveau ce lot, demandez à Tanguy.',
+      ),
     ).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Autres actions' }));
     expect(screen.queryByRole('menuitem', { name: 'Clôturer le lot…' })).toBeNull();
