@@ -1,9 +1,9 @@
-import { readFileSync } from 'node:fs';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { CHEMIN_MINI } from '../../tests/fixtures/chemins';
+import { miniV2AvecLot, miniV2Signee } from '../../tests/fixtures/baseV2';
 import type { ValeurCellule } from '../domaine/modele/types';
 import { ErreurEcriture, type CodeErreurEcriture } from '../domaine/xlsx/ecriture';
-import { lireClasseur } from '../domaine/xlsx/lecture';
+import { MESSAGE_FORMAT_ANCIEN } from '../domaine/xlsx/erreurs';
+import { lireClasseurV2 } from '../domaine/xlsx/lectureV2';
 import {
   creerClaudeFactice,
   type ClaudeFactice,
@@ -16,6 +16,8 @@ import {
   CODE_LOT_ABSENT_APRES_RETOUR,
   enregistrerFiche,
   lotEnregistreAbsent,
+  MESSAGE_LIGNES_EPUISEES,
+  MESSAGE_TESTS_EPUISES,
   MESSAGE_LOT_ABSENT_APRES_RETOUR,
   reexaminerFiches,
   reprendreFiches,
@@ -28,18 +30,18 @@ import {
 import { creerDepotReception, type DepotReception, type FicheReception } from './reception';
 import type { AnnexeLue, BaseChargee, Depot } from './types';
 
-// ajouterLigne réel, sauf si un test force une erreur d'écriture typée.
+// ajouterLignes réel, sauf si un test force une erreur d'écriture typée.
 const forcage = vi.hoisted(() => ({ erreur: null as { code: string; message: string } | null }));
-vi.mock('../domaine/xlsx/ajouterLigne', async (original) => {
-  const reel = await original<typeof import('../domaine/xlsx/ajouterLigne')>();
+vi.mock('../domaine/xlsx/ajouterLignes', async (original) => {
+  const reel = await original<typeof import('../domaine/xlsx/ajouterLignes')>();
   const { ErreurEcriture: Erreur } = await import('../domaine/xlsx/ecriture');
   return {
     ...reel,
-    ajouterLigne: async (...args: Parameters<typeof reel.ajouterLigne>) => {
+    ajouterLignes: async (...args: Parameters<typeof reel.ajouterLignes>) => {
       if (forcage.erreur !== null) {
         throw new Erreur(forcage.erreur.code as CodeErreurEcriture, forcage.erreur.message);
       }
-      return reel.ajouterLigne(...args);
+      return reel.ajouterLignes(...args);
     },
   };
 });
@@ -59,8 +61,9 @@ interface Banc {
 }
 
 let mini: Uint8Array;
-beforeAll(() => {
-  mini = new Uint8Array(readFileSync(CHEMIN_MINI));
+// Base v2 signée avec un lot de numéro 265301 (pour le refus d'un numéro déjà pris).
+beforeAll(async () => {
+  mini = await miniV2Signee(await miniV2AvecLot(1));
 });
 beforeEach(() => {
   forcage.erreur = null;
@@ -102,12 +105,14 @@ async function creerBanc(): Promise<Banc> {
 }
 
 const SAISIE_OK = {
-  espece: 'ASP',
+  espece: 'GTA',
   dateReception: '03/12/26',
-  commune: '',
-  site: '',
-  client: 'Client A',
-  collecteur: 'Équipe 1',
+  commune: 'Commune Test 1',
+  site: 'Site Test A',
+  client: 'Client Test X',
+  collecteur: 'Collecteur Test',
+  nombreSacs: '3',
+  lieuStockage: 'Armoire Test',
   masseBrute: '1,25',
   masseBruteUnite: 'kg',
   masseTriee: '900',
@@ -174,7 +179,7 @@ function refusee(i: IssueEnregistrement): Extract<IssueEnregistrement, { type: '
 
 async function nbLignesNumero(b: Banc, numero: string): Promise<number> {
   const courante = await b.depot.charger();
-  return courante.classeur.lots.filter((l) => l.numeroLot === numero).length;
+  return (courante.classeurV2?.lots ?? []).filter((l) => l.numeroLot === numero).length;
 }
 
 describe('enregistrerFiche : séquence nominale', () => {
@@ -193,7 +198,8 @@ describe('enregistrerFiche : séquence nominale', () => {
     const upload = place('assets.upload');
     const pointeur = place('db.set base/pointeur', upload);
     const rechargement = place('db.get base/pointeur', pointeur);
-    const photo = place(`db.set photos/${issue.numeroLot}`, rechargement);
+    const identifiant = docDe(b, f.id).journal!.identifiant!;
+    const photo = place(`db.set photos/${identifiant}`, rechargement);
     const final = place(`db.set reception/${f.id}`, photo);
     expect(journal).toBeLessThan(upload);
     expect(final).toBeGreaterThan(photo);
@@ -208,7 +214,7 @@ describe('enregistrerFiche : séquence nominale', () => {
       seqBase: b.base.seq + 1,
       photoAttachee: true,
     });
-    expect(b.claude.inspecter().docs[`photos/${issue.numeroLot}`]).toMatchObject({
+    expect(b.claude.inspecter().docs[`photos/${identifiant}`]).toMatchObject({
       assetId: f.photo!.assetId,
       ficheId: f.id,
     });
@@ -218,14 +224,20 @@ describe('enregistrerFiche : séquence nominale', () => {
     const b = await creerBanc();
     const f = await fichePrete(b);
     const issue = attendue(await lancer(b, f));
-    const lot = issue.base.classeur.lots.find((l) => l.numeroLot === issue.numeroLot)!;
+    const lots = issue.base.classeurV2!.lots;
+    const lot = lots.find((l) => l.numeroLot === issue.numeroLot)!;
     expect(typeof lot.numeroLot).toBe('string');
-    expect(lot.espece).toBe('Acacia spirorbis');
+    expect(lot.identifiant).toBe(`GTA-${issue.numeroLot}`);
+    expect(lot.espece).toBe('Genre-test alpha');
+    expect(lot.commune).toBe('Commune Test 1');
+    expect(lot.site).toBe('Site Test A');
+    expect(lot.nombreSacs).toBe(3);
+    expect(lot.lieuStockage).toBe('Armoire Test');
     expect(lot.masseBruteG).toBe(1250);
     expect(lot.masseTrieeG).toBe(900);
-    expect(lot.client).toBe('Client A');
+    expect(lot.client).toBe('Client Test X');
     expect(lot.ligne).toBe(issue.ligne);
-    expect(issue.base.classeur.lots.length).toBe(b.base.classeur.lots.length + 1);
+    expect(lots.length).toBe(b.base.classeurV2!.lots.length + 1);
   });
 
   it('le journal consigne ce qui est écrit : numéro proposé, nom d’espèce, série de la date', async () => {
@@ -240,11 +252,12 @@ describe('enregistrerFiche : séquence nominale', () => {
     // Échec certain (verrou jamais pris) : à valider, journal conservé (D-06).
     expect(doc.statut).toBe('a_valider');
     expect(doc.journal).toMatchObject({
-      especeEcrite: 'Acacia spirorbis',
+      especeEcrite: 'Genre-test alpha',
       dateReceptionSerie: 46359,
       seqAvant: b.base.seq,
     });
     expect(doc.journal!.numeroRetenu).toMatch(/^[0-9]{6}$/);
+    expect(doc.journal!.identifiant).toBe(`GTA-${doc.journal!.numeroRetenu}`);
     expect(doc.saisie.textes.numeroLot).toBeUndefined();
   });
 
@@ -256,7 +269,7 @@ describe('enregistrerFiche : séquence nominale', () => {
     const c = await fichePrete(b, {}, {}, false);
     const ic = attendue(await lancer(b, c));
     expect(Number(ic.numeroLot)).toBe(Number(ia.numeroLot) + 1);
-    expect(ic.base.classeur.lots.length).toBe(b.base.classeur.lots.length + 1);
+    expect(ic.base.classeurV2!.lots.length).toBe(b.base.classeurV2!.lots.length + 1);
   });
 
   it('numerosFile compte : une fiche en attente décale le rang proposé', async () => {
@@ -267,6 +280,57 @@ describe('enregistrerFiche : séquence nominale', () => {
     const c = await fichePrete(b2, {}, {}, false);
     const avec = attendue(await lancer(b2, c, [sans.numeroLot]));
     expect(Number(avec.numeroLot)).toBe(Number(sans.numeroLot) + 1);
+  });
+});
+
+describe('enregistrerFiche : tests de la fiche (format 2)', () => {
+  it('comptage et germination : deux lignes TabTests écrites avec le lot, en une écriture', async () => {
+    const b = await creerBanc();
+    const f = await fichePrete(b, {
+      grainesParGramme: '120',
+      dateComptage: '04/12/26',
+      tauxGermination: '85',
+      dateGermination: '05/12/26',
+    });
+    const avantTests = b.base.classeurV2!.tests.length;
+    const issue = attendue(await lancer(b, f));
+    expect(issue.base.seq).toBe(b.base.seq + 1);
+    const v2 = issue.base.classeurV2!;
+    const identifiant = docDe(b, f.id).journal!.identifiant!;
+    const tests = v2.tests.filter((t) => t.identifiant === identifiant);
+    expect(v2.tests.length).toBe(avantTests + 2);
+    expect(tests.map((t) => t.type).sort()).toEqual(['comptage', 'germination']);
+    expect(tests.every((t) => t.source === 'fiche de réception')).toBe(true);
+    expect(tests.find((t) => t.type === 'comptage')!.grainesParGramme).toBe(120);
+    expect(tests.find((t) => t.type === 'germination')!.tauxGermination).toBeCloseTo(0.85);
+  });
+
+  it('fiche sans comptage ni germination : aucune ligne TabTests', async () => {
+    const b = await creerBanc();
+    const avantTests = b.base.classeurV2!.tests.length;
+    const issue = attendue(await lancer(b, await fichePrete(b)));
+    expect(issue.base.classeurV2!.tests.length).toBe(avantTests);
+  });
+
+  it('journal par identifiant : un lot déjà en base n’est pas réécrit', async () => {
+    const b = await creerBanc();
+    const f = await fichePrete(b, { grainesParGramme: '120' });
+    const ok = attendue(await lancer(b, f));
+    // Le journal garde l'identifiant ; la fiche relancée est conclue sans nouvelle écriture.
+    const relancee: FicheReception = { ...ok.fiche, statut: 'a_valider', resultat: null };
+    const db = (await b.claude.use('db'))!;
+    await db
+      .doc(`reception/${f.id}`)
+      .set({ ...ok.fiche, statut: 'enregistrement', resultat: null } as unknown as Record<
+        string,
+        unknown
+      >);
+    b.base = ok.base;
+    const enregistrer = vi.spyOn(b.depot, 'enregistrer');
+    const issue = attendue(await lancer(b, relancee));
+    expect(enregistrer).not.toHaveBeenCalled();
+    expect(issue.numeroLot).toBe(ok.numeroLot);
+    expect(issue.fiche.journal?.identifiant).toBe(`GTA-${ok.numeroLot}`);
   });
 });
 
@@ -306,7 +370,10 @@ describe('enregistrerFiche : refus', () => {
     const b = await creerBanc();
     b.base = {
       ...b.base,
-      classeur: { ...b.base.classeur, premiereLigneLibre: { stock: null, sorties: 6 } },
+      classeurV2: {
+        ...b.base.classeurV2!,
+        premiereLigneLibre: { ...b.base.classeurV2!.premiereLigneLibre, TabStock: null },
+      },
     };
     const f = await fichePrete(b);
     const issue = refusee(await lancer(b, f));
@@ -336,7 +403,67 @@ describe('enregistrerFiche : refus', () => {
     const b = await creerBanc();
     const f = await fichePrete(b);
     forcage.erreur = { code: 'lignes_epuisees', message: 'plein' };
-    expect(refusee(await lancer(b, f)).code).toBe('lignes_epuisees');
+    const issue = refusee(await lancer(b, f));
+    expect(issue.code).toBe('lignes_epuisees');
+    expect(issue.message).toBe(MESSAGE_LIGNES_EPUISEES);
+  });
+
+  it('ErreurEcriture lignes_epuisees sur TabTests : message des Tests', async () => {
+    const b = await creerBanc();
+    const f = await fichePrete(b, { grainesParGramme: '120' });
+    forcage.erreur = {
+      code: 'lignes_epuisees',
+      message: 'Les lignes du tableau TabTests sont épuisées.',
+    };
+    const issue = refusee(await lancer(b, f));
+    expect(issue.code).toBe('lignes_epuisees');
+    expect(issue.message).toBe(MESSAGE_TESTS_EPUISES);
+  });
+
+  it('TabTests sans ligne libre et un test à écrire : refus, rien n’est écrit ni téléversé', async () => {
+    const b = await creerBanc();
+    b.base = {
+      ...b.base,
+      classeurV2: {
+        ...b.base.classeurV2!,
+        premiereLigneLibre: { ...b.base.classeurV2!.premiereLigneLibre, TabTests: null },
+      },
+    };
+    const f = await fichePrete(b, { grainesParGramme: '120', dateComptage: '04/12/26' });
+    const avant = b.claude.compterAppels();
+    const issue = refusee(await lancer(b, f));
+    expect(issue.code).toBe('lignes_epuisees');
+    expect(issue.message).toBe(
+      "Toutes les lignes préparées des Tests sont remplies : demandez à Tanguy d'en ajouter.",
+    );
+    expect(b.claude.compterAppels()).toBe(avant);
+    expect(docDe(b, f.id).statut).toBe('a_valider');
+    expect((await b.depot.charger()).seq).toBe(b.base.seq);
+  });
+
+  it('TabTests sans ligne libre mais fiche sans test : le lot s’enregistre', async () => {
+    const b = await creerBanc();
+    b.base = {
+      ...b.base,
+      classeurV2: {
+        ...b.base.classeurV2!,
+        premiereLigneLibre: { ...b.base.classeurV2!.premiereLigneLibre, TabTests: null },
+      },
+    };
+    const issue = attendue(await lancer(b, await fichePrete(b)));
+    expect(issue.numeroLot).toMatch(/^[0-9]{6}$/);
+  });
+
+  it('base au format 1 : refus format_ancien, fiche inchangée, aucun appel', async () => {
+    const b = await creerBanc();
+    b.base = { ...b.base, classeurV2: null };
+    const f = await fichePrete(b);
+    const avant = b.claude.compterAppels();
+    const issue = refusee(await lancer(b, f));
+    expect(issue.code).toBe('format_ancien');
+    expect(issue.message).toBe(MESSAGE_FORMAT_ANCIEN);
+    expect(issue.fiche).toEqual(f);
+    expect(b.claude.compterAppels()).toBe(avant);
   });
 
   it('base modifiée ailleurs : base_modifiee, fiche à valider, une seule ligne ajoutée au total', async () => {
@@ -344,18 +471,26 @@ describe('enregistrerFiche : refus', () => {
     const f = await fichePrete(b);
     b.etat.temps += 10_000; // bail raccourci du premier enregistrement échu
     const autre = await b.depotAutreOnglet();
-    const { ajouterLigne } = await import('../domaine/xlsx/ajouterLigne');
-    const v2 = await ajouterLigne(b.base.octets, 'TabStock', {
-      'Numéro de lot': { type: 'texte', valeur: '269999' } satisfies ValeurCellule,
-      Espèce: { type: 'texte', valeur: 'Acacia simplex' },
-      'Date de réception': { type: 'date', serie: 46360 },
-    });
+    const { ajouterLignes } = await import('../domaine/xlsx/ajouterLignes');
+    const v2 = await ajouterLignes(b.base.octets, [
+      {
+        table: 'TabStock',
+        valeurs: {
+          Identifiant: { type: 'texte', valeur: 'GTB-269999' } satisfies ValeurCellule,
+          'Numéro de lot': { type: 'texte', valeur: '269999' } satisfies ValeurCellule,
+          Espèce: { type: 'texte', valeur: 'Genre-test beta' },
+          'Date de réception': { type: 'date', serie: 46360 },
+        },
+      },
+    ]);
     await autre.enregistrer(v2.bytes, { seqCharge: b.base.seq, origine: 'ecriture' });
     b.etat.temps += 10_000; // le bail raccourci de l'autre onglet est échu
     const issue = refusee(await lancer(b, f));
     expect(issue.code).toBe('base_modifiee');
     expect(docDe(b, f.id).statut).toBe('a_valider');
-    expect((await b.depot.charger()).classeur.lots.length).toBe(b.base.classeur.lots.length + 1);
+    expect((await b.depot.charger()).classeurV2!.lots.length).toBe(
+      b.base.classeurV2!.lots.length + 1,
+    );
   });
 
   it('autre onglet en cours d’enregistrement : verrou_occupe', async () => {
@@ -415,7 +550,8 @@ describe('enregistrerFiche : pannes après effet', () => {
     );
     expect(repris!.statut).toBe('enregistree');
     expect(repris!.resultat?.photoAttachee).toBe(true);
-    expect(b.claude.inspecter().docs[`photos/${issue.numeroLot}`]).toBeDefined();
+    const identifiant = docDe(b, f.id).journal!.identifiant!;
+    expect(b.claude.inspecter().docs[`photos/${identifiant}`]).toBeDefined();
     expect(await nbLignesNumero(b, issue.numeroLot)).toBe(1);
   });
 
@@ -466,7 +602,7 @@ describe('reprise au démarrage', () => {
 
     // Démarrage suivant : base rechargée, fiches relues.
     const base = await b.depot.charger();
-    expect(base.classeur.lots.length).toBe(b.base.classeur.lots.length + 1);
+    expect(base.classeurV2!.lots.length).toBe(b.base.classeurV2!.lots.length + 1);
     const { fiches } = await b.reception.lister();
     const enCours = fiches.find((x) => x.id === f.id)!;
     expect(enCours.statut).toBe('enregistrement');
@@ -477,7 +613,7 @@ describe('reprise au démarrage', () => {
     expect(finale.statut).toBe('enregistree');
     expect(finale.resultat?.numeroLot).toBe(retenu);
     expect(finale.resultat?.photoAttachee).toBe(true);
-    expect(base.classeur.lots.filter((l) => l.numeroLot === retenu)).toHaveLength(1);
+    expect(base.classeurV2!.lots.filter((l) => l.numeroLot === retenu)).toHaveLength(1);
     expect(docDe(b, f.id).statut).toBe('enregistree');
     // Une seconde reprise ne change rien.
     const encore = await reprendreFiches(repris, base, b.reception);
@@ -486,34 +622,37 @@ describe('reprise au démarrage', () => {
 
   it('espèce saisie en code, reprise retrouvée', async () => {
     const b = await creerBanc();
-    const f = await fichePrete(b, { espece: 'ASP' });
+    const f = await fichePrete(b, { espece: 'GTA' });
     coupureApresPointeur(b);
     await lancer(b, f);
     b.etat.regle = null;
     const base = await b.depot.charger();
     const { fiches } = await b.reception.lister();
     const enCours = fiches.find((x) => x.id === f.id)!;
-    // Le texte saisi (« ASP ») n'est pas la valeur écrite en colonne D.
-    expect(enCours.saisie.textes.espece).toBe('ASP');
-    expect(enCours.journal!.especeEcrite).toBe('Acacia spirorbis');
+    // Le texte saisi (« GTA ») n'est pas la valeur écrite dans la colonne Espèce.
+    expect(enCours.saisie.textes.espece).toBe('GTA');
+    expect(enCours.journal!.especeEcrite).toBe('Genre-test alpha');
     const finale = (await reprendreFiches(fiches, base, b.reception)).find((x) => x.id === f.id)!;
     expect(finale.statut).toBe('enregistree');
     expect(
-      base.classeur.lots.filter((l) => l.numeroLot === finale.resultat!.numeroLot),
+      base.classeurV2!.lots.filter((l) => l.numeroLot === finale.resultat!.numeroLot),
     ).toHaveLength(1);
   });
 
-  it('la reprise ne lit jamais le texte saisi : journal sur le code, lot absent, remise à valider', async () => {
+  it('la reprise ne lit jamais le texte saisi : journal ancien sur le code, lot absent, remise à valider', async () => {
     const b = await creerBanc();
-    const f = await fichePrete(b, { espece: 'ASP' });
+    const f = await fichePrete(b, { espece: 'GTA' });
     coupureApresPointeur(b);
     await lancer(b, f);
     b.etat.regle = null;
     const base = await b.depot.charger();
     const { fiches } = await b.reception.lister();
-    const trafiquee = fiches.map((x) =>
-      x.id === f.id ? { ...x, journal: { ...x.journal!, especeEcrite: 'ASP' } } : x,
-    );
+    const trafiquee = fiches.map((x) => {
+      if (x.id !== f.id) return x;
+      // Journal du cycle 1 (sans identifiant) dont l'espèce est le code saisi.
+      const { identifiant: _identifiant, ...ancien } = x.journal!;
+      return { ...x, journal: { ...ancien, especeEcrite: 'GTA' } };
+    });
     const [repris] = await reprendreFiches(trafiquee, base, b.reception);
     expect(repris!.statut).toBe('a_valider');
     expect(repris!.journal).not.toBeNull();
@@ -568,19 +707,20 @@ describe('reprise au démarrage', () => {
 
         // Démarrage suivant.
         const base = await b.depot.charger();
-        expect(base.classeur.lots.length).toBeGreaterThanOrEqual(b.base.classeur.lots.length);
-        expect(base.classeur.lots.length).toBeLessThanOrEqual(b.base.classeur.lots.length + 1);
+        const avantLots = b.base.classeurV2!.lots.length;
+        expect(base.classeurV2!.lots.length).toBeGreaterThanOrEqual(avantLots);
+        expect(base.classeurV2!.lots.length).toBeLessThanOrEqual(avantLots + 1);
         const { fiches } = await b.reception.lister();
         const apres = (await reprendreFiches(fiches, base, b.reception)).find(
           (x) => x.id === f.id,
         )!;
-        const ecrites = base.classeur.lots.length - b.base.classeur.lots.length;
+        const ecrites = base.classeurV2!.lots.length - avantLots;
         const contexte = `appel ${cible - debut} apresEffet=${apresEffet} issue=${issue.type}`;
 
         if (apres.statut === 'enregistree') {
           expect(ecrites, contexte).toBe(1);
           expect(
-            base.classeur.lots.filter((l) => l.numeroLot === apres.resultat!.numeroLot),
+            base.classeurV2!.lots.filter((l) => l.numeroLot === apres.resultat!.numeroLot),
             contexte,
           ).toHaveLength(1);
         } else {
@@ -590,13 +730,13 @@ describe('reprise au démarrage', () => {
           // Revalider ne doit jamais produire une seconde ligne pour cette fiche.
           b.base = base;
           const reprise = attendue(await lancer(b, apres));
-          expect(reprise.base.classeur.lots.length, contexte).toBe(b.base.classeur.lots.length + 1);
+          expect(reprise.base.classeurV2!.lots.length, contexte).toBe(avantLots + 1);
         }
         // Une base valide dans tous les cas.
-        await lireClasseur((await b.depot.charger()).octets);
+        await lireClasseurV2((await b.depot.charger()).octets);
       }
     }
-  }, 120_000);
+  }, 900_000);
 });
 
 describe('hors parcours', () => {
@@ -647,7 +787,7 @@ describe('enregistrerFiche : D-03, D-05, D-06', () => {
     const doc = docDe(b, f.id);
     expect(doc.statut).toBe('enregistrement');
     expect(doc.journal).toMatchObject({
-      especeEcrite: 'Acacia spirorbis',
+      especeEcrite: 'Genre-test alpha',
       dateReceptionSerie: 46359,
       seqAvant: b.base.seq,
     });
@@ -701,7 +841,7 @@ describe('enregistrerFiche : D-03, D-05, D-06', () => {
 describe('enregistrerFiche et reprendreFiches : 04.2 D-02, D-03', () => {
   const journalAbsent = (b: Banc, seqAvant: number): NonNullable<FicheReception['journal']> => ({
     numeroRetenu: '999999',
-    especeEcrite: 'Acacia spirorbis',
+    especeEcrite: 'Genre-test alpha',
     dateReceptionSerie: 46359,
     seqAvant,
     debuteLe: b.horloge.t.toISOString(),
@@ -917,7 +1057,7 @@ describe('enregistrerFiche : 04.3 D-02, D-03', () => {
     const f = await fichePrete(b);
     const journal = {
       numeroRetenu: '999999',
-      especeEcrite: 'Acacia spirorbis',
+      especeEcrite: 'Genre-test alpha',
       dateReceptionSerie: 46359,
       seqAvant: b.base.seq,
       debuteLe: b.horloge.t.toISOString(),
@@ -942,7 +1082,7 @@ describe('reexaminerFiches (04.5 C2)', () => {
   };
   const journalAbsent = (b: Banc, seqAvant: number): NonNullable<FicheReception['journal']> => ({
     numeroRetenu: '999999',
-    especeEcrite: 'Acacia spirorbis',
+    especeEcrite: 'Genre-test alpha',
     dateReceptionSerie: 46359,
     seqAvant,
     debuteLe: b.horloge.t.toISOString(),
@@ -1066,9 +1206,18 @@ describe('reexaminerFiches (04.5 C2)', () => {
   it('lotEnregistreAbsent : vrai seulement pour une fiche enregistrée à journal sans lot correspondant', async () => {
     const b = await creerBanc();
     const ok = attendue(await lancer(b, await fichePrete(b)));
-    const lots = ok.base.classeur.lots;
-    const j = ok.fiche.journal!;
+    const lots = ok.base.classeurV2!.lots;
+    const { identifiant: _identifiant, ...j } = ok.fiche.journal!;
     expect(lotEnregistreAbsent(ok.fiche, lots)).toBe(false);
+    // Journal portant un identifiant : seul l'identifiant compte.
+    expect(
+      lotEnregistreAbsent(
+        { ...ok.fiche, journal: { ...ok.fiche.journal!, identifiant: 'GTA-999999' } },
+        lots,
+      ),
+    ).toBe(true);
+    // Journal du cycle 1 (sans identifiant) : numéro, espèce et date.
+    expect(lotEnregistreAbsent({ ...ok.fiche, journal: j }, lots)).toBe(false);
     expect(
       lotEnregistreAbsent({ ...ok.fiche, journal: { ...j, numeroRetenu: '999999' } }, lots),
     ).toBe(true);

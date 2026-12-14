@@ -1,8 +1,7 @@
 // DS-01 (04.3) : deux appareils partagent le même factice (même db, mêmes assets). Chacun a son
 // dépôt de réception et son dépôt de base. Toutes les valeurs sont fictives.
-import { readFileSync } from 'node:fs';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { CHEMIN_MINI } from '../../tests/fixtures/chemins';
+import { miniV2Signee } from '../../tests/fixtures/baseV2';
 import { creerClaudeFactice, type ClaudeFactice } from '../plateforme/factice/creerClaudeFactice';
 import { creerDepot } from './depot';
 import { ErreurDepot } from './erreurs';
@@ -17,12 +16,12 @@ import type { AnnexeLue, BaseChargee, Depot } from './types';
 const MAINTENANT = new Date('2026-12-07T09:00:00Z');
 
 const SAISIE_OK = {
-  espece: 'ASP',
+  espece: 'GTA',
   dateReception: '03/12/26',
-  commune: '',
-  site: '',
-  client: 'Client A',
-  collecteur: 'Équipe 1',
+  commune: 'Commune Test 1',
+  site: 'Site Test A',
+  client: 'Client Test X',
+  collecteur: 'Collecteur Test',
   masseBrute: '1,25',
   masseBruteUnite: 'kg',
   masseTriee: '900',
@@ -31,8 +30,8 @@ const SAISIE_OK = {
 } as const;
 
 let mini: Uint8Array;
-beforeAll(() => {
-  mini = new Uint8Array(readFileSync(CHEMIN_MINI));
+beforeAll(async () => {
+  mini = await miniV2Signee();
 });
 
 interface Appareil {
@@ -112,7 +111,7 @@ function enregistree(
 }
 
 const lotsDe = async (a: Appareil, remarques: string) =>
-  (await a.depot.charger()).classeur.lots.filter((l) => l.remarques === remarques);
+  (await a.depot.charger()).classeurV2!.lots.filter((l) => l.remarques === remarques);
 
 describe('DS-01 : une fiche enregistrée ailleurs n’est jamais réécrite', () => {
   it('DS-01 A1 : l’écriture ordinaire de l’autre appareil est refusée', async () => {
@@ -223,10 +222,14 @@ describe('DS-01 : une fiche enregistrée ailleurs n’est jamais réécrite', ()
     expect(['a_verifier', 'deja_traitee']).toContain(refus2.code);
 
     const finale = await pc.depot.charger();
-    expect(finale.classeur.lots.filter((l) => l.remarques === 'Fiche X fictive')).toHaveLength(1);
-    expect(finale.classeur.lots.filter((l) => l.remarques === 'Fiche Y fictive')).toHaveLength(1);
-    const numeros = finale.classeur.lots
-      .filter((l) => l.remarques !== null && l.remarques.startsWith('Fiche '))
+    expect(finale.classeurV2!.lots.filter((l) => l.remarques === 'Fiche X fictive')).toHaveLength(
+      1,
+    );
+    expect(finale.classeurV2!.lots.filter((l) => l.remarques === 'Fiche Y fictive')).toHaveLength(
+      1,
+    );
+    const numeros = finale
+      .classeurV2!.lots.filter((l) => l.remarques !== null && l.remarques.startsWith('Fiche '))
       .map((l) => l.numeroLot);
     expect(numeros).toHaveLength(2);
     expect(new Set(numeros).size).toBe(2);
