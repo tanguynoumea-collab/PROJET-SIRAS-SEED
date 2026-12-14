@@ -1,5 +1,6 @@
 // Spécification unique du classeur v2 (phase 5, D-04). Le constructeur PowerShell, la transformation,
-// le contrôle et l'app (phase 6) lisent ce fichier : aucun nom de colonne ni formule ne vit ailleurs.
+// le contrôle et l'app (phase 6) lisent ce fichier : aucune formule ne vit ailleurs et les en-têtes v2 du
+// code de production passent par ENTETES_V2.
 // Formules en anglais, séparateur virgule (Range.Formula, indépendant de la langue d'Excel).
 //
 // Choix documentés :
@@ -15,6 +16,59 @@ import {
   TYPES_TEST,
 } from '../stock/valeursV2';
 
+/** En-têtes des colonnes de données du format 2 : seul endroit où ils sont écrits en toutes lettres. */
+export const ENTETES_V2 = {
+  TabStock: {
+    identifiant: 'Identifiant',
+    numeroLot: 'Numéro de lot',
+    espece: 'Espèce',
+    dateReception: 'Date de réception',
+    commune: 'Commune',
+    site: 'Site',
+    client: 'Client',
+    secondClient: 'Second client ou programme',
+    collecteur: 'Collecteur',
+    masseBrute: 'Masse brute (g)',
+    masseTriee: 'Masse triée (g)',
+    dateTri: 'Date de tri',
+    nombreSacs: 'Nombre de sacs',
+    lieuStockage: 'Lieu de stockage',
+    ancienNumero: 'Ancien numéro (autre organisme)',
+    cloture: 'Clôture',
+    motifCloture: 'Motif de clôture',
+    fusionneDans: 'Fusionné dans',
+    dateCloture: 'Date de clôture',
+    clotureAnnulee: 'Clôture annulée',
+    remarques: 'Remarques',
+    restantTrie: 'Restant trié (g)',
+    statut: 'Statut',
+    dernierComptage: 'Dernier comptage',
+    grainesParGramme: 'Graines par gramme',
+    dernierTestGermination: 'Dernier test de germination',
+    tauxGermination: 'Taux de germination',
+    grainesDisponibles: 'Graines disponibles',
+  },
+  TabMouvements: {
+    identifiant: 'Identifiant',
+    date: 'Date',
+    typeMouvement: 'Type de mouvement',
+    porteSur: 'Porte sur',
+    masse: 'Masse (g)',
+    destination: 'Destination / Chantier',
+    remarques: 'Remarques',
+    numeroLotV1: 'Numéro de lot v1',
+  },
+  TabTests: {
+    identifiant: 'Identifiant',
+    date: 'Date',
+    type: 'Type',
+    grainesParGramme: 'Graines par gramme',
+    tauxGermination: 'Taux de germination',
+    source: 'Source',
+    remarques: 'Remarques',
+  },
+} as const;
+
 export type FormatV2 = 'texte' | 'entier' | 'decimal' | 'date' | 'pourcentage';
 
 export interface ColonneV2 {
@@ -27,6 +81,8 @@ export interface ColonneV2 {
   alerte?: 'arret' | 'information';
   largeur: number;
   description: string;
+  /** Colonne d'une ligne de lot que l'app complète après la réception (gestes). */
+  completable?: true;
 }
 
 /** `couleur` = Interior.Color (entier BGR). */
@@ -92,16 +148,17 @@ const s = (c: Saisie): ColonneV2 => ({ ...c, role: 'saisie' });
 const k = (c: Saisie): ColonneV2 => ({ ...c, role: 'calculee' });
 
 // Entêtes réutilisés par les formules.
-const ID = 'Identifiant';
-const M_TRIEE = 'Masse triée (g)';
-const M_BRUTE = 'Masse brute (g)';
-const RESTANT = 'Restant trié (g)';
-const D_CPT = 'Dernier comptage';
-const D_GERM = 'Dernier test de germination';
-const GPG = 'Graines par gramme';
-const TAUX = 'Taux de germination';
-const CLOT = 'Clôture';
-const CLOT_ANN = 'Clôture annulée';
+const E = ENTETES_V2.TabStock;
+const ID = E.identifiant;
+const M_TRIEE = E.masseTriee;
+const M_BRUTE = E.masseBrute;
+const RESTANT = E.restantTrie;
+const D_CPT = E.dernierComptage;
+const D_GERM = E.dernierTestGermination;
+const GPG = E.grainesParGramme;
+const TAUX = E.tauxGermination;
+const CLOT = E.cloture;
+const CLOT_ANN = E.clotureAnnulee;
 
 /** Date du dernier test d'un type donné : plus grande date parmi les tests de ce lot portant la mesure. */
 const dernierTest = (type: string, mesure: string): string =>
@@ -114,7 +171,7 @@ const mesureDernierTest = (type: string, mesure: string, dateRef: string): strin
 const STOCK_COLONNES: readonly ColonneV2[] = [
   s({
     cle: 'identifiant',
-    entete: ID,
+    entete: ENTETES_V2.TabStock.identifiant,
     format: 'texte',
     largeur: 18,
     description:
@@ -122,14 +179,14 @@ const STOCK_COLONNES: readonly ColonneV2[] = [
   }),
   s({
     cle: 'numeroLot',
-    entete: 'Numéro de lot',
+    entete: ENTETES_V2.TabStock.numeroLot,
     format: 'texte',
     largeur: 12,
     description: 'Numéro du lot au format année, semaine, rang (AASSII).',
   }),
   s({
     cle: 'espece',
-    entete: 'Espèce',
+    entete: ENTETES_V2.TabStock.espece,
     format: 'texte',
     liste: 'Liste_Especes',
     alerte: 'information',
@@ -138,14 +195,14 @@ const STOCK_COLONNES: readonly ColonneV2[] = [
   }),
   s({
     cle: 'dateReception',
-    entete: 'Date de réception',
+    entete: ENTETES_V2.TabStock.dateReception,
     format: 'date',
     largeur: 12,
     description: 'Date de réception du lot.',
   }),
   s({
     cle: 'commune',
-    entete: 'Commune',
+    entete: ENTETES_V2.TabStock.commune,
     format: 'texte',
     liste: 'Liste_Communes',
     alerte: 'information',
@@ -154,7 +211,7 @@ const STOCK_COLONNES: readonly ColonneV2[] = [
   }),
   s({
     cle: 'site',
-    entete: 'Site',
+    entete: ENTETES_V2.TabStock.site,
     format: 'texte',
     liste: 'Liste_Sites',
     alerte: 'information',
@@ -163,7 +220,7 @@ const STOCK_COLONNES: readonly ColonneV2[] = [
   }),
   s({
     cle: 'client',
-    entete: 'Client',
+    entete: ENTETES_V2.TabStock.client,
     format: 'texte',
     liste: 'Liste_Clients',
     alerte: 'information',
@@ -172,14 +229,14 @@ const STOCK_COLONNES: readonly ColonneV2[] = [
   }),
   s({
     cle: 'secondClient',
-    entete: 'Second client ou programme',
+    entete: ENTETES_V2.TabStock.secondClient,
     format: 'texte',
     largeur: 18,
     description: 'Second client ou programme rattaché au lot, le cas échéant.',
   }),
   s({
     cle: 'collecteur',
-    entete: 'Collecteur',
+    entete: ENTETES_V2.TabStock.collecteur,
     format: 'texte',
     liste: 'Liste_Collecteurs',
     alerte: 'information',
@@ -188,35 +245,37 @@ const STOCK_COLONNES: readonly ColonneV2[] = [
   }),
   s({
     cle: 'masseBrute',
-    entete: M_BRUTE,
+    entete: ENTETES_V2.TabStock.masseBrute,
     format: 'decimal',
     largeur: 12,
     description: 'Masse reçue avant tri, en grammes.',
   }),
   s({
     cle: 'masseTriee',
-    entete: M_TRIEE,
+    entete: ENTETES_V2.TabStock.masseTriee,
+    completable: true,
     format: 'decimal',
     largeur: 12,
     description: 'Masse après tri, en grammes ; elle sert de base au stock restant.',
   }),
   s({
     cle: 'dateTri',
-    entete: 'Date de tri',
+    entete: ENTETES_V2.TabStock.dateTri,
+    completable: true,
     format: 'date',
     largeur: 12,
     description: 'Date à laquelle le lot a été trié.',
   }),
   s({
     cle: 'nombreSacs',
-    entete: 'Nombre de sacs',
+    entete: ENTETES_V2.TabStock.nombreSacs,
     format: 'entier',
     largeur: 10,
     description: 'Nombre de sacs qui contiennent le lot.',
   }),
   s({
     cle: 'lieuStockage',
-    entete: 'Lieu de stockage',
+    entete: ENTETES_V2.TabStock.lieuStockage,
     format: 'texte',
     liste: 'Liste_LieuxStockage',
     alerte: 'information',
@@ -225,14 +284,15 @@ const STOCK_COLONNES: readonly ColonneV2[] = [
   }),
   s({
     cle: 'ancienNumero',
-    entete: 'Ancien numéro (autre organisme)',
+    entete: ENTETES_V2.TabStock.ancienNumero,
     format: 'texte',
     largeur: 16,
     description: "Numéro d'origine quand le lot vient d'un autre organisme.",
   }),
   s({
     cle: 'cloture',
-    entete: CLOT,
+    entete: ENTETES_V2.TabStock.cloture,
+    completable: true,
     format: 'texte',
     liste: 'Liste_Clotures',
     alerte: 'arret',
@@ -241,7 +301,8 @@ const STOCK_COLONNES: readonly ColonneV2[] = [
   }),
   s({
     cle: 'motifCloture',
-    entete: 'Motif de clôture',
+    entete: ENTETES_V2.TabStock.motifCloture,
+    completable: true,
     format: 'texte',
     liste: 'Liste_Motifs',
     alerte: 'arret',
@@ -250,21 +311,24 @@ const STOCK_COLONNES: readonly ColonneV2[] = [
   }),
   s({
     cle: 'fusionneDans',
-    entete: 'Fusionné dans',
+    entete: ENTETES_V2.TabStock.fusionneDans,
+    completable: true,
     format: 'texte',
     largeur: 18,
     description: "Identifiant du lot qui a reçu ce lot lors d'une fusion.",
   }),
   s({
     cle: 'dateCloture',
-    entete: 'Date de clôture',
+    entete: ENTETES_V2.TabStock.dateCloture,
+    completable: true,
     format: 'date',
     largeur: 12,
     description: 'Date de la clôture.',
   }),
   s({
     cle: 'clotureAnnulee',
-    entete: CLOT_ANN,
+    entete: ENTETES_V2.TabStock.clotureAnnulee,
+    completable: true,
     format: 'date',
     largeur: 12,
     description:
@@ -272,14 +336,14 @@ const STOCK_COLONNES: readonly ColonneV2[] = [
   }),
   s({
     cle: 'remarques',
-    entete: 'Remarques',
+    entete: ENTETES_V2.TabStock.remarques,
     format: 'texte',
     largeur: 40,
     description: 'Notes libres sur le lot.',
   }),
   k({
     cle: 'restantTrie',
-    entete: RESTANT,
+    entete: ENTETES_V2.TabStock.restantTrie,
     format: 'decimal',
     largeur: 12,
     formule: `=IF(${ref(ID)}="","",IF(${ref(M_TRIEE)}="","",ROUND(${ref(M_TRIEE)}-SUMIFS(TabMouvements[Masse (g)],TabMouvements[Identifiant],${ref(ID)},TabMouvements[Porte sur],"trié"),3)))`,
@@ -287,7 +351,7 @@ const STOCK_COLONNES: readonly ColonneV2[] = [
   }),
   k({
     cle: 'statut',
-    entete: 'Statut',
+    entete: ENTETES_V2.TabStock.statut,
     format: 'texte',
     largeur: 16,
     formule: `=IF(${ref(ID)}="","",IF(AND(${ref(CLOT)}<>"",${ref(CLOT_ANN)}=""),${ref(CLOT)},IF(AND(${ref(M_TRIEE)}="",${ref(M_BRUTE)}=""),"Masse inconnue",IF(${ref(M_TRIEE)}="","À trier",IF(${ref(RESTANT)}<=0,"Épuisé","Disponible")))))`,
@@ -295,7 +359,7 @@ const STOCK_COLONNES: readonly ColonneV2[] = [
   }),
   k({
     cle: 'dernierComptage',
-    entete: D_CPT,
+    entete: ENTETES_V2.TabStock.dernierComptage,
     format: 'date',
     largeur: 12,
     formule: dernierTest('comptage', GPG),
@@ -303,7 +367,7 @@ const STOCK_COLONNES: readonly ColonneV2[] = [
   }),
   k({
     cle: 'grainesParGramme',
-    entete: GPG,
+    entete: ENTETES_V2.TabStock.grainesParGramme,
     format: 'decimal',
     largeur: 12,
     formule: mesureDernierTest('comptage', GPG, D_CPT),
@@ -311,7 +375,7 @@ const STOCK_COLONNES: readonly ColonneV2[] = [
   }),
   k({
     cle: 'dernierTestGermination',
-    entete: D_GERM,
+    entete: ENTETES_V2.TabStock.dernierTestGermination,
     format: 'date',
     largeur: 14,
     formule: dernierTest('germination', TAUX),
@@ -319,7 +383,7 @@ const STOCK_COLONNES: readonly ColonneV2[] = [
   }),
   k({
     cle: 'tauxGermination',
-    entete: TAUX,
+    entete: ENTETES_V2.TabStock.tauxGermination,
     format: 'pourcentage',
     largeur: 10,
     formule: mesureDernierTest('germination', TAUX, D_GERM),
@@ -327,7 +391,7 @@ const STOCK_COLONNES: readonly ColonneV2[] = [
   }),
   k({
     cle: 'grainesDisponibles',
-    entete: 'Graines disponibles',
+    entete: ENTETES_V2.TabStock.grainesDisponibles,
     format: 'entier',
     largeur: 12,
     formule: `=IF(OR(${ref(RESTANT)}="",${ref(GPG)}=""),"",ROUND(MAX(0,${ref(RESTANT)})*${ref(GPG)},0))`,
@@ -350,21 +414,21 @@ const COULEURS_STATUT: readonly RegleCouleurV2[] = [
 const MOUVEMENTS_COLONNES: readonly ColonneV2[] = [
   s({
     cle: 'identifiant',
-    entete: ID,
+    entete: ENTETES_V2.TabMouvements.identifiant,
     format: 'texte',
     largeur: 18,
     description: 'Identifiant du lot concerné.',
   }),
   s({
     cle: 'date',
-    entete: 'Date',
+    entete: ENTETES_V2.TabMouvements.date,
     format: 'date',
     largeur: 12,
     description: 'Date du mouvement.',
   }),
   s({
     cle: 'typeMouvement',
-    entete: 'Type de mouvement',
+    entete: ENTETES_V2.TabMouvements.typeMouvement,
     format: 'texte',
     liste: 'Liste_TypesMouvement',
     alerte: 'arret',
@@ -373,7 +437,7 @@ const MOUVEMENTS_COLONNES: readonly ColonneV2[] = [
   }),
   s({
     cle: 'porteSur',
-    entete: 'Porte sur',
+    entete: ENTETES_V2.TabMouvements.porteSur,
     format: 'texte',
     liste: 'Liste_PorteSur',
     alerte: 'arret',
@@ -382,14 +446,14 @@ const MOUVEMENTS_COLONNES: readonly ColonneV2[] = [
   }),
   s({
     cle: 'masse',
-    entete: 'Masse (g)',
+    entete: ENTETES_V2.TabMouvements.masse,
     format: 'decimal',
     largeur: 12,
     description: 'Masse du mouvement, en grammes ; une masse négative ajoute au stock.',
   }),
   s({
     cle: 'destination',
-    entete: 'Destination / Chantier',
+    entete: ENTETES_V2.TabMouvements.destination,
     format: 'texte',
     liste: 'Liste_Destinations',
     alerte: 'information',
@@ -398,14 +462,14 @@ const MOUVEMENTS_COLONNES: readonly ColonneV2[] = [
   }),
   s({
     cle: 'remarques',
-    entete: 'Remarques',
+    entete: ENTETES_V2.TabMouvements.remarques,
     format: 'texte',
     largeur: 40,
     description: 'Notes libres sur le mouvement.',
   }),
   s({
     cle: 'numeroLotV1',
-    entete: 'Numéro de lot v1',
+    entete: ENTETES_V2.TabMouvements.numeroLotV1,
     format: 'texte',
     largeur: 14,
     description: "Numéro de lot tel qu'il figurait dans l'ancien classeur.",
@@ -415,15 +479,21 @@ const MOUVEMENTS_COLONNES: readonly ColonneV2[] = [
 const TESTS_COLONNES: readonly ColonneV2[] = [
   s({
     cle: 'identifiant',
-    entete: ID,
+    entete: ENTETES_V2.TabTests.identifiant,
     format: 'texte',
     largeur: 18,
     description: 'Identifiant du lot testé.',
   }),
-  s({ cle: 'date', entete: 'Date', format: 'date', largeur: 12, description: 'Date du test.' }),
+  s({
+    cle: 'date',
+    entete: ENTETES_V2.TabTests.date,
+    format: 'date',
+    largeur: 12,
+    description: 'Date du test.',
+  }),
   s({
     cle: 'type',
-    entete: 'Type',
+    entete: ENTETES_V2.TabTests.type,
     format: 'texte',
     liste: 'Liste_TypesTest',
     alerte: 'arret',
@@ -432,28 +502,28 @@ const TESTS_COLONNES: readonly ColonneV2[] = [
   }),
   s({
     cle: 'grainesParGramme',
-    entete: GPG,
+    entete: ENTETES_V2.TabTests.grainesParGramme,
     format: 'decimal',
     largeur: 12,
     description: 'Nombre de graines par gramme mesuré (comptage).',
   }),
   s({
     cle: 'tauxGermination',
-    entete: TAUX,
+    entete: ENTETES_V2.TabTests.tauxGermination,
     format: 'pourcentage',
     largeur: 12,
     description: 'Taux de germination mesuré.',
   }),
   s({
     cle: 'source',
-    entete: 'Source',
+    entete: ENTETES_V2.TabTests.source,
     format: 'texte',
     largeur: 16,
     description: "Origine de la mesure, par exemple la reprise de l'ancien classeur.",
   }),
   s({
     cle: 'remarques',
-    entete: 'Remarques',
+    entete: ENTETES_V2.TabTests.remarques,
     format: 'texte',
     largeur: 40,
     description: 'Notes libres sur le test.',

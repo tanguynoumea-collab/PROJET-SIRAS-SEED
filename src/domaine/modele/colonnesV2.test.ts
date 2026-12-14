@@ -1,8 +1,35 @@
 import { describe, expect, it } from 'vitest';
-import { LIGNES_MIN, SPEC_V2, colonnesSaisie, tableV2 } from './colonnesV2';
+import { ENTETES_V2, LIGNES_MIN, SPEC_V2, colonnesSaisie, tableV2 } from './colonnesV2';
 import { instructionsV2 } from './instructionsV2';
 
 const toutesColonnes = SPEC_V2.tables.flatMap((t) => t.colonnes.map((c) => ({ t, c })));
+
+describe('ENTETES_V2', () => {
+  for (const nom of ['TabStock', 'TabMouvements', 'TabTests'] as const) {
+    it(`est en bijection avec les colonnes de ${nom}`, () => {
+      const colonnes = tableV2(nom).colonnes;
+      const entetes: Readonly<Record<string, string>> = ENTETES_V2[nom];
+      expect(Object.keys(entetes).sort()).toEqual(colonnes.map((c) => c.cle).sort());
+      for (const c of colonnes) expect(entetes[c.cle]).toBe(c.entete);
+    });
+  }
+
+  it("marque les sept colonnes complétables du Stock, dans l'ordre du classeur", () => {
+    expect(
+      tableV2('TabStock')
+        .colonnes.filter((c) => c.completable)
+        .map((c) => c.entete),
+    ).toEqual([
+      'Masse triée (g)',
+      'Date de tri',
+      'Clôture',
+      'Motif de clôture',
+      'Fusionné dans',
+      'Date de clôture',
+      'Clôture annulée',
+    ]);
+  });
+});
 
 describe('SPEC_V2', () => {
   it('liste exactement les feuilles attendues, sans Assistant', () => {

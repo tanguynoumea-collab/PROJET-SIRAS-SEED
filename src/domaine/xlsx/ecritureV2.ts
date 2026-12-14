@@ -2,7 +2,7 @@
 // Fonctions pures sur chaînes : aucun zip, aucun DOM. Seules les cellules vides stylées des premières
 // lignes libres sont remplacées ; tout le reste de la feuille reste identique octet pour octet.
 // Expressions régulières bornées, écrites avec [0-9] (jamais \d).
-import type { ColonneV2, FormatV2, TableV2 } from '../modele/colonnesV2';
+import { tableV2, type ColonneV2, type FormatV2, type TableV2 } from '../modele/colonnesV2';
 import type { ValeurCellule } from '../modele/types';
 import { ErreurEcriture, construireCellule, localiserCellule, type Patch } from './cellules';
 import type { SchemaTableGenerique } from './schema';
@@ -154,15 +154,9 @@ export function ecrireLignesV2(
 }
 
 /** Colonnes d'une ligne de lot qui se complètent depuis l'app (liste figée). */
-export const COLONNES_COMPLETABLES = [
-  'Masse triée (g)',
-  'Date de tri',
-  'Clôture',
-  'Motif de clôture',
-  'Fusionné dans',
-  'Date de clôture',
-  'Clôture annulée',
-] as const;
+export const COLONNES_COMPLETABLES: readonly string[] = tableV2('TabStock')
+  .colonnes.filter((c) => c.completable === true)
+  .map((c) => c.entete);
 
 /**
  * Complète des cellules vides existantes d'une ligne de TabStock. Ne crée jamais de cellule :
@@ -203,7 +197,7 @@ export function completerCellulesV2(
         `La colonne « ${nom} » est calculée par le classeur : l'app n'y écrit jamais.`,
       );
     }
-    if (!(COLONNES_COMPLETABLES as readonly string[]).includes(nom)) {
+    if (!COLONNES_COMPLETABLES.includes(nom)) {
       throw new ErreurEcriture(
         'colonne_non_completable',
         `La colonne « ${nom} » ne se complète pas depuis l'app.`,
