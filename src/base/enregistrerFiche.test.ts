@@ -1,7 +1,7 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { miniV2AvecLot, miniV2Signee } from '../../tests/fixtures/baseV2';
 import type { ValeurCellule } from '../domaine/modele/types';
-import { ErreurEcriture, type CodeErreurEcriture } from '../domaine/xlsx/ecriture';
+import { ErreurEcriture, type CodeErreurEcriture } from '../domaine/xlsx/cellules';
 import { lireClasseurV2 } from '../domaine/xlsx/lectureV2';
 import {
   creerClaudeFactice,
@@ -33,7 +33,7 @@ import type { AnnexeLue, BaseChargee, Depot } from './types';
 const forcage = vi.hoisted(() => ({ erreur: null as { code: string; message: string } | null }));
 vi.mock('../domaine/xlsx/ajouterLignes', async (original) => {
   const reel = await original<typeof import('../domaine/xlsx/ajouterLignes')>();
-  const { ErreurEcriture: Erreur } = await import('../domaine/xlsx/ecriture');
+  const { ErreurEcriture: Erreur } = await import('../domaine/xlsx/cellules');
   return {
     ...reel,
     ajouterLignes: async (...args: Parameters<typeof reel.ajouterLignes>) => {

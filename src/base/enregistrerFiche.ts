@@ -16,7 +16,7 @@ import { ENTETES_V2 } from '../domaine/modele/colonnesV2';
 import type { ValeurCellule } from '../domaine/modele/types';
 import { controlerReception } from '../domaine/controles/controlerReception';
 import { cleIdentifiant } from '../domaine/stock/identifiant';
-import { ErreurEcriture } from '../domaine/xlsx/ecriture';
+import { ErreurEcriture } from '../domaine/xlsx/cellules';
 import { ajouterLignes } from '../domaine/xlsx/ajouterLignes';
 import { ErreurDepot, MESSAGES_DEPOT, MESSAGE_BASE_EN_REPLI } from './erreurs';
 import {

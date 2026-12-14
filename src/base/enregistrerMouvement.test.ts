@@ -7,7 +7,7 @@ import type { MouvementV2 } from '../domaine/modele/typesV2';
 import { MESSAGES_MOUVEMENT, type SaisieMouvement } from '../domaine/mouvements/controlerMouvement';
 import { calculerVue, type LotCalcule } from '../domaine/stock/vueLots';
 import { ajouterLignes } from '../domaine/xlsx/ajouterLignes';
-import type { CodeErreurEcriture } from '../domaine/xlsx/ecriture';
+import type { CodeErreurEcriture } from '../domaine/xlsx/cellules';
 import {
   creerClaudeFactice,
   type ClaudeFactice,
@@ -36,7 +36,7 @@ const forcage = vi.hoisted(() => ({
 }));
 vi.mock('../domaine/xlsx/ajouterLignes', async (original) => {
   const reel = await original<typeof import('../domaine/xlsx/ajouterLignes')>();
-  const { ErreurEcriture: Erreur } = await import('../domaine/xlsx/ecriture');
+  const { ErreurEcriture: Erreur } = await import('../domaine/xlsx/cellules');
   return {
     ...reel,
     ajouterLignes: async (...args: Parameters<typeof reel.ajouterLignes>) => {
