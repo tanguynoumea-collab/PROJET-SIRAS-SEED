@@ -4,21 +4,21 @@ import { baseStore } from '../../store/baseStore';
 
 type EtatPhoto = { type: 'chargement' } | { type: 'absente' } | { type: 'presente'; id: string };
 
-export function PhotoLot({ numeroLot }: { numeroLot: string }) {
+export function PhotoLot({ cle }: { cle: string }) {
   const db = baseStore((s) => s.db);
   const [etat, setEtat] = useState<EtatPhoto>({ type: 'chargement' });
 
   useEffect(() => {
     if (db === null) return;
     let annule = false;
-    void lirePhotoLot(db, numeroLot).then((photo) => {
+    void lirePhotoLot(db, cle).then((photo) => {
       if (annule) return;
       setEtat(photo ? { type: 'presente', id: photo.assetId } : { type: 'absente' });
     });
     return () => {
       annule = true;
     };
-  }, [db, numeroLot]);
+  }, [db, cle]);
 
   if (db === null)
     return <p className="doux">Photo indisponible : la base de l'app n'est pas accessible.</p>;
@@ -29,7 +29,7 @@ export function PhotoLot({ numeroLot }: { numeroLot: string }) {
     <img
       className="photo-lot"
       src={`/_blob/${etat.id}`}
-      alt={`Fiche d'origine du lot ${numeroLot}`}
+      alt={`Fiche d'origine du lot ${cle}`}
       loading="lazy"
       onError={() => setEtat({ type: 'absente' })}
     />
