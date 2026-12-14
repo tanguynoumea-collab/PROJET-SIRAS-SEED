@@ -89,7 +89,7 @@ describe('signature des exports', () => {
       const c = await lireClasseurV2(miniV2);
       expect(r.classeurV2.lots.length).toBe(c.lots.length);
       expect(r.resume.lots).toBe(c.lots.length);
-      expect(r.resume.sorties).toBe(c.mouvements.length);
+      expect(r.resume.mouvements).toBe(c.mouvements.length);
     });
 
     it('refuse un export v2 modifié depuis sa signature', async () => {

@@ -1,5 +1,5 @@
 // Signature des exports SIRAS Seed : propriété personnalisée docProps/custom.xml portant
-// une empreinte des seules valeurs saisies (lots, sorties, listes).
+// une empreinte des seules valeurs saisies (lots, mouvements, listes).
 //
 // Modèle de menace : dépôt public, aucune signature secrète. On écarte l'accident
 // (mauvais fichier, fichier retouché, classeur d'un collègue), pas un attaquant.
@@ -25,7 +25,7 @@ export interface Signature {
 }
 export interface ResumeExport {
   lots: number;
-  sorties: number;
+  mouvements: number;
   exporteLe: string;
   empreinte: string;
 }
@@ -261,7 +261,7 @@ export async function validerExportSiras(octets: Uint8Array): Promise<ResultatVa
     resume: {
       lots: classeurV2.lots.length,
       // Nombre de mouvements ; renommage avec le texte du secours en phase 7.
-      sorties: classeurV2.mouvements.length,
+      mouvements: classeurV2.mouvements.length,
       exporteLe: signature.exporteLe,
       empreinte,
     },

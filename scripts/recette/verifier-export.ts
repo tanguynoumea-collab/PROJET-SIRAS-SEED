@@ -38,7 +38,7 @@ async function principal(): Promise<void> {
           ok: true,
           code: null,
           lots: r.resume.lots,
-          sorties: r.resume.sorties,
+          mouvements: r.resume.mouvements,
           exporteLe: r.resume.exporteLe,
           empreinte: r.resume.empreinte,
           ...(depuis === null
@@ -62,7 +62,7 @@ async function principal(): Promise<void> {
         code: r.code,
         message: r.message,
         lots: null,
-        sorties: null,
+        mouvements: null,
         exporteLe: null,
         empreinte: null,
       },

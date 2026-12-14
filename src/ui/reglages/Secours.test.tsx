@@ -43,7 +43,6 @@ function pret(): EtatBase {
     statut: 'pret',
     base: {
       octets: new Uint8Array([1]),
-      classeur: { lots: [], sorties: [] },
       classeurV2: { lots: new Array(2801), mouvements: new Array(181) },
       seqPointeur: 4,
       version: v(4),
@@ -61,7 +60,6 @@ function pretV2(): EtatBase {
     ...e,
     base: {
       ...e.base,
-      classeur: { lots: [], sorties: [] },
       classeurV2: { lots: new Array(3), mouvements: new Array(2) },
     },
     vue: { lots: new Array(3) },
@@ -84,7 +82,7 @@ const resumeOk = {
   ok: true as const,
   octets: new Uint8Array([9]),
   classeurV2: { lots: new Array(2801), mouvements: new Array(181) } as never,
-  resume: { lots: 2801, sorties: 181, exporteLe: '2026-12-04T09:00:00.000Z', empreinte: 'e' },
+  resume: { lots: 2801, mouvements: 181, exporteLe: '2026-12-04T09:00:00.000Z', empreinte: 'e' },
 };
 
 beforeEach(() => {
@@ -151,11 +149,11 @@ describe('Secours', () => {
     baseStore.setState({ etat: pretV2(), depot: { restaurer } as never });
     valider.mockResolvedValue({
       ...resumeOk,
-      resume: { ...resumeOk.resume, lots: 5, sorties: 4 },
+      resume: { ...resumeOk.resume, lots: 5, mouvements: 4 },
     });
     restaurer.mockResolvedValue({
       version: { seq: 5 },
-      base: { classeur: { lots: [] }, classeurV2: { lots: new Array(5) } },
+      base: { classeurV2: { lots: new Array(5) } },
     });
     vi.spyOn(baseStore.getState(), 'remplacer').mockImplementation(() => {});
     render(<Secours lire={lire} />);

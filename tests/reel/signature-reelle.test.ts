@@ -22,7 +22,7 @@ describe.skipIf(!existsSync(V2))('signature sur la base v2 réelle', () => {
     const lu = await lireClasseurV2(octets);
     if (r.ok) {
       expect(r.resume.lots).toBe(lu.lots.length);
-      expect(r.resume.sorties).toBe(lu.mouvements.length);
+      expect(r.resume.mouvements).toBe(lu.mouvements.length);
     }
     const ajoute = await ajouterLignes(export_.octets, [
       { table: 'TabStock', valeurs: valeursLotFictif(9) },

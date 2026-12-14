@@ -124,7 +124,7 @@ export function Secours({ lire = lireOctets }: { lire?: (f: File) => Promise<Uin
         <>
           <p>
             Exporté le {dateExport(etape.resume.exporteLe)}, {nombre(etape.resume.lots, 'lot')},{' '}
-            {nombre(etape.resume.sorties, 'mouvement')}. {actuelle}
+            {nombre(etape.resume.mouvements, 'mouvement')}. {actuelle}
           </p>
           <button
             type="button"
