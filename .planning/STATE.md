@@ -27,10 +27,10 @@ See: .planning/PROJECT.md (updated 2026-12-08)
 
 Phase: 6 of 7 (l'app sur le format v2)
 Plan: Not started
-Status: Phase 5 — not started
-Last activity: 2026-12-14
+Status: Phase 5 complete — phase 6 waiting for design plan validation (checkpoint plan_design), then /gsd:plan-phase 6
+Last activity: 2026-12-14 — design plan cycle 2 (v0.3) submitted to Tanguy
 
-Progress: [░░░░░░░░░░] 0%
+Progress: [███░░░░░░░] 33%
 
 ## Performance Metrics
 
