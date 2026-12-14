@@ -31,6 +31,7 @@
 - [ ] Tout nouvel appel `sample`, `db` ou `assets` a un délai ou un état d'attente borné (preuve : grep)
 - [ ] Migration rejouable : le script v1 vers v2 s'applique à la base du 15 octobre et se rejoue à l'identique sur un autre classeur v1 (preuve : rapports de contrôle)
 - [ ] Caractère de la migration validé au cadrage : nouvelle base livrée, fichier v1 conservé, aucune base de production migrée (preuve : `.arthemis/reports/cadrage-2.md`)
+- [ ] `publication/` régénéré sur le commit tagué : `npm run verifier-publication` vert (ajout du 14/12/2026, décision D-06 de la phase 07.2, DS2-02) (preuve : sortie de la commande)
 - [ ] Plan de retour arrière écrit dans `exploitation.plan_retour_arriere` avant le go (preuve : extrait de `state.json`)
 - [ ] Recette Excel humaine du classeur v2 : ouverture sans réparation, formules, tableaux, listes et couleurs (preuve : rapport de recette)
 

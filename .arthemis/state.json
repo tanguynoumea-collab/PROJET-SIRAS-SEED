@@ -218,18 +218,6 @@
       "source": "07-CONTEXT.md D-14",
       "ref": "v0.2.0",
       "condition_levee": "fichier d inventaire depose sous donnees/source et chemin donne a Claude"
-    },
-    {
-      "id": "DS2-01",
-      "type": "finding",
-      "titre": "Une fiche dont l enregistrement a echoue peut etre conclue enregistree sur le lot d une autre fiche, sans etre ecrite",
-      "gravite": "bloquant",
-      "statut": "ouvert",
-      "proprietaire": "ia",
-      "ouvert_le": "2026-12-14T18:14:45Z",
-      "source": ".arthemis/reports/dev-senior-2-1.md",
-      "ref": null,
-      "condition_levee": "corrige par une phase inseree, re-GATE vert, puis re-verification ciblee par dev-senior"
     }
   ],
   "livraisons": [
@@ -318,5 +306,5 @@
       }
     }
   },
-  "maj": "2026-12-14T19:12:45Z"
+  "maj": "2026-12-14T19:25:39Z"
 }
