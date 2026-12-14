@@ -18,7 +18,7 @@
   },
   "route": "full",
   "phase": "IMPLEMENTATION",
-  "phase_status": "retour_gsd",
+  "phase_status": "en_cours",
   "cycle": {
     "numero": 2,
     "demarre_le": "2026-12-08T15:00:32Z",
@@ -317,8 +317,5 @@
       }
     }
   },
-  "maj": {
-    "le": "2026-12-14T15:46:15Z",
-    "commit": null
-  }
+  "maj": "2026-12-14T17:49:47Z"
 }
