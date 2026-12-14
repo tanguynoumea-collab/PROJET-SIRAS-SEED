@@ -1,6 +1,7 @@
 // Contrats du dépôt de la base : pointeur unique (seule vérité), versions, dépendances injectées.
 import { z } from 'zod';
 import type { Classeur } from '../domaine/modele/types';
+import type { ClasseurV2 } from '../domaine/modele/typesV2';
 import type { Plateforme } from '../plateforme/types';
 
 export type Origine = 'amorcage' | 'ecriture' | 'restauration';
@@ -38,6 +39,8 @@ export const schemaPointeur: z.ZodType<Pointeur> = z.object({
 export interface BaseChargee {
   octets: Uint8Array;
   classeur: Classeur;
+  /** Transition phase 6 : rempli par le dépôt bilingue (06-05) ; null pour une base au format 1 ; obligatoire en 06-14. */
+  classeurV2?: ClasseurV2 | null;
   /** seq de la version réellement chargée (= version.seq). En repli, inférieur à seqPointeur. */
   seq: number;
   /** seq du courant du pointeur lu au chargement : sert aux restaurations et retours de version. */
@@ -53,6 +56,8 @@ export interface VersionLue {
   version: VersionBase;
   octets: Uint8Array;
   classeur: Classeur;
+  /** Transition phase 6 : rempli par le dépôt bilingue (06-05) ; null pour une base au format 1 ; obligatoire en 06-14. */
+  classeurV2?: ClasseurV2 | null;
 }
 
 /** base = null : écriture faite, relecture ratée ou tombée en repli (D-03) : à relire plus tard. */
