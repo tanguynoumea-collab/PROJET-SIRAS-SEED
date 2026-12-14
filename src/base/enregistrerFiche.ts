@@ -17,7 +17,6 @@ import { controlerReception } from '../domaine/controles/controlerReception';
 import { cleIdentifiant } from '../domaine/stock/identifiant';
 import { ErreurEcriture } from '../domaine/xlsx/ecriture';
 import { ajouterLignes } from '../domaine/xlsx/ajouterLignes';
-import { MESSAGE_FORMAT_ANCIEN } from '../domaine/xlsx/erreurs';
 import { ErreurDepot, MESSAGES_DEPOT, MESSAGE_BASE_EN_REPLI } from './erreurs';
 import {
   CODE_JOURNAL_DIFFERENT,
@@ -31,7 +30,6 @@ export type CodeRefus =
   | 'controle'
   | 'numero_change'
   | 'lignes_epuisees'
-  | 'format_ancien'
   | 'cellule_non_vide'
   | 'colonne_formule'
   | 'integrite'
@@ -151,7 +149,7 @@ function lotDuJournal<L extends LotPourJournal>(
 }
 
 function trouverLotDuJournal(base: BaseChargee, journal: JournalFiche) {
-  return lotDuJournal(base.classeurV2?.lots ?? [], journal);
+  return lotDuJournal(base.classeurV2.lots, journal);
 }
 
 /** Fiche « enregistree » à journal dont aucun lot ne correspond (numéro, espèce, date). */
@@ -231,8 +229,7 @@ export async function enregistrerFiche(
   if (fiche.statut === 'enregistrement') return refus('a_verifier', MESSAGE_A_VERIFIER, fiche);
   if (fiche.statut === 'enregistree') return refus('deja_traitee', MESSAGE_DEJA_TRAITEE, fiche);
   if (base.repli) return refus('base_en_repli', MESSAGE_BASE_EN_REPLI, fiche);
-  const v2 = base.classeurV2 ?? null;
-  if (v2 === null) return refus('format_ancien', MESSAGE_FORMAT_ANCIEN, fiche);
+  const v2 = base.classeurV2;
 
   // D-02 : relecture hors cache du document avant toute écriture. Une fiche conclue ailleurs, ou
   // reprise par un autre journal, n'est jamais réécrite.
@@ -550,7 +547,7 @@ export async function reexaminerFiches(
   for (const f of reprises) {
     // Garde de fraîcheur : une base plus ancienne que le journal ne permet jamais de conclure.
     if (
-      !lotEnregistreAbsent(f, base.classeurV2?.lots ?? []) ||
+      !lotEnregistreAbsent(f, base.classeurV2.lots) ||
       f.journal === null ||
       base.seq < f.journal.seqAvant
     ) {

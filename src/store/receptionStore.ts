@@ -9,7 +9,6 @@ import {
   type ResultatReception,
 } from '../domaine/controles/controlerReception';
 import type { ChampSaisie, SaisieFiche } from '../domaine/controles/types';
-import { MESSAGE_FORMAT_ANCIEN } from '../domaine/xlsx/erreurs';
 import type { NomBandeau } from '../domaine/fiche-papier/gabarit';
 import { MODE_LECTURE_DEFAUT } from '../domaine/fiche-papier/planDecoupe';
 import { saisieDepuisLecture, type IndiceChamp } from '../domaine/fiche-papier/versSaisie';
@@ -183,19 +182,6 @@ export function creerReceptionStore(): UseBoundStore<StoreApi<ReceptionEtat>> {
           raison: statut === 'erreur' ? RAISON_FILE_ILLISIBLE : RAISON_FILE_EN_LECTURE,
         };
         set({ disponibilites: { ...calculees, ajoutPhoto: refus, saisieManuelle: refus } });
-        return;
-      }
-      if (etat.statut === 'pret' && !etat.base.classeurV2) {
-        // Base au format 1 : la réception n'écrit rien (D-09).
-        const refus: Permission = { permis: false, raison: MESSAGE_FORMAT_ANCIEN };
-        set({
-          disponibilites: {
-            ...calculees,
-            ajoutPhoto: refus,
-            saisieManuelle: refus,
-            enregistrement: refus,
-          },
-        });
         return;
       }
       set({ disponibilites: calculees });
@@ -412,7 +398,7 @@ export function creerReceptionStore(): UseBoundStore<StoreApi<ReceptionEtat>> {
         // « enregistree » (base assez fraîche) compte comme un échec, retenté plus tard.
         const restees = resultat.some(
           (f) =>
-            lotEnregistreAbsent(f, relue.classeurV2?.lots ?? []) &&
+            lotEnregistreAbsent(f, relue.classeurV2.lots) &&
             f.journal !== null &&
             relue.seq >= f.journal.seqAvant,
         );
@@ -618,7 +604,6 @@ export function creerReceptionStore(): UseBoundStore<StoreApi<ReceptionEtat>> {
         const etat = baseStore.getState().etat;
         if (fiche === undefined || etat.statut !== 'pret' || deps === null) return null;
         const v2 = etat.base.classeurV2;
-        if (!v2) return null;
         const numerosFile = get()
           .fiches.filter(
             (f) => f.id !== id && (f.statut === 'a_valider' || f.statut === 'enregistrement'),

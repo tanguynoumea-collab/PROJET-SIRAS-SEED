@@ -20,7 +20,6 @@ import {
 import { calculerVue } from '../domaine/stock/vueLots';
 import { ajouterLignes } from '../domaine/xlsx/ajouterLignes';
 import { ErreurEcriture } from '../domaine/xlsx/cellules';
-import { MESSAGE_FORMAT_ANCIEN } from '../domaine/xlsx/erreurs';
 import { MESSAGE_VERROU } from './enregistrerFiche';
 import { ErreurDepot, MESSAGE_BASE_EN_REPLI, MESSAGES_DEPOT } from './erreurs';
 import type { BaseChargee, Depot } from './types';
@@ -43,8 +42,7 @@ export type CodeRefusMouvement =
   | 'lecture_seule'
   | 'capacite_absente'
   | 'injoignable'
-  | 'base_en_repli'
-  | 'format_ancien';
+  | 'base_en_repli';
 
 export type IssueMouvement =
   | {
@@ -118,7 +116,7 @@ const refus = (code: CodeRefusMouvement, message: string, extra: Partial<Refus> 
 });
 
 const mouvementDe = (b: BaseChargee, ligne: number): MouvementV2 | undefined =>
-  b.classeurV2?.mouvements.find((x) => x.ligne === ligne);
+  b.classeurV2.mouvements.find((x) => x.ligne === ligne);
 
 export async function enregistrerMouvement(
   demande: DemandeMouvement,
@@ -126,8 +124,7 @@ export async function enregistrerMouvement(
 ): Promise<IssueMouvement> {
   const { depot, base, horloge } = deps;
   if (base.repli) return refus('base_en_repli', MESSAGE_BASE_EN_REPLI);
-  const v2 = base.classeurV2 ?? null;
-  if (!v2) return refus('format_ancien', MESSAGE_FORMAT_ANCIEN);
+  const v2 = base.classeurV2;
   // Heure locale : le fuseau de la Nouvelle-Calédonie (UTC+11) décalerait la date en UTC.
   const aujourdhui = serieDuJourLocal(horloge());
 

@@ -4,7 +4,6 @@ import { creerDepot } from '../base/depot';
 import { ErreurDepot, MESSAGE_BASE_EN_REPLI, MESSAGES_DEPOT } from '../base/erreurs';
 import type { AnnexeLue, Depot } from '../base/types';
 import { isoDepuisSerie, serieDuJourLocal } from '../domaine/dates/serie';
-import { MESSAGE_FORMAT_ANCIEN } from '../domaine/xlsx/erreurs';
 import type { LotCalcule } from '../domaine/stock/vueLots';
 import { creerClaudeFactice } from '../plateforme/factice/creerClaudeFactice';
 import type { EtatCapacite, NomCapacite, Plateforme } from '../plateforme/types';
@@ -134,19 +133,6 @@ describe('sortiesStore : état et permission', () => {
     expect(b.store.getState().permission()).toEqual({
       permis: false,
       raison: "Votre base n'est pas encore ouverte.",
-    });
-  });
-
-  it('permission : base prête sans classeur v2, refus avec le message du format ancien', async () => {
-    const b = await creerBanc();
-    const etat = baseStore.getState().etat;
-    if (etat.statut !== 'pret') throw new Error('base attendue prête');
-    baseStore.setState({
-      etat: { ...etat, base: { ...etat.base, classeurV2: undefined } as never },
-    });
-    expect(b.store.getState().permission()).toEqual({
-      permis: false,
-      raison: MESSAGE_FORMAT_ANCIEN,
     });
   });
 

@@ -2,7 +2,6 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { miniV2AvecLot, miniV2Signee } from '../../tests/fixtures/baseV2';
 import type { ValeurCellule } from '../domaine/modele/types';
 import { ErreurEcriture, type CodeErreurEcriture } from '../domaine/xlsx/ecriture';
-import { MESSAGE_FORMAT_ANCIEN } from '../domaine/xlsx/erreurs';
 import { lireClasseurV2 } from '../domaine/xlsx/lectureV2';
 import {
   creerClaudeFactice,
@@ -452,18 +451,6 @@ describe('enregistrerFiche : refus', () => {
     };
     const issue = attendue(await lancer(b, await fichePrete(b)));
     expect(issue.numeroLot).toMatch(/^[0-9]{6}$/);
-  });
-
-  it('base au format 1 : refus format_ancien, fiche inchangée, aucun appel', async () => {
-    const b = await creerBanc();
-    b.base = { ...b.base, classeurV2: null };
-    const f = await fichePrete(b);
-    const avant = b.claude.compterAppels();
-    const issue = refusee(await lancer(b, f));
-    expect(issue.code).toBe('format_ancien');
-    expect(issue.message).toBe(MESSAGE_FORMAT_ANCIEN);
-    expect(issue.fiche).toEqual(f);
-    expect(b.claude.compterAppels()).toBe(avant);
   });
 
   it('base modifiée ailleurs : base_modifiee, fiche à valider, une seule ligne ajoutée au total', async () => {

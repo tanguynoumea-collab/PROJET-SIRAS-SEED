@@ -8,7 +8,6 @@ import type { SaisieMouvement } from '../domaine/mouvements/controlerMouvement';
 import { calculerVue, type LotCalcule } from '../domaine/stock/vueLots';
 import { ajouterLignes } from '../domaine/xlsx/ajouterLignes';
 import type { CodeErreurEcriture } from '../domaine/xlsx/ecriture';
-import { MESSAGE_FORMAT_ANCIEN } from '../domaine/xlsx/erreurs';
 import {
   creerClaudeFactice,
   type ClaudeFactice,
@@ -238,21 +237,6 @@ describe('enregistrerMouvement : mouvement typé', () => {
     // Sur la base relue, le lot est épuisé : la même demande est refusée au contrôle.
     const apres = refusee(await lancer(b, demande, issue.baseRelue));
     expect(apres.code).toBe('controle');
-  });
-
-  it('base sans classeur v2 : refus format_ancien, aucun upload', async () => {
-    const b = await creerBanc();
-    const avant = b.claude.journal().length;
-    const v1 = { ...b.base, classeurV2: null };
-    const issue = refusee(await lancer(b, sortie(b), v1));
-    expect(issue.code).toBe('format_ancien');
-    expect(issue.message).toBe(MESSAGE_FORMAT_ANCIEN);
-    expect(
-      b.claude
-        .journal()
-        .slice(avant)
-        .some((l) => l.startsWith('assets.upload')),
-    ).toBe(false);
   });
 });
 

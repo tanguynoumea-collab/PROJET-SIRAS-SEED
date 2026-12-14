@@ -1,11 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { CHEMIN_MINI, CHEMIN_MINI_V2 } from '../../tests/fixtures/chemins';
+import { CHEMIN_MINI_V2 } from '../../tests/fixtures/chemins';
 import { creerDepot } from '../base/depot';
 import { ErreurDepot, MESSAGES_DEPOT } from '../base/erreurs';
 import type { AnnexeLue, BaseChargee, Depot } from '../base/types';
-import { classeurV1Vide } from '../domaine/modele/classeurV1Vide';
-import { lireClasseur } from '../domaine/xlsx/lecture';
 import { lireClasseurV2 } from '../domaine/xlsx/lectureV2';
 import { creerClaudeFactice } from '../plateforme/factice/creerClaudeFactice';
 import { baseStore, MESSAGE_ECRITURE_EN_COURS } from './baseStore';
@@ -13,21 +11,18 @@ import { baseStore, MESSAGE_ECRITURE_EN_COURS } from './baseStore';
 let base: BaseChargee;
 
 beforeAll(async () => {
-  const octets = new Uint8Array(readFileSync(CHEMIN_MINI));
-  const classeur = await lireClasseur(octets);
   const octetsV2 = new Uint8Array(readFileSync(CHEMIN_MINI_V2));
   const classeurV2 = await lireClasseurV2(octetsV2);
   const version = {
     assetId: 'a1',
     sha256: 'a'.repeat(64),
-    octets: octets.length,
+    octets: octetsV2.length,
     seq: 1,
     enregistreLe: '2026-12-04T10:00:00Z',
     origine: 'amorcage' as const,
   };
   base = {
     octets: octetsV2,
-    classeur,
     classeurV2,
     seq: 1,
     seqPointeur: 1,
@@ -92,20 +87,6 @@ describe('baseStore', () => {
       null,
     );
     expect(baseStore.getState().baseARelire).toBe(false);
-  });
-
-  it('base sans classeurV2 (défensif) : erreur format_ancien, jamais pret sans vue', async () => {
-    const v1 = { ...base };
-    delete (v1 as { classeurV2?: unknown }).classeurV2;
-    await baseStore.getState().demarrer(
-      depotQui(async () => ({ base: v1, amorcee: false })),
-      null,
-    );
-    expect(baseStore.getState().etat).toEqual({
-      statut: 'erreur',
-      code: 'format_ancien',
-      message: MESSAGES_DEPOT.format_ancien,
-    });
   });
 
   it('dépôt qui lève format_ancien : état erreur avec le message D-09', async () => {
@@ -472,7 +453,6 @@ describe('baseStore : format 2', () => {
     return {
       ...base,
       octets,
-      classeur: classeurV1Vide(),
       classeurV2: await lireClasseurV2(octets),
     };
   }

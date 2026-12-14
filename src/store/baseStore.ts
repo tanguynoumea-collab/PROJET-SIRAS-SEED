@@ -64,8 +64,6 @@ interface BaseEtat {
 }
 
 function calculer(base: BaseChargee): { base: BaseChargee; vue: VueBase } {
-  // Défensif : le dépôt refuse le format 1 depuis 06-12 ; garde retirée en 06-14 quand classeurV2 devient obligatoire.
-  if (!base.classeurV2) throw new ErreurDepot('format_ancien');
   return { base, vue: calculerVue(base.classeurV2) };
 }
 

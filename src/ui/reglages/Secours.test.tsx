@@ -83,9 +83,7 @@ async function choisir() {
 const resumeOk = {
   ok: true as const,
   octets: new Uint8Array([9]),
-  format: 'v2' as const,
-  classeur: {} as never,
-  classeurV2: null,
+  classeurV2: { lots: new Array(2801), mouvements: new Array(181) } as never,
   resume: { lots: 2801, sorties: 181, exporteLe: '2026-12-04T09:00:00.000Z', empreinte: 'e' },
 };
 
@@ -153,7 +151,6 @@ describe('Secours', () => {
     baseStore.setState({ etat: pretV2(), depot: { restaurer } as never });
     valider.mockResolvedValue({
       ...resumeOk,
-      format: 'v2' as const,
       resume: { ...resumeOk.resume, lots: 5, sorties: 4 },
     });
     restaurer.mockResolvedValue({

@@ -168,14 +168,13 @@ describe('demarrer', () => {
 });
 
 describe('bilingue', () => {
-  it('base v2 : classeurV2 rempli, classeur v1 vide, lireVersion aussi', async () => {
+  it('base v2 : classeurV2 rempli, lireVersion aussi', async () => {
     const claude = creerClaudeFactice();
     const depot = await depotSur(claude);
     const { base } = await depot.demarrer();
-    expect(base.classeurV2?.lots.length).toBe((await lireClasseurV2(mini)).lots.length);
-    expect(base.classeur.lots).toEqual([]);
+    expect(base.classeurV2.lots.length).toBe((await lireClasseurV2(mini)).lots.length);
     const lue = await depot.lireVersion(base.version);
-    expect(lue.classeurV2?.lots.length).toBe(base.classeurV2?.lots.length);
+    expect(lue.classeurV2.lots.length).toBe(base.classeurV2.lots.length);
   });
 
   it('annexe v1 : format_ancien, aucune base créée (D-09)', async () => {

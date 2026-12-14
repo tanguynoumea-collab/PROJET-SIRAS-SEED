@@ -45,15 +45,13 @@ export function VersionsBase() {
     try {
       const lue = await depot.lireVersion(version);
       // 04.5 D-03 : fiches enregistrées après cette version, qui repasseront à valider.
-      const aRevalider = receptionStore
-        .getState()
-        .compterARevalider(lue.classeurV2?.lots ?? lue.classeur.lots);
+      const aRevalider = receptionStore.getState().compterARevalider(lue.classeurV2.lots);
       setEtape({
         nom: 'confirmation',
         version,
-        lots: lue.classeurV2?.lots.length ?? lue.classeur.lots.length,
-        sorties: lue.classeurV2?.mouvements.length ?? lue.classeur.sorties.length,
-        mot: lue.classeurV2 ? 'mouvement' : 'sortie',
+        lots: lue.classeurV2.lots.length,
+        sorties: lue.classeurV2.mouvements.length,
+        mot: 'mouvement',
         aRevalider,
       });
     } catch (e) {
@@ -72,15 +70,8 @@ export function VersionsBase() {
     );
   }
 
-  // Transition (06-13 et 06-14 retirent les replis v1) : le format 2 se lit d'abord.
-  const lotsActuels =
-    etat.statut === 'pret'
-      ? (etat.base.classeurV2?.lots.length ?? etat.base.classeur.lots.length)
-      : 0;
-  const sortiesActuelles =
-    etat.statut === 'pret'
-      ? (etat.base.classeurV2?.mouvements.length ?? etat.base.classeur.sorties.length)
-      : 0;
+  const lotsActuels = etat.statut === 'pret' ? etat.base.classeurV2.lots.length : 0;
+  const sortiesActuelles = etat.statut === 'pret' ? etat.base.classeurV2.mouvements.length : 0;
 
   return (
     <section aria-labelledby="titre-base">

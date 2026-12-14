@@ -15,7 +15,6 @@ import type {
   TypeSaisi,
 } from '../domaine/mouvements/controlerMouvement';
 import { cleIdentifiant } from '../domaine/stock/identifiant';
-import { MESSAGE_FORMAT_ANCIEN } from '../domaine/xlsx/erreurs';
 import type { Plateforme } from '../plateforme/types';
 import { baseStore, MESSAGE_ECRITURE_EN_COURS } from './baseStore';
 import { calculerDisponibilites } from './disponibilitesReception';
@@ -225,7 +224,6 @@ export function creerSortiesStore(): UseBoundStore<StoreApi<SortiesEtat>> {
       permission() {
         const etat = baseStore.getState().etat;
         if (deps === null || etat.statut !== 'pret') return { permis: false, raison: RAISON_BASE };
-        if (!etat.base.classeurV2) return { permis: false, raison: MESSAGE_FORMAT_ANCIEN };
         return calculerDisponibilites({
           capacites: deps.plateforme.capacites,
           limitesSample: deps.plateforme.limitesSample,
@@ -276,7 +274,7 @@ export function creerSortiesStore(): UseBoundStore<StoreApi<SortiesEtat>> {
 
       controler() {
         const etat = baseStore.getState().etat;
-        if (etat.statut !== 'pret' || !etat.vue || !etat.base.classeurV2) return null;
+        if (etat.statut !== 'pret' || !etat.vue) return null;
         return controlerMouvement(saisieDepuis(get().formulaire), {
           vue: etat.vue,
           listes: etat.base.classeurV2.listes,

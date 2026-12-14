@@ -22,7 +22,6 @@ import {
 } from '../base/enregistrerFiche';
 import { MESSAGES_DEPOT } from '../base/erreurs';
 import type { FicheReception } from '../base/reception';
-import { MESSAGE_FORMAT_ANCIEN } from '../domaine/xlsx/erreurs';
 import type { PanneFactice, OperationFactice } from '../plateforme/factice/creerClaudeFactice';
 
 const MAINTENANT = new Date('2026-12-07T09:00:00Z');
@@ -496,20 +495,6 @@ describe('receptionStore : saisie, validation, rejet', () => {
     const ok = b.store.getState().controler(id);
     expect(ok?.pret).toBe(true);
     expect(ok?.identifiant).toMatch(/^GTA-[0-9]{6}$/);
-  });
-
-  it('base au format 1 : controler rend null, photo, saisie et enregistrement refusés (D-09)', async () => {
-    const b = await creerBanc();
-    await b.demarrer();
-    const id = await b.store.getState().creerFicheManuelle();
-    const e = baseStore.getState().etat;
-    if (e.statut !== 'pret') throw new Error('base attendue prête');
-    baseStore.setState({ etat: { ...e, base: { ...e.base, classeurV2: null } } });
-    expect(b.store.getState().controler(id)).toBeNull();
-    const d = b.store.getState().disponibilites;
-    for (const p of [d.ajoutPhoto, d.saisieManuelle, d.enregistrement]) {
-      expect(p).toEqual({ permis: false, raison: MESSAGE_FORMAT_ANCIEN });
-    }
   });
 
   it('modifierSaisie : mémoire immédiate, un seul set db après 600 ms de calme', async () => {

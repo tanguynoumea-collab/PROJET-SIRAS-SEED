@@ -8,8 +8,6 @@ import { ErreurAnnexe } from '../domaine/base/annexe';
 import { depuisBase64, versBase64 } from '../domaine/base/base64';
 import { sha256Hex } from '../domaine/base/empreinte';
 import { assurerFullCalc, MESSAGES_REFUS, validerExportSiras } from '../domaine/base/signature';
-import { classeurV1Vide } from '../domaine/modele/classeurV1Vide';
-import type { Classeur } from '../domaine/modele/types';
 import type { ClasseurV2 } from '../domaine/modele/typesV2';
 import { ErreurLecture, MESSAGE_FORMAT_INCONNU } from '../domaine/xlsx/erreurs';
 import { detecterFormat } from '../domaine/xlsx/format';
@@ -55,12 +53,9 @@ function traduire(e: unknown): ErreurDepot {
 }
 
 // Une base au format 1 lève format_ancien, sans repli sur une version précédente (D-09, D-25).
-async function lireContenu(
-  octets: Uint8Array,
-): Promise<{ classeur: Classeur; classeurV2: ClasseurV2 | null }> {
+async function lireContenu(octets: Uint8Array): Promise<ClasseurV2> {
   const format = detecterFormat(await ouvrirClasseur(octets));
-  if (format === 'v2')
-    return { classeur: classeurV1Vide(), classeurV2: await lireClasseurV2(octets) };
+  if (format === 'v2') return lireClasseurV2(octets);
   if (format === 'v1') throw new ErreurDepot('format_ancien');
   throw new ErreurLecture('format_inconnu', MESSAGE_FORMAT_INCONNU);
 }
@@ -113,9 +108,9 @@ export function creerDepot(dep: DependancesDepot): Depot {
         continue;
       }
       if ((await sha256Hex(octets)) !== candidat.sha256) continue;
-      let contenu;
+      let classeurV2: ClasseurV2;
       try {
-        contenu = await lireContenu(octets);
+        classeurV2 = await lireContenu(octets);
       } catch (e) {
         // Jamais de repli sur un format ancien (D-25) ; toute autre erreur = corruption.
         if (e instanceof ErreurDepot && e.code === 'format_ancien') throw e;
@@ -123,8 +118,7 @@ export function creerDepot(dep: DependancesDepot): Depot {
       }
       return {
         octets,
-        classeur: contenu.classeur,
-        classeurV2: contenu.classeurV2,
+        classeurV2,
         // En repli, seq = celui de la version chargée : le dépôt refuse toute écriture
         // « ecriture » tant que l'utilisatrice n'a pas accepté de repartir de cette version (D-02).
         seq: candidat.seq,
@@ -350,7 +344,7 @@ export function creerDepot(dep: DependancesDepot): Depot {
     try {
       const octets = depuisBase64(texte);
       if ((await sha256Hex(octets)) !== version.sha256) throw new Error('empreinte');
-      return { version, octets, ...(await lireContenu(octets)) };
+      return { version, octets, classeurV2: await lireContenu(octets) };
     } catch (e) {
       throw new ErreurDepot('version_illisible', undefined, { cause: e });
     }
