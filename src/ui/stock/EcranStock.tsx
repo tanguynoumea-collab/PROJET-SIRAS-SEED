@@ -1,6 +1,8 @@
 import { useDeferredValue, useMemo, useState } from 'react';
 import { Search } from 'lucide-react';
-import { rechercher } from '../../domaine/recherche/rechercher';
+import { rechercherLots } from '../../domaine/recherche/rechercherLots';
+import { STATUTS_FILTRE } from '../../domaine/stock/vueLots';
+import { MESSAGE_FORMAT_ANCIEN } from '../../domaine/xlsx/erreurs';
 import { baseStore, useEtatBase } from '../../store/baseStore';
 import { useUiStore } from '../../store/uiStore';
 import { ListeLots } from './ListeLots';
@@ -13,12 +15,17 @@ export function EcranStock() {
   const etat = useEtatBase();
   const ligneLot = useUiStore((s) => s.ligneLot);
   const ouvrirLot = useUiStore((s) => s.ouvrirLot);
+  const filtreStatut = useUiStore((s) => s.filtreStatut);
+  const filtrerStock = useUiStore((s) => s.filtrerStock);
   const [requete, setRequete] = useState('');
   const [limite, setLimite] = useState(PAGE);
   const differee = useDeferredValue(requete);
 
-  const index = etat.statut === 'pret' ? etat.index : null;
-  const resultats = useMemo(() => (index ? rechercher(index, differee) : []), [index, differee]);
+  const vue = etat.statut === 'pret' ? etat.vue : null;
+  const resultats = useMemo(
+    () => (vue ? rechercherLots(vue, differee, filtreStatut) : []),
+    [vue, differee, filtreStatut],
+  );
 
   // 04.5 D-09 : une base en erreur dit pourquoi et propose une action, jamais un squelette sans fin.
   if (etat.statut === 'erreur') {
@@ -42,9 +49,23 @@ export function EcranStock() {
     );
   }
 
+  // Base encore au format 1 pendant la transition (D-09) : le refus définitif vient au dépôt.
+  if (!vue) {
+    return (
+      <section className="carte" role="alert" aria-label="Stock">
+        <p>{MESSAGE_FORMAT_ANCIEN}</p>
+      </section>
+    );
+  }
+
   const nombre = resultats.length;
+  const total = vue.lots.length;
   const visibles = resultats.slice(0, limite);
   const filtre = requete.trim() !== '';
+  const changerStatut = (valeur: string) => {
+    filtrerStock(valeur === '' ? null : valeur);
+    setLimite(PAGE);
+  };
   const changer = (v: string) => {
     setRequete(v);
     setLimite(PAGE);
@@ -69,15 +90,47 @@ export function EcranStock() {
             onChange={(e) => changer(e.target.value)}
           />
         </label>
+        <select
+          className="puce-statut"
+          aria-label="Filtrer par statut"
+          value={filtreStatut ?? ''}
+          onChange={(e) => changerStatut(e.target.value)}
+        >
+          <option value="">Statut : tous</option>
+          {STATUTS_FILTRE.map((st) => (
+            <option key={st} value={st}>
+              {`Statut : ${st}`}
+            </option>
+          ))}
+        </select>
         <p className="doux compteur-resultats" role="status" aria-live="polite">
-          {nombre} {nombre > 1 ? 'lots' : 'lot'}
+          {filtreStatut !== null
+            ? `${nombre} ${nombre > 1 ? 'lots' : 'lot'} sur ${total}`
+            : `${nombre} ${nombre > 1 ? 'lots' : 'lot'}`}
         </p>
         {nombre === 0 ? (
           <div className="stock-vide">
-            <p>{filtre ? `Aucun lot pour "${requete.trim()}"` : 'Aucun lot dans la base.'}</p>
+            <p>
+              {filtre
+                ? `Aucun lot pour "${requete.trim()}"`
+                : filtreStatut !== null
+                  ? `Aucun lot ${filtreStatut}`
+                  : 'Aucun lot dans la base.'}
+            </p>
             {filtre ? (
-              <button type="button" className="btn" onClick={() => changer('')}>
+              <button
+                type="button"
+                className="btn"
+                onClick={() => {
+                  changer('');
+                  changerStatut('');
+                }}
+              >
                 Effacer les filtres
+              </button>
+            ) : filtreStatut !== null ? (
+              <button type="button" className="btn" onClick={() => changerStatut('')}>
+                Effacer le filtre
               </button>
             ) : null}
           </div>

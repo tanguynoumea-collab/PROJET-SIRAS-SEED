@@ -21,12 +21,13 @@
   }
   .stock-avec-fiche .stock-fiche {
     order: 2;
-    flex: 1;
+    flex: 0 0 440px;
     position: sticky;
     top: var(--esp-4);
   }
   .stock-avec-fiche .stock-recherche {
     order: 1;
+    flex: 1;
   }
 }
 
@@ -80,9 +81,10 @@
 }
 
 .lot-ligne {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr) max-content max-content;
+  align-items: center;
+  gap: var(--esp-3);
   width: 100%;
   min-height: 56px;
   padding: var(--esp-3) var(--esp-4);
@@ -96,59 +98,55 @@
   background: var(--surface);
 }
 
-.lot-haut,
-.lot-bas {
-  display: flex;
-  align-items: baseline;
-  gap: var(--esp-3);
-  min-width: 0;
-}
-
 .lot-numero {
   font-weight: 600;
   white-space: nowrap;
 }
 
-.lot-espece {
-  flex: 1;
+.lot-identite {
+  display: flex;
+  flex-direction: column;
   min-width: 0;
+}
+
+.lot-espece {
   overflow: hidden;
   font-style: italic;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.lot-stock {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--esp-1);
-  margin-left: auto;
+.lot-site {
+  overflow: hidden;
+  font-size: 14px;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.lot-stock-doux {
-  color: var(--texte-doux);
+.lot-restant {
+  text-align: right;
+  white-space: nowrap;
 }
 
-.lot-bas {
-  font-size: 14px;
+.lot-statut {
+  display: inline-flex;
+  justify-content: flex-end;
 }
 
-.lot-client,
-.lot-date {
-  display: none;
+.puce-statut {
+  min-height: 40px;
+  margin-top: var(--esp-3);
+  padding: 0 var(--esp-3);
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon-champ);
+  background: var(--carte);
+  color: var(--texte);
+  font: inherit;
 }
 
-@media (min-width: 900px) {
-  .lot-client,
-  .lot-date {
-    display: inline;
-  }
+@media (max-width: 639px) {
   .lot-site {
-    min-width: 160px;
-  }
-  .lot-date {
-    margin-left: auto;
+    display: none;
   }
 }
 
