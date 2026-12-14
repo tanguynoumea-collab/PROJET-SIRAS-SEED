@@ -76,6 +76,12 @@ function formulaireVide(horloge: () => Date): FormulaireGeste {
   };
 }
 
+/** Détail court d'une exception, pour un message affiché (07.1 D-06). */
+function detailCourt(e: unknown): string {
+  const brut = (e instanceof Error ? e.message : String(e)).replace(/[.]+$/, '');
+  return brut.length > 120 ? `${brut.slice(0, 120)}…` : brut;
+}
+
 export function creerGesteStore(): UseBoundStore<StoreApi<GesteEtat>> {
   let deps: DependancesGeste | null = null;
   let desabonner: (() => void) | null = null;
@@ -163,6 +169,9 @@ export function creerGesteStore(): UseBoundStore<StoreApi<GesteEtat>> {
               horloge,
             });
         }
+      } catch (e) {
+        // 07.1 D-06 : une exception de préparation (classeur illisible, bug) devient un refus affiché.
+        refusAvantEcriture = `Le geste n'a pas pu être préparé : ${detailCourt(e)}. Réessayez.`;
       } finally {
         set({ enregistrementEnCours: false });
         baseStore.getState().libererEcriture('geste');

@@ -98,7 +98,8 @@ function remplir(
 }
 
 beforeEach(() => {
-  baseStore.setState({ ecritureEnCours: null });
+  // 07.1 D-05 : une base plus ancienne n'est plus remplacée, l'état d'un test précédent est écarté.
+  baseStore.setState({ etat: { statut: 'chargement' }, ecritureEnCours: null });
 });
 
 describe('sortiesStore : état et permission', () => {
@@ -501,5 +502,34 @@ describe('sortiesStore : relecture réussie hors de son bouton (04.5 C7)', () =>
     expect(desabonnements).toHaveLength(2);
     expect(desabonnements[0]).toHaveBeenCalledTimes(1);
     expect(desabonnements[1]).not.toHaveBeenCalled();
+  });
+});
+
+describe('sortiesStore : préparation en échec et relecture périmée (07.1 D-05, D-06)', () => {
+  it('base illisible : refus affiché, verrou libéré, jamais de rejet', async () => {
+    const b = await creerBanc();
+    remplir(b);
+    const e = baseStore.getState().etat;
+    if (e.statut !== 'pret') throw new Error('base prête attendue');
+    baseStore.setState({
+      etat: { ...e, base: { ...e.base, octets: new Uint8Array([1, 2, 3]) } },
+    });
+    expect(await b.store.getState().valider()).toBeNull();
+    const s = b.store.getState();
+    expect(s.dernierResultat?.type).toBe('refus');
+    const message = s.dernierResultat?.type === 'refus' ? s.dernierResultat.message : '';
+    expect(message.startsWith("La sortie n'a pas pu être préparée : ")).toBe(true);
+    expect(message.endsWith('Réessayez.')).toBe(true);
+    expect(baseStore.getState().ecritureEnCours).toBeNull();
+    expect(s.enregistrementEnCours).toBeNull();
+  });
+
+  it('relireBase périmée : le blocage reste', async () => {
+    const b = await creerBanc();
+    b.store.setState({ bloqueJusquaRelecture: true, messageIncertain: 'Résultat inconnu.' });
+    const reel = await b.depot.charger();
+    vi.spyOn(b.depot, 'charger').mockResolvedValueOnce({ ...reel, seq: reel.seq - 1 });
+    await b.store.getState().relireBase();
+    expect(b.store.getState().bloqueJusquaRelecture).toBe(true);
   });
 });

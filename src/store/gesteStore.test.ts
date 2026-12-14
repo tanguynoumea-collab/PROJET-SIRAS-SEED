@@ -26,7 +26,8 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 beforeEach(() => {
-  baseStore.setState({ ecritureEnCours: null });
+  // 07.1 D-05 : une base plus ancienne n'est plus remplacée, l'état d'un test précédent est écarté.
+  baseStore.setState({ etat: { statut: 'chargement' }, ecritureEnCours: null });
 });
 
 function plateformeDe(sans: readonly NomCapacite[] = []): Plateforme {
@@ -313,5 +314,35 @@ describe('gesteStore : issue incertaine', () => {
     expect(b.store.getState().bloqueJusquaRelecture).toBe(true);
     await b.store.getState().relireBase();
     expect(b.store.getState().bloqueJusquaRelecture).toBe(false);
+  });
+});
+
+describe('gesteStore : préparation en échec et relecture périmée (07.1 D-05, D-06)', () => {
+  it('base illisible : refus affiché, verrou libéré, jamais de rejet', async () => {
+    const b = await creerBanc();
+    ouvrirTri(b);
+    const e = baseStore.getState().etat;
+    if (e.statut !== 'pret') throw new Error('base prête attendue');
+    baseStore.setState({
+      etat: { ...e, base: { ...e.base, octets: new Uint8Array([1, 2, 3]) } },
+    });
+    expect(await b.store.getState().valider()).toBeNull();
+    const s = b.store.getState();
+    expect(s.dernierResultat?.type).toBe('refus');
+    const message = s.dernierResultat?.type === 'refus' ? s.dernierResultat.message : '';
+    expect(message.startsWith("Le geste n'a pas pu être préparé : ")).toBe(true);
+    expect(message.endsWith('Réessayez.')).toBe(true);
+    expect(baseStore.getState().ecritureEnCours).toBeNull();
+    expect(s.enregistrementEnCours).toBe(false);
+    expect(s.bloqueJusquaRelecture).toBe(false);
+  });
+
+  it('relireBase périmée : le blocage reste', async () => {
+    const b = await creerBanc();
+    b.store.setState({ bloqueJusquaRelecture: true, messageIncertain: 'Résultat inconnu.' });
+    const reel = await b.depot.charger();
+    vi.spyOn(b.depot, 'charger').mockResolvedValueOnce({ ...reel, seq: reel.seq - 1 });
+    await b.store.getState().relireBase();
+    expect(b.store.getState().bloqueJusquaRelecture).toBe(true);
   });
 });

@@ -108,6 +108,12 @@ function saisieDepuis(f: FormulaireMouvement): SaisieMouvement {
   };
 }
 
+/** Détail court d'une exception, pour un message affiché (07.1 D-06). */
+function detailCourt(e: unknown): string {
+  const brut = (e instanceof Error ? e.message : String(e)).replace(/[.]+$/, '');
+  return brut.length > 120 ? `${brut.slice(0, 120)}…` : brut;
+}
+
 export function creerSortiesStore(): UseBoundStore<StoreApi<SortiesEtat>> {
   let deps: DependancesSorties | null = null;
   let desabonner: (() => void) | null = null;
@@ -152,6 +158,9 @@ export function creerSortiesStore(): UseBoundStore<StoreApi<SortiesEtat>> {
               horloge,
             });
         }
+      } catch (e) {
+        // 07.1 D-06 : une exception de préparation (classeur illisible, bug) devient un refus affiché.
+        refusAvantEcriture = `La sortie n'a pas pu être préparée : ${detailCourt(e)}. Réessayez.`;
       } finally {
         set({ enregistrementEnCours: null });
         baseStore.getState().libererEcriture('sortie');
