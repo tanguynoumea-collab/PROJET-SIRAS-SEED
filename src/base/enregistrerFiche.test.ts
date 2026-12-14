@@ -650,8 +650,9 @@ describe('reprise au démarrage', () => {
     const trafiquee = fiches.map((x) => {
       if (x.id !== f.id) return x;
       // Journal du cycle 1 (sans identifiant) dont l'espèce est le code saisi.
-      const { identifiant: _identifiant, ...ancien } = x.journal!;
-      return { ...x, journal: { ...ancien, especeEcrite: 'GTA' } };
+      const ancien: Record<string, unknown> = { ...x.journal! };
+      delete ancien.identifiant;
+      return { ...x, journal: { ...ancien, especeEcrite: 'GTA' } as typeof x.journal };
     });
     const [repris] = await reprendreFiches(trafiquee, base, b.reception);
     expect(repris!.statut).toBe('a_valider');
@@ -1207,7 +1208,8 @@ describe('reexaminerFiches (04.5 C2)', () => {
     const b = await creerBanc();
     const ok = attendue(await lancer(b, await fichePrete(b)));
     const lots = ok.base.classeurV2!.lots;
-    const { identifiant: _identifiant, ...j } = ok.fiche.journal!;
+    const j: NonNullable<FicheReception['journal']> = { ...ok.fiche.journal! };
+    delete j.identifiant;
     expect(lotEnregistreAbsent(ok.fiche, lots)).toBe(false);
     // Journal portant un identifiant : seul l'identifiant compte.
     expect(
