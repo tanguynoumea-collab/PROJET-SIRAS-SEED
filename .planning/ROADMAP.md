@@ -28,7 +28,7 @@ Détail complet : [milestones/v1.0-ROADMAP.md](milestones/v1.0-ROADMAP.md).
 
 - [x] **Phase 5: Format v2 et migration de la base** - Le classeur v2 et le script de migration rejouable, avec rapports de contrôle et d'anomalies (completed 2026-12-08)
 - [x] **Phase 6: L'app sur le format v2** - Lecture et écriture du format v2, stock et statuts calculés depuis les mouvements, réception enrichie, fiche du lot (completed 2026-12-14)
-- [ ] **Phase 7: Nouveaux gestes et publication v0.2.0** - Tri, clôture, tests de germination, export et installation sur base v2, puis gate, audits et publication
+- [ ] **Phase 7: Nouveaux gestes et publication de la version 0.2.0** - Tri, clôture, tests de germination, export et installation sur base v2, puis gate, audits et publication
 
 ## Phase Details
 
@@ -84,7 +84,7 @@ Plans:
 - [x] 06-14-PLAN.md — Types de la base chargée à modèle unique, chemins d'écriture sans branche v1
 - [x] 06-15-PLAN.md — Retrait des modules v1 inutilisés et garde d'isolation
 
-### Phase 7: Nouveaux gestes et publication v0.2.0
+### Phase 7: Nouveaux gestes et publication de la version 0.2.0
 **Goal**: L'utilisatrice dispose de tous les gestes de vie d'un lot (tri, clôture, test) sur une base v2 exportable, restaurable et installable directement, et la version 0.2.0 est publiée après gate, revue de design et audits.
 **Depends on**: Phase 6
 **Requirements:** APP-03, APP-04, APP-05, APP-09, SOC-01, SOC-02, SOC-03, SOC-04, UX-01, UX-02, UX-03, AUD-01, AUD-02, AUD-03, PUB-01, PUB-02, PUB-03, PUB-04, PUB-05
@@ -103,7 +103,7 @@ Plans:
 |-------|----------------|--------|-----------|
 | 5. Format v2 et migration de la base | 8/8 | Complete    | 2026-12-14 |
 | 6. L'app sur le format v2 | 15/15 | Complete    | 2026-12-14 |
-| 7. Nouveaux gestes et publication v0.2.0 | 0/TBD | Not started | - |
+| 7. Nouveaux gestes et publication de la version 0.2.0 | 0/TBD | Not started | - |
 
 ## Backlog
 
