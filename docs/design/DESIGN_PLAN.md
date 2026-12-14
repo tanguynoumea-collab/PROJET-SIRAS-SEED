@@ -1,7 +1,7 @@
 # Plan de design : SIRAS Seed
 
 > Contrat de design. Validé le : 04/12/2026 par Tanguy · Mode : CRÉATION · Version : 0.2 (charte verte SIRAS, PC d'abord : retours de Tanguy du 04/12/2026)
-> Cycle 2 : delta v0.3 en mode ÉVOLUTION, section 15, **en attente de validation**. Les sections 1 à 14 restent le contrat ; la section 15 les complète sans les contredire.
+> Cycle 2 : delta v0.3 en mode ÉVOLUTION, section 15, **validé le 14/12/2026 par Tanguy** (graphiques gardés pour le cycle de visualisation). Les sections 1 à 14 restent le contrat ; la section 15 les complète sans les contredire.
 > Toute valeur visuelle du code dérive de ce document. Un écart entre le code et ce plan est un écart, pas une évolution : s'il est volontaire, mettre ce plan à jour.
 
 ---
@@ -311,7 +311,7 @@ Il n'y a pas de surface publique : l'app est privée, avec une utilisatrice. Le 
 |---|---|---|---|
 | | 0.1 | — (corrigé) | Plan complet |
 | 04/12/2026 | 0.2 | Tanguy | Plan complet + maquette |
-| | 0.3 | en attente | Delta cycle 2 (section 15) + maquette `maquette-cycle2.html` |
+| 14/12/2026 | 0.3 | Tanguy | Delta cycle 2 (section 15) + maquette `maquette-cycle2.html` ; graphiques reportés au cycle de visualisation |
 
 ---
 
