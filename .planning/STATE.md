@@ -3,8 +3,8 @@ gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: Amélioration du tableau
 status: completed
-stopped_at: Phase 5 context gathered
-last_updated: "2026-12-14T08:23:38.777Z"
+stopped_at: Phase 6 context gathered
+last_updated: "2026-12-14T08:26:18.457Z"
 last_activity: 2026-12-14 — design plan cycle 2 (v0.3) submitted to Tanguy
 progress:
   total_phases: 2
@@ -206,6 +206,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-12-08T15:38:17.628Z
-Stopped at: Phase 5 context gathered
-Resume file: .planning/phases/05-format-v2-et-migration-de-la-base/05-CONTEXT.md
+Last session: 2026-12-14T08:26:18.452Z
+Stopped at: Phase 6 context gathered
+Resume file: .planning/phases/06-l-app-sur-le-format-v2/06-CONTEXT.md
