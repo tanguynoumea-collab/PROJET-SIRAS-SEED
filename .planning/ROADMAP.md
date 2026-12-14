@@ -153,7 +153,7 @@ Plans:
 | 5. Format v2 et migration de la base | 8/8 | Complete    | 2026-12-14 |
 | 6. L'app sur le format v2 | 15/15 | Complete    | 2026-12-14 |
 | 7. Nouveaux gestes et publication de la version 0.2.0 | 10/11 | In Progress|  |
-| 07.1. Corrections de l'audit du cycle 2 | 21/21 | Complete   | 2026-12-14 |
+| 07.1. Corrections de l'audit du cycle 2 | 21/21 | Complete    | 2026-12-14 |
 
 ## Backlog
 
