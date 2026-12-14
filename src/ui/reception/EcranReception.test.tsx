@@ -171,7 +171,7 @@ describe('EcranReception, file en cours', () => {
     poser({ fiches: [quatre[0]!] });
     useUiStore.getState().ouvrirFiche('f1');
     render(<EcranReception />);
-    expect(screen.getByRole('button', { name: 'Retour à la file' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: '← File' })).toBeTruthy();
   });
 
   it('plafonne la lecture à 10 par clic et lance sur clic seulement', () => {

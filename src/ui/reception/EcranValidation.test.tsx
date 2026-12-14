@@ -125,6 +125,13 @@ afterEach(() => {
 });
 
 describe('EcranValidation', () => {
+  it("l'en-tête n'a qu'un bouton de retour", () => {
+    poser({ fiches: [fiche('f1')] });
+    render(<EcranValidation ficheId="f1" />);
+    expect(screen.getAllByRole('button', { name: /File|Retour à la file/ })).toHaveLength(1);
+    expect(screen.getByRole('button', { name: '← File' })).toBeTruthy();
+  });
+
   it('position, champs à vérifier dépliés, champs sûrs repliés, aucun enregistrement sans clic', () => {
     poser({
       fiches: [fiche('f1'), fiche('f2')],
