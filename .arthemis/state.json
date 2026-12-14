@@ -215,6 +215,18 @@
       "source": ".planning/phases/06-l-app-sur-le-format-v2/06-HUMAN-UAT.md",
       "ref": "06-D6",
       "condition_levee": "recettes 06-D6 et 06-D7 avant le go ; ecrans repris en DESIGN_REVIEW"
+    },
+    {
+      "id": "inventaire-a-jour",
+      "type": "action_humaine",
+      "titre": "Transmettre l inventaire a jour : la migration est rejouee dessus avant le go de la v0.2.0",
+      "gravite": "majeur",
+      "statut": "ouvert",
+      "proprietaire": "humain",
+      "ouvert_le": "2026-12-14T12:09:09Z",
+      "source": "07-CONTEXT.md D-14",
+      "ref": "v0.2.0",
+      "condition_levee": "fichier d inventaire depose sous donnees/source et chemin donne a Claude"
     }
   ],
   "livraisons": [
@@ -304,7 +316,7 @@
     }
   },
   "maj": {
-    "le": "2026-12-14T12:06:31Z",
-    "commit": "bcb38e1"
+    "le": "2026-12-14T12:09:09Z",
+    "commit": "bc2e88d"
   }
 }
