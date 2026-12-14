@@ -15,13 +15,14 @@ export function EcranSorties() {
   const etat = useEtatBase();
   const ligneLot = useUiStore((s) => s.ligneLot);
   const typeDemande = useUiStore((s) => s.typeMouvementDemande);
+  const brutDemande = useUiStore((s) => s.brutDemande);
   useEffect(() => {
     if (ligneLot !== null && etat.statut === 'pret') {
       sortiesStore
         .getState()
-        .preremplirLot(ligneLot, estTypeSaisi(typeDemande) ? typeDemande : undefined);
+        .preremplirLot(ligneLot, estTypeSaisi(typeDemande) ? typeDemande : undefined, brutDemande);
     }
-  }, [ligneLot, typeDemande, etat.statut]);
+  }, [ligneLot, typeDemande, brutDemande, etat.statut]);
 
   if (etat.statut === 'chargement') {
     return <p className="doux">Ouverture de votre base…</p>;

@@ -59,7 +59,7 @@ export interface SortiesEtat {
   demarrer(deps: DependancesSorties): void;
   permission(): Permission;
   modifier(champs: Partial<FormulaireMouvement>): void;
-  preremplirLot(ligne: number, type?: TypeSaisi): void;
+  preremplirLot(ligne: number, type?: TypeSaisi, brut?: boolean): void;
   reinitialiser(): void;
   controler(): ResultatControleMouvement | null;
   valider(): Promise<IssueMouvement | null>;
@@ -250,7 +250,7 @@ export function creerSortiesStore(): UseBoundStore<StoreApi<SortiesEtat>> {
         set({ formulaire: suivant });
       },
 
-      preremplirLot(ligne, type) {
+      preremplirLot(ligne, type, brut) {
         const etat = baseStore.getState().etat;
         if (etat.statut !== 'pret') return;
         const calcule = etat.vue?.parLigne.get(ligne);
@@ -258,7 +258,7 @@ export function creerSortiesStore(): UseBoundStore<StoreApi<SortiesEtat>> {
         const formulaire: FormulaireMouvement = {
           ...get().formulaire,
           lot: calcule.lot.identifiant,
-          brut: false,
+          brut: brut === true && calcule.famille === 'a_trier',
         };
         if (type !== undefined) {
           formulaire.type = type;

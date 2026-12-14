@@ -35,6 +35,30 @@ describe('analyserHash', () => {
     useUiStore.getState().aller('sorties');
     expect(useUiStore.getState().ligneLot).toBeNull();
   });
+  it('ouvrirSortie pose brutDemande ; les autres navigations le remettent à false', () => {
+    vi.stubGlobal('location', { hash: '' });
+    try {
+      const ui = useUiStore.getState();
+      ui.ouvrirSortie(12, undefined, true);
+      expect(useUiStore.getState().brutDemande).toBe(true);
+      ui.ouvrirSortie(12);
+      expect(useUiStore.getState().brutDemande).toBe(false);
+      for (const sortir of [
+        () => ui.aller('stock'),
+        () => ui.ouvrirLot(3),
+        () => ui.fermerLot(),
+        () => ui.ouvrirFiche('abc'),
+        () => ui.fermerFiche(),
+        () => ui.filtrerStock(null),
+      ]) {
+        ui.ouvrirSortie(12, undefined, true);
+        sortir();
+        expect(useUiStore.getState().brutDemande).toBe(false);
+      }
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
   it('#stock sans lot', () => {
     expect(analyserHash('#stock')).toEqual({ ecran: 'stock', ligneLot: null, ficheOuverte: null });
   });

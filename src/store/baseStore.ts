@@ -25,7 +25,7 @@ export type EtatBase =
 export const MESSAGE_ECRITURE_EN_COURS =
   'Un autre enregistrement est en cours dans cet onglet : réessayez dans un instant.';
 
-export type DetenteurEcriture = 'reception' | 'sortie' | 'restauration';
+export type DetenteurEcriture = 'reception' | 'sortie' | 'restauration' | 'geste';
 
 export type ResultatRelecture = 'ok' | 'repli' | 'echec';
 export type ResultatRestauration =

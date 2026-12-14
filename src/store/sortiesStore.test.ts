@@ -169,6 +169,17 @@ describe('sortiesStore : état et permission', () => {
     });
   });
 
+  it('preremplirLot avec brut coche la case sur un lot À trier seulement', async () => {
+    const b = await creerBanc();
+    const aTrier = b.lotDe('a_trier');
+    b.store.getState().preremplirLot(aTrier.ligne, undefined, true);
+    expect(b.store.getState().formulaire.brut).toBe(true);
+    b.store.getState().preremplirLot(aTrier.ligne);
+    expect(b.store.getState().formulaire.brut).toBe(false);
+    b.store.getState().preremplirLot(b.lotDe('disponible').ligne, undefined, true);
+    expect(b.store.getState().formulaire.brut).toBe(false);
+  });
+
   it('modifier la destination remet la confirmation hors liste à false', async () => {
     const b = await creerBanc();
     b.store.getState().modifier({ destination: 'Ailleurs' });

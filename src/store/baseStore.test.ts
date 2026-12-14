@@ -138,6 +138,13 @@ describe('baseStore', () => {
     expect(e.statut === 'pret' && e.vue.lots.length).toBe(base.classeurV2?.lots.length);
   });
 
+  it('verrou d’écriture : le geste prend le verrou et bloque une sortie', () => {
+    expect(baseStore.getState().prendreEcriture('geste')).toBe(true);
+    expect(baseStore.getState().prendreEcriture('sortie')).toBe(false);
+    baseStore.getState().libererEcriture('geste');
+    expect(baseStore.getState().ecritureEnCours).toBeNull();
+  });
+
   it('verrou d’écriture : un seul détenteur, libération réservée au détenteur', () => {
     const s = baseStore.getState();
     expect(s.ecritureEnCours).toBeNull();
