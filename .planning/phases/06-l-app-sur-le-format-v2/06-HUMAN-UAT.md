@@ -3,7 +3,7 @@ status: partial
 phase: 06-l-app-sur-le-format-v2
 source: [06-04-PLAN.md, 06-07-PLAN.md, 06-10-PLAN.md, 06-11-PLAN.md, 06-12-PLAN.md, 06-13-PLAN.md, 06-VERIFICATION.md]
 started: 2026-12-14T20:00:00Z
-updated: 2026-12-14T21:00:00Z
+updated: 2026-12-14T23:00:00Z
 queue: deferred
 horizon: null
 overrides_bloquant: []
@@ -11,9 +11,9 @@ overrides_bloquant: []
 
 ## Current Test
 
-number: 6
-name: Base v2 écrite par l'app ouverte dans Excel
-expected: Aucune réparation demandée, aucun #VALEUR!, statut et restant recalculés, derniers comptage et test remplis, listes déroulantes intactes
+number: 3
+name: Stock filtré et fiche du lot v2 à l écran, deux thèmes, PC et téléphone
+expected: repris par la DESIGN_REVIEW du cycle
 awaiting: user response
 
 ## Tests
@@ -74,7 +74,8 @@ if_fail: gap, /gsd:plan-phase 6 --gaps
 
 ### 6. Base v2 écrite par l'app ouverte dans Excel
 expected: Aucune réparation demandée, aucun #VALEUR!, statut et restant recalculés, derniers comptage et test remplis, listes déroulantes intactes
-result: pending
+result: pass
+confirme_par: Claude le 14/12/2026, à la demande de Tanguy (« fait tout toi meme ») : classeur de recette v2 écrit par l app (donnees/recette/recette-v2.xlsx), ouvert par COM sur une copie, instance propre, fermé sans enregistrer ; aucune réparation, 0 cellule en erreur sur 8 onglets, statuts et restants recalculés, derniers comptage et test remplis, 12 listes déroulantes intactes sur les lignes écrites et la première ligne vide
 id: 06-D6
 kind: verify
 source: 06-12/T3
@@ -84,7 +85,8 @@ if_fail: gap, /gsd:plan-phase 6 --gaps
 
 ### 7. Lecture de la vraie base v2 sur le poste de Tanguy
 expected: Test vert en moins de 5 s, comptes cohérents avec le rapport de migration, Stock et bandeau format 2 corrects
-result: pending
+result: pass
+confirme_par: Claude le 14/12/2026, à la demande de Tanguy : lecture de donnees/migration/Stock_graines_v2.xlsx en 0,7 à 0,8 s (3 essais), tests réels lecture-v2 et migration-v2 verts (5/5), comptes égaux au rapport de migration ; écran Stock et bandeau format 2 corrects (aperçu local sur la vraie base)
 id: 06-D7
 kind: verify
 source: 06-12/T3
@@ -105,9 +107,9 @@ if_fail: gap, /gsd:plan-phase 6 --gaps
 ## Summary
 
 total: 8
-passed: 2
+passed: 4
 issues: 0
-pending: 6
+pending: 4
 skipped: 0
 blocked: 0
 
