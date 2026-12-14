@@ -29,7 +29,7 @@ Détail complet : [milestones/v1.0-ROADMAP.md](milestones/v1.0-ROADMAP.md).
 - [x] **Phase 5: Format v2 et migration de la base** - Le classeur v2 et le script de migration rejouable, avec rapports de contrôle et d'anomalies (completed 2026-12-08)
 - [x] **Phase 6: L'app sur le format v2** - Lecture et écriture du format v2, stock et statuts calculés depuis les mouvements, réception enrichie, fiche du lot (completed 2026-12-14)
 - [ ] **Phase 7: Nouveaux gestes et publication de la version 0.2.0** - Tri, clôture, tests de germination, export et installation sur base v2, puis gate, audits et publication
-- [ ] **Phase 07.1: Corrections de l'audit du cycle 2** (INSERTED) - ARCH-101 et les 26 mineurs retenus au triage du 14/12
+- [x] **Phase 07.1: Corrections de l'audit du cycle 2** (INSERTED) - ARCH-101 et les 26 mineurs retenus au triage du 14/12 (completed 2026-12-14)
 
 ## Phase Details
 
@@ -121,7 +121,7 @@ Plans:
   3. Les gardes d'anonymat contrôlent les classeurs suivis et échouent si git est indisponible ; les CSV des scripts neutralisent les formules ; le guide dit de ne jamais partager l'app.
   4. Le parcours photo, lecture, validation, lot est testé de bout en bout ; l'annulation d'une fusion et la falsification d'une valeur signée sont testées.
   5. Les en-têtes de colonnes dérivent de la spécification v2, le format 1 est rangé à part, et l'invariant d'écriture des stores n'existe qu'en un exemplaire ; le gate complet reste vert.
-**Plans:** 20/21 plans executed
+**Plans:** 21/21 plans complete
 
 Plans:
 - [x] 07.1-01-PLAN.md — ARCH-101 : un seul comparateur de relecture, écriture retrouvée pure, valeurs nettoyées avant contrôle
@@ -144,7 +144,7 @@ Plans:
 - [x] 07.1-18-PLAN.md — MAINT-103/110 : controlerDemande partagé, un seul état de confirmation
 - [x] 07.1-19-PLAN.md — MAINT-105 : EcranValidation découpé, règle complexity
 - [x] 07.1-20-PLAN.md — MAINT-106 : MESSAGE_VERROU unique, traducteur d'erreurs exhaustif
-- [ ] 07.1-21-PLAN.md — MAINT-104 : exécuteur d'écriture commun, messages des stores, disponibilites.ts, gate final
+- [x] 07.1-21-PLAN.md — MAINT-104 : exécuteur d'écriture commun, messages des stores, disponibilites.ts, gate final
 
 ## Progress
 
@@ -153,7 +153,7 @@ Plans:
 | 5. Format v2 et migration de la base | 8/8 | Complete    | 2026-12-14 |
 | 6. L'app sur le format v2 | 15/15 | Complete    | 2026-12-14 |
 | 7. Nouveaux gestes et publication de la version 0.2.0 | 10/11 | In Progress|  |
-| 07.1. Corrections de l'audit du cycle 2 | 20/21 | In Progress|  |
+| 07.1. Corrections de l'audit du cycle 2 | 21/21 | Complete   | 2026-12-14 |
 
 ## Backlog
 
