@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { classeurV1Vide } from './classeurV1Vide';
 import { schemaLotV2, schemaMouvementV2 } from './schemasV2';
 
 const lotComplet = {
@@ -46,12 +45,5 @@ describe('schémas du format 2', () => {
       numeroLotV1: '260101',
     };
     expect(schemaMouvementV2.safeParse(m).success).toBe(true);
-  });
-
-  it('classeurV1Vide rend un classeur sans ligne et sans ligne libre', () => {
-    const c = classeurV1Vide();
-    expect(c.lots).toEqual([]);
-    expect(c.sorties).toEqual([]);
-    expect(c.premiereLigneLibre).toEqual({ stock: null, sorties: null });
   });
 });

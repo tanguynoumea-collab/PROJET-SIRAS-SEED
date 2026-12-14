@@ -3,8 +3,6 @@
 //
 // Modèle de menace : dépôt public, aucune signature secrète. On écarte l'accident
 // (mauvais fichier, fichier retouché, classeur d'un collègue), pas un attaquant.
-import { classeurV1Vide } from '../modele/classeurV1Vide';
-import type { Classeur } from '../modele/types';
 import type { ClasseurV2 } from '../modele/typesV2';
 import { aFullCalcOnLoad, poserFullCalc } from '../xlsx/fullCalc';
 import { detecterFormat } from '../xlsx/format';
@@ -17,7 +15,7 @@ export const APP_SIGNATURE = 'siras-seed';
 // Attention aux deux « SIRAS_FORMAT » : la propriété de docProps/custom.xml est le format de la
 // SIGNATURE ('1' ou '2') ; le nom défini SIRAS_FORMAT de xl/workbook.xml est le format du CLASSEUR
 // (« 2 »). Ils vivent dans deux parties différentes.
-export const FORMAT_SIGNATURE_V2 = '2';
+export const FORMAT_SIGNATURE = '2';
 
 export interface Signature {
   app: string;
@@ -36,9 +34,7 @@ export type ResultatValidation =
   | {
       ok: true;
       octets: Uint8Array;
-      format: 'v1' | 'v2';
-      classeur: Classeur;
-      classeurV2: ClasseurV2 | null;
+      classeurV2: ClasseurV2;
       resume: ResumeExport;
     }
   | { ok: false; code: CodeRefus; message: string };
@@ -174,7 +170,7 @@ export async function signerClasseur(octets: Uint8Array, exporteLe: string): Pro
   const existant = zip.parties.has(CHEMIN_CUSTOM) ? lireTexte(zip, CHEMIN_CUSTOM) : null;
   const custom = construireCustom(existant, [
     ['SIRAS_APP', APP_SIGNATURE],
-    ['SIRAS_FORMAT', FORMAT_SIGNATURE_V2],
+    ['SIRAS_FORMAT', FORMAT_SIGNATURE],
     ['SIRAS_EXPORTE_LE', exporteLe],
     ['SIRAS_EMPREINTE', await empreinte],
   ]);
@@ -255,15 +251,12 @@ export async function validerExportSiras(octets: Uint8Array): Promise<ResultatVa
   }
   const signature = lireSignature(zip);
   if (signature === null || signature.app !== APP_SIGNATURE) return refus('non_signe');
-  if (signature.format !== FORMAT_SIGNATURE_V2) return refus('format_inconnu');
+  if (signature.format !== FORMAT_SIGNATURE) return refus('format_inconnu');
   const empreinte = await empreinteContenuV2(classeurV2);
   if (empreinte !== signature.empreinte) return refus('modifie');
-  const classeur = classeurV1Vide();
   return {
     ok: true,
     octets: await assurerFullCalc(octets),
-    format: 'v2',
-    classeur,
     classeurV2,
     resume: {
       lots: classeurV2.lots.length,

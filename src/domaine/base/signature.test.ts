@@ -87,9 +87,7 @@ describe('signature des exports', () => {
       expect(r.ok).toBe(true);
       if (!r.ok) return;
       const c = await lireClasseurV2(miniV2);
-      expect(r.format).toBe('v2');
-      expect(r.classeurV2?.lots.length).toBe(c.lots.length);
-      expect(r.classeur.lots).toEqual([]);
+      expect(r.classeurV2.lots.length).toBe(c.lots.length);
       expect(r.resume.lots).toBe(c.lots.length);
       expect(r.resume.sorties).toBe(c.mouvements.length);
     });
