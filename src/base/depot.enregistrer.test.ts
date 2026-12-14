@@ -1,9 +1,6 @@
-import { readFileSync } from 'node:fs';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { CHEMIN_MINI } from '../../tests/fixtures/chemins';
-import type { ValeurCellule } from '../domaine/modele/types';
-import { ajouterLigne } from '../domaine/xlsx/ajouterLigne';
-import { lireClasseur } from '../domaine/xlsx/lecture';
+import { miniV2AvecLot, octetsMiniV2 } from '../../tests/fixtures/baseV2';
+import { lireClasseurV2 } from '../domaine/xlsx/lectureV2';
 import {
   creerClaudeFactice,
   type ClaudeFactice,
@@ -17,16 +14,9 @@ let v1: Uint8Array;
 let v2: Uint8Array;
 
 beforeAll(async () => {
-  v1 = new Uint8Array(readFileSync(CHEMIN_MINI));
-  const classeur = await lireClasseur(v1);
-  const valeurs: Record<string, ValeurCellule> = {
-    'Numéro de lot': { type: 'texte', valeur: '265304' },
-    Espèce: { type: 'texte', valeur: classeur.listes.especes[0]?.nomLatin ?? '' },
-    'Date de réception': { type: 'date', serie: 46360 },
-    'Masse brute (g)': { type: 'nombre', valeur: 1250 },
-    'Masse triée (g)': { type: 'nombre', valeur: 177.11 },
-  };
-  v2 = (await ajouterLigne(v1, 'TabStock', valeurs)).bytes;
+  // v1 / v2 : versions successives de la base (v2 = v1 plus un lot), toutes deux au format 2.
+  v1 = octetsMiniV2();
+  v2 = await miniV2AvecLot();
 });
 
 async function depotSur(
@@ -66,7 +56,7 @@ async function codeDe(p: Promise<unknown>): Promise<string> {
 }
 
 const nbLots = async (octets: Uint8Array): Promise<number> =>
-  (await lireClasseur(octets)).lots.length;
+  (await lireClasseurV2(octets)).lots.length;
 
 describe('enregistrer', () => {
   it('base vierge : pointeur seq 1 et journal dans l’ordre', async () => {
@@ -306,6 +296,9 @@ describe('enregistrer', () => {
     const ref0 = avantRef;
     console.log(`N = ${N} appels plateforme par enregistrement`);
     expect(N).toBeGreaterThanOrEqual(7);
+    // Lus une fois : une lecture complète du classeur v2 coûte cher dans la boucle.
+    const lotsV1 = await nbLots(v1);
+    const lotsV2 = await nbLots(v2);
 
     for (const apresEffet of [false, true]) {
       for (let n = 1; n <= N; n++) {
@@ -330,13 +323,13 @@ describe('enregistrer', () => {
 
         const repris = await (await depotSur(cible, 'onglet-neuf')).charger();
         const lots = await nbLots(repris.octets);
-        expect([await nbLots(v1), await nbLots(v2)]).toContain(lots);
-        if (lots === (await nbLots(v2))) {
+        expect([lotsV1, lotsV2]).toContain(lots);
+        if (lots === lotsV2) {
           expect(repris.precedentes.map((x) => x.seq)).toContain(1);
         }
       }
     }
-  });
+  }, 120_000);
 
   it('db.set sans accusé : l’asset téléversé n’est pas supprimé, charger rend v2', async () => {
     let actif = false;

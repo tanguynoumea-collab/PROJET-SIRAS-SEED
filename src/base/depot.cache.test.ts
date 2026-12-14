@@ -1,7 +1,6 @@
 // Lecture du pointeur non confirmée (fromCache, hasPendingWrites) : jamais tenue pour confirmée (D-01).
-import { readFileSync } from 'node:fs';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { CHEMIN_MINI } from '../../tests/fixtures/chemins';
+import { octetsMiniV2 } from '../../tests/fixtures/baseV2';
 import { preparerExport } from '../domaine/base/signature';
 import { creerClaudeFactice, type OptionsFactice } from '../plateforme/factice/creerClaudeFactice';
 import { creerDepot } from './depot';
@@ -12,7 +11,8 @@ let v1: Uint8Array;
 let signe: Uint8Array;
 
 beforeAll(async () => {
-  v1 = new Uint8Array(readFileSync(CHEMIN_MINI));
+  // v1 / v2 : versions successives de la base (v2 = v1 plus un lot), toutes deux au format 2.
+  v1 = octetsMiniV2();
   signe = (await preparerExport(v1, new Date('2026-12-04T09:00:00Z'))).octets;
 });
 

@@ -1,13 +1,10 @@
 // Écritures concurrentes sur le dépôt : file interne, bail expiré pendant l'envoi, restauration
 // pendant un enregistrement, retour à une version gardée (DATA-002, DATA-003, ARCH-001, D-06 à D-08).
-import { readFileSync } from 'node:fs';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { CHEMIN_MINI } from '../../tests/fixtures/chemins';
+import { miniV2AvecLot, octetsMiniV2 } from '../../tests/fixtures/baseV2';
 import { sha256Hex } from '../domaine/base/empreinte';
 import { preparerExport } from '../domaine/base/signature';
-import type { ValeurCellule } from '../domaine/modele/types';
-import { ajouterLigne } from '../domaine/xlsx/ajouterLigne';
-import { lireClasseur } from '../domaine/xlsx/lecture';
+import { lireClasseurV2 } from '../domaine/xlsx/lectureV2';
 import {
   creerClaudeFactice,
   type ClaudeFactice,
@@ -22,16 +19,9 @@ let v2: Uint8Array;
 let signe: Uint8Array;
 
 beforeAll(async () => {
-  v1 = new Uint8Array(readFileSync(CHEMIN_MINI));
-  const classeur = await lireClasseur(v1);
-  const valeurs: Record<string, ValeurCellule> = {
-    'Numéro de lot': { type: 'texte', valeur: '265304' },
-    Espèce: { type: 'texte', valeur: classeur.listes.especes[0]?.nomLatin ?? '' },
-    'Date de réception': { type: 'date', serie: 46360 },
-    'Masse brute (g)': { type: 'nombre', valeur: 1250 },
-    'Masse triée (g)': { type: 'nombre', valeur: 177.11 },
-  };
-  v2 = (await ajouterLigne(v1, 'TabStock', valeurs)).bytes;
+  // v1 / v2 : versions successives de la base (v2 = v1 plus un lot), toutes deux au format 2.
+  v1 = octetsMiniV2();
+  v2 = await miniV2AvecLot();
   signe = (await preparerExport(v1, new Date('2026-12-04T09:00:00Z'))).octets;
 });
 
@@ -73,7 +63,7 @@ async function codeDe(p: Promise<unknown>): Promise<string> {
 const pointeurDe = (claude: ClaudeFactice): Pointeur =>
   claude.inspecter().docs['base/pointeur'] as Pointeur;
 const nbLots = async (octets: Uint8Array): Promise<number> =>
-  (await lireClasseur(octets)).lots.length;
+  (await lireClasseurV2(octets)).lots.length;
 
 describe('file d’écriture interne', () => {
   it('deux enregistrer sans attendre : l’un après l’autre, le second est refusé base_modifiee', async () => {
@@ -218,7 +208,7 @@ describe('lireVersion', () => {
     const lue = await depot.lireVersion(precedente);
     expect(lue.version).toEqual(precedente);
     expect(await sha256Hex(lue.octets)).toBe(precedente.sha256);
-    expect(lue.classeur.lots.length).toBe(await nbLots(v1));
+    expect(lue.classeurV2?.lots.length).toBe(await nbLots(v1));
   });
 
   it('asset absent ou empreinte fausse : version_illisible', async () => {
