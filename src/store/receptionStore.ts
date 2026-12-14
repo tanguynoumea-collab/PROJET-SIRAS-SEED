@@ -38,11 +38,7 @@ import type { BaseChargee } from '../base/types';
 import { lireFiche, type NiveauLecture } from '../plateforme/lireFiche';
 import type { Plateforme } from '../plateforme/types';
 import { baseStore, MESSAGE_ECRITURE_EN_COURS } from './baseStore';
-import {
-  calculerDisponibilites,
-  type Disponibilites,
-  type Permission,
-} from './disponibilitesReception';
+import { calculerDisponibilites, type Disponibilites, type Permission } from './disponibilites';
 
 /** D-05 : la file peut contenir plus de fiches, mais un clic n'en lit que 10 au plus. */
 export const PLAFOND_LECTURE_PAR_CLIC = 10;

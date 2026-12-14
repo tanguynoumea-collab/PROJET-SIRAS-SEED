@@ -1,9 +1,10 @@
-// Fonctions de la réception permises selon les capacités de la plateforme et l'état de la base (D-12).
+// Fonctions de la réception, des gestes et des sorties permises selon les capacités de la plateforme et l'état de la base (D-12).
 // Base en repli : lecture seule, enregistrement et saisie refusés (D-02 phase 04.1).
 // Pur : une information manquante ou inconnue donne toujours « refusé », jamais l'état permissif.
 import { MESSAGE_BASE_EN_REPLI } from '../base/erreurs';
 import type { Plateforme } from '../plateforme/types';
 import type { EtatBase } from './baseStore';
+import { RAISON_BASE } from './messages';
 
 export interface Permission {
   permis: boolean;
@@ -21,7 +22,6 @@ export interface Disponibilites {
 const OUI: Permission = { permis: true, raison: null };
 const non = (raison: string): Permission => ({ permis: false, raison });
 
-const RAISON_BASE = "Votre base n'est pas encore ouverte.";
 const RAISON_DB = 'La file ne peut pas être conservée : le stockage de l’app est indisponible.';
 const RAISON_ASSETS =
   'Votre espace est en lecture seule : les photos et le classeur ne peuvent pas être enregistrés.';

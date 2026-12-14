@@ -7,18 +7,17 @@ import type { UseBoundStore, StoreApi } from 'zustand';
 import { enregistrerGeste } from '../base/enregistrerGeste';
 import type { IssueGeste } from '../base/enregistrerGeste';
 import type { DemandeGeste } from '../domaine/gestes/demande';
-import { MESSAGE_BASE_EN_REPLI, MESSAGES_DEPOT } from '../base/erreurs';
 import { isoDepuisSerie, serieDepuisIso, serieDuJourLocal } from '../domaine/dates/serie';
 import { controlerDemande } from '../domaine/gestes/demande';
 import type { ClotureSaisie, ContexteGeste, ResultatGeste } from '../domaine/gestes/types';
 import type { Plateforme } from '../plateforme/types';
-import { baseStore, MESSAGE_ECRITURE_EN_COURS } from './baseStore';
-import { calculerDisponibilites } from './disponibilitesReception';
-import type { Permission } from './disponibilitesReception';
-import { MESSAGE_BASE_A_RELIRE, MESSAGE_DEJA_EN_COURS } from './sortiesStore';
+import { baseStore } from './baseStore';
+import { calculerDisponibilites } from './disponibilites';
+import type { Permission } from './disponibilites';
+import { abonnerLeveeBlocage, executerEcriture } from './executerEcriture';
+import { MESSAGE_BASE_A_RELIRE, RAISON_BASE } from './messages';
 
 export const MESSAGE_CONFIRMER_ANNULATION = "Confirmez l'annulation de la clôture.";
-const RAISON_BASE = "Votre base n'est pas encore ouverte.";
 
 export type TypeGesteOuvert = 'tri' | 'masse_triee' | 'cloture' | 'annulation_cloture' | 'test';
 
@@ -72,12 +71,6 @@ function formulaireVide(horloge: () => Date): FormulaireGeste {
     valeurTexte: '',
     confirmation: false,
   };
-}
-
-/** Détail court d'une exception, pour un message affiché (07.1 D-06). */
-function detailCourt(e: unknown): string {
-  const brut = (e instanceof Error ? e.message : String(e)).replace(/[.]+$/, '');
-  return brut.length > 120 ? `${brut.slice(0, 120)}…` : brut;
 }
 
 export function creerGesteStore(): UseBoundStore<StoreApi<GesteEtat>> {
@@ -139,63 +132,32 @@ export function creerGesteStore(): UseBoundStore<StoreApi<GesteEtat>> {
     }
 
     async function executer(demande: DemandeGeste, ligne: number): Promise<IssueGeste | null> {
-      if (get().bloqueJusquaRelecture) return refusLocal(MESSAGE_BASE_A_RELIRE);
-      if (get().enregistrementEnCours) return refusLocal(MESSAGE_DEJA_EN_COURS);
-      const permission = get().permission();
-      const { etat, depot } = baseStore.getState();
-      if (!permission.permis || etat.statut !== 'pret' || depot === null) {
-        return refusLocal(permission.raison ?? RAISON_BASE);
-      }
-      if (!baseStore.getState().prendreEcriture('geste')) {
-        return refusLocal(MESSAGE_ECRITURE_EN_COURS);
-      }
-      set({ enregistrementEnCours: true });
-      let issue: IssueGeste | null = null;
-      let refusAvantEcriture: string | null = null;
-      try {
-        // Jamais d'écriture sans avoir relu la base, ni depuis une base en repli.
-        const ajour = await baseStore.getState().assurerBaseAJour();
-        if (ajour === 'repli') refusAvantEcriture = MESSAGE_BASE_EN_REPLI;
-        else if (ajour === 'echec') refusAvantEcriture = MESSAGES_DEPOT.injoignable;
-        else {
-          const etatAJour = baseStore.getState().etat;
-          if (etatAJour.statut !== 'pret') refusAvantEcriture = RAISON_BASE;
-          else
-            issue = await enregistrerGeste(demande, {
-              depot,
-              base: etatAJour.base,
-              horloge,
-            });
-        }
-      } catch (e) {
-        // 07.1 D-06 : une exception de préparation (classeur illisible, bug) devient un refus affiché.
-        refusAvantEcriture = `Le geste n'a pas pu être préparé : ${detailCourt(e)}. Réessayez.`;
-      } finally {
-        set({ enregistrementEnCours: false });
-        baseStore.getState().libererEcriture('geste');
-      }
-
-      if (issue === null) return refusLocal(refusAvantEcriture ?? RAISON_BASE);
-
+      const r = await executerEcriture<IssueGeste>({
+        cle: 'geste',
+        permission: () => get().permission(),
+        bloque: () => get().bloqueJusquaRelecture,
+        enCours: () => get().enregistrementEnCours,
+        poserEnCours: (enCours) => set({ enregistrementEnCours: enCours }),
+        ecrire: (base, depot) => enregistrerGeste(demande, { depot, base, horloge }),
+        messageErreurInattendue: (detail) =>
+          `Le geste n'a pas pu être préparé : ${detail}. Réessayez.`,
+        surIncertaine: (issue) =>
+          set({
+            bloqueJusquaRelecture: true,
+            messageIncertain: issue.message,
+            dernierResultat: { type: 'refus', message: issue.message, ligne },
+          }),
+      });
+      if (r.type === 'refus_local') return refusLocal(r.message);
+      const { issue } = r;
       if (issue.type === 'enregistree') {
-        if (issue.base !== null) baseStore.getState().remplacer(issue.base);
-        else baseStore.getState().marquerARelire();
         const message =
           issue.message +
           (issue.retrouveeApresCoupure ? ' (retrouvé après une coupure)' : '') +
           (issue.base === null ? ' La base affichée sera relue avant le prochain geste.' : '');
         set({ geste: null, dernierResultat: { type: 'succes', message, ligne } });
       } else if (issue.type === 'refusee') {
-        if (issue.baseRelue !== undefined) baseStore.getState().remplacer(issue.baseRelue);
         set({ dernierResultat: { type: 'refus', message: issue.message, ligne } });
-      } else {
-        // Une issue incertaine oblige à relire la base avant tout nouveau geste.
-        baseStore.getState().marquerARelire();
-        set({
-          bloqueJusquaRelecture: true,
-          messageIncertain: issue.message,
-          dernierResultat: { type: 'refus', message: issue.message, ligne },
-        });
       }
       return issue;
     }
@@ -212,20 +174,22 @@ export function creerGesteStore(): UseBoundStore<StoreApi<GesteEtat>> {
         deps = d;
         set({ formulaire: formulaireVide(horloge) });
         desabonner?.();
-        desabonner = baseStore.subscribe((s, avant) => {
-          if (s.relectures === avant.relectures || !get().bloqueJusquaRelecture) return;
-          const message = get().messageIncertain;
-          const dernier = get().dernierResultat;
-          set({
-            bloqueJusquaRelecture: false,
-            messageIncertain: null,
-            dernierResultat:
-              dernier?.type === 'refus' &&
-              (dernier.message === message || dernier.message === MESSAGE_BASE_A_RELIRE)
-                ? null
-                : dernier,
-          });
-        });
+        desabonner = abonnerLeveeBlocage(
+          () => get().bloqueJusquaRelecture,
+          () => {
+            const message = get().messageIncertain;
+            const dernier = get().dernierResultat;
+            set({
+              bloqueJusquaRelecture: false,
+              messageIncertain: null,
+              dernierResultat:
+                dernier?.type === 'refus' &&
+                (dernier.message === message || dernier.message === MESSAGE_BASE_A_RELIRE)
+                  ? null
+                  : dernier,
+            });
+          },
+        );
       },
 
       permission() {

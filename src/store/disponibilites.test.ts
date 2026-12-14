@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { EtatCapacite, NomCapacite, Plateforme, StatutCapacite } from '../plateforme/types';
 import { MESSAGE_BASE_EN_REPLI } from '../base/erreurs';
-import { calculerDisponibilites } from './disponibilitesReception';
+import { calculerDisponibilites } from './disponibilites';
 
 function capacites(
   surcharge: Partial<Record<NomCapacite, StatutCapacite>> = {},

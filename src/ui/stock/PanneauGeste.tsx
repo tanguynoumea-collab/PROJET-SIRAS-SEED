@@ -7,6 +7,7 @@ import type { ProblemeGeste } from '../../domaine/gestes/types';
 import { useEtatBase } from '../../store/baseStore';
 import { gesteStore, useGeste } from '../../store/gesteStore';
 import type { TypeGesteOuvert } from '../../store/gesteStore';
+import { RAISON_BASE } from '../../store/messages';
 import { GesteAnnulerCloture } from './GesteAnnulerCloture';
 import { GesteCloture } from './GesteCloture';
 import { GesteTest } from './GesteTest';
@@ -21,8 +22,6 @@ export const TITRES_GESTE: Record<TypeGesteOuvert, string> = {
   annulation_cloture: 'Annuler la clôture',
   test: 'Saisir un test',
 };
-
-const RAISON_BASE = "Votre base n'est pas encore ouverte.";
 
 /** Texte du bouton d'action : il dit exactement ce qu'il fait. */
 function texteAction(type: TypeGesteOuvert, fusion: boolean): string {

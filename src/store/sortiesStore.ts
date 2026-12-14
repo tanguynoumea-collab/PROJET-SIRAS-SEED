@@ -5,7 +5,6 @@ import { create } from 'zustand';
 import type { UseBoundStore, StoreApi } from 'zustand';
 import { enregistrerMouvement } from '../base/enregistrerMouvement';
 import type { DemandeMouvement, IssueMouvement } from '../base/enregistrerMouvement';
-import { MESSAGE_BASE_EN_REPLI, MESSAGES_DEPOT } from '../base/erreurs';
 import { isoDepuisSerie, serieDepuisIso, serieDuJourLocal } from '../domaine/dates/serie';
 import { controlerMouvement } from '../domaine/mouvements/controlerMouvement';
 import type {
@@ -16,13 +15,13 @@ import type {
 } from '../domaine/mouvements/controlerMouvement';
 import { cleIdentifiant } from '../domaine/stock/identifiant';
 import type { Plateforme } from '../plateforme/types';
-import { baseStore, MESSAGE_ECRITURE_EN_COURS } from './baseStore';
-import { calculerDisponibilites } from './disponibilitesReception';
-import type { Permission } from './disponibilitesReception';
+import { baseStore } from './baseStore';
+import { calculerDisponibilites } from './disponibilites';
+import type { Permission } from './disponibilites';
+import { abonnerLeveeBlocage, executerEcriture } from './executerEcriture';
+import { MESSAGE_BASE_A_RELIRE, RAISON_BASE } from './messages';
 
-export const MESSAGE_DEJA_EN_COURS = 'Un enregistrement est déjà en cours.';
-export const MESSAGE_BASE_A_RELIRE = 'Relisez la base avant de continuer.';
-const RAISON_BASE = "Votre base n'est pas encore ouverte.";
+export { MESSAGE_BASE_A_RELIRE, MESSAGE_DEJA_EN_COURS } from './messages';
 
 export interface FormulaireMouvement {
   /** Identifiant exact du lot (jamais le seul numéro). */
@@ -112,12 +111,6 @@ function saisieDepuis(f: FormulaireMouvement): SaisieMouvement {
   };
 }
 
-/** Détail court d'une exception, pour un message affiché (07.1 D-06). */
-function detailCourt(e: unknown): string {
-  const brut = (e instanceof Error ? e.message : String(e)).replace(/[.]+$/, '');
-  return brut.length > 120 ? `${brut.slice(0, 120)}…` : brut;
-}
-
 export function creerSortiesStore(): UseBoundStore<StoreApi<SortiesEtat>> {
   let deps: DependancesSorties | null = null;
   let desabonner: (() => void) | null = null;
@@ -133,48 +126,25 @@ export function creerSortiesStore(): UseBoundStore<StoreApi<SortiesEtat>> {
       demande: DemandeMouvement,
       cle: 'sortie' | number,
     ): Promise<IssueMouvement | null> {
-      if (get().bloqueJusquaRelecture) return refusLocal(MESSAGE_BASE_A_RELIRE);
-      if (get().enregistrementEnCours !== null) return refusLocal(MESSAGE_DEJA_EN_COURS);
-      const permission = get().permission();
-      const { etat, depot } = baseStore.getState();
-      if (!permission.permis || etat.statut !== 'pret' || depot === null) {
-        return refusLocal(permission.raison ?? RAISON_BASE);
-      }
-      if (!baseStore.getState().prendreEcriture('sortie')) {
-        return refusLocal(MESSAGE_ECRITURE_EN_COURS);
-      }
-      set({ enregistrementEnCours: cle });
-      let issue: IssueMouvement | null = null;
-      let refusAvantEcriture: string | null = null;
-      try {
-        // La base affichée peut être à relire (relecture ratée après une écriture, D-03) :
-        // jamais d'écriture sans l'avoir relue, ni depuis une base en repli.
-        const ajour = await baseStore.getState().assurerBaseAJour();
-        if (ajour === 'repli') refusAvantEcriture = MESSAGE_BASE_EN_REPLI;
-        else if (ajour === 'echec') refusAvantEcriture = MESSAGES_DEPOT.injoignable;
-        else {
-          const etatAJour = baseStore.getState().etat;
-          if (etatAJour.statut !== 'pret') refusAvantEcriture = RAISON_BASE;
-          else
-            issue = await enregistrerMouvement(demande, {
-              depot,
-              base: etatAJour.base,
-              horloge,
-            });
-        }
-      } catch (e) {
-        // 07.1 D-06 : une exception de préparation (classeur illisible, bug) devient un refus affiché.
-        refusAvantEcriture = `La sortie n'a pas pu être préparée : ${detailCourt(e)}. Réessayez.`;
-      } finally {
-        set({ enregistrementEnCours: null });
-        baseStore.getState().libererEcriture('sortie');
-      }
-
-      if (issue === null) return refusLocal(refusAvantEcriture ?? RAISON_BASE);
-
+      const r = await executerEcriture<IssueMouvement>({
+        cle: 'sortie',
+        permission: () => get().permission(),
+        bloque: () => get().bloqueJusquaRelecture,
+        enCours: () => get().enregistrementEnCours !== null,
+        poserEnCours: (enCours) => set({ enregistrementEnCours: enCours ? cle : null }),
+        ecrire: (base, depot) => enregistrerMouvement(demande, { depot, base, horloge }),
+        messageErreurInattendue: (detail) =>
+          `La sortie n'a pas pu être préparée : ${detail}. Réessayez.`,
+        surIncertaine: (issue) =>
+          set({
+            bloqueJusquaRelecture: true,
+            messageIncertain: issue.message,
+            dernierResultat: { type: 'refus', message: issue.message },
+          }),
+      });
+      if (r.type === 'refus_local') return refusLocal(r.message);
+      const { issue } = r;
       if (issue.type === 'enregistree') {
-        if (issue.base !== null) baseStore.getState().remplacer(issue.base);
-        else baseStore.getState().marquerARelire();
         const suffixe =
           (issue.retrouveeApresCoupure ? ' (retrouvée après une coupure)' : '') +
           (issue.base === null ? ' La base affichée sera relue avant la prochaine saisie.' : '');
@@ -191,16 +161,7 @@ export function creerSortiesStore(): UseBoundStore<StoreApi<SortiesEtat>> {
           },
         });
       } else if (issue.type === 'refusee') {
-        if (issue.baseRelue !== undefined) baseStore.getState().remplacer(issue.baseRelue);
         set({ dernierResultat: { type: 'refus', message: issue.message } });
-      } else {
-        // D-05 (04.2) : une issue incertaine oblige à relire la base avant toute écriture.
-        baseStore.getState().marquerARelire();
-        set({
-          bloqueJusquaRelecture: true,
-          messageIncertain: issue.message,
-          dernierResultat: { type: 'refus', message: issue.message },
-        });
       }
       return issue;
     }
@@ -218,20 +179,22 @@ export function creerSortiesStore(): UseBoundStore<StoreApi<SortiesEtat>> {
         // 04.5 D-10 : toute relecture réussie (bandeau, BoutonRelire, restauration, vérification,
         // retour de version) lève le blocage. Un second demarrer remplace l'abonnement.
         desabonner?.();
-        desabonner = baseStore.subscribe((s, avant) => {
-          if (s.relectures === avant.relectures || !get().bloqueJusquaRelecture) return;
-          const message = get().messageIncertain;
-          const dernier = get().dernierResultat;
-          set({
-            bloqueJusquaRelecture: false,
-            messageIncertain: null,
-            dernierResultat:
-              dernier?.type === 'refus' &&
-              (dernier.message === message || dernier.message === MESSAGE_BASE_A_RELIRE)
-                ? null
-                : dernier,
-          });
-        });
+        desabonner = abonnerLeveeBlocage(
+          () => get().bloqueJusquaRelecture,
+          () => {
+            const message = get().messageIncertain;
+            const dernier = get().dernierResultat;
+            set({
+              bloqueJusquaRelecture: false,
+              messageIncertain: null,
+              dernierResultat:
+                dernier?.type === 'refus' &&
+                (dernier.message === message || dernier.message === MESSAGE_BASE_A_RELIRE)
+                  ? null
+                  : dernier,
+            });
+          },
+        );
       },
 
       permission() {
