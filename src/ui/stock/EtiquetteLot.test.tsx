@@ -6,10 +6,10 @@ afterEach(cleanup);
 import { EtiquetteLot } from './EtiquetteLot';
 
 const base = {
-  code: 'AGO',
+  code: 'XXX',
   numeroGroupe: '260101',
-  espece: 'Agathis ovata',
-  site: 'Voh',
+  espece: 'Espèce fictive',
+  site: 'Site fictif',
   dateReception: '01/01/2026',
   masseTriee: '50 g',
 };
