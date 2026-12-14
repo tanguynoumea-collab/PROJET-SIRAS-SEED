@@ -27,7 +27,8 @@ export const MESSAGE_ECRITURE_EN_COURS =
 
 export type DetenteurEcriture = 'reception' | 'sortie' | 'restauration' | 'geste';
 
-export type ResultatRelecture = 'ok' | 'repli' | 'echec';
+/** 'perimee' : la base relue est plus ancienne que celle affichée (relecture lente pendant une écriture) ; rien n'est remplacé. */
+export type ResultatRelecture = 'ok' | 'repli' | 'echec' | 'perimee';
 export type ResultatRestauration =
   | { ok: true; version: VersionBase; base: BaseChargee | null }
   | { ok: false; message: string; code?: CodeErreurDepot };
@@ -51,7 +52,7 @@ interface BaseEtat {
   /** Libère seulement si `qui` détient le verrou. */
   libererEcriture(qui: DetenteurEcriture): void;
   demarrer(depot: Depot, db: Db | null): Promise<void>;
-  remplacer(base: BaseChargee): void;
+  remplacer(base: BaseChargee): boolean;
   marquerARelire(): void;
   relire(): Promise<ResultatRelecture>;
   assurerBaseAJour(): Promise<ResultatRelecture>;
@@ -118,6 +119,10 @@ export const baseStore: UseBoundStore<StoreApi<BaseEtat>> = create<BaseEtat>((se
   },
   remplacer(base) {
     const avant = get().etat;
+    // 07.1 D-05 : une base plus ancienne que celle affichée n'est jamais remise en mémoire.
+    if (avant.statut === 'pret' && !avant.base.repli && !base.repli && base.seq < avant.base.seq) {
+      return false;
+    }
     const bandeauFormat2 = avant.statut === 'pret' ? avant.bandeauFormat2 : false;
     try {
       set({
@@ -129,6 +134,7 @@ export const baseStore: UseBoundStore<StoreApi<BaseEtat>> = create<BaseEtat>((se
       const message = e instanceof ErreurDepot ? e.message : MESSAGES_DEPOT.injoignable;
       set({ etat: { statut: 'erreur', code, message } });
     }
+    return true;
   },
   marquerARelire() {
     set({ baseARelire: true });
@@ -138,7 +144,8 @@ export const baseStore: UseBoundStore<StoreApi<BaseEtat>> = create<BaseEtat>((se
     if (depot === null) return 'echec';
     try {
       const b = await depot.charger();
-      get().remplacer(b);
+      const remplace = get().remplacer(b);
+      if (!remplace) return 'perimee';
       if (!b.repli) set({ relectures: get().relectures + 1 });
       return b.repli ? 'repli' : 'ok';
     } catch {
@@ -146,7 +153,9 @@ export const baseStore: UseBoundStore<StoreApi<BaseEtat>> = create<BaseEtat>((se
     }
   },
   async assurerBaseAJour() {
-    return get().baseARelire ? get().relire() : 'ok';
+    if (!get().baseARelire) return 'ok';
+    const r = await get().relire();
+    return r === 'perimee' ? 'echec' : r;
   },
   // Restaurer, revenir à une version et accepter le repli passent tous ici : verrou d'onglet
   // « restauration », seq lu comparé par le dépôt (D-07).

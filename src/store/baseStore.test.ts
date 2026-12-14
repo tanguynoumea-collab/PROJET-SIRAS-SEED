@@ -163,6 +163,43 @@ describe('baseStore', () => {
     expect(baseStore.getState().baseARelire).toBe(false);
   });
 
+  describe('base plus ancienne (07.1 D-05)', () => {
+    const seq = (n: number, repli = false): BaseChargee => ({ ...base, seq: n, seqPointeur: n, repli });
+    const pret = (b: BaseChargee) => baseStore.getState().remplacer(b);
+
+    it('remplacer ignore une base de seq inférieur', () => {
+      pret(seq(5));
+      expect(pret(seq(4))).toBe(false);
+      const e = baseStore.getState().etat;
+      expect(e.statut === 'pret' && e.base.seq).toBe(5);
+    });
+
+    it('remplacer accepte seq égal ou supérieur', () => {
+      pret(seq(5));
+      expect(pret(seq(5))).toBe(true);
+      expect(pret(seq(6))).toBe(true);
+    });
+
+    it('base en mémoire ou entrante en repli : remplacée', () => {
+      pret(seq(3, true));
+      expect(pret(seq(2))).toBe(true);
+      pret(seq(5));
+      expect(pret(seq(2, true))).toBe(true);
+    });
+
+    it("relire rend 'perimee' sans compter de relecture ; assurerBaseAJour rend 'echec'", async () => {
+      pret(seq(5));
+      baseStore.setState({
+        depot: { ...depotQui(vi.fn()), charger: vi.fn(async () => seq(4)) },
+        baseARelire: true,
+      });
+      const avant = baseStore.getState().relectures;
+      expect(await baseStore.getState().relire()).toBe('perimee');
+      expect(baseStore.getState().relectures).toBe(avant);
+      expect(await baseStore.getState().assurerBaseAJour()).toBe('echec');
+    });
+  });
+
   it('verrou « restauration » : un seul détenteur', () => {
     expect(baseStore.getState().prendreEcriture('restauration')).toBe(true);
     expect(baseStore.getState().prendreEcriture('reception')).toBe(false);
