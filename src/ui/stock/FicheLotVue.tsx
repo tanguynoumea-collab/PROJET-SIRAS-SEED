@@ -47,6 +47,9 @@ export function FicheLotVue({ ligne }: { ligne: number }) {
   const refPrincipal = useRef<HTMLButtonElement>(null);
   const refMenu = useRef<HTMLButtonElement>(null);
   const refTests = useRef<HTMLButtonElement>(null);
+  const refSucces = useRef<HTMLParagraphElement>(null);
+  const resultatVu = useRef(dernierResultat);
+  const minuteurFocus = useRef<ReturnType<typeof setTimeout> | null>(null);
   const origine = useRef<Origine>('principal');
   const [tamponQuiTombe, setTamponQuiTombe] = useState<string | null>(null);
   const dernierTampon = useRef<{ ligne: number; tampon: string } | null>(null);
@@ -78,9 +81,24 @@ export function FicheLotVue({ ligne }: { ligne: number }) {
     minuteur.current = setTimeout(() => setTamponQuiTombe(null), DUREE_CHUTE_MS);
   }, [tamponFiche, succes, ligne]);
 
+  // DR2-B2 : le bouton d'origine disparaît avec le changement de statut ; le focus va à la nouvelle
+  // action principale, sinon au message de succès. Un succès déjà présent au montage ne déclenche rien.
+  useEffect(() => {
+    if (dernierResultat === resultatVu.current) return;
+    resultatVu.current = dernierResultat;
+    if (dernierResultat?.type !== 'succes' || dernierResultat.ligne !== ligne) return;
+    if (minuteurFocus.current !== null) clearTimeout(minuteurFocus.current);
+    minuteurFocus.current = setTimeout(() => {
+      const p = refPrincipal.current;
+      if (p && !p.disabled) p.focus();
+      else refSucces.current?.focus();
+    }, 0);
+  }, [dernierResultat, ligne]);
+
   useEffect(
     () => () => {
       if (minuteur.current !== null) clearTimeout(minuteur.current);
+      if (minuteurFocus.current !== null) clearTimeout(minuteurFocus.current);
     },
     [],
   );
@@ -114,7 +132,7 @@ export function FicheLotVue({ ligne }: { ligne: number }) {
   const panneauOuvert = geste !== null && geste.ligne === fiche.ligne;
   const rendreFocus = () => {
     const ref = { principal: refPrincipal, menu: refMenu, tests: refTests }[origine.current];
-    setTimeout(() => ref.current?.focus(), 0);
+    setTimeout(() => (ref.current ?? refPrincipal.current ?? refMenu.current)?.focus(), 0);
   };
   const ouvrirGeste = (type: 'tri' | 'masse_triee' | 'test', depuis: Origine) => {
     origine.current = depuis;
@@ -162,7 +180,7 @@ export function FicheLotVue({ ligne }: { ligne: number }) {
         tamponTombe={tamponQuiTombe !== null}
       />
       {succes && dernierResultat !== null ? (
-        <p role="status" className="doux">
+        <p role="status" className="doux" ref={refSucces} tabIndex={-1}>
           {dernierResultat.message}
         </p>
       ) : null}

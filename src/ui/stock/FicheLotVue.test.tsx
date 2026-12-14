@@ -156,6 +156,56 @@ describe('FicheLotVue (format 2)', () => {
     await vi.waitFor(() => expect(document.activeElement).toBe(bouton));
   });
 
+  // DR2-B2 : après un geste enregistré, le focus ne reste pas sur BODY.
+  const succes = (ligne: number) =>
+    gesteStore.setState({
+      geste: null,
+      dernierResultat: { type: 'succes', message: 'Tri enregistré.', ligne },
+    });
+
+  it('tri réussi : le focus va à la nouvelle action principale', async () => {
+    baseStore.setState({ etat: base() });
+    render(<FicheLotVue ligne={3} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Enregistrer le tri' }));
+    act(() => {
+      const l2 = lotV2(2, { numeroLot: '250101', masseBruteG: 3900, masseTrieeG: 1470 });
+      const l3 = lotV2(3, { masseBruteG: 800, masseTrieeG: 500 });
+      baseStore.setState({ etat: etatPretV2(classeurV2([l2, l3], [], [])) });
+      succes(3);
+    });
+    const bouton = await screen.findByRole('button', { name: 'Enregistrer une sortie' });
+    await waitFor(() => expect(document.activeElement).toBe(bouton));
+  });
+
+  it('clôture réussie sans action principale : le focus va au message de succès', async () => {
+    baseStore.setState({ etat: base() });
+    render(<FicheLotVue ligne={2} />);
+    act(() => {
+      gesteStore.getState().ouvrir('cloture', 2);
+    });
+    act(() => {
+      const l2 = lotV2(2, {
+        numeroLot: '250101',
+        masseBruteG: 3900,
+        masseTrieeG: 1470,
+        cloture: 'Éliminé',
+      });
+      baseStore.setState({ etat: etatPretV2(classeurV2([l2], [], [])) });
+      succes(2);
+    });
+    const message = await screen.findByRole('status');
+    await waitFor(() => expect(document.activeElement).toBe(message));
+    expect(message.tabIndex).toBe(-1);
+  });
+
+  it('un succès déjà présent au montage ne vole pas le focus', async () => {
+    baseStore.setState({ etat: base() });
+    succes(3);
+    render(<FicheLotVue ligne={3} />);
+    await new Promise((r) => setTimeout(r, 10));
+    expect(document.activeElement).toBe(document.body);
+  });
+
   it('lot sans masse : « Enregistrer la masse triée »', () => {
     const l = lotV2(2, { masseBruteG: null, masseTrieeG: null });
     baseStore.setState({ etat: etatPretV2(classeurV2([l], [], [])) });
