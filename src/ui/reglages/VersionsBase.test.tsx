@@ -49,6 +49,19 @@ function pret(): EtatBase {
   } as unknown as EtatBase;
 }
 
+function pretV2(): EtatBase {
+  const e = pret();
+  if (e.statut !== 'pret') throw new Error('état attendu : prêt');
+  return {
+    ...e,
+    base: {
+      ...e.base,
+      classeur: { lots: [], sorties: [] },
+      classeurV2: { lots: new Array(3), mouvements: new Array(2) },
+    },
+  } as unknown as EtatBase;
+}
+
 function poser(depot: Partial<Depot>, assets = true) {
   capacitesStore.setState({ etat: 'pret', plateforme: plateforme(assets) });
   baseStore.setState({ etat: pret(), depot: depot as Depot });
@@ -99,6 +112,29 @@ describe('VersionsBase : retour à une version gardée', () => {
       'Votre base est revenue à la version n° 3 (nouvelle version n° 5).',
     );
     expect(revenir).toHaveBeenCalledTimes(1);
+  });
+
+  it('base v2 : la confirmation compte les lots et les mouvements, aRevalider lit les lots v2', async () => {
+    const lotsV2 = new Array(1);
+    const lireVersion = vi.fn(async (v) => ({
+      version: v,
+      octets: new Uint8Array(),
+      classeur: { lots: [], sorties: [] },
+      classeurV2: { lots: lotsV2, mouvements: new Array(1) },
+    }));
+    const compter = vi.spyOn(receptionStore.getState(), 'compterARevalider');
+    poser({ lireVersion } as never);
+    baseStore.setState({ etat: pretV2() });
+    render(<VersionsBase />);
+    fireEvent.click(screen.getAllByRole('button', { name: 'Revenir à cette version…' })[0]!);
+    const dialogue = await screen.findByRole('alertdialog');
+    expect(dialogue.textContent).toContain('Cette version : 1 lot, 1 mouvement.');
+    expect(dialogue.textContent).toContain('Votre base actuelle : 3 lots, 2 mouvements.');
+    expect(dialogue.textContent).toContain(
+      'Revenir à cette version retirera 2 lots et 1 mouvement.',
+    );
+    expect(compter).toHaveBeenCalledWith(lotsV2);
+    compter.mockRestore();
   });
 
   it('échec du retour : message en alerte', async () => {

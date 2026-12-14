@@ -1,29 +1,19 @@
 // Retour à une version gardée sur un dépôt réel (plateforme factice) : de l'écriture au store.
-import { readFileSync } from 'node:fs';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { CHEMIN_MINI } from '../../../tests/fixtures/chemins';
+import { miniV2AvecLot, miniV2Signee, octetsMiniV2 } from '../../../tests/fixtures/baseV2';
 import { creerDepot } from '../../base/depot';
 import type { AnnexeLue } from '../../base/types';
-import type { ValeurCellule } from '../../domaine/modele/types';
-import { ajouterLigne } from '../../domaine/xlsx/ajouterLigne';
-import { lireClasseur } from '../../domaine/xlsx/lecture';
+import { lireClasseurV2 } from '../../domaine/xlsx/lectureV2';
 import { creerClaudeFactice } from '../../plateforme/factice/creerClaudeFactice';
 import { baseStore } from '../../store/baseStore';
 
 let v1: Uint8Array;
 let v2: Uint8Array;
 
+// Les « versions » de ce test sont deux classeurs v2 signés : la fixture et la fixture plus un lot.
 beforeAll(async () => {
-  v1 = new Uint8Array(readFileSync(CHEMIN_MINI));
-  const classeur = await lireClasseur(v1);
-  const valeurs: Record<string, ValeurCellule> = {
-    'Numéro de lot': { type: 'texte', valeur: '265304' },
-    Espèce: { type: 'texte', valeur: classeur.listes.especes[0]?.nomLatin ?? '' },
-    'Date de réception': { type: 'date', serie: 46360 },
-    'Masse brute (g)': { type: 'nombre', valeur: 1250 },
-    'Masse triée (g)': { type: 'nombre', valeur: 177.11 },
-  };
-  v2 = (await ajouterLigne(v1, 'TabStock', valeurs)).bytes;
+  v1 = await miniV2Signee(octetsMiniV2());
+  v2 = await miniV2Signee(await miniV2AvecLot(1));
 });
 
 describe('retour à une version gardée, dépôt réel', () => {
@@ -47,15 +37,16 @@ describe('retour à une version gardée, dépôt réel', () => {
     const avant = baseStore.getState().etat;
     if (avant.statut !== 'pret') throw new Error('base non prête');
     const ancienne = avant.base.precedentes[avant.base.precedentes.length - 1]!;
-    // seq 2 contient v2 (un lot de plus que v1)
+    // seq 2 contient v2 (un lot de plus que la version 1)
     expect(ancienne.seq).toBe(2);
     const lue = await depot.lireVersion(ancienne);
     const r = await baseStore.getState().revenirAVersion(ancienne);
     expect(r.ok).toBe(true);
     const apres = baseStore.getState().etat;
     if (apres.statut !== 'pret') throw new Error('base non prête');
-    expect(apres.base.classeur.lots.length).toBe(lue.classeur.lots.length);
-    expect(apres.base.classeur.lots.length).toBe((await lireClasseur(v2)).lots.length);
+    expect(apres.base.classeurV2?.lots.length).toBe(lue.classeurV2?.lots.length);
+    expect(apres.base.classeurV2?.lots.length).toBe((await lireClasseurV2(v2)).lots.length);
+    expect(apres.base.classeurV2?.lots.length).toBeGreaterThan(0);
     expect(apres.base.version.origine).toBe('restauration');
     expect(apres.base.precedentes.some((v) => v.seq === avant.base.version.seq)).toBe(true);
   });

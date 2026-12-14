@@ -54,6 +54,21 @@ function pret(): EtatBase {
   } as unknown as EtatBase;
 }
 
+// Base au format 2 : 3 lots et 2 mouvements (l'index v1 reste vide, comme dans l'app).
+function pretV2(): EtatBase {
+  const e = pret();
+  if (e.statut !== 'pret') throw new Error('état attendu : prêt');
+  return {
+    ...e,
+    base: {
+      ...e.base,
+      classeur: { lots: [], sorties: [] },
+      classeurV2: { lots: new Array(3), mouvements: new Array(2) },
+    },
+    index: { lignes: [] },
+  } as unknown as EtatBase;
+}
+
 function poser(assets = true) {
   capacitesStore.setState({ etat: 'pret', plateforme: plateforme(assets) });
   baseStore.setState({ etat: pret(), depot: { restaurer } as never });
@@ -132,6 +147,31 @@ describe('Secours', () => {
     expect(restaurer).toHaveBeenCalledTimes(1);
     expect(restaurer.mock.calls[0]?.[1]).toEqual({ seqAttendu: 4 });
     expect(remplacer).toHaveBeenCalledWith(base);
+  });
+
+  it('base v2 : lots et mouvements, export v2 et fin de restauration comptés en v2', async () => {
+    capacitesStore.setState({ etat: 'pret', plateforme: plateforme(true) });
+    baseStore.setState({ etat: pretV2(), depot: { restaurer } as never });
+    valider.mockResolvedValue({
+      ...resumeOk,
+      format: 'v2' as const,
+      resume: { ...resumeOk.resume, lots: 5, sorties: 4 },
+    });
+    restaurer.mockResolvedValue({
+      version: { seq: 5 },
+      base: { classeur: { lots: [] }, classeurV2: { lots: new Array(5) } },
+    });
+    vi.spyOn(baseStore.getState(), 'remplacer').mockImplementation(() => {});
+    render(<Secours lire={lire} />);
+    await choisir();
+    expect(
+      await screen.findByText(
+        /5 lots, 4 mouvements\. Votre base actuelle : 3 lots, 2 mouvements\./,
+      ),
+    ).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Restaurer ce fichier…' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Oui, remplacer ma base par ce fichier' }));
+    expect(await screen.findByText('Base restaurée : 5 lots.')).toBeTruthy();
   });
 
   it('Annuler : restaurer jamais appelé', async () => {

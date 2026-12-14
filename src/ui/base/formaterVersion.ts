@@ -36,18 +36,22 @@ function compte(n: number, mot: string): string {
 }
 
 /** Ce que changerait un retour à `version` par rapport à la base `actuelle`. */
-export function phraseEcart(version: Effectifs, actuelle: Effectifs): string {
+export function phraseEcart(
+  version: Effectifs,
+  actuelle: Effectifs,
+  mot: 'sortie' | 'mouvement' = 'sortie',
+): string {
   const dLots = version.lots - actuelle.lots;
   const dSorties = version.sorties - actuelle.sorties;
   if (dLots === 0 && dSorties === 0) {
-    return 'Cette version a le même nombre de lots et de sorties que votre base actuelle.';
+    return `Cette version a le même nombre de lots et de ${mot}s que votre base actuelle.`;
   }
   const morceaux: { signe: 1 | -1; texte: string }[] = [];
   if (dLots !== 0) {
     morceaux.push({ signe: dLots > 0 ? 1 : -1, texte: compte(Math.abs(dLots), 'lot') });
   }
   if (dSorties !== 0) {
-    morceaux.push({ signe: dSorties > 0 ? 1 : -1, texte: compte(Math.abs(dSorties), 'sortie') });
+    morceaux.push({ signe: dSorties > 0 ? 1 : -1, texte: compte(Math.abs(dSorties), mot) });
   }
   const groupes: string[] = [];
   for (const verbe of [

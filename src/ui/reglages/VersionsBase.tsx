@@ -17,6 +17,7 @@ type Etape =
       version: VersionBase;
       lots: number;
       sorties: number;
+      mot: 'sortie' | 'mouvement';
       aRevalider: number;
     }
   | { nom: 'retour' }
@@ -44,12 +45,15 @@ export function VersionsBase() {
     try {
       const lue = await depot.lireVersion(version);
       // 04.5 D-03 : fiches enregistrées après cette version, qui repasseront à valider.
-      const aRevalider = receptionStore.getState().compterARevalider(lue.classeur.lots);
+      const aRevalider = receptionStore
+        .getState()
+        .compterARevalider(lue.classeurV2?.lots ?? lue.classeur.lots);
       setEtape({
         nom: 'confirmation',
         version,
-        lots: lue.classeur.lots.length,
-        sorties: lue.classeur.sorties.length,
+        lots: lue.classeurV2?.lots.length ?? lue.classeur.lots.length,
+        sorties: lue.classeurV2?.mouvements.length ?? lue.classeur.sorties.length,
+        mot: lue.classeurV2 ? 'mouvement' : 'sortie',
         aRevalider,
       });
     } catch (e) {
@@ -67,6 +71,16 @@ export function VersionsBase() {
         : { nom: 'echec', message: r.message, ...(r.code !== undefined ? { code: r.code } : {}) },
     );
   }
+
+  // Transition (06-13 et 06-14 retirent les replis v1) : le format 2 se lit d'abord.
+  const lotsActuels =
+    etat.statut === 'pret'
+      ? (etat.base.classeurV2?.lots.length ?? etat.base.classeur.lots.length)
+      : 0;
+  const sortiesActuelles =
+    etat.statut === 'pret'
+      ? (etat.base.classeurV2?.mouvements.length ?? etat.base.classeur.sorties.length)
+      : 0;
 
   return (
     <section aria-labelledby="titre-base">
@@ -98,15 +112,13 @@ export function VersionsBase() {
           {etape.nom === 'confirmation' && (
             <div role="alertdialog" aria-labelledby="texte-retour" aria-modal="false">
               <p id="texte-retour">
-                Cette version : {nombre(etape.lots, 'lot')}, {nombre(etape.sorties, 'sortie')}.
-                Votre base actuelle : {nombre(etat.base.classeur.lots.length, 'lot')},{' '}
-                {nombre(etat.base.classeur.sorties.length, 'sortie')}.{' '}
+                Cette version : {nombre(etape.lots, 'lot')}, {nombre(etape.sorties, etape.mot)}.
+                Votre base actuelle : {nombre(lotsActuels, 'lot')},{' '}
+                {nombre(sortiesActuelles, etape.mot)}.{' '}
                 {phraseEcart(
                   { lots: etape.lots, sorties: etape.sorties },
-                  {
-                    lots: etat.base.classeur.lots.length,
-                    sorties: etat.base.classeur.sorties.length,
-                  },
+                  { lots: lotsActuels, sorties: sortiesActuelles },
+                  etape.mot,
                 )}{' '}
                 {etape.aRevalider > 0
                   ? etape.aRevalider > 1

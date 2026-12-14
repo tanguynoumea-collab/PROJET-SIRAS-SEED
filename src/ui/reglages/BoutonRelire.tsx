@@ -24,7 +24,11 @@ export function BoutonRelire() {
     else if (r === 'echec') setEtat({ nom: 'echec' });
     else {
       const e = baseStore.getState().etat;
-      setEtat({ nom: 'ok', lots: e.statut === 'pret' ? e.index.lignes.length : null });
+      setEtat({
+        nom: 'ok',
+        lots:
+          e.statut === 'pret' ? (e.base.classeurV2?.lots.length ?? e.index.lignes.length) : null,
+      });
     }
   }
 
