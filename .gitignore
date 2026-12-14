@@ -11,6 +11,8 @@ donnees/prepare/
 donnees/garde/
 # Migration v2 (phase 5) : plan, décisions, classeurs et rapports, jamais dans le dépôt
 donnees/migration/
+# Recette (phase 6) : classeurs écrits par l'app, parfois tirés d'une base réelle, jamais dans le dépôt
+donnees/recette/
 
 # Spike de publication (plan 01-12)
 spike/dist-*/
