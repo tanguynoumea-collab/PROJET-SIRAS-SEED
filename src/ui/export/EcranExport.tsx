@@ -1,5 +1,5 @@
 // Export d'un clic (EXPORT-01) : le fichier est préparé à l'avance, le clic n'attend que downloads.save.
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Download } from 'lucide-react';
 import { preparerExport } from '../../domaine/base/signature';
 import { baseStore, useEtatBase } from '../../store/baseStore';
@@ -31,7 +31,12 @@ function messageRefus(code: string | undefined): string {
   }
 }
 
-export function EcranExport() {
+export function EcranExport({ horloge = () => new Date() }: { horloge?: () => Date } = {}) {
+  // Lue par une ref : une horloge recréée à chaque rendu ne relance pas la préparation.
+  const horlogeRef = useRef(horloge);
+  useEffect(() => {
+    horlogeRef.current = horloge;
+  });
   const etat = useEtatBase();
   const baseARelire = baseStore((s) => s.baseARelire);
   const statutDownloads = useStatut('downloads');
@@ -46,7 +51,7 @@ export function EcranExport() {
   useEffect(() => {
     if (assetId === null || octets === null) return;
     let annule = false;
-    void preparerExport(octets, new Date())
+    void preparerExport(octets, horlogeRef.current())
       .then((p) => {
         if (!annule)
           setPrepare({ assetId, blob: new Blob([new Uint8Array(p.octets)]), nom: p.nom });

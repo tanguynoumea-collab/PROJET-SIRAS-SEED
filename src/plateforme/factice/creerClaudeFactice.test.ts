@@ -1,7 +1,11 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { LIMITES_FACTICE } from './limites';
 import { creerClaudeFactice, optionsDepuisUrl } from './creerClaudeFactice';
 import type { OptionsFactice } from './creerClaudeFactice';
+
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 async function capacite<K extends 'assets' | 'db' | 'sample' | 'downloads'>(
   options: OptionsFactice | undefined,
@@ -108,13 +112,17 @@ describe('sample : erreurs, délai, annulation, appels', () => {
   });
 
   it('délai simulé puis abandon du signal : cancelled', async () => {
+    vi.useFakeTimers();
     const { objet } = await capacite({ delaiSampleMs: 200 }, 'sample');
     const c = new AbortController();
     const t0 = Date.now();
     const p = objet.json('x', { signal: c.signal });
+    const verdict = expect(p).rejects.toMatchObject({ code: 'cancelled' });
     setTimeout(() => c.abort(), 50);
-    await expect(p).rejects.toMatchObject({ code: 'cancelled' });
-    expect(Date.now() - t0).toBeLessThan(180);
+    await vi.advanceTimersByTimeAsync(50);
+    await verdict;
+    // Horloge simulée : le délai de 200 ms n'a pas été consommé.
+    expect(Date.now() - t0).toBe(50);
   });
 
   it('un signal déjà abandonné rejette tout de suite', async () => {

@@ -87,6 +87,15 @@ describe('EcranExport', () => {
     ).toBeTruthy();
   });
 
+  it("l'horloge injectée fournit la date de l'export", async () => {
+    const { preparerExport } = await import('../../domaine/base/signature');
+    vi.mocked(preparerExport).mockClear();
+    poser(true, pret());
+    render(<EcranExport horloge={() => new Date('2026-12-14T10:00:00')} />);
+    await bouton();
+    expect(vi.mocked(preparerExport).mock.calls[0]![1]).toEqual(new Date('2026-12-14T10:00:00'));
+  });
+
   it.each([
     ['declined', 'Téléchargement annulé.'],
     ['host_unavailable', "Ouvrez l'app dans un navigateur ou sur un ordinateur pour télécharger."],
