@@ -24,12 +24,17 @@ interface LigneChamp {
   libelle: string;
   unite?: 'masseBruteUnite' | 'masseTrieeUnite';
   multiligne?: boolean;
-  note?: string;
+  aide?: string;
 }
 
-const NON_ENREGISTRE = "non enregistré dans l'Excel";
+interface GroupeChamps {
+  titre: string;
+  aide?: string;
+  lignes: readonly LigneChamp[];
+}
 
-const GROUPES: readonly { titre: string; lignes: readonly LigneChamp[] }[] = [
+// D-15, DESIGN_PLAN §15.6 : groupes de la validation après le cycle 2.
+const GROUPES: readonly GroupeChamps[] = [
   {
     titre: 'Identification',
     lignes: [
@@ -43,15 +48,27 @@ const GROUPES: readonly { titre: string; lignes: readonly LigneChamp[] }[] = [
     lignes: [
       { champ: 'commune', libelle: 'Commune' },
       { champ: 'site', libelle: 'Site' },
-      { champ: 'client', libelle: 'Client' },
       { champ: 'collecteur', libelle: 'Collecteur' },
-      { champ: 'masseBrute', libelle: 'Masse brute', unite: 'masseBruteUnite' },
-      { champ: 'nombreSacs', libelle: 'Nombre de sacs', note: NON_ENREGISTRE },
-      { champ: 'masseTriee', libelle: 'Masse triée', unite: 'masseTrieeUnite' },
+      { champ: 'client', libelle: 'Client' },
+      { champ: 'nombreSacs', libelle: 'Nombre de sacs' },
+      { champ: 'lieuStockage', libelle: 'Lieu de stockage' },
+    ],
+  },
+  {
+    titre: 'Masses',
+    lignes: [
+      { champ: 'masseBrute', libelle: 'Masse brute (g)', unite: 'masseBruteUnite' },
+      {
+        champ: 'masseTriee',
+        libelle: 'Masse triée (g)',
+        unite: 'masseTrieeUnite',
+        aide: "Laissez vide si le lot n'est pas encore trié : il sera À trier.",
+      },
     ],
   },
   {
     titre: 'Qualité',
+    aide: 'Comptage et germination deviendront le premier test du lot.',
     lignes: [
       { champ: 'dateComptage', libelle: 'Date de comptage' },
       { champ: 'grainesParGramme', libelle: 'Graines par gramme' },
@@ -63,17 +80,15 @@ const GROUPES: readonly { titre: string; lignes: readonly LigneChamp[] }[] = [
     titre: 'Remarques',
     lignes: [{ champ: 'remarques', libelle: 'Remarques', multiligne: true }],
   },
-  {
-    titre: 'Lieu de stockage',
-    lignes: [{ champ: 'lieuStockage', libelle: 'Lieu de stockage', note: NON_ENREGISTRE }],
-  },
 ];
 
 const LISTE_DU_CHAMP: Partial<Record<ChampSaisie, ChampListe>> = {
   espece: 'espece',
-  site: 'lieu',
+  commune: 'commune',
+  site: 'site',
   client: 'client',
   collecteur: 'collecteur',
+  lieuStockage: 'lieuStockage',
 };
 
 const CLE_BULLE = 'siras.bulle-ocre-vue';
@@ -254,7 +269,7 @@ export function EcranValidation({ ficheId }: { ficheId: string }) {
   const rendreChamp = (l: LigneChamp): ReactNode => {
     const liste = LISTE_DU_CHAMP[l.champ];
     const note =
-      l.note ??
+      l.aide ??
       (l.champ === 'numeroLot' && (textes.numeroLot ?? '') === '' && controle?.numeroPropose != null
         ? `Numéro proposé : ${controle.numeroPropose}`
         : undefined);
@@ -293,10 +308,29 @@ export function EcranValidation({ ficheId }: { ficheId: string }) {
       return (
         <div className="validation-groupe" key={g.titre}>
           <h3>{g.titre}</h3>
+          {g.aide !== undefined ? <p className="doux validation-aide">{g.aide}</p> : null}
           {lignes.map(rendreChamp)}
         </div>
       );
     });
+
+  const plein = (v: string | undefined): v is string => v != null && v.trim() !== '';
+  const masseTrieeVide = !plein(textes.masseTriee);
+  const lieuEtiquette = [textes.commune, textes.site].filter(plein).join(' · ') || null;
+  const masseEtiquette = plein(textes.masseTriee)
+    ? `${textes.masseTriee} ${textes.masseTrieeUnite ?? ''}`.trim()
+    : null;
+  // Sans masse triée, la masse brute rejoint la ligne de lieu et de date (maquette cycle 2, écran 4).
+  const brutEtiquette = plein(textes.masseBrute)
+    ? `${textes.masseBrute} ${textes.masseBruteUnite ?? ''}`.trim() + ' brut'
+    : null;
+  const dateEtiquette =
+    [
+      plein(textes.dateReception) ? textes.dateReception : null,
+      masseTrieeVide ? brutEtiquette : null,
+    ]
+      .filter((v) => v !== null)
+      .join(' · ') || null;
 
   const toutes = GROUPES.flatMap((g) => g.lignes);
   const nbDouteux = toutes.filter(douteux).length;
@@ -509,17 +543,11 @@ export function EcranValidation({ ficheId }: { ficheId: string }) {
             code={null}
             numeroGroupe={controle?.numeroLot ?? controle?.numeroPropose ?? textes.numeroLot ?? ''}
             espece={textes.espece != null && textes.espece !== '' ? textes.espece : null}
-            site={textes.site != null && textes.site !== '' ? textes.site : null}
-            dateReception={
-              textes.dateReception != null && textes.dateReception !== ''
-                ? textes.dateReception
-                : null
-            }
-            masseTriee={
-              textes.masseTriee != null && textes.masseTriee !== ''
-                ? `${textes.masseTriee} ${textes.masseTrieeUnite ?? ''}`.trim()
-                : null
-            }
+            site={lieuEtiquette}
+            dateReception={dateEtiquette}
+            masseTriee={masseEtiquette}
+            tampon={masseTrieeVide ? 'À TRIER' : null}
+            famille="a_trier"
             variante="fantome"
           />
 

@@ -15,7 +15,7 @@ interface Props {
   problemes: readonly Probleme[];
   horsListe: boolean;
   multiligne?: boolean;
-  /** Mention sous le libellé, par exemple « non enregistré dans l'Excel ». */
+  /** Aide sous le libellé. */
   note?: string;
   /** Vrai après une tentative de validation : les erreurs deviennent des alertes. */
   alerte?: boolean;

@@ -15,6 +15,7 @@ import type { ChampsLus } from '../../domaine/fiche-papier/schemaLecture';
 import { receptionStore } from '../../store/receptionStore';
 import type { ReceptionEtat } from '../../store/receptionStore';
 import { useUiStore } from '../../store/uiStore';
+import { etatPretV2, classeurV2 } from '../stock/baseDeTestV2';
 import { EcranValidation } from './EcranValidation';
 
 const OUI = { permis: true, raison: null };
@@ -112,6 +113,7 @@ beforeEach(() => {
   rejeter = vi.fn(async () => undefined);
   relire = vi.fn(async () => undefined);
   modifierSaisie = vi.fn();
+  baseStore.setState({ etat: etatPretV2(classeurV2([])) });
   localStorage.setItem('siras.bulle-ocre-vue', '1');
   useUiStore.getState().fermerFiche();
 });
@@ -165,7 +167,13 @@ describe('EcranValidation', () => {
     render(<EcranValidation ficheId="f1" />);
     const replie = document.querySelector('details.validation-sur') as HTMLElement;
     expect(replie).toBeTruthy();
-    for (const l of ['N° de lot', 'Masse brute', 'Masse triée', 'Remarques', 'Lieu de stockage']) {
+    for (const l of [
+      'N° de lot',
+      'Masse brute (g)',
+      'Masse triée (g)',
+      'Remarques',
+      'Lieu de stockage',
+    ]) {
       expect(screen.getByLabelText(l)).toBeTruthy();
       expect(within(replie).queryByLabelText(l)).toBeNull();
     }
@@ -193,7 +201,123 @@ describe('EcranValidation', () => {
     expect(screen.queryByAltText('Photo de la fiche de réception')).toBeNull();
     expect(screen.queryByText(/champs sûrs/)).toBeNull();
     expect(screen.getByLabelText('Espèce')).toBeTruthy();
-    expect(screen.getAllByText("non enregistré dans l'Excel").length).toBe(2);
+    expect(screen.queryByText(/non enregistré dans l'Excel/)).toBeNull();
+  });
+
+  it("D-15 : groupes dans l'ordre, aides, plus de mention « non enregistré »", () => {
+    poser({ fiches: [fiche('f1', 'a_valider', { source: 'manuelle', photo: null })] });
+    const { container } = render(<EcranValidation ficheId="f1" />);
+    const titres = Array.from(container.querySelectorAll('.validation-groupe h3')).map(
+      (h) => h.textContent,
+    );
+    expect(titres).toEqual(['Identification', 'Collecte', 'Masses', 'Qualité', 'Remarques']);
+    const collecte = Array.from(
+      container.querySelectorAll('.validation-groupe')[1]!.querySelectorAll('[data-champ]'),
+    ).map((c) => c.getAttribute('data-champ'));
+    expect(collecte).toEqual([
+      'commune',
+      'site',
+      'collecteur',
+      'client',
+      'nombreSacs',
+      'lieuStockage',
+    ]);
+    expect(
+      screen.getByText("Laissez vide si le lot n'est pas encore trié : il sera À trier."),
+    ).toBeTruthy();
+    expect(
+      screen.getByText('Comptage et germination deviendront le premier test du lot.'),
+    ).toBeTruthy();
+    expect(container.textContent).not.toContain("non enregistré dans l'Excel");
+  });
+
+  it('Garder mon texte est propre à chaque liste : commune, site et lieu de stockage', () => {
+    const candidats = (champ: 'commune' | 'site' | 'lieuStockage'): Probleme => ({
+      champ,
+      gravite: 'avertissement',
+      code: 'hors_liste',
+      message: 'Inconnu',
+      candidats: ['Proche'],
+    });
+    poser({
+      fiches: [
+        fiche('f1', 'a_valider', {
+          source: 'manuelle',
+          photo: null,
+          saisie: {
+            textes: { commune: 'Xx', site: 'Yy', lieuStockage: 'Zz' },
+            origineNumero: 'saisi',
+            horsListe: [],
+          },
+        } as Partial<FicheReception>),
+      ],
+      controler: () =>
+        controle([candidats('commune'), candidats('site'), candidats('lieuStockage')]),
+    });
+    const { container } = render(<EcranValidation ficheId="f1" />);
+    const garder = (champ: string) =>
+      within(container.querySelector(`[data-champ="${champ}"]`) as HTMLElement).getByRole(
+        'button',
+        { name: 'Garder mon texte' },
+      );
+    fireEvent.click(garder('commune'));
+    expect(modifierSaisie.mock.calls.at(-1)?.[1].horsListe).toEqual(['commune']);
+    fireEvent.click(garder('lieuStockage'));
+    expect(modifierSaisie.mock.calls.at(-1)?.[1].horsListe).toEqual(['lieuStockage']);
+  });
+
+  it('modifier le site retire seulement « site » de horsListe', () => {
+    poser({
+      fiches: [
+        fiche('f1', 'a_valider', {
+          source: 'manuelle',
+          photo: null,
+          saisie: {
+            textes: { commune: 'Xx', site: 'Yy' },
+            origineNumero: 'saisi',
+            horsListe: ['commune', 'site'],
+          },
+        } as Partial<FicheReception>),
+      ],
+    });
+    render(<EcranValidation ficheId="f1" />);
+    fireEvent.change(screen.getByLabelText('Site'), { target: { value: 'Autre' } });
+    expect(modifierSaisie.mock.calls.at(-1)?.[1].horsListe).toEqual(['commune']);
+  });
+
+  describe('étiquette en construction', () => {
+    const avecTextes = (textes: Record<string, string>) =>
+      poser({
+        fiches: [
+          fiche('f1', 'a_valider', {
+            source: 'manuelle',
+            photo: null,
+            saisie: { textes, origineNumero: 'saisi', horsListe: [] },
+          } as Partial<FicheReception>),
+        ],
+      });
+
+    it('masse triée vide : tampon À TRIER, commune · site et masse brute', () => {
+      avecTextes({
+        espece: 'Acacia',
+        commune: 'Aa',
+        site: 'Bb',
+        masseBrute: '4 200',
+        masseBruteUnite: 'g',
+      });
+      const { container } = render(<EcranValidation ficheId="f1" />);
+      expect(container.querySelector('.etiquette .tampon')?.textContent).toBe('À TRIER');
+      const detail = container.querySelector('.etiquette-detail')?.textContent ?? '';
+      expect(detail).toContain('Aa · Bb');
+      expect(detail).toContain('4 200 g brut');
+    });
+
+    it('masse triée saisie : plus de tampon, ligne de masse triée', () => {
+      avecTextes({ espece: 'Acacia', masseTriee: '1 850', masseTrieeUnite: 'g' });
+      const { container } = render(<EcranValidation ficheId="f1" />);
+      expect(container.querySelector('.etiquette .tampon')).toBeNull();
+      expect(container.querySelector('.etiquette')?.textContent).toContain('Masse triée 1 850 g');
+    });
   });
 
   it('toucher un champ cadre la photo', () => {
@@ -201,7 +325,7 @@ describe('EcranValidation', () => {
     render(<EcranValidation ficheId="f1" />);
     const style = () => screen.getByAltText('Photo de la fiche de réception').getAttribute('style');
     const avant = style();
-    fireEvent.focus(screen.getByLabelText('Masse brute'));
+    fireEvent.focus(screen.getByLabelText('Masse brute (g)'));
     expect(style()).not.toBe(avant);
   });
 
