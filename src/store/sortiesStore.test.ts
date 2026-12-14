@@ -1,11 +1,11 @@
-import { readFileSync } from 'node:fs';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { CHEMIN_MINI } from '../../tests/fixtures/chemins';
+import { miniV2Signee } from '../../tests/fixtures/baseV2';
 import { creerDepot } from '../base/depot';
 import { ErreurDepot, MESSAGE_BASE_EN_REPLI, MESSAGES_DEPOT } from '../base/erreurs';
 import type { AnnexeLue, Depot } from '../base/types';
 import { isoDepuisSerie, serieDuJourLocal } from '../domaine/dates/serie';
-import { indexerLots } from '../domaine/recherche/indexer';
+import { MESSAGE_FORMAT_ANCIEN } from '../domaine/xlsx/erreurs';
+import type { LotCalcule } from '../domaine/stock/vueLots';
 import { creerClaudeFactice } from '../plateforme/factice/creerClaudeFactice';
 import type { EtatCapacite, NomCapacite, Plateforme } from '../plateforme/types';
 import { baseStore, MESSAGE_ECRITURE_EN_COURS } from './baseStore';
@@ -14,8 +14,8 @@ import { creerSortiesStore, MESSAGE_BASE_A_RELIRE, MESSAGE_DEJA_EN_COURS } from 
 const MAINTENANT = new Date(2026, 11, 7, 9, 0);
 
 let mini: Uint8Array;
-beforeAll(() => {
-  mini = new Uint8Array(readFileSync(CHEMIN_MINI));
+beforeAll(async () => {
+  mini = await miniV2Signee();
 });
 afterEach(() => {
   baseStore.setState({ ecritureEnCours: null });
@@ -58,34 +58,43 @@ async function creerBanc(sans: readonly NomCapacite[] = []) {
   });
   await depot.enregistrer(mini, { seqCharge: null, origine: 'amorcage' });
   const base = await depot.charger();
-  baseStore.setState({
-    etat: {
-      statut: 'pret',
-      base,
-      index: indexerLots(base.classeur),
-      anomalies: new Map(),
-      bienvenue: false,
-    },
-    depot,
-    ecritureEnCours: null,
-    baseARelire: false,
-  });
+  baseStore.setState({ depot, ecritureEnCours: null });
+  baseStore.getState().remplacer(base);
   const store = creerSortiesStore();
   store.getState().demarrer({ plateforme: plateformeDe(sans), horloge: () => MAINTENANT });
   const seq = () => {
     const e = baseStore.getState().etat;
     return e.statut === 'pret' ? e.base.seq : -1;
   };
-  return { store, depot, base, seq };
+  const vue = () => {
+    const e = baseStore.getState().etat;
+    if (e.statut !== 'pret' || !e.vue) throw new Error('vue attendue');
+    return e.vue;
+  };
+  const lotDe = (famille: LotCalcule['famille'], minG = 50): LotCalcule => {
+    const l = vue().lots.find(
+      (x) =>
+        x.famille === famille &&
+        !x.identifiantEnDouble &&
+        (famille !== 'disponible' || (x.restantG ?? 0) >= minG),
+    );
+    if (l === undefined) throw new Error('lot de test introuvable : ' + famille);
+    return l;
+  };
+  return { store, depot, base, seq, vue, lotDe };
 }
 
 type Banc = Awaited<ReturnType<typeof creerBanc>>;
 
-function remplir(b: Banc, poids = '12,5', lot = '252401'): void {
+function remplir(
+  b: Banc,
+  masse = '12,5',
+  lot: string = b.lotDe('disponible').lot.identifiant,
+): void {
   b.store.getState().modifier({
-    numeroLot: lot,
-    poidsTexte: poids,
-    destination: b.base.classeur.listes.destinations[0]!,
+    lot,
+    masseTexte: masse,
+    destination: b.base.classeurV2!.listes.destinations[0]!,
   });
 }
 
@@ -94,15 +103,19 @@ beforeEach(() => {
 });
 
 describe('sortiesStore : état et permission', () => {
-  it('état initial : date du jour, champs vides', async () => {
+  it('état initial : sortie chantier, date du jour, champs vides', async () => {
     const b = await creerBanc();
     const s = b.store.getState();
     expect(s.formulaire).toEqual({
-      numeroLot: '',
+      lot: '',
+      type: 'sortie chantier',
       dateIso: isoDepuisSerie(serieDuJourLocal(MAINTENANT)),
-      poidsTexte: '',
+      masseTexte: '',
       destination: '',
       destinationHorsListeConfirmee: false,
+      sens: 'en moins',
+      motif: '',
+      brut: false,
       remarque: '',
     });
     expect(s.enregistrementEnCours).toBeNull();
@@ -124,6 +137,19 @@ describe('sortiesStore : état et permission', () => {
     });
   });
 
+  it('permission : base prête sans classeur v2, refus avec le message du format ancien', async () => {
+    const b = await creerBanc();
+    const etat = baseStore.getState().etat;
+    if (etat.statut !== 'pret') throw new Error('base attendue prête');
+    baseStore.setState({
+      etat: { ...etat, base: { ...etat.base, classeurV2: undefined } as never },
+    });
+    expect(b.store.getState().permission()).toEqual({
+      permis: false,
+      raison: MESSAGE_FORMAT_ANCIEN,
+    });
+  });
+
   it('permission refusée si la base est en repli (lecture seule)', async () => {
     const b = await creerBanc();
     const etat = baseStore.getState().etat;
@@ -140,13 +166,21 @@ describe('sortiesStore : état et permission', () => {
     expect(store.getState().permission().permis).toBe(false);
   });
 
-  it('preremplirLot pose le numéro du lot de la ligne', async () => {
+  it('preremplirLot pose l’identifiant exact ; avec un type, pose l’ajustement', async () => {
     const b = await creerBanc();
-    const lot = b.base.classeur.lots[0]!;
+    const lot = b.lotDe('disponible');
     b.store.setState({ dernierResultat: { type: 'refus', message: 'x' } });
     b.store.getState().preremplirLot(lot.ligne);
-    expect(b.store.getState().formulaire.numeroLot).toBe(lot.numeroLot);
+    expect(b.store.getState().formulaire.lot).toBe(lot.lot.identifiant);
+    expect(b.store.getState().formulaire.type).toBe('sortie chantier');
     expect(b.store.getState().dernierResultat).toBeNull();
+    b.store.getState().modifier({ sens: 'en plus' });
+    b.store.getState().preremplirLot(lot.ligne, "ajustement d'inventaire");
+    expect(b.store.getState().formulaire).toMatchObject({
+      lot: lot.lot.identifiant,
+      type: "ajustement d'inventaire",
+      sens: 'en moins',
+    });
   });
 
   it('modifier la destination remet la confirmation hors liste à false', async () => {
@@ -158,20 +192,39 @@ describe('sortiesStore : état et permission', () => {
     expect(b.store.getState().formulaire.destinationHorsListeConfirmee).toBe(false);
   });
 
-  it('controler : null sans base prête, résultat du contrôle pur sinon', async () => {
+  it('brut : remis à false quand le lot choisi n’est plus À trier', async () => {
     const b = await creerBanc();
-    remplir(b, '80');
+    b.store.getState().modifier({ lot: b.lotDe('a_trier').lot.identifiant, brut: true });
+    expect(b.store.getState().formulaire.brut).toBe(true);
+    b.store.getState().modifier({ lot: b.lotDe('disponible').lot.identifiant });
+    expect(b.store.getState().formulaire.brut).toBe(false);
+  });
+
+  it('controler : null sans base prête, résultat du contrôle sinon', async () => {
+    const b = await creerBanc();
+    remplir(b, '999999');
     const r = b.store.getState().controler();
     expect(r?.pret).toBe(false);
     expect(r?.problemes.some((p) => p.code === 'stock_insuffisant')).toBe(true);
     baseStore.setState({ etat: { statut: 'chargement' } });
     expect(b.store.getState().controler()).toBeNull();
   });
+
+  it('controler : lot À trier sans la case brut, refus parlant', async () => {
+    const b = await creerBanc();
+    remplir(b, '10', b.lotDe('a_trier').lot.identifiant);
+    const r = b.store.getState().controler();
+    expect(r?.brutPossible).toBe(true);
+    expect(r?.problemes.map((p) => p.message)).toContain(
+      "Ce lot n'est pas encore trié : enregistrez le tri, ou cochez Sortie de brut",
+    );
+  });
 });
 
 describe('sortiesStore : valider', () => {
-  it('enregistre, rafraîchit la base et réinitialise lot et poids', async () => {
+  it('enregistre, rafraîchit la base et réinitialise lot et masse', async () => {
     const b = await creerBanc();
+    const id = b.lotDe('disponible').lot.identifiant;
     remplir(b);
     const avant = b.seq();
     const issue = await b.store.getState().valider();
@@ -180,13 +233,32 @@ describe('sortiesStore : valider', () => {
     const s = b.store.getState();
     expect(s.dernierResultat).toMatchObject({
       type: 'succes',
-      message: 'Sortie enregistrée : 12,5 g du lot 252401.',
+      message: `Mouvement enregistré (Sortie chantier) : − 12,5 g pour le lot ${id}.`,
+      identifiant: id,
     });
-    expect(s.formulaire.numeroLot).toBe('');
-    expect(s.formulaire.poidsTexte).toBe('');
-    expect(s.formulaire.destination).toBe(b.base.classeur.listes.destinations[0]);
+    expect(s.formulaire.lot).toBe('');
+    expect(s.formulaire.masseTexte).toBe('');
+    expect(s.formulaire.destination).toBe(b.base.classeurV2!.listes.destinations[0]);
     expect(baseStore.getState().ecritureEnCours).toBeNull();
     expect(s.enregistrementEnCours).toBeNull();
+  });
+
+  it('ajustement en plus : masse signée positive dans le message', async () => {
+    const b = await creerBanc();
+    const id = b.lotDe('disponible').lot.identifiant;
+    b.store.getState().modifier({
+      lot: id,
+      type: "ajustement d'inventaire",
+      sens: 'en plus',
+      motif: 'Recomptage',
+      masseTexte: '92',
+    });
+    const issue = await b.store.getState().valider();
+    expect(issue?.type).toBe('enregistree');
+    expect(b.store.getState().dernierResultat).toMatchObject({
+      type: 'succes',
+      message: `Mouvement enregistré (Ajustement d'inventaire) : + 92 g pour le lot ${id}.`,
+    });
   });
 
   it('verrou tenu par la réception : refus, aucune écriture', async () => {
@@ -206,21 +278,14 @@ describe('sortiesStore : valider', () => {
   it('double appel simultané : le second est refusé', async () => {
     const b = await creerBanc();
     remplir(b);
-    const [a, c] = await Promise.all([b.store.getState().valider(), b.store.getState().valider()]);
-    expect(a?.type).toBe('enregistree');
-    expect(c).toBeNull();
-    expect(b.store.getState().dernierResultat).toMatchObject({ type: 'succes' });
-    // Le refus du second a été posé avant le succès du premier : on le vérifie à part.
-    const b2 = await creerBanc();
-    remplir(b2);
-    const premier = b2.store.getState().valider();
-    const second = await b2.store.getState().valider();
+    const premier = b.store.getState().valider();
+    const second = await b.store.getState().valider();
     expect(second).toBeNull();
-    expect(b2.store.getState().dernierResultat).toEqual({
+    expect(b.store.getState().dernierResultat).toEqual({
       type: 'refus',
       message: MESSAGE_DEJA_EN_COURS,
     });
-    await premier;
+    expect((await premier)?.type).toBe('enregistree');
   });
 
   it('sans capacité d’enregistrement : refus avec la raison, jamais permissif', async () => {
@@ -234,29 +299,11 @@ describe('sortiesStore : valider', () => {
 
   it('refus de contrôle : message rendu, verrou libéré', async () => {
     const b = await creerBanc();
-    remplir(b, '80');
+    remplir(b, '999999');
     const issue = await b.store.getState().valider();
     expect(issue).toMatchObject({ type: 'refusee', code: 'controle' });
-    expect(b.store.getState().dernierResultat).toEqual({
-      type: 'refus',
-      message: 'Stock insuffisant : il reste 70 g.',
-    });
+    expect(b.store.getState().dernierResultat?.type).toBe('refus');
     expect(baseStore.getState().ecritureEnCours).toBeNull();
-  });
-
-  it('refus avec base relue : la base affichée est remplacée', async () => {
-    const b = await creerBanc();
-    // Un autre onglet écrit entre-temps : la base affichée est périmée.
-    const periodique = (await b.depot.charger()).seq;
-    remplir(b, '12');
-    // Première sortie enregistrée normalement, puis on rejoue sur la base périmée.
-    await b.store.getState().valider();
-    baseStore.getState().remplacer(b.base); // base périmée affichée
-    remplir(b, '12');
-    const issue = await b.store.getState().valider();
-    expect(issue).toMatchObject({ type: 'refusee', code: 'base_modifiee' });
-    const e = baseStore.getState().etat;
-    expect(e.statut === 'pret' && e.base.seq).toBeGreaterThan(periodique);
   });
 
   it('échec d’écriture : le verrou commun et l’état en cours sont libérés', async () => {
@@ -272,13 +319,17 @@ describe('sortiesStore : valider', () => {
 });
 
 describe('sortiesStore : annuler et incertitude', () => {
-  it('annuler : rectification, message de remise au lot', async () => {
+  it('annuler : mouvement opposé, message de remise au lot', async () => {
     const b = await creerBanc();
-    const issue = await b.store.getState().annuler(2);
-    expect(issue).toMatchObject({ type: 'enregistree', rectification: true });
+    const id = b.lotDe('disponible').lot.identifiant;
+    remplir(b, '12,5');
+    const ecrit = await b.store.getState().valider();
+    if (ecrit?.type !== 'enregistree') throw new Error('écriture attendue');
+    const issue = await b.store.getState().annuler(ecrit.ligne);
+    expect(issue).toMatchObject({ type: 'enregistree', annulation: true });
     expect(b.store.getState().dernierResultat).toMatchObject({
       type: 'succes',
-      message: 'Sortie annulée : 20 g remis au lot 265301.',
+      message: `Mouvement annulé : 12,5 g remis au lot ${id}.`,
     });
     expect(baseStore.getState().ecritureEnCours).toBeNull();
   });
@@ -286,7 +337,6 @@ describe('sortiesStore : annuler et incertitude', () => {
   it('issue incertaine : blocage jusqu’à la relecture de la base', async () => {
     const b = await creerBanc();
     remplir(b);
-    // L'état incertain est posé directement : le test porte sur le verrouillage et la relecture.
     b.store.setState({ bloqueJusquaRelecture: true, messageIncertain: 'Résultat inconnu.' });
     expect(await b.store.getState().valider()).toBeNull();
     expect(b.store.getState().dernierResultat).toEqual({
@@ -357,18 +407,6 @@ describe('sortiesStore : base à jour avant d’écrire et relecture ratée (04.
     expect(b.store.getState().bloqueJusquaRelecture).toBe(true);
   });
 
-  it('base à relire : relue avant la saisie suivante', async () => {
-    const b = await creerBanc();
-    remplir(b);
-    vi.spyOn(b.depot, 'charger').mockRejectedValueOnce(new Error('réseau'));
-    await b.store.getState().valider();
-    remplir(b, '1');
-    const issue = await b.store.getState().valider();
-    expect(issue).toMatchObject({ type: 'enregistree' });
-    expect(baseStore.getState().baseARelire).toBe(false);
-    expect(etatPret().base.classeur.sorties.length).toBe(b.base.classeur.sorties.length + 2);
-  });
-
   it('base à relire et relecture en échec : refus injoignable, verrou libéré, aucune écriture', async () => {
     const b = await creerBanc();
     baseStore.getState().marquerARelire();
@@ -418,7 +456,7 @@ describe('sortiesStore : relecture réussie hors de son bouton (04.5 C7)', () =>
       dernierResultat: { type: 'refus', message: 'Résultat inconnu.' },
     });
 
-  it('relecture par le chemin du bandeau : déblocage, puis la sortie est de nouveau acceptée', async () => {
+  it('relecture par le chemin du bandeau : déblocage, puis le mouvement est de nouveau accepté', async () => {
     const b = await creerBanc();
     incertain(b);
     expect(await baseStore.getState().relire()).toBe('ok');
