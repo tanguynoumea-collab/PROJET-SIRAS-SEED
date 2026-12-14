@@ -19,7 +19,11 @@ export type CodeErreurEcriture =
   | 'lignes_epuisees'
   | 'valeur_invalide'
   | 'integrite'
-  | 'relecture';
+  | 'relecture'
+  | 'ligne_introuvable'
+  | 'identifiant_ambigu'
+  | 'precondition_echouee'
+  | 'colonne_non_completable';
 
 /** Erreur d'écriture : le code permet à l'interface de choisir le message. */
 export class ErreurEcriture extends Error {

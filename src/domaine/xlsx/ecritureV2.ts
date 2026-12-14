@@ -50,7 +50,7 @@ const ATTENDU: Readonly<Record<FormatV2, string>> = {
   date: 'une date',
 };
 
-function typeConforme(format: FormatV2, v: ValeurCellule): boolean {
+export function typeConforme(format: FormatV2, v: ValeurCellule): boolean {
   switch (format) {
     case 'texte':
       return v.type === 'texte';
@@ -151,4 +151,97 @@ export function ecrireLignesV2(
     resultat = resultat.slice(0, r.debut) + r.patch.apres + resultat.slice(r.fin);
   }
   return { xml: resultat, lignes: numeros, patchs: remplacements.map((r) => r.patch) };
+}
+
+/** Colonnes d'une ligne de lot qui se complètent depuis l'app (liste figée). */
+export const COLONNES_COMPLETABLES = [
+  'Masse triée (g)',
+  'Date de tri',
+  'Clôture',
+  'Motif de clôture',
+  'Fusionné dans',
+  'Date de clôture',
+  'Clôture annulée',
+] as const;
+
+/**
+ * Complète des cellules vides existantes d'une ligne de TabStock. Ne crée jamais de cellule :
+ * une cellule absente est refusée. Tous les contrôles précèdent la moindre modification.
+ */
+export function completerCellulesV2(
+  xml: string,
+  schema: SchemaTableGenerique,
+  spec: TableV2,
+  ligne: number,
+  valeurs: Readonly<Record<string, ValeurCellule>>,
+): { xml: string; patchs: Patch[] } {
+  verifierAccordV2(schema, spec);
+  if (spec.nom !== 'TabStock') {
+    throw new ErreurEcriture(
+      'colonne_non_completable',
+      'Seules les lignes du Stock se complètent.',
+    );
+  }
+  const noms = Object.keys(valeurs);
+  if (noms.length === 0) {
+    throw new ErreurEcriture('valeur_invalide', 'Aucune valeur à écrire.');
+  }
+  if (!Number.isInteger(ligne) || ligne < schema.premiereLigne || ligne > schema.derniereLigne) {
+    throw new ErreurEcriture('ligne_introuvable', `La ligne ${ligne} est hors du tableau.`);
+  }
+
+  const remplacements: { debut: number; fin: number; patch: Patch }[] = [];
+  for (const nom of noms) {
+    const valeur = valeurs[nom] as ValeurCellule;
+    const colonne: ColonneV2 | undefined = spec.colonnes.find((c) => c.entete === nom);
+    if (colonne === undefined) {
+      throw new ErreurEcriture('colonne_inconnue', `La colonne « ${nom} » n'existe pas.`);
+    }
+    if (colonne.role === 'calculee') {
+      throw new ErreurEcriture(
+        'colonne_formule',
+        `La colonne « ${nom} » est calculée par le classeur : l'app n'y écrit jamais.`,
+      );
+    }
+    if (!(COLONNES_COMPLETABLES as readonly string[]).includes(nom)) {
+      throw new ErreurEcriture(
+        'colonne_non_completable',
+        `La colonne « ${nom} » ne se complète pas depuis l'app.`,
+      );
+    }
+    if (!typeConforme(colonne.format, valeur)) {
+      throw new ErreurEcriture(
+        'valeur_invalide',
+        `La colonne « ${nom} » attend ${ATTENDU[colonne.format]}.`,
+      );
+    }
+    const lettre = schema.colonnes.find((c) => c.entete === nom)?.lettre;
+    if (lettre === undefined) {
+      throw new ErreurEcriture('colonne_inconnue', `La colonne « ${nom} » n'existe pas.`);
+    }
+    const ref = `${lettre}${ligne}`;
+    const trouvee = localiserCellule(xml, ref);
+    const forme = new RegExp(`^<c r="${ref}"(?: s="([0-9]+)")?(?:/>|></c>)$`).exec(trouvee.element);
+    if (forme === null) {
+      throw new ErreurEcriture(
+        'cellule_non_vide',
+        `La cellule ${ref} n'est pas vide : l'écriture est refusée.`,
+      );
+    }
+    remplacements.push({
+      debut: trouvee.debut,
+      fin: trouvee.fin,
+      patch: {
+        cellule: ref,
+        avant: trouvee.element,
+        apres: construireCellule(ref, forme[1], valeur),
+      },
+    });
+  }
+
+  let resultat = xml;
+  for (const r of [...remplacements].sort((a, b) => b.debut - a.debut)) {
+    resultat = resultat.slice(0, r.debut) + r.patch.apres + resultat.slice(r.fin);
+  }
+  return { xml: resultat, patchs: remplacements.map((r) => r.patch) };
 }
