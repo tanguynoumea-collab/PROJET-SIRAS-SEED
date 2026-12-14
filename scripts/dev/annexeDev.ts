@@ -23,12 +23,12 @@ export async function construireAnnexeDev(octets: Uint8Array, nom: string): Prom
   });
 }
 
-function choisirSource(): string {
+export function choisirSource(): string {
   const env = process.env['SIRAS_ANNEXE_SOURCE'];
   if (env !== undefined && env !== '') return resolve(env);
-  const prepare = resolve('donnees/prepare/Stock_graines_base_v1.xlsx');
+  const prepare = resolve('donnees/prepare/Stock_graines_base_v2.xlsx');
   if (existsSync(prepare)) return prepare;
-  return resolve('tests/fixtures/mini-classeur.xlsx');
+  return resolve('tests/fixtures/v2/mini-v2.xlsx');
 }
 
 export function annexeDev(): Plugin {

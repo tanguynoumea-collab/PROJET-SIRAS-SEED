@@ -69,7 +69,9 @@ async function choisir() {
 const resumeOk = {
   ok: true as const,
   octets: new Uint8Array([9]),
+  format: 'v1' as const,
   classeur: {} as never,
+  classeurV2: null,
   resume: { lots: 2801, sorties: 181, exporteLe: '2026-12-04T09:00:00.000Z', empreinte: 'e' },
 };
 

@@ -3,15 +3,23 @@
 //
 // Modèle de menace : dépôt public, aucune signature secrète. On écarte l'accident
 // (mauvais fichier, fichier retouché, classeur d'un collègue), pas un attaquant.
+import { classeurV1Vide } from '../modele/classeurV1Vide';
 import type { Classeur } from '../modele/types';
+import type { ClasseurV2 } from '../modele/typesV2';
 import { aFullCalcOnLoad, poserFullCalc } from '../xlsx/fullCalc';
+import { detecterFormat } from '../xlsx/format';
 import { comparerParties } from '../xlsx/integrite';
 import { lireClasseur } from '../xlsx/lecture';
+import { lireClasseurV2 } from '../xlsx/lectureV2';
 import { lireTexte, ouvrirClasseur, regenererClasseur, type ZipClasseur } from '../xlsx/zip';
 import { sha256Hex } from './empreinte';
 
 export const APP_SIGNATURE = 'siras-seed';
 export const FORMAT_SIGNATURE = '1';
+// Attention aux deux « SIRAS_FORMAT » : la propriété de docProps/custom.xml est le format de la
+// SIGNATURE ('1' ou '2') ; le nom défini SIRAS_FORMAT de xl/workbook.xml est le format du CLASSEUR
+// (« 2 »). Ils vivent dans deux parties différentes.
+export const FORMAT_SIGNATURE_V2 = '2';
 
 export interface Signature {
   app: string;
@@ -27,7 +35,14 @@ export interface ResumeExport {
 }
 export type CodeRefus = 'pas_un_classeur' | 'non_signe' | 'format_inconnu' | 'modifie';
 export type ResultatValidation =
-  | { ok: true; octets: Uint8Array; classeur: Classeur; resume: ResumeExport }
+  | {
+      ok: true;
+      octets: Uint8Array;
+      format: 'v1' | 'v2';
+      classeur: Classeur;
+      classeurV2: ClasseurV2 | null;
+      resume: ResumeExport;
+    }
   | { ok: false; code: CodeRefus; message: string };
 
 export const MESSAGES_REFUS: Record<CodeRefus, string> = {
@@ -87,6 +102,60 @@ function serialiserContenu(c: Classeur): string {
   return JSON.stringify({ lots, sorties, listes });
 }
 
+function serialiserContenuV2(c: ClasseurV2): string {
+  const num = (n: number | null): number | null => arrondi(n);
+  const lots = c.lots.map((l) => ({
+    ligne: l.ligne,
+    identifiant: l.identifiant,
+    numeroLot: l.numeroLot,
+    espece: l.espece,
+    dateReception: num(l.dateReception),
+    commune: l.commune,
+    site: l.site,
+    client: l.client,
+    secondClient: l.secondClient,
+    collecteur: l.collecteur,
+    masseBruteG: num(l.masseBruteG),
+    masseTrieeG: num(l.masseTrieeG),
+    dateTri: num(l.dateTri),
+    nombreSacs: num(l.nombreSacs),
+    lieuStockage: l.lieuStockage,
+    ancienNumero: l.ancienNumero,
+    cloture: l.cloture,
+    motifCloture: l.motifCloture,
+    fusionneDans: l.fusionneDans,
+    dateCloture: num(l.dateCloture),
+    clotureAnnulee: num(l.clotureAnnulee),
+    remarques: l.remarques,
+  }));
+  const mouvements = c.mouvements.map((m) => ({
+    ligne: m.ligne,
+    identifiant: m.identifiant,
+    date: num(m.date),
+    typeMouvement: m.typeMouvement,
+    porteSur: m.porteSur,
+    masseG: num(m.masseG),
+    destination: m.destination,
+    remarques: m.remarques,
+    numeroLotV1: m.numeroLotV1,
+  }));
+  const tests = c.tests.map((t) => ({
+    ligne: t.ligne,
+    identifiant: t.identifiant,
+    date: num(t.date),
+    type: t.type,
+    grainesParGramme: num(t.grainesParGramme),
+    tauxGermination: num(t.tauxGermination),
+    source: t.source,
+    remarques: t.remarques,
+  }));
+  return JSON.stringify({ lots, mouvements, tests, listes: c.listes });
+}
+
+export async function empreinteContenuV2(classeur: ClasseurV2): Promise<string> {
+  return sha256Hex(new TextEncoder().encode(serialiserContenuV2(classeur)));
+}
+
 export async function empreinteContenu(classeur: Classeur): Promise<string> {
   return sha256Hex(new TextEncoder().encode(serialiserContenu(classeur)));
 }
@@ -141,11 +210,16 @@ function construireCustom(existant: string | null, valeurs: [string, string][]):
 
 export async function signerClasseur(octets: Uint8Array, exporteLe: string): Promise<Uint8Array> {
   const zip = await ouvrirClasseur(octets);
-  const empreinte = empreinteContenu(await lireClasseur(octets));
+  const format = detecterFormat(zip);
+  if (format === 'inconnu') throw new Error('Signature : classeur ni v1 ni v2.');
+  const empreinte =
+    format === 'v2'
+      ? empreinteContenuV2(await lireClasseurV2(octets))
+      : empreinteContenu(await lireClasseur(octets));
   const existant = zip.parties.has(CHEMIN_CUSTOM) ? lireTexte(zip, CHEMIN_CUSTOM) : null;
   const custom = construireCustom(existant, [
     ['SIRAS_APP', APP_SIGNATURE],
-    ['SIRAS_FORMAT', FORMAT_SIGNATURE],
+    ['SIRAS_FORMAT', format === 'v2' ? FORMAT_SIGNATURE_V2 : FORMAT_SIGNATURE],
     ['SIRAS_EXPORTE_LE', exporteLe],
     ['SIRAS_EMPREINTE', await empreinte],
   ]);
@@ -209,25 +283,42 @@ const refus = (code: CodeRefus): ResultatValidation => ({
 
 export async function validerExportSiras(octets: Uint8Array): Promise<ResultatValidation> {
   let zip: ZipClasseur;
-  let classeur: Classeur;
   try {
     zip = await ouvrirClasseur(octets);
-    classeur = await lireClasseur(octets);
+  } catch {
+    return refus('pas_un_classeur');
+  }
+  const format = detecterFormat(zip);
+  if (format === 'inconnu') return refus('pas_un_classeur');
+  let classeur: Classeur;
+  let classeurV2: ClasseurV2 | null = null;
+  try {
+    if (format === 'v2') {
+      classeurV2 = await lireClasseurV2(octets);
+      classeur = classeurV1Vide();
+    } else {
+      classeur = await lireClasseur(octets);
+    }
   } catch {
     return refus('pas_un_classeur');
   }
   const signature = lireSignature(zip);
   if (signature === null || signature.app !== APP_SIGNATURE) return refus('non_signe');
-  if (signature.format !== FORMAT_SIGNATURE) return refus('format_inconnu');
-  const empreinte = await empreinteContenu(classeur);
+  const attendu = format === 'v2' ? FORMAT_SIGNATURE_V2 : FORMAT_SIGNATURE;
+  if (signature.format !== attendu) return refus('format_inconnu');
+  const empreinte =
+    classeurV2 !== null ? await empreinteContenuV2(classeurV2) : await empreinteContenu(classeur);
   if (empreinte !== signature.empreinte) return refus('modifie');
   return {
     ok: true,
     octets: await assurerFullCalc(octets),
+    format,
     classeur,
+    classeurV2,
     resume: {
-      lots: classeur.lots.length,
-      sorties: classeur.sorties.length,
+      lots: classeurV2 !== null ? classeurV2.lots.length : classeur.lots.length,
+      // Nombre de mouvements en v2 ; renommage avec le texte du secours en phase 7.
+      sorties: classeurV2 !== null ? classeurV2.mouvements.length : classeur.sorties.length,
       exporteLe: signature.exporteLe,
       empreinte,
     },

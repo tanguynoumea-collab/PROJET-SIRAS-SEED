@@ -1,4 +1,5 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { decoderAnnexe } from '../../src/domaine/base/annexe';
 import {
@@ -7,9 +8,9 @@ import {
   validerExportSiras,
 } from '../../src/domaine/base/signature';
 import { ouvrirClasseur } from '../../src/domaine/xlsx/zip';
-import { annexeDev, construireAnnexeDev } from './annexeDev';
+import { annexeDev, choisirSource, construireAnnexeDev } from './annexeDev';
 
-const mini = new Uint8Array(readFileSync('tests/fixtures/mini-classeur.xlsx'));
+const mini = new Uint8Array(readFileSync('tests/fixtures/v2/mini-v2.xlsx'));
 
 describe('annexe de développement', () => {
   it('produit une annexe décodable dont les octets sont un export signé valide', async () => {
@@ -25,6 +26,19 @@ describe('annexe de développement', () => {
     expect(octets).toEqual(signe);
     const sig = lireSignature(await ouvrirClasseur(octets));
     expect(sig?.exporteLe).toBe('2026-01-01T00:00:00.000Z');
+  });
+
+  it('sans variable ni base préparée, la source est la fixture v2', () => {
+    const avant = process.env['SIRAS_ANNEXE_SOURCE'];
+    delete process.env['SIRAS_ANNEXE_SOURCE'];
+    try {
+      const attendu = existsSync(resolve('donnees/prepare/Stock_graines_base_v2.xlsx'))
+        ? resolve('donnees/prepare/Stock_graines_base_v2.xlsx')
+        : resolve('tests/fixtures/v2/mini-v2.xlsx');
+      expect(choisirSource()).toBe(attendu);
+    } finally {
+      if (avant !== undefined) process.env['SIRAS_ANNEXE_SOURCE'] = avant;
+    }
   });
 
   it("ne s'applique qu'en serve", () => {

@@ -1,10 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { CHEMIN_MINI } from '../../../tests/fixtures/chemins';
+import { CHEMIN_MINI, CHEMIN_MINI_V2 } from '../../../tests/fixtures/chemins';
 import { ajouterLigne } from '../xlsx/ajouterLigne';
+import { ajouterLignes } from '../xlsx/ajouterLignes';
 import { aFullCalcOnLoad } from '../xlsx/fullCalc';
 import { comparerParties } from '../xlsx/integrite';
 import { lireClasseur } from '../xlsx/lecture';
+import { lireClasseurV2 } from '../xlsx/lectureV2';
 import { lireTexte, ouvrirClasseur, regenererClasseur } from '../xlsx/zip';
 import {
   empreinteContenu,
@@ -16,6 +18,7 @@ import {
 } from './signature';
 
 const mini = new Uint8Array(readFileSync(CHEMIN_MINI));
+const miniV2 = new Uint8Array(readFileSync(CHEMIN_MINI_V2));
 const DATE = '2026-12-04T10:00:00.000Z';
 
 describe('signature des exports', () => {
@@ -100,5 +103,55 @@ describe('signature des exports', () => {
     const zip = await ouvrirClasseur(r.octets);
     expect(aFullCalcOnLoad(lireTexte(zip, 'xl/workbook.xml'))).toBe(true);
     expect((await validerExportSiras(r.octets)).ok).toBe(true);
+  });
+
+  describe('classeur v2', () => {
+    it('signe en format 2 et valide : lots et mouvements comptés', async () => {
+      const signe = await signerClasseur(miniV2, DATE);
+      const sig = lireSignature(await ouvrirClasseur(signe));
+      expect(sig).toMatchObject({ app: 'siras-seed', format: '2', exporteLe: DATE });
+      const r = await validerExportSiras(signe);
+      expect(r.ok).toBe(true);
+      if (!r.ok) return;
+      const c = await lireClasseurV2(miniV2);
+      expect(r.format).toBe('v2');
+      expect(r.classeurV2?.lots.length).toBe(c.lots.length);
+      expect(r.classeur.lots).toEqual([]);
+      expect(r.resume.lots).toBe(c.lots.length);
+      expect(r.resume.sorties).toBe(c.mouvements.length);
+    });
+
+    it('refuse un export v2 modifié depuis sa signature', async () => {
+      const signe = await signerClasseur(miniV2, DATE);
+      const ajoute = await ajouterLignes(signe, [
+        {
+          table: 'TabStock',
+          valeurs: { Identifiant: { type: 'texte', valeur: 'TST-269999' } },
+        },
+      ]);
+      expect(await validerExportSiras(ajoute.bytes)).toMatchObject({
+        ok: false,
+        code: 'modifie',
+      });
+    });
+
+    it('refuse un classeur v2 portant une signature de format 1', async () => {
+      const signe = await signerClasseur(miniV2, DATE);
+      const zip = await ouvrirClasseur(signe);
+      const custom = lireTexte(zip, 'docProps/custom.xml').replace(
+        /(SIRAS_FORMAT"><vt:lpwstr>)2/,
+        '$11',
+      );
+      const autre = await regenererClasseur(zip, new Map([['docProps/custom.xml', custom]]));
+      expect(await validerExportSiras(autre)).toMatchObject({
+        ok: false,
+        code: 'format_inconnu',
+      });
+    });
+
+    it('un v1 signé reste accepté (transition) avec classeurV2 nul', async () => {
+      const r = await validerExportSiras(await signerClasseur(mini, DATE));
+      expect(r.ok && r.format === 'v1' && r.classeurV2 === null).toBe(true);
+    });
   });
 });
