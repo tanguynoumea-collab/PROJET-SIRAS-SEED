@@ -255,6 +255,17 @@ describe('EcranSorties : Nouveau mouvement', () => {
     expect(relire).toHaveBeenCalledTimes(1);
   });
 
+  it('blocage jusqu’à relecture : Relire la base grisé pendant une écriture (07.1 D-05)', () => {
+    sortiesStore.setState({ bloqueJusquaRelecture: true, messageIncertain: 'Résultat incertain.' });
+    baseStore.setState({ ecritureEnCours: 'reception' });
+    render(<EcranSorties />);
+    expect(bouton('Relire la base').disabled).toBe(true);
+    cleanup();
+    baseStore.setState({ ecritureEnCours: null });
+    render(<EcranSorties />);
+    expect(bouton('Relire la base').disabled).toBe(false);
+  });
+
   it('permission refusée : formulaire désactivé avec la raison, jamais muet', () => {
     sortiesStore.setState({
       permission: () => ({ permis: false, raison: 'Espace en lecture seule.' }),

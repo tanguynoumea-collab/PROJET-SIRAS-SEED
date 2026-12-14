@@ -58,6 +58,24 @@ describe('EtatBase : première ouverture en format 2 (D-16)', () => {
   });
 });
 
+describe('EtatBase : bandeau « pas encore relue » (07.1 D-05)', () => {
+  it('Relire la base grisé pendant une écriture, actif sinon', () => {
+    baseStore.setState({
+      etat: etatPretV2(classeurV2([aTrier(2)]), { bandeauFormat2: false }),
+      baseARelire: true,
+      ecritureEnCours: 'geste',
+    });
+    render(<EtatBase />);
+    const bouton = () =>
+      screen.getByRole('button', { name: 'Relire la base' }) as HTMLButtonElement;
+    expect(bouton().disabled).toBe(true);
+    cleanup();
+    baseStore.setState({ ecritureEnCours: null });
+    render(<EtatBase />);
+    expect(bouton().disabled).toBe(false);
+  });
+});
+
 describe('EtatBase : base encore au format 1 (D-09)', () => {
   it('message seul, sans Réessayer, Relire la base ni Réparer', () => {
     baseStore.setState({

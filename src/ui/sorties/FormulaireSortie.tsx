@@ -4,7 +4,7 @@ import { AlertTriangle, CheckCircle2, Info } from 'lucide-react';
 import { TYPES_SAISIS } from '../../domaine/mouvements/controlerMouvement';
 import type { ProblemeMouvement, TypeSaisi } from '../../domaine/mouvements/controlerMouvement';
 import { cleIdentifiant } from '../../domaine/stock/identifiant';
-import { useEtatBase } from '../../store/baseStore';
+import { baseStore, useEtatBase } from '../../store/baseStore';
 import { sortiesStore, useSorties } from '../../store/sortiesStore';
 import { useUiStore } from '../../store/uiStore';
 import { PastilleStatut } from '../stock/PastilleStatut';
@@ -79,6 +79,7 @@ function Problemes({ liste, alerte }: { liste: ProblemeMouvement[]; alerte?: boo
 
 export function FormulaireSortie() {
   const etat = useEtatBase();
+  const ecritureEnCours = baseStore((s) => s.ecritureEnCours);
   const formulaire = useSorties((s) => s.formulaire);
   const enCours = useSorties((s) => s.enregistrementEnCours);
   const bloque = useSorties((s) => s.bloqueJusquaRelecture);
@@ -189,6 +190,7 @@ export function FormulaireSortie() {
             <button
               type="button"
               className="btn"
+              disabled={ecritureEnCours !== null}
               onClick={() => void sortiesStore.getState().relireBase()}
             >
               Relire la base

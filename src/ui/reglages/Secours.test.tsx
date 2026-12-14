@@ -120,7 +120,7 @@ describe('Secours', () => {
     valider.mockResolvedValue(resumeOk);
     const base = { classeurV2: { lots: new Array(2801) } };
     restaurer.mockResolvedValue({ version: { seq: 5 }, base });
-    const remplacer = vi.spyOn(baseStore.getState(), 'remplacer').mockImplementation(() => {});
+    const remplacer = vi.spyOn(baseStore.getState(), 'remplacer').mockImplementation(() => true);
     render(<Secours lire={lire} />);
     await choisir();
     expect(
@@ -155,7 +155,7 @@ describe('Secours', () => {
       version: { seq: 5 },
       base: { classeurV2: { lots: new Array(5) } },
     });
-    vi.spyOn(baseStore.getState(), 'remplacer').mockImplementation(() => {});
+    vi.spyOn(baseStore.getState(), 'remplacer').mockImplementation(() => true);
     render(<Secours lire={lire} />);
     await choisir();
     expect(
@@ -185,7 +185,7 @@ describe('Secours', () => {
     poser();
     valider.mockResolvedValue(resumeOk);
     restaurer.mockImplementation(() => Promise.reject(new ErreurDepot('verrou_occupe')));
-    const remplacer = vi.spyOn(baseStore.getState(), 'remplacer').mockImplementation(() => {});
+    const remplacer = vi.spyOn(baseStore.getState(), 'remplacer').mockImplementation(() => true);
     render(<Secours lire={lire} />);
     await choisir();
     fireEvent.click(await screen.findByRole('button', { name: 'Restaurer ce fichier…' }));

@@ -164,7 +164,12 @@ describe('baseStore', () => {
   });
 
   describe('base plus ancienne (07.1 D-05)', () => {
-    const seq = (n: number, repli = false): BaseChargee => ({ ...base, seq: n, seqPointeur: n, repli });
+    const seq = (n: number, repli = false): BaseChargee => ({
+      ...base,
+      seq: n,
+      seqPointeur: n,
+      repli,
+    });
     const pret = (b: BaseChargee) => baseStore.getState().remplacer(b);
 
     it('remplacer ignore une base de seq inférieur', () => {

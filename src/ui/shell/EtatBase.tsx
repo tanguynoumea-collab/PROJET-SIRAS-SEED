@@ -133,6 +133,7 @@ function BandeauFormat2({ vue }: { vue: VueBase }) {
 }
 
 export function EtatBase() {
+  const ecritureEnCours = baseStore((s) => s.ecritureEnCours);
   const etat = useEtatBase();
   const aller = useUiStore((s) => s.aller);
   const baseARelire = baseStore((s) => s.baseARelire);
@@ -203,6 +204,7 @@ export function EtatBase() {
           <button
             type="button"
             className="btn btn-secondaire"
+            disabled={ecritureEnCours !== null}
             onClick={() => void baseStore.getState().relire()}
           >
             Relire la base
