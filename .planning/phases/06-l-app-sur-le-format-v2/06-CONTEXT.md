@@ -153,3 +153,19 @@ DESIGN_REVIEW, audits, publication).
 
 *Phase: 06-l-app-sur-le-format-v2*
 *Context gathered: 2026-12-14*
+
+## Addendum après la recherche (14/12/2026, recommandations retenues par l'orchestrateur)
+
+- **D-18:** Une ligne de Stock sans identifiant fait refuser la base entière, avec le numéro de ligne (comme en v1).
+- **D-19:** L'annulation d'une sortie du cycle 1 (masse négative) est gardée, depuis « Derniers mouvements » seulement.
+- **D-20:** À la réception, la date de tri reste vide même si une masse triée est saisie (rien d'inventé).
+- **D-21:** Plafond d'une sortie de brut = masse brute moins les mouvements « porte sur brut » déjà inscrits ; le restant
+  trié ignore les mouvements « brut ».
+- **D-22:** En phase 6, le menu « Autres actions » omet les gestes de la phase 7 (tri, test, clôture) au lieu de les
+  désactiver ; ils apparaissent avec la phase 7. Seul « Corriger la masse (ajustement) » y figure en phase 6.
+- **D-23:** « Corriger la masse (ajustement) » est proposé sur un lot Disponible **et** sur un lot Épuisé (un restant nul
+  ou négatif doit pouvoir se corriger) ; `DESIGN_PLAN.md` §15.5 est mis à jour en conséquence.
+- **D-24:** À la réception, une masse triée à 0 est une erreur bloquante (en v2 elle donnerait « Épuisé ») ; une masse
+  brute vide est un avertissement.
+- **D-25:** Code d'erreur `format_ancien` distinct de la corruption dans `depot.ts` : une base v1 affiche le message D-09,
+  jamais un repli sur les versions précédentes.
