@@ -115,3 +115,4 @@
 {"ts":"2026-12-14T11:28:43Z","type":"renonciation","ref":"tests-v1-phase-06","commit":"dd43135","note":"tests retires en phase 06 car ils ne verifiaient que du code v1 supprime (formats 1, classeurV1Vide, gardes defensives) ; liste et motif par test dans les SUMMARY 06-12 a 06-15 (SOC-02)"}
 {"ts":"2026-12-14T11:31:43Z","type":"rapport","ref":"06-VERIFICATION.md","commit":"534a401","note":"phase 06 executee (15 plans) et close cote GSD : 5/5 criteres, gate vert 1277 tests ; file humaine 06-D1 a 06-D8"}
 {"ts":"2026-12-14T12:06:31Z","type":"fermeture","ref":"06-D1,06-D2","commit":"bcb38e1","note":"conventions du motif et de l annulation confirmees par Tanguy le 14/12"}
+{"ts":"2026-12-14T12:43:17Z","type":"rapport","ref":".planning/phases/07-nouveaux-gestes-et-publication-de-la-version-0-2-0","commit":"af1e9ba","note":"phase 7 planifiee : 11 plans en 7 vagues, verification passed ; 07-11 bloquant B1 (inventaire a jour)"}
