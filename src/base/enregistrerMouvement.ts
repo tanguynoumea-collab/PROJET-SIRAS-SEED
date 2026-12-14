@@ -21,7 +21,12 @@ import { ajouterLignes } from '../domaine/xlsx/ajouterLignes';
 import { ErreurEcriture } from '../domaine/xlsx/cellules';
 import { ecritureRetrouvee } from '../domaine/xlsx/ecritureRetrouvee';
 import { confirmerEcriture } from './confirmerEcriture';
-import { MESSAGE_BASE_EN_REPLI } from './erreurs';
+import {
+  MESSAGE_BASE_EN_REPLI,
+  MESSAGE_MOUVEMENTS_EPUISES,
+  refusDepuisErreurEcriture,
+  type ProfilRefusEcriture,
+} from './erreurs';
 import type { BaseChargee, Depot } from './types';
 
 export type DemandeMouvement =
@@ -71,8 +76,13 @@ export interface DependancesMouvement {
   horloge: () => Date;
 }
 
-export const MESSAGE_MOUVEMENTS_EPUISES =
-  "Toutes les lignes préparées des Mouvements sont remplies : demandez à Tanguy d'en ajouter.";
+export { MESSAGE_MOUVEMENTS_EPUISES } from './erreurs';
+const PROFIL_MOUVEMENT: ProfilRefusEcriture<
+  'lignes_epuisees' | 'cellule_non_vide' | 'colonne_formule' | 'integrite' | 'relecture'
+> = {
+  lignesEpuisees: () => MESSAGE_MOUVEMENTS_EPUISES,
+  codesExposes: new Set(['cellule_non_vide', 'colonne_formule', 'integrite', 'relecture']),
+};
 export const MESSAGE_DEJA_ANNULE = 'Ce mouvement est déjà annulé.';
 export const MESSAGE_NON_ANNULABLE = 'Ce mouvement ne peut pas être annulé.';
 export const MESSAGE_MOUVEMENT_INTROUVABLE = 'Ce mouvement est introuvable dans votre base.';
@@ -154,18 +164,8 @@ export async function enregistrerMouvement(
     ligne = premiere;
   } catch (e) {
     if (e instanceof ErreurEcriture) {
-      if (e.code === 'lignes_epuisees') {
-        return refus('lignes_epuisees', MESSAGE_MOUVEMENTS_EPUISES);
-      }
-      if (
-        e.code === 'cellule_non_vide' ||
-        e.code === 'colonne_formule' ||
-        e.code === 'integrite' ||
-        e.code === 'relecture'
-      ) {
-        return refus(e.code, e.message);
-      }
-      return refus('controle', e.message);
+      const r = refusDepuisErreurEcriture(e, PROFIL_MOUVEMENT);
+      return refus(r.code, r.message);
     }
     throw e;
   }

@@ -3,8 +3,7 @@
 // cycle 1 : aucune copie de la logique d'accusé perdu.
 // Pas de journal : la reprise relit la base. L'appelant bloque la saisie sur une issue
 // 'incertaine' tant que la base n'a pas été relue (un second clic créerait un doublon).
-import { MESSAGE_VERROU } from './enregistrerFiche';
-import { ErreurDepot, MESSAGES_DEPOT } from './erreurs';
+import { ErreurDepot, MESSAGES_DEPOT, MESSAGE_VERROU } from './erreurs';
 import type { BaseChargee, Depot } from './types';
 
 export type CodeRefusConfirmation =

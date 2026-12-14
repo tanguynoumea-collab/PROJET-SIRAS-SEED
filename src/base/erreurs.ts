@@ -61,8 +61,28 @@ export const MESSAGE_MOUVEMENTS_EPUISES =
 export const MESSAGE_CELLULE_INTROUVABLE =
   'Une cellule attendue manque sur la ligne de ce lot : le classeur a été modifié dans Excel, demandez à Tanguy.';
 
-/** Règles propres à chaque enregistrement pour traduire une erreur d'écriture en refus. */
-export interface ProfilRefusEcriture {
+/** Codes que la traduction peut rendre : les autres codes d'écriture deviennent « controle ». */
+export type CodeRefusEcriture =
+  | Extract<
+      CodeErreurEcriture,
+      | 'lignes_epuisees'
+      | 'cellule_non_vide'
+      | 'precondition_echouee'
+      | 'cellule_introuvable'
+      | 'colonne_formule'
+      | 'integrite'
+      | 'relecture'
+      | 'ligne_introuvable'
+      | 'identifiant_ambigu'
+    >
+  | 'controle';
+
+/**
+ * Règles propres à chaque enregistrement pour traduire une erreur d'écriture en refus.
+ * C = les codes que cet enregistrement peut rendre (hors « controle »), pour que son type de refus
+ * reste étroit.
+ */
+export interface ProfilRefusEcriture<C extends CodeRefusEcriture = CodeRefusEcriture> {
   /** Message rendu quand les lignes préparées d'une table sont épuisées. */
   lignesEpuisees: (e: ErreurEcriture) => string;
   /** Gestes : message de cellule_non_vide et precondition_echouee (code conservé). */
@@ -70,40 +90,49 @@ export interface ProfilRefusEcriture {
   /** Gestes : message de cellule_introuvable (code conservé). */
   celluleIntrouvable?: string;
   /** Codes rendus tels quels avec le message de l'erreur ; les autres deviennent « controle ». */
-  codesExposes: ReadonlySet<CodeErreurEcriture>;
+  codesExposes: ReadonlySet<C>;
 }
 
-export interface RefusEcriture {
-  code: CodeErreurEcriture | 'controle';
+export interface RefusEcriture<C extends CodeRefusEcriture = CodeRefusEcriture> {
+  code: C | 'controle';
   message: string;
 }
 
-/** Seule traduction ErreurEcriture vers refus : exhaustive sur CodeErreurEcriture. */
-export function refusDepuisErreurEcriture(
+/**
+ * Seule traduction ErreurEcriture vers refus : exhaustive sur CodeErreurEcriture.
+ * Les codes lignes_epuisees, cellule_non_vide, precondition_echouee et cellule_introuvable
+ * n'apparaissent dans le résultat que si le profil les prévoit (C les contient alors).
+ */
+export function refusDepuisErreurEcriture<C extends CodeRefusEcriture>(
   e: ErreurEcriture,
-  p: ProfilRefusEcriture,
-): RefusEcriture {
+  p: ProfilRefusEcriture<C>,
+): RefusEcriture<C> {
   const code: CodeErreurEcriture = e.code;
-  const expose = (): RefusEcriture =>
-    p.codesExposes.has(code)
-      ? { code, message: e.message }
+  const rendre = (
+    c: Exclude<CodeRefusEcriture, 'controle'>,
+    message: string,
+  ): RefusEcriture<C> => ({
+    code: c as C,
+    message,
+  });
+  const expose = (c: Exclude<CodeRefusEcriture, 'controle'>): RefusEcriture<C> =>
+    (p.codesExposes as ReadonlySet<CodeRefusEcriture>).has(c)
+      ? rendre(c, e.message)
       : { code: 'controle', message: e.message };
   switch (code) {
     case 'lignes_epuisees':
-      return { code, message: p.lignesEpuisees(e) };
+      return rendre(code, p.lignesEpuisees(e));
     case 'cellule_non_vide':
     case 'precondition_echouee':
-      return p.dejaFait !== undefined ? { code, message: p.dejaFait } : expose();
+      return p.dejaFait !== undefined ? rendre(code, p.dejaFait) : expose(code);
     case 'cellule_introuvable':
-      return p.celluleIntrouvable !== undefined
-        ? { code, message: p.celluleIntrouvable }
-        : expose();
+      return p.celluleIntrouvable !== undefined ? rendre(code, p.celluleIntrouvable) : expose(code);
     case 'colonne_formule':
     case 'integrite':
     case 'relecture':
     case 'ligne_introuvable':
     case 'identifiant_ambigu':
-      return expose();
+      return expose(code);
     case 'colonne_non_saisissable':
     case 'colonne_inconnue':
     case 'desaccord_colonnes':

@@ -18,7 +18,16 @@ import { controlerReception } from '../domaine/controles/controlerReception';
 import { cleIdentifiant } from '../domaine/stock/identifiant';
 import { ErreurEcriture } from '../domaine/xlsx/cellules';
 import { ajouterLignes } from '../domaine/xlsx/ajouterLignes';
-import { ErreurDepot, MESSAGES_DEPOT, MESSAGE_BASE_EN_REPLI } from './erreurs';
+import {
+  ErreurDepot,
+  MESSAGES_DEPOT,
+  MESSAGE_BASE_EN_REPLI,
+  MESSAGE_LIGNES_EPUISEES,
+  MESSAGE_TESTS_EPUISES,
+  MESSAGE_VERROU,
+  refusDepuisErreurEcriture,
+  type ProfilRefusEcriture,
+} from './erreurs';
 import {
   CODE_JOURNAL_DIFFERENT,
   type DepotReception,
@@ -62,11 +71,14 @@ export type IssueEnregistrement =
       numeroPropose?: string;
     };
 
-export const MESSAGE_LIGNES_EPUISEES =
-  "Toutes les lignes préparées du Stock sont remplies : demandez à Tanguy d'en ajouter.";
-export const MESSAGE_TESTS_EPUISES =
-  "Toutes les lignes préparées des Tests sont remplies : demandez à Tanguy d'en ajouter.";
-export const MESSAGE_VERROU = 'Un autre onglet enregistre, réessayez dans une minute.';
+export { MESSAGE_VERROU, MESSAGE_LIGNES_EPUISEES, MESSAGE_TESTS_EPUISES } from './erreurs';
+const PROFIL_FICHE: ProfilRefusEcriture<
+  'lignes_epuisees' | 'cellule_non_vide' | 'colonne_formule' | 'integrite' | 'relecture'
+> = {
+  lignesEpuisees: (e) =>
+    e.message.includes('TabTests') ? MESSAGE_TESTS_EPUISES : MESSAGE_LIGNES_EPUISEES,
+  codesExposes: new Set(['cellule_non_vide', 'colonne_formule', 'integrite', 'relecture']),
+};
 export const MESSAGE_INTERROMPU =
   "La connexion a été coupée pendant l'enregistrement : la fiche est peut-être déjà dans la base. Touchez « Vérifier dans la base ».";
 export const MESSAGE_A_VERIFIER =
@@ -381,21 +393,8 @@ export async function enregistrerFiche(
     ligne = ajout.lignes.TabStock[0]!;
   } catch (e) {
     if (e instanceof ErreurEcriture) {
-      if (e.code === 'lignes_epuisees') {
-        return refusApresRemise(
-          'lignes_epuisees',
-          e.message.includes('TabTests') ? MESSAGE_TESTS_EPUISES : MESSAGE_LIGNES_EPUISEES,
-        );
-      }
-      if (
-        e.code === 'cellule_non_vide' ||
-        e.code === 'colonne_formule' ||
-        e.code === 'integrite' ||
-        e.code === 'relecture'
-      ) {
-        return refusApresRemise(e.code, e.message);
-      }
-      return refusApresRemise('controle', e.message);
+      const r = refusDepuisErreurEcriture(e, PROFIL_FICHE);
+      return refusApresRemise(r.code, r.message);
     }
     await remettreAValider(enCours, reception);
     throw e;

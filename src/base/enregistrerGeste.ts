@@ -14,8 +14,14 @@ import { ErreurEcriture } from '../domaine/xlsx/cellules';
 import { appliquerOperation } from '../domaine/xlsx/operation';
 import { ecritureRetrouvee } from '../domaine/xlsx/ecritureRetrouvee';
 import { confirmerEcriture } from './confirmerEcriture';
-import { MESSAGE_MOUVEMENTS_EPUISES } from './enregistrerMouvement';
-import { MESSAGE_BASE_EN_REPLI } from './erreurs';
+import {
+  MESSAGE_BASE_EN_REPLI,
+  MESSAGE_CELLULE_INTROUVABLE,
+  MESSAGE_MOUVEMENTS_EPUISES,
+  MESSAGE_TESTS_EPUISES,
+  refusDepuisErreurEcriture,
+  type ProfilRefusEcriture,
+} from './erreurs';
 import type { BaseChargee, Depot } from './types';
 
 export type { DemandeGeste };
@@ -66,16 +72,44 @@ export interface DependancesGeste {
   horloge: () => Date;
 }
 
-export const MESSAGE_TESTS_EPUISES =
-  "Toutes les lignes préparées des Tests sont remplies : demandez à Tanguy d'en ajouter.";
+export { MESSAGE_TESTS_EPUISES, MESSAGE_CELLULE_INTROUVABLE } from './erreurs';
 export const MESSAGE_INTERROMPU_GESTE =
   "La connexion a été interrompue pendant l'enregistrement. Relisez la base avant un nouveau geste : il sera retrouvé s'il a été écrit.";
 export const MESSAGE_BASE_CHANGEE_GESTE =
   'Votre base a changé entre-temps : vérifiez la fiche du lot puis réessayez.';
 export const MESSAGE_NON_ENREGISTRE_GESTE =
   "La connexion a été interrompue : le geste n'a pas été enregistré. Réessayez.";
-export const MESSAGE_CELLULE_INTROUVABLE =
-  'Une cellule attendue manque sur la ligne de ce lot : le classeur a été modifié dans Excel, demandez à Tanguy.';
+
+function profilGeste(
+  demande: DemandeGeste,
+  ajouts: ReadonlyArray<{ table: string }>,
+): ProfilRefusEcriture<
+  | 'lignes_epuisees'
+  | 'cellule_non_vide'
+  | 'precondition_echouee'
+  | 'cellule_introuvable'
+  | 'ligne_introuvable'
+  | 'identifiant_ambigu'
+  | 'colonne_formule'
+  | 'integrite'
+  | 'relecture'
+> {
+  return {
+    lignesEpuisees: () =>
+      ajouts.some((a) => a.table === 'TabTests')
+        ? MESSAGE_TESTS_EPUISES
+        : MESSAGE_MOUVEMENTS_EPUISES,
+    dejaFait: MESSAGES_DEJA_FAIT[demande.type],
+    celluleIntrouvable: MESSAGE_CELLULE_INTROUVABLE,
+    codesExposes: new Set([
+      'ligne_introuvable',
+      'identifiant_ambigu',
+      'colonne_formule',
+      'integrite',
+      'relecture',
+    ]),
+  };
+}
 
 const MESSAGES_DEJA_FAIT: Record<DemandeGeste['type'], string> = {
   tri: MESSAGES_GESTE.dejaTrie,
@@ -177,28 +211,8 @@ export async function enregistrerGeste(
     ligneTest = op.lignes.TabTests[0] ?? null;
   } catch (err) {
     if (err instanceof ErreurEcriture) {
-      switch (err.code) {
-        case 'lignes_epuisees':
-          return refus(
-            'lignes_epuisees',
-            e.ajouts.some((a) => a.table === 'TabTests')
-              ? MESSAGE_TESTS_EPUISES
-              : MESSAGE_MOUVEMENTS_EPUISES,
-          );
-        case 'cellule_non_vide':
-        case 'precondition_echouee':
-          return refus(err.code, MESSAGES_DEJA_FAIT[demande.type]);
-        case 'cellule_introuvable':
-          return refus('cellule_introuvable', MESSAGE_CELLULE_INTROUVABLE);
-        case 'ligne_introuvable':
-        case 'identifiant_ambigu':
-        case 'colonne_formule':
-        case 'integrite':
-        case 'relecture':
-          return refus(err.code, err.message);
-        default:
-          return refus('controle', err.message);
-      }
+      const r = refusDepuisErreurEcriture(err, profilGeste(demande, e.ajouts));
+      return refus(r.code, r.message);
     }
     throw err;
   }

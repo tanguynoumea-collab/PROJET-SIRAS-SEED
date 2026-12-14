@@ -488,7 +488,7 @@ describe('enregistrerFiche : refus', () => {
     await db.doc('base/verrou').acquire({ holder: 'onglet-B', ttlMs: 30_000 });
     const issue = refusee(await lancer(b, f));
     expect(issue.code).toBe('verrou_occupe');
-    expect(issue.message).toBe('Un autre onglet enregistre, réessayez dans une minute.');
+    expect(issue.message).toBe('Un autre onglet enregistre : réessayez dans un instant.');
     expect(docDe(b, f.id).statut).toBe('a_valider');
   });
 
