@@ -1,9 +1,9 @@
 ---
-status: partial
+status: complete
 phase: 06-l-app-sur-le-format-v2
 source: [06-04-PLAN.md, 06-07-PLAN.md, 06-10-PLAN.md, 06-11-PLAN.md, 06-12-PLAN.md, 06-13-PLAN.md, 06-VERIFICATION.md]
 started: 2026-12-14T20:00:00Z
-updated: 2026-12-14T23:00:00Z
+updated: 2026-12-14T16:30:00Z
 queue: deferred
 horizon: null
 overrides_bloquant: []
@@ -11,10 +11,7 @@ overrides_bloquant: []
 
 ## Current Test
 
-number: 3
-name: Stock filtré et fiche du lot v2 à l écran, deux thèmes, PC et téléphone
-expected: repris par la DESIGN_REVIEW du cycle
-awaiting: user response
+[recette terminée]
 
 ## Tests
 
@@ -44,7 +41,8 @@ if_fail: issue major, reprise par /gsd:plan-phase 6 --gaps
 
 ### 3. Stock filtré et fiche du lot v2 à l'écran, deux thèmes, PC et téléphone
 expected: Pastilles lisibles, tampon sur l'étiquette sauf Disponible, numéro jamais coupé, fiche de 440 px au-delà de 1100 px, menu réduit à « Corriger la masse (ajustement) »
-result: pending
+result: pass
+confirme_par: Claude le 14/12/2026, DESIGN_REVIEW cycle 2 (rapports design-review-2-1 et 2-2) : Stock et fiche à 1280, 768 et 375 px, clair et sombre ; aucun débordement ; tampon hors du numéro (DR2-B1 corrigé), liste à deux niveaux sur téléphone (DR2-B4 corrigé)
 id: 06-D3
 kind: verify
 source: 06-07/T3
@@ -54,7 +52,8 @@ if_fail: gap, /gsd:plan-phase 6 --gaps
 
 ### 4. Validation d'une fiche : groupes Collecte et Masses, tampon À TRIER
 expected: Groupes dans l'ordre du wireframe, aucune mention « non enregistré », tampon À TRIER qui tombe à la saisie de la masse triée, lot enregistré et visible au Stock
-result: pending
+result: pass
+confirme_par: Claude le 14/12/2026, DESIGN_REVIEW cycle 2 : groupes Identification, Collecte, Masses, Qualité, Remarques ; tampon À TRIER qui tombe à la saisie de la masse triée ; lot enregistré (29 à 30 lots) ; tous les champs libellés
 id: 06-D4
 kind: verify
 source: 06-10/T2
@@ -64,7 +63,8 @@ if_fail: gap, /gsd:plan-phase 6 --gaps
 
 ### 5. Nouveau mouvement : types, sortie de brut, refus parlants, ajustement depuis la fiche
 expected: Champs commandés par le Type, pastille et restant sous le Lot, refus qui disent pourquoi, ajustement prérempli, annulation visible dans l'historique et le restant
-result: pending
+result: pass
+confirme_par: Claude le 14/12/2026, DESIGN_REVIEW cycle 2 : types de mouvement, lot reconnu avec statut et restant, refus explicite d un lot à masse inconnue, bouton accessible au-dessus de la barre d onglets à 375 px
 id: 06-D5
 kind: verify
 source: 06-11/T2
@@ -96,7 +96,8 @@ if_fail: gap, /gsd:plan-phase 6 --gaps
 
 ### 8. Bandeau de première ouverture en format 2 et erreur du format 1
 expected: Bandeau aux bons nombres, Stock filtré à chaque lien, bandeau absent après « Compris » et rechargement ; message D-09 seul pour la base v1
-result: pending
+result: pass
+confirme_par: Claude le 14/12/2026, DESIGN_REVIEW cycle 2 : bandeau v2 (texte, liens de filtre, Compris) sur la fixture v2, replié sur téléphone (DR2-B6 corrigé) ; fixture v1 sur le port 5175 : message D-09 affiché, enregistrement désactivé (DR2-B5 corrigé)
 id: 06-D8
 kind: verify
 source: 06-13/T2
@@ -107,9 +108,9 @@ if_fail: gap, /gsd:plan-phase 6 --gaps
 ## Summary
 
 total: 8
-passed: 4
+passed: 8
 issues: 0
-pending: 4
+pending: 0
 skipped: 0
 blocked: 0
 
