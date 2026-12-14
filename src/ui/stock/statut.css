@@ -1,0 +1,29 @@
+/* Pastille de statut : bordure et texte de la couleur du token, fond transparent. */
+.pastille {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--esp-1);
+  font: 600 13px var(--police-corps);
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  padding: 1px var(--esp-2);
+  white-space: nowrap;
+  background: transparent;
+}
+
+.pastille-disponible {
+  color: var(--ok);
+}
+
+.pastille-a_trier {
+  color: var(--a-verifier);
+}
+
+.pastille-masse_inconnue {
+  color: var(--erreur);
+}
+
+.pastille-epuise,
+.pastille-cloture {
+  color: var(--texte-doux);
+}

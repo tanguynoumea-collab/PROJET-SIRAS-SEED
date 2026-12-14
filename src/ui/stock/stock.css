@@ -285,6 +285,32 @@
   box-shadow: inset 0 0 0 1px var(--bordure);
 }
 
+/* Tampon statique de statut (D-11) : sans animation. */
+.tampon {
+  position: absolute;
+  right: var(--esp-4);
+  top: var(--esp-3);
+  transform: rotate(-8deg);
+  font: 700 13px var(--police-donnees);
+  letter-spacing: 0.12em;
+  border: 2px solid currentColor;
+  padding: 2px 6px;
+  border-radius: 3px;
+}
+
+.tampon-a_trier {
+  color: var(--a-verifier);
+}
+
+.tampon-masse_inconnue {
+  color: var(--erreur);
+}
+
+.tampon-epuise,
+.tampon-cloture {
+  color: var(--texte-doux);
+}
+
 .etiquette-fantome {
   background: transparent;
   border: 1px dashed var(--bordure);
