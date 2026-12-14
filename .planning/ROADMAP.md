@@ -30,7 +30,7 @@ Détail complet : [milestones/v1.0-ROADMAP.md](milestones/v1.0-ROADMAP.md).
 - [x] **Phase 6: L'app sur le format v2** - Lecture et écriture du format v2, stock et statuts calculés depuis les mouvements, réception enrichie, fiche du lot (completed 2026-12-14)
 - [ ] **Phase 7: Nouveaux gestes et publication de la version 0.2.0** - Tri, clôture, tests de germination, export et installation sur base v2, puis gate, audits et publication
 - [x] **Phase 07.1: Corrections de l'audit du cycle 2** (INSERTED) - ARCH-101 et les 26 mineurs retenus au triage du 14/12 (completed 2026-12-14)
-- [ ] **Phase 07.2: Corrections de l'audit senior du cycle 2** (INSERTED) - DS2-01 (fiche annoncée ajoutée sans être écrite) et DS2-02 (build publié relié au code)
+- [x] **Phase 07.2: Corrections de l'audit senior du cycle 2** (INSERTED) - DS2-01 (fiche annoncée ajoutée sans être écrite) et DS2-02 (build publié relié au code) (completed 2026-12-14)
 
 ## Phase Details
 
@@ -155,12 +155,12 @@ Plans:
   1. Une fiche X sans numéro dont l'enregistrement a échoué, puis une fiche Y de la même espèce validée ensuite, reçoivent deux numéros différents ; à la revalidation de X ou sur « Vérifier dans la base », X n'est jamais conclue enregistrée sur le lot de Y, et la photo de Y n'est pas remplacée.
   2. Une fiche n'est conclue « enregistrée » par son journal que si le lot relu porte son identifiant et ses valeurs ; sinon elle reste à valider ou part en vérification.
   3. `npm run verifier-publication` échoue si `publication/` n'a pas été construit depuis les sources actuelles (empreinte dans `A_PUBLIER.json`) ; le calcul de l'empreinte est testé ; le gate complet reste vert.
-**Plans:** 2/3 plans executed
+**Plans:** 3/3 plans complete
 
 Plans:
 - [x] 07.2-01-PLAN.md — Journal avec ses valeurs et rapprochement strict : une fiche n'est plus conclue sur le lot d'une autre (DS2-01, D-02 à D-04)
 - [x] 07.2-02-PLAN.md — Empreinte des entrées du build dans A_PUBLIER.json et npm run verifier-publication (DS2-02, D-05)
-- [ ] 07.2-03-PLAN.md — Numéros réservés par le journal, message de « Vérifier dans la base », gate complet (DS2-01, D-01, D-03)
+- [x] 07.2-03-PLAN.md — Numéros réservés par le journal, message de « Vérifier dans la base », gate complet (DS2-01, D-01, D-03)
 
 ## Progress
 
@@ -170,7 +170,7 @@ Plans:
 | 6. L'app sur le format v2 | 15/15 | Complete    | 2026-12-14 |
 | 7. Nouveaux gestes et publication de la version 0.2.0 | 10/11 | In Progress|  |
 | 07.1. Corrections de l'audit du cycle 2 | 21/21 | Complete    | 2026-12-14 |
-| 07.2. Corrections de l'audit senior du cycle 2 | 2/3 | In Progress|  |
+| 07.2. Corrections de l'audit senior du cycle 2 | 3/3 | Complete   | 2026-12-14 |
 
 ## Backlog
 
