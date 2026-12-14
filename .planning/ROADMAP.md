@@ -94,8 +94,21 @@ Plans:
   3. L'export, la restauration de secours et l'installation fonctionnent avec la base v2 : elle installe l'app directement avec cette base.
   4. Le gate est vert, les tests sont 100 % verts, la revue de design et les audits (council, dev-senior) ne laissent aucun écart bloquant ni critique ouvert, et les migrations se rejouent sur base vide et sur base au schéma du tag précédent.
   5. La version 0.2.0 est bumpée, taguée et poussée, avec CHANGELOG, go daté, vérification 11a en production et plan de retour arrière écrit.
-**Plans**: TBD
+**Plans:** 11 plans
 **UI hint**: yes
+
+Plans:
+- [ ] 07-01-PLAN.md — Noyau d'écriture : completerLigne et opération atomique (complétion + ajouts), test réel
+- [ ] 07-02-PLAN.md — Domaine pur des gestes : tri, clôture avec fusion, annulation de clôture, test
+- [ ] 07-03-PLAN.md — Livraison v2 : ResumeExport.mouvements, Secours et retour de version en mouvements
+- [ ] 07-04-PLAN.md — Orchestrateur idempotent du rejeu de la migration sur l'inventaire à jour
+- [ ] 07-05-PLAN.md — Queue d'écriture commune et enregistrerGeste (accusé perdu, export après geste)
+- [ ] 07-06-PLAN.md — Outillage de livraison et de recette v2, preuve COM, retrait des outils v1
+- [ ] 07-07-PLAN.md — gesteStore, verrou 'geste', sortie de brut préremplie
+- [ ] 07-08-PLAN.md — Panneau de geste (tri, clôture, test, annulation) et tampon qui tombe
+- [ ] 07-09-PLAN.md — Fiche du lot : actions par statut, menu Autres actions complet, Saisir un test
+- [ ] 07-10-PLAN.md — Aide, GUIDE.md, INSTALLATION.md au format 2, publication/ régénéré
+- [ ] 07-11-PLAN.md — Inventaire à jour (B1) : migration rejouée, base v2 signée à transmettre
 
 ## Progress
 
@@ -103,7 +116,7 @@ Plans:
 |-------|----------------|--------|-----------|
 | 5. Format v2 et migration de la base | 8/8 | Complete    | 2026-12-14 |
 | 6. L'app sur le format v2 | 15/15 | Complete    | 2026-12-14 |
-| 7. Nouveaux gestes et publication de la version 0.2.0 | 0/TBD | Not started | - |
+| 7. Nouveaux gestes et publication de la version 0.2.0 | 0/11 | Planned | - |
 
 ## Backlog
 
