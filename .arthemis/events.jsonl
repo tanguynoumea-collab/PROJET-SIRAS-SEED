@@ -130,3 +130,4 @@
 {"ts":"2026-12-14T17:59:44Z","type":"transition","ref":"AUDIT_SENIOR","commit":null,"note":"triage solde : ARCH-101 ferme et certifie, aucun bloquant ouvert ; residus mineurs en backlog 999.4"}
 {"ts":"2026-12-14T18:14:45Z","type":"rapport","ref":".arthemis/reports/dev-senior-2-1.md","commit":"81fa5ea","note":"audit senior cycle 2 : 1 bloquant DS2-01 (confirme par la sonde rejouee par l orchestrateur), 1 majeur DS2-02 (publication/ anterieure a 07.1), 2 mineurs, 4 info ; DS-06 propose en majeur"}
 {"ts":"2026-12-14T18:15:44Z","type":"transition","ref":"07.2","commit":null,"note":"retour GSD depuis AUDIT_SENIOR : phase 07.2 inseree pour DS2-01 (bloquant) et DS2-02 ; iterations.audit_council=2"}
+{"ts":"2026-12-14T19:12:45Z","type":"gate","ref":"07.2","commit":"804947b","note":"re-GATE vert apres phase 07.2 : npm ci, typecheck, lint 0 erreur 34 avert., 148 fichiers 1561 tests, build et verifier-dist OK ; retour a AUDIT_SENIOR pour re-verification ciblee de DS2-01"}
