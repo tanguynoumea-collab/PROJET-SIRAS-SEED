@@ -273,13 +273,13 @@ describe('FicheLotVue (format 2)', () => {
     baseStore.setState({ etat: etatPretV2(classeurV2([l], [], [])) });
     render(<FicheLotVue ligne={2} />);
     expect(
-      screen.getByText('Cette clôture a été annulée : une nouvelle clôture se fait dans Excel.'),
+      screen.getByText('Cette clôture a été annulée. Pour clôturer à nouveau ce lot, demandez à Tanguy.'),
     ).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Autres actions' }));
     expect(screen.queryByRole('menuitem', { name: 'Clôturer le lot…' })).toBeNull();
   });
 
-  it('photo absente : message ; photo présente : image puis repli', async () => {
+  it('photo absente : message ; photo présente : image puis indisponible', async () => {
     baseStore.setState({ etat: base() });
     const { unmount } = render(<FicheLotVue ligne={2} />);
     expect(await screen.findByText("Pas de photo pour ce lot (saisi avant l'app)")).toBeTruthy();
@@ -290,7 +290,7 @@ describe('FicheLotVue (format 2)', () => {
     expect(img.getAttribute('src')).toBe('/_blob/abc');
     fireEvent.error(img);
     await waitFor(() =>
-      expect(screen.getByText("Pas de photo pour ce lot (saisi avant l'app)")).toBeTruthy(),
+      expect(screen.getByText(/Photo indisponible pour le moment\./)).toBeTruthy(),
     );
   });
 
