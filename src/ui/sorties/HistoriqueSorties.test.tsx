@@ -1,10 +1,11 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import type { Sortie } from '../../domaine/modele/types';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import type { MouvementV2 } from '../../domaine/modele/typesV2';
 import { baseStore } from '../../store/baseStore';
 import { sortiesStore } from '../../store/sortiesStore';
-import { lot, pret } from '../stock/baseDeTest';
+import { useUiStore } from '../../store/uiStore';
+import { classeurV2, etatPretV2, lotV2, mouvementV2 } from '../stock/baseDeTestV2';
 import { BoutonAnnulerSortie } from './BoutonAnnulerSortie';
 import { HistoriqueSorties } from './HistoriqueSorties';
 
@@ -16,16 +17,16 @@ function attendreClassesBouton(container: HTMLElement): void {
   }
 }
 
-function sortie(ligne: number, extra: Partial<Sortie> = {}): Sortie {
-  return {
-    ligne,
-    numeroLot: '250001',
-    dateSortie: 46000 + ligne,
-    poidsFourniG: 1,
-    destination: 'Chantier 1',
-    remarques: null,
+const ID = 'EXA-250001';
+
+function mvt(ligne: number, extra: Partial<MouvementV2> = {}): MouvementV2 {
+  return mouvementV2(ligne, {
+    identifiant: ID,
+    date: 46000 + ligne,
+    masseG: 1,
+    destination: 'Chantier X',
     ...extra,
-  };
+  });
 }
 
 let annuler: ReturnType<typeof vi.fn<(ligne: number) => Promise<null>>>;
@@ -37,82 +38,120 @@ beforeEach(() => {
     enregistrementEnCours: null,
     permission: () => ({ permis: true, raison: null }),
   });
+  useUiStore.setState({ ecran: 'sorties', ligneLot: null, ficheOuverte: null });
 });
 afterEach(() => {
   cleanup();
   baseStore.setState({ etat: { statut: 'chargement' } });
 });
 
-function poser(sorties: Sortie[]): void {
-  baseStore.setState({ etat: pret([lot(1)], sorties) });
+function poser(mouvements: MouvementV2[]): void {
+  baseStore.setState({ etat: etatPretV2(classeurV2([lotV2(1)], mouvements)) });
 }
 
 describe('BoutonAnnulerSortie', () => {
   it('demande une confirmation avant d’annuler', () => {
-    render(<BoutonAnnulerSortie ligneSortie={7} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Annuler cette sortie' }));
+    render(<BoutonAnnulerSortie ligneMouvement={7} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Annuler' }));
     expect(annuler).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole('button', { name: 'Garder' }));
-    expect(screen.getByRole('button', { name: 'Annuler cette sortie' })).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Annuler cette sortie' }));
-    fireEvent.click(screen.getByRole('button', { name: "Confirmer l'annulation" }));
+    expect(screen.getByText(/Annuler ce mouvement \?/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Non' }));
+    expect(screen.getByRole('button', { name: 'Annuler' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Annuler' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Oui, annuler' }));
     expect(annuler).toHaveBeenCalledTimes(1);
     expect(annuler).toHaveBeenCalledWith(7);
   });
 
   it('affiche « Annulation… » désactivé pendant l’enregistrement', () => {
     sortiesStore.setState({ enregistrementEnCours: 7 });
-    render(<BoutonAnnulerSortie ligneSortie={7} />);
+    render(<BoutonAnnulerSortie ligneMouvement={7} />);
     const b = screen.getByRole('button', { name: 'Annulation…' }) as HTMLButtonElement;
     expect(b.disabled).toBe(true);
   });
 
   it('est désactivé avec la raison si la permission est refusée', () => {
     sortiesStore.setState({ permission: () => ({ permis: false, raison: 'Pas de db' }) });
-    render(<BoutonAnnulerSortie ligneSortie={7} />);
-    const b = screen.getByRole('button', { name: 'Annuler cette sortie' }) as HTMLButtonElement;
+    render(<BoutonAnnulerSortie ligneMouvement={7} />);
+    const b = screen.getByRole('button', { name: 'Annuler' }) as HTMLButtonElement;
     expect(b.disabled).toBe(true);
     expect(b.title).toBe('Pas de db');
   });
 });
 
-describe('HistoriqueSorties', () => {
-  it('montre 20 sorties triées par ligne décroissante puis les 5 autres', () => {
-    poser(Array.from({ length: 25 }, (_, i) => sortie(i + 2)));
+describe('HistoriqueSorties : Derniers mouvements', () => {
+  it('montre 20 mouvements triés par ligne décroissante puis les 5 autres', () => {
+    poser(Array.from({ length: 25 }, (_, i) => mvt(i + 2)));
     const { container } = render(<HistoriqueSorties onNouvelleSortie={() => undefined} />);
-    expect(container.querySelectorAll('tbody tr').length).toBe(20);
+    expect(screen.getByRole('heading', { name: 'Derniers mouvements' })).toBeTruthy();
+    const lignes = container.querySelectorAll('tbody tr');
+    expect(lignes.length).toBe(20);
     fireEvent.click(screen.getByRole('button', { name: 'Afficher plus' }));
     expect(container.querySelectorAll('tbody tr').length).toBe(25);
     attendreClassesBouton(container);
   });
 
-  it('classe les lignes selon leur état d’annulation', () => {
+  it('une ligne : type, lot cliquable, date, masse signée, mention brut', () => {
     poser([
-      sortie(2, { poidsFourniG: 5, dateSortie: 46010 }),
-      sortie(3, {
-        poidsFourniG: -5,
-        remarques: 'Annule la sortie du 11/12/2025',
-        dateSortie: 46011,
-      }),
+      mvt(2, { masseG: 250, date: 46000 }),
+      mvt(3, { typeMouvement: "ajustement d'inventaire", masseG: -92, destination: null }),
+      mvt(4, { masseG: 30, porteSur: 'brut' }),
     ]);
     const { container } = render(<HistoriqueSorties onNouvelleSortie={() => undefined} />);
     const texte = container.textContent ?? '';
-    expect(texte.includes('Annulée') || texte.includes('Rectification')).toBe(true);
+    expect(texte).toContain('Sortie chantier');
+    expect(texte).toContain("Ajustement d'inventaire");
+    expect(texte).toMatch(/−\s250\sg/);
+    expect(texte).toMatch(/\+\s92\sg/);
+    expect(texte).toMatch(/−\s30\sg \(brut\)/);
+    fireEvent.click(screen.getAllByRole('button', { name: ID })[0] as HTMLElement);
+    expect(useUiStore.getState().ecran).toBe('stock');
+    expect(useUiStore.getState().ligneLot).toBe(1);
+  });
+
+  it('mouvement sans lot rattaché : « Mouvement historique non rattaché », sans lien ni bouton', () => {
+    poser([mvt(2, { identifiant: null }), mvt(3, { identifiant: 'ZZZ-000000' })]);
+    const { container } = render(<HistoriqueSorties onNouvelleSortie={() => undefined} />);
+    expect(screen.getAllByText('Mouvement historique non rattaché').length).toBe(2);
+    expect(container.querySelectorAll('svg').length).toBeGreaterThan(0);
+    expect(screen.queryByRole('button', { name: 'Annuler' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'ZZZ-000000' })).toBeNull();
+  });
+
+  it('classe les lignes selon leur état d’annulation (rectification migrée comprise)', () => {
+    poser([
+      mvt(2, { masseG: 5, date: 46000 }),
+      mvt(3, { masseG: -5, remarques: 'Annule la sortie du 11/12/2025', date: 46001 }),
+      mvt(4, { masseG: -5, remarques: 'Annule le mouvement du 11/12/2025', date: 46002 }),
+      mvt(5, { masseG: 7, date: 46003 }),
+    ]);
+    const { container } = render(<HistoriqueSorties onNouvelleSortie={() => undefined} />);
+    const texte = container.textContent ?? '';
+    expect(texte).toContain('Annulation');
+    expect(screen.getAllByRole('button', { name: 'Annuler' }).length).toBeGreaterThan(0);
     attendreClassesBouton(container);
   });
 
-  it('une sortie annulable propose le bouton d’annulation', () => {
-    poser([sortie(2)]);
-    render(<HistoriqueSorties onNouvelleSortie={() => undefined} />);
-    expect(screen.getByRole('button', { name: 'Annuler cette sortie' })).toBeTruthy();
+  it('une sortie annulable propose Annuler, un ajustement non', () => {
+    poser([mvt(2), mvt(3, { typeMouvement: "ajustement d'inventaire", masseG: 4 })]);
+    const { container } = render(<HistoriqueSorties onNouvelleSortie={() => undefined} />);
+    const lignes = Array.from(container.querySelectorAll('tbody tr'));
+    const ligneDe = (texte: string): HTMLElement =>
+      lignes.find((l) => (l.textContent ?? '').includes(texte)) as HTMLElement;
+    expect(
+      within(ligneDe('Sortie chantier')).getByRole('button', { name: 'Annuler' }),
+    ).toBeTruthy();
+    expect(
+      within(ligneDe("Ajustement d'inventaire")).queryByRole('button', { name: 'Annuler' }),
+    ).toBeNull();
   });
 
-  it('sans sortie : message et bouton Nouvelle sortie', () => {
+  it('sans mouvement : message et bouton Nouveau mouvement', () => {
     poser([]);
     const onNouvelle = vi.fn();
     const { container } = render(<HistoriqueSorties onNouvelleSortie={onNouvelle} />);
-    expect(screen.getByText('Aucune sortie enregistrée')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Nouvelle sortie' }));
+    expect(screen.getByText('Aucun mouvement enregistré.')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Nouveau mouvement' }));
     expect(onNouvelle).toHaveBeenCalledTimes(1);
     attendreClassesBouton(container);
   });

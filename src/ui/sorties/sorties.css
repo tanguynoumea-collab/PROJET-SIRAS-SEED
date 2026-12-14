@@ -27,7 +27,8 @@
 
 .sortie-champ input[type='text'],
 .sortie-champ input:not([type]),
-.sortie-champ input[type='date'] {
+.sortie-champ input[type='date'],
+.sortie-champ select {
   padding: var(--esp-2) var(--esp-3);
   border: 1px solid var(--bordure);
   border-radius: var(--rayon-champ);
@@ -91,4 +92,50 @@
   flex-wrap: wrap;
   gap: var(--esp-2);
   align-items: center;
+}
+
+.sortie-champ-large {
+  display: grid;
+  gap: var(--esp-2);
+  align-content: start;
+}
+
+@media (min-width: 900px) {
+  .sortie-champ-large {
+    grid-column: 1 / -1;
+  }
+}
+
+.sortie-etat-lot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--esp-2);
+  margin: 0;
+}
+
+.sortie-brut {
+  display: grid;
+  gap: var(--esp-1);
+}
+
+.sortie-sens {
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+
+.sortie-sens legend {
+  padding: 0;
+}
+
+.sortie-non-rattache,
+.sortie-type-mouvement {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--esp-2);
+}
+
+.sortie-non-rattache {
+  color: var(--a-verifier);
 }

@@ -1,12 +1,22 @@
 import { useState } from 'react';
 import { sortiesStore, useSorties } from '../../store/sortiesStore';
 
-/** Annulation d'une sortie en deux temps : la confirmation précède toute écriture (D-01). */
-export function BoutonAnnulerSortie({ ligneSortie }: { ligneSortie: number }) {
+/**
+ * Annulation d'une sortie en deux temps : la confirmation précède toute écriture (D-01).
+ * `ligneSortie` : ancien nom de la prop, gardé le temps que la fiche du lot (06-07) quitte le format 1.
+ */
+export function BoutonAnnulerSortie({
+  ligneMouvement,
+  ligneSortie,
+}: {
+  ligneMouvement?: number;
+  ligneSortie?: number;
+}) {
+  const ligne = ligneMouvement ?? ligneSortie ?? -1;
   const [confirmer, setConfirmer] = useState(false);
   const enCours = useSorties((s) => s.enregistrementEnCours);
   const permission = sortiesStore.getState().permission();
-  const occupe = enCours === ligneSortie;
+  const occupe = enCours === ligne;
   const desactive = occupe || enCours !== null || !permission.permis;
   const raison = !permission.permis ? (permission.raison ?? undefined) : undefined;
 
@@ -26,7 +36,7 @@ export function BoutonAnnulerSortie({ ligneSortie }: { ligneSortie: number }) {
         title={raison}
         onClick={() => setConfirmer(true)}
       >
-        Annuler cette sortie
+        Annuler
       </button>
     );
   }
@@ -39,15 +49,17 @@ export function BoutonAnnulerSortie({ ligneSortie }: { ligneSortie: number }) {
         title={raison}
         onClick={() => {
           setConfirmer(false);
-          void sortiesStore.getState().annuler(ligneSortie);
+          void sortiesStore.getState().annuler(ligne);
         }}
       >
-        Confirmer l'annulation
+        Oui, annuler
       </button>
       <button type="button" className="btn btn-secondaire" onClick={() => setConfirmer(false)}>
-        Garder
+        Non
       </button>
-      <p className="doux">Une ligne qui remet ce poids au stock sera ajoutée.</p>
+      <p className="doux">
+        Annuler ce mouvement ? Une ligne qui remet cette masse au stock sera ajoutée.
+      </p>
     </div>
   );
 }
