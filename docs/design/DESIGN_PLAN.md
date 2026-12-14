@@ -1,6 +1,7 @@
 # Plan de design : SIRAS Seed
 
 > Contrat de design. Validé le : 04/12/2026 par Tanguy · Mode : CRÉATION · Version : 0.2 (charte verte SIRAS, PC d'abord : retours de Tanguy du 04/12/2026)
+> Cycle 2 : delta v0.3 en mode ÉVOLUTION, section 15, **en attente de validation**. Les sections 1 à 14 restent le contrat ; la section 15 les complète sans les contredire.
 > Toute valeur visuelle du code dérive de ce document. Un écart entre le code et ce plan est un écart, pas une évolution : s'il est volontaire, mettre ce plan à jour.
 
 ---
@@ -310,3 +311,251 @@ Il n'y a pas de surface publique : l'app est privée, avec une utilisatrice. Le 
 |---|---|---|---|
 | | 0.1 | — (corrigé) | Plan complet |
 | 04/12/2026 | 0.2 | Tanguy | Plan complet + maquette |
+| | 0.3 | en attente | Delta cycle 2 (section 15) + maquette `maquette-cycle2.html` |
+
+---
+
+## 15. Delta cycle 2 : la vie du lot (v0.3, mode ÉVOLUTION)
+
+> Portée : phases 6 et 7 du milestone v1.1 (APP-02 à APP-08, MVT-01, MVT-03, GERM-02, UX-01 à UX-03). Règle directrice :
+> **cohérence avant nouveauté**. Aucun nouveau token de couleur, aucune nouvelle police, aucun nouvel élément signature.
+
+### 15.1 Ancrage : ce qui change dans le métier
+
+Au cycle 1, un lot était une ligne avec un stock. Au cycle 2, un lot **a une vie** : il arrive brut, il est **trié**, il
+**sort** par des mouvements de types différents, on le **teste**, et un jour il est **épuisé ou clôturé**. Le format v2 du
+classeur porte cette vie (masse brute et masse triée, statut, mouvements typés, historique des tests). L'app doit la
+montrer d'un coup d'œil et en offrir les gestes au bon endroit.
+
+Le job de l'écran principal ne change pas : la Réception reste l'écran d'arrivée. Le nouveau centre de gravité est la
+**fiche du lot**, qui devient le lieu des gestes de vie (trier, sortir, tester, clôturer).
+
+### 15.2 Le statut : un mot, une icône, une couleur existante
+
+Sept statuts, avec les mots exacts du classeur v2 (l'utilisatrice les lira aussi dans Excel) :
+
+| Statut | Origine | Couleur (token existant) | Icône (Lucide) | Cohérence avec Excel |
+|---|---|---|---|---|
+| Disponible | calculé | `--ok` | `circle-check` | fond vert dans Excel |
+| À trier | calculé | `--a-verifier` | `filter` | fond jaune dans Excel |
+| Masse inconnue | calculé | `--erreur` | `circle-help` | fond rose dans Excel |
+| Épuisé | calculé | `--texte-doux` | `circle-minus` | fond gris |
+| Épuisé (historique), Éliminé, Fusionné, Introuvable | clôture saisie | `--texte-doux` | `archive` | fond gris |
+
+- **Pastille de statut** (composant nouveau, le seul) : texte 13 px graisse 600 dans la couleur du token, icône 14 px,
+  bordure 1 px `currentColor`, rayon 999 px, fond transparent. Contraste AA déjà vérifié pour ces tokens sur `--carte`
+  et `--surface` dans les deux thèmes. Jamais la couleur seule : le mot est toujours écrit.
+- **Tampon de statut sur l'étiquette** : la mécanique du tampon « AJOUTÉ » (section 9) est réutilisée, **statique**, pour
+  les états qui demandent l'attention ou qui ferment le lot : `À TRIER`, `MASSE INCONNUE`, `ÉPUISÉ`, `ÉLIMINÉ`,
+  `FUSIONNÉ`, `INTROUVABLE`. **Pas de tampon pour Disponible** : c'est l'état normal, il ne mérite pas d'encre.
+  L'étiquette reste l'unique élément signature ; elle gagne seulement ce que porte un vrai sachet : un tampon.
+
+### 15.3 Parcours : la première ouverture en format 2
+
+| Étape | Ce que voit l'utilisatrice | Ce qu'on lui demande |
+|---|---|---|
+| 0 | Statut de la base : « Votre base est au format 2 : 2 801 lots » (une fois) | Rien |
+| 1 | Sous le statut, deux liens d'action : « 22 lots à trier » et « 439 lots à masse inconnue » | Rien, ou cliquer pour filtrer le Stock |
+| 2 | Le Stock filtré sur « À trier » ; la fiche du premier lot montre « Enregistrer le tri » en action principale | Saisir la masse triée |
+
+- **Le « aha » du cycle 2 :** taper une masse triée et voir le tampon `À TRIER` quitter l'étiquette, le statut passer à
+  « Disponible » et le stock apparaître, en un seul geste.
+
+### 15.4 Écrans touchés et emplacement de chaque nouveauté
+
+| Nouveauté | Exigence | Emplacement | Écran |
+|---|---|---|---|
+| Statut visible | APP-07 | Pastille en fin de ligne dans la liste du Stock ; tampon sur l'étiquette de la fiche | Stock |
+| Filtre par statut | APP-07 | Puce « Statut : tous ▾ » à côté de la recherche (remplace la puce « Stock : disponible » de la maquette v0.2) | Stock |
+| Masses brute et triée | APP-08 | Bloc Stock de la fiche : restant trié en grand, masse brute et masse triée en ligne secondaire | Fiche du lot |
+| Mouvements typés | APP-08, MVT-01 | Bloc « Mouvements » (remplace « Sorties ») : type, date, masse signée, « brut » si porte sur brut | Fiche du lot |
+| Historique des tests | APP-08, GERM-02 | Bloc « Tests » (remplace « Qualité ») : dernier test en tête, puis l'historique | Fiche du lot |
+| Enregistrer le tri | APP-03 | Action principale de la fiche quand le statut est « À trier » ou « Masse inconnue » | Fiche du lot, panneau de geste |
+| Clôturer, annuler une clôture | APP-04 | Menu « Autres actions » de la fiche ; « Annuler la clôture » remplace le menu sur un lot clôturé | Fiche du lot, panneau de geste |
+| Saisir un test | APP-05 | Menu « Autres actions » de la fiche, et bouton « Saisir un test » dans le bloc Tests | Fiche du lot, panneau de geste |
+| Mouvement typé | APP-06, MVT-01, MVT-03 | Écran Sorties : le formulaire devient « Nouveau mouvement » avec un champ Type en premier | Sorties |
+| Sortie de brut | APP-06 | Case « Sortie de brut (exception) » qui n'apparaît que si le lot choisi est « À trier » | Sorties |
+| Fusion | APP-04, MVT-01 | Clôture « Fusionné » avec le lot de destination : l'app écrit elle-même les deux mouvements (sortie et entrée) | Fiche du lot |
+| Réception enrichie | APP-02 | Validation : groupe Collecte avec Commune et Site séparés, Nombre de sacs, Lieu de stockage ; nouveau groupe Masses | Validation |
+
+- **Nom dans le rail :** « Sorties » reste « Sorties » (le mot de l'utilisatrice ; presque tous ses mouvements sont des
+  sorties). Le formulaire s'intitule « Nouveau mouvement », l'historique « Derniers mouvements ».
+- **Pas de nouvel écran.** Tout tient dans les quatre écrans existants (Réception, Validation, Sorties, Stock).
+
+### 15.5 Le panneau de geste (fiche du lot)
+
+Les gestes de vie (tri, test, clôture) ne naviguent pas ailleurs : ils s'ouvrent **dans la fiche du lot**, à la place du
+bloc d'actions, sous l'étiquette, un seul à la fois. Titre du geste, deux à quatre champs, « Annuler » et le bouton
+d'action qui dit ce qu'il fait. C'est la « feuille » de la section 3 (élévation 2), appliquée au panneau du Stock.
+
+Action principale de la fiche selon le statut (une seule, bouton `primaire`) :
+
+| Statut | Action principale | Menu « Autres actions » |
+|---|---|---|
+| À trier | Enregistrer le tri | Saisir un test · Sortie de brut… · Clôturer le lot… |
+| Masse inconnue | Enregistrer la masse triée | Saisir un test · Clôturer le lot… |
+| Disponible | Enregistrer une sortie (ouvre Sorties prérempli, comme au cycle 1) | Saisir un test · Corriger la masse (ajustement) · Clôturer le lot… |
+| Épuisé | aucune (texte « Lot épuisé le … ») | Saisir un test · Clôturer le lot… |
+| Clôturé | aucune | Annuler la clôture… |
+
+Champs de chaque geste :
+
+- **Enregistrer le tri :** Masse triée (g), obligatoire, et Date de tri (aujourd'hui par défaut). L'étiquette montre en
+  direct le tampon qui va tomber. Après écriture : le tampon disparaît (animation de 400 ms au plus, aucune si
+  `prefers-reduced-motion`), la pastille passe à « Disponible ».
+- **Saisir un test :** Type (Comptage ou Germination), Date, puis Graines par gramme (comptage) ou Taux de germination en %
+  (germination).
+- **Clôturer le lot :** Clôture (Éliminé, Fusionné, Introuvable), puis Motif (liste, pour Éliminé) ou Fusionné dans (champ
+  Lot, même composant que dans Sorties, pour Fusionné). Si le lot a encore du stock, une ligne le dit : « 342 g restants
+  partiront avec la clôture » (élimination) ou « 342 g seront ajoutés au lot ABC-26 15 04 » (fusion).
+- **Annuler la clôture :** confirmation en deux temps (même motif que le Secours du cycle 1) ; la colonne « Clôture
+  annulée » reçoit la date, rien n'est effacé.
+- **Corriger la masse :** c'est un mouvement « Ajustement d'inventaire » prérempli (sens en plus ou en moins, motif
+  obligatoire). Le texte d'aide dit pourquoi : « La masse triée enregistrée ne se modifie pas ; un ajustement garde la trace
+  de la correction. »
+
+### 15.6 Wireframes
+
+```
+Stock, fiche d'un lot À trier, geste « Enregistrer le tri » ouvert   [bureau ≥ 1100]
+┌────┬────────────────────────────────────────────┬──────────────────────────────┐
+│rail│ Stock                            2 801 lots│ ┌ étiquette kraft ───────────┐│ ①
+│    │ [🔍 recherche…  ] [Statut : À trier ▾] ③   │ │ EXA · 26 49 02   ┌───────┐ ││
+│    │ ┌────────────────────────────────────────┐ │ │ Exemplum montanum│À TRIER│ ││
+│    │ │EXA-26 49 02  Exemplum…  Site A  ◐ À trier│ │ │ Commune Nord · Site A    ││
+│    │ │EXB-26 48 01  Genus alt… Site B  ◐ À trier│ │ └───────────────────────────┘│
+│    │ └────────────────────────────────────────┘ │ Masse brute   4 200 g         │
+│    │                                             │ Masse triée   —  ② À trier    │
+│    │                                             │ ┌ Enregistrer le tri ───────┐ │ ②
+│    │                                             │ │ Masse triée (g) [ 1 850 ] │ │
+│    │                                             │ │ Date de tri  [14/12/2026] │ │
+│    │                                             │ │   [Annuler] [Enregistrer  │ │
+│    │                                             │ │              le tri]      │ │
+│    │                                             │ └───────────────────────────┘ │
+│    │                                             │ Tests (0) · Mouvements (0)    │
+└────┴────────────────────────────────────────────┴──────────────────────────────┘
+```
+
+Hiérarchie : ① l'étiquette et son tampon (ce que le lot est) ; ② le geste attendu ; ③ le filtre qui a mené ici.
+
+```
+Fiche d'un lot Disponible (panneau du Stock)                 [téléphone : même ordre, une colonne]
+┌ étiquette kraft (sans tampon) ┐
+│ EXA · 25 36 04  Exemplum …     │
+└────────────────────────────────┘
+Stock restant (trié)   1 128 g      ← gros chiffre, mono
+Masse brute 3 900 g · masse triée 1 470 g · ≈ 77 800 graines
+[Enregistrer une sortie]  [Autres actions ▾]
+Mouvements (3)
+  ↗ Sortie chantier   12/11/2026   − 250 g   Chantier X
+  ⇄ Ajustement         15/10/2026   −  92 g   reprise historique
+  ↗ Semis pépinière    03/03/2026   −   0,5 g
+Tests (2)                                   [Saisir un test]
+  Germination  10/04/2026  72 %   ← dernier, en tête
+  Comptage     13/03/2026  69 graines/g
+Contrôles · Fiche d'origine
+```
+
+```
+Sorties : Nouveau mouvement                                  [bureau, largeur max 1200]
+┌ Nouveau mouvement ───────────────────────────────────────────┐
+│ Lot [EXA-26 49 02 ▾]  ◐ À trier · masse brute 4 200 g        │ ①
+│ Type [Sortie chantier ▾]                                      │ ②
+│ ☐ Sortie de brut (exception) : ce lot n'est pas encore trié   │ ③ (n'apparaît que pour un lot À trier)
+│ Date [14/12/2026]   Masse (g) [ 500 ]   Destination [ … ▾ ]   │
+│ Remarque [                                   ]                │
+│                                  [Enregistrer le mouvement]   │
+└───────────────────────────────────────────────────────────────┘
+```
+
+Règles du formulaire :
+- **Type** en premier (Sortie chantier par défaut) ; il commande les autres champs : Destination pour Sortie chantier,
+  Semis pépinière et Vente ; Sens (en moins ou en plus) et Motif pour Ajustement d'inventaire ; Motif pour Élimination.
+  Fusion n'est pas proposée ici : elle naît de la clôture « Fusionné » dans la fiche du lot.
+- **Lot choisi** : sa pastille de statut et son restant s'affichent sous le champ (DR1-M2 du backlog 999.1 est ainsi traité).
+- **Refus** (pas de bouton désactivé muet) : un lot Épuisé ou clôturé affiche « Ce lot est clôturé (Éliminé) : aucune
+  sortie possible » ; un lot À trier sans la case cochée affiche « Ce lot n'est pas encore trié : enregistrez le tri, ou
+  cochez Sortie de brut ».
+
+```
+Validation d'une fiche : groupes après le cycle 2                    [bureau ≥ 900, colonne des champs]
+Identification   Espèce · N° de lot · Date de réception             (inchangé)
+Collecte         Commune [ ▾ ]  Site [ ▾ ]  Collecteur  Client         (Commune et Site séparés)
+                 Nombre de sacs [ 2 ]  Lieu de stockage [ ▾ ]          (nouveaux)
+Masses           Masse brute (g) [ 4 200 ]                             (nouveau groupe)
+                 Masse triée (g) [       ]  « Laissez vide si le lot n'est pas encore trié : il sera À trier. »
+Qualité          Comptage, germination : « deviendront le premier test du lot »
+Étiquette        se remplit ; tampon À TRIER visible tant que la masse triée est vide
+```
+
+### 15.7 États non-nominaux (nouveautés)
+
+| Élément | Vide | Chargement | Erreur | Aucun résultat | Partiel |
+|---|---|---|---|---|---|
+| Filtre de statut du Stock | — | squelette de liste | — | « Aucun lot À trier » avec « Effacer le filtre » | — |
+| Bloc Mouvements | « Aucun mouvement » | — | — | — | Mouvement sans lot rattaché (sortie ambiguë de l'historique) : « Mouvement historique non rattaché » avec l'icône ⚠ |
+| Bloc Tests | « Aucun test » + « Saisir un test » | — | — | — | — |
+| Panneau de geste | — | bouton occupé « Enregistrement… », aucun affichage optimiste | Cellule déjà remplie : « Ce lot a déjà une masse triée : corrigez-la par un ajustement » ; lot de fusion introuvable : « Aucun lot ABC-26 15 04 » ; base en lecture seule : le geste est désactivé avec sa raison | — | — |
+| Formulaire de mouvement | — | idem | Refus par statut (voir 15.6) ; masse supérieure au restant : bloquant, avec le restant affiché | Lot introuvable (comme au cycle 1) | — |
+| Première ouverture en format 2 | — | — | Base encore au format 1 : « Cette base est à l'ancien format : demandez à Tanguy la base format 2 » (aucune écriture possible) | — | — |
+
+### 15.8 Points de rupture
+
+- **≥ 1100 px :** le panneau de la fiche passe de 380 à **440 px** (blocs Mouvements et Tests) ; la liste garde le reste.
+  La liste garde quatre colonnes : Lot, Espèce (avec le site en dessous, en `--texte-doux`), Stock restant et Statut. La date
+  de réception passe dans la fiche, et le numéro de lot ne se coupe jamais. Constat de la maquette à 1 280 px : avec cinq
+  colonnes, le numéro de lot et le site passaient sur deux lignes.
+- **640 à 1100 px :** la fiche passe sous la liste (règle du cycle 1), le panneau de geste prend toute la largeur.
+- **< 640 px :** une colonne ; dans la liste du Stock, la pastille de statut remplace la colonne site ; dans les blocs
+  Mouvements et Tests, chaque ligne passe sur deux niveaux (type et masse, puis date et destination).
+
+### 15.9 Vocabulaire (mêmes mots partout)
+
+Enregistrer le tri · Enregistrer la masse triée · Saisir un test · Clôturer le lot · Annuler la clôture · Corriger la masse ·
+Enregistrer une sortie · Enregistrer le mouvement · Sortie de brut · Nouveau mouvement · Derniers mouvements · Autres actions.
+Les statuts, types de mouvement, clôtures et motifs reprennent **exactement** les libellés des listes du classeur v2.
+
+### 15.10 Passe B : auto-critique du delta
+
+**« Si on me donnait un brief similaire pour un autre outil de stock, produirais-je à peu près ce delta ? »**
+
+| Section | Générique ? | Ce que j'ai changé, et pourquoi |
+|---|---|---|
+| Statuts | ☐ oui ☑ non | Première idée : sept couleurs nouvelles calquées sur Excel. Rejetée : trois tokens existants suffisent (ok, à vérifier, erreur) plus le doux, et le mot fait le reste. Le tampon sur l'étiquette vient du sachet réel, pas d'une bibliothèque de badges |
+| Gestes | ☐ oui ☑ non | Première idée : une page « Actions » ou des modales. Rejetée : la fiche du lot est déjà là où l'utilisatrice regarde le lot ; le geste s'y ouvre, l'étiquette réagit en direct |
+| Formulaire de mouvement | ☑ en partie | Un champ Type qui commande les autres est un motif classique. Assumé : c'est le motif le plus clair pour sept types dont trois seulement sont fréquents. Ce qui le rend propre au sujet : le refus parlant par statut et la case de sortie de brut qui n'apparaît que lorsqu'elle a un sens |
+
+**Checklist `heuristiques-web.md` : points faibles restants, assumés :**
+- **Densité de la fiche :** jusqu'à sept blocs (étiquette, stock, actions, mouvements, tests, contrôles, fiche d'origine).
+  Parade : Mouvements et Tests montrent les trois dernières lignes puis « Voir tout (n) » ; Contrôles et Fiche d'origine
+  restent repliés quand ils n'ont rien à signaler.
+- **Couleur « erreur » pour Masse inconnue :** 439 lots en rouge peuvent fatiguer. Assumé pour la cohérence avec Excel et
+  parce que ce sont de vraies données manquantes ; la pastille reste petite et le mot est neutre.
+- **Fusion :** un geste qui écrit deux mouvements et une clôture d'un coup. Parade : un récapitulatif avant le bouton (« 342 g
+  seront ajoutés au lot … ») et un seul bouton qui dit les deux.
+- **Clavier :** le menu « Autres actions » est un vrai menu (flèches, Échap) ; le panneau de geste prend le focus sur son
+  premier champ et le rend au bouton d'origine à la fermeture.
+
+**Principe de Chanel : ce que j'ai retiré avant de sortir :**
+- une barre de progression « vie du lot » (reçu → trié → sorti) sur l'étiquette : joli, mais redit le statut ;
+- un graphique des tests de germination dans le temps (relève de la visualisation, re-briefée plus tard) ;
+- une couleur propre à chaque type de mouvement : une icône suffit.
+
+### 15.11 Maquette
+
+- **Fichier :** `docs/design/maquette-cycle2.html`, mêmes tokens que la maquette v0.2, données fictives.
+- **Écrans :**
+  1. Stock filtré « À trier » et fiche avec le geste « Enregistrer le tri » ouvert (PC, clair) ;
+  2. fiche d'un lot Disponible avec mouvements typés, tests et le menu « Autres actions » (PC, sombre) ;
+  3. Sorties, « Nouveau mouvement » sur un lot À trier, avec la case de sortie de brut et le refus parlant (PC, clair) ;
+  4. validation d'une fiche, groupes Collecte et Masses (PC, clair, colonne des champs seule).
+
+### 15.12 Journal des choix rejetés (cycle 2)
+
+| Date | Ce qui a été tenté | Pourquoi rejeté | Par qui |
+|---|---|---|---|
+| 14/12/2026 | Sept couleurs de statut copiées d'Excel | Nouveaux tokens inutiles ; trois tokens sémantiques et le mot suffisent | Hermès (Passe B) |
+| 14/12/2026 | Tampon « DISPONIBLE » sur l'étiquette | L'état normal n'a pas besoin d'encre ; le tampon garde sa force pour ce qui demande l'attention | Hermès |
+| 14/12/2026 | Modales pour le tri, le test et la clôture | Coupent le lot de son contexte ; panneau de geste dans la fiche | Hermès |
+| 14/12/2026 | Renommer « Sorties » en « Mouvements » dans le rail | Le mot de l'utilisatrice est « sorties » ; seul le formulaire parle de mouvement | Hermès |
+| 14/12/2026 | Fusion proposée dans le formulaire de mouvement | Une fusion est une clôture, pas une sortie : elle naît de la fiche du lot | Hermès |

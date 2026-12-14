@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SIRAS Seed : maquette du cycle 2 (v0.3)</title>
+<style>
+[data-theme="clair"]{--surface:#F2F5EF;--carte:#FCFDFB;--kraft:#E9DCC3;--texte:#1B2A20;--texte-doux:#55625A;--accent:#12622F;--accent-vif:#7AB51D;--sur-accent:#FFFFFF;--bordure:#D6DED3;--ok:#2A6B5B;--a-verifier:#8A5300;--erreur:#A8382C;--fond-verif:#FBF0DA;--fond-erreur:#F8E1DD;--rail:#0F4F27;--sur-rail:#E6F0E2;--ombre:0 6px 22px rgba(18,60,30,.10)}
+[data-theme="sombre"]{--surface:#111813;--carte:#1A231C;--kraft:#3A3327;--texte:#E6EDE6;--texte-doux:#A3B0A6;--accent:#8BC34A;--accent-vif:#8BC34A;--sur-accent:#111813;--bordure:#2E3A31;--ok:#6FC3A0;--a-verifier:#E3B04B;--erreur:#F2837A;--fond-verif:#2E2A1C;--fond-erreur:#3A2321;--rail:#0C130E;--sur-rail:#C9D6CC;--ombre:none}
+:root{--serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;--sans:system-ui,"Segoe UI",Roboto,sans-serif;--mono:ui-monospace,"Cascadia Mono",Consolas,monospace}
+*{box-sizing:border-box;margin:0}
+body{font-family:var(--sans);background:#7d867c;padding:32px;color:#111}
+h1.page{font-family:var(--serif);font-size:26px;margin-bottom:6px}
+p.page{margin-bottom:24px;max-width:90ch}
+.legende{font:600 14px var(--sans);margin:28px 0 8px 4px;color:#101510}
+.ecran{background:var(--surface);color:var(--texte);font-family:var(--sans);font-size:15px;line-height:1.5;border-radius:12px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.25);display:flex;flex-shrink:0}
+.pc{width:1280px;height:760px}
+.tel{width:375px;height:760px;flex-direction:column;border-radius:20px}
+/* rail */
+.rail{width:220px;background:var(--rail);color:var(--sur-rail);display:flex;flex-direction:column;padding:18px 12px;gap:4px;flex-shrink:0}
+.marque{display:flex;align-items:center;gap:10px;padding:4px 10px 18px}
+.feuille{width:18px;height:26px;background:var(--accent-vif);border-radius:100% 0 100% 0;transform:rotate(-20deg)}
+.marque b{font:700 20px var(--sans);letter-spacing:.02em;color:#fff}
+[data-theme="sombre"] .marque b{color:var(--texte)}
+.marque span{font:italic 14px var(--serif);display:block;color:var(--accent-vif);margin-top:-4px}
+.nav{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:6px;font-size:15px;min-height:44px}
+.nav.actif{background:rgba(255,255,255,.12);color:#fff;font-weight:600;box-shadow:inset 3px 0 0 var(--accent-vif)}
+.nav .ic{width:20px;text-align:center}
+.nav .badge{margin-left:auto;font:600 12px var(--mono);background:var(--a-verifier);color:#111;border-radius:10px;padding:0 7px}
+.etat-base{margin-top:auto;font:13px var(--mono);padding:10px 12px;border-top:1px solid rgba(255,255,255,.14);display:flex;flex-direction:column;gap:4px}
+.etat-base i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--accent-vif);margin-right:6px}
+/* contenu */
+.contenu{flex:1;display:flex;flex-direction:column;min-width:0}
+.barre{display:flex;align-items:center;justify-content:space-between;padding:18px 28px;border-bottom:1px solid var(--bordure);background:var(--carte)}
+h2{font-family:var(--serif);font-weight:600;font-size:26px;line-height:1.2}
+.doux{color:var(--texte-doux);font-size:14px}
+.zone-travail{flex:1;padding:24px 28px;display:flex;gap:24px;overflow:hidden;min-height:0}
+.col{display:flex;flex-direction:column;gap:14px;min-width:0}
+.btn{font:600 15px var(--sans);border-radius:6px;padding:10px 16px;min-height:44px;border:1px solid var(--bordure);background:var(--carte);color:var(--texte);display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+.btn.primaire{background:var(--accent);color:var(--sur-accent);border-color:var(--accent)}
+.btn.lien{border:0;background:none;color:var(--accent);text-decoration:underline;text-underline-offset:3px;padding:6px}
+.depot{border:2px dashed var(--accent);border-radius:10px;background:var(--carte);padding:36px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
+.depot .gros{font:600 20px var(--sans)}
+.etiquette{position:relative;background:var(--kraft);border-radius:2px;padding:14px 18px 14px 32px;color:var(--texte)}
+.etiquette::before{content:"";position:absolute;left:11px;top:50%;width:10px;height:10px;margin-top:-5px;border-radius:50%;background:var(--surface);box-shadow:inset 0 0 0 1px var(--bordure)}
+.etiquette .num{font:500 26px var(--mono);font-variant-numeric:tabular-nums;letter-spacing:.04em}
+.etiquette .latin{font:italic 600 17px var(--serif)}
+.etiquette .meta{font:500 14px var(--mono);color:var(--texte-doux);margin-top:4px}
+.etiquette.fantome{background:transparent;border:1.5px dashed var(--texte-doux)}
+.etiquette.fantome .num,.etiquette.fantome .latin{color:var(--texte-doux)}
+.tampon{position:absolute;right:16px;top:14px;transform:rotate(-8deg);font:700 13px var(--mono);letter-spacing:.12em;color:var(--accent);border:2px solid var(--accent);padding:2px 6px;border-radius:3px}
+.groupe{font:600 12px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--texte-doux)}
+table{width:100%;border-collapse:collapse;background:var(--carte);border:1px solid var(--bordure);border-radius:8px;overflow:hidden}
+th{font:600 12px var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--texte-doux);text-align:left;padding:10px 12px;border-bottom:1px solid var(--bordure)}
+td{padding:10px 12px;border-bottom:1px solid var(--bordure);vertical-align:middle}
+td.m{font:500 15px var(--mono);font-variant-numeric:tabular-nums}
+td.r{text-align:right}
+td i.l{font:italic 600 15px var(--serif)}
+tr.sel td{background:var(--fond-verif)}
+.vign{width:34px;height:44px;border-radius:3px;background:#cfd6c9;display:inline-block}
+.statut{font:600 13px var(--sans);white-space:nowrap}
+.alerte{border:1px solid var(--bordure);border-left:4px solid var(--a-verifier);border-radius:8px;background:var(--carte);padding:12px 16px;display:flex;align-items:center;gap:16px}
+.alerte b{font-size:15px}
+.photo{background:repeating-linear-gradient(0deg,#dde2d6 0 22px,#d2d8ca 22px 23px);border-radius:8px;position:relative;color:#2c3328;font:italic 16px/22.5px "Segoe Print","Bradley Hand",cursive;padding:12px 16px;overflow:hidden}
+[data-theme="sombre"] .photo{filter:brightness(.8)}
+.photo .zone{position:absolute;border:2px solid var(--accent);border-radius:4px;box-shadow:0 0 0 999px rgba(0,0,0,.16)}
+.outils-photo{display:flex;gap:8px}
+.champs{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}
+.champ{background:var(--carte);border:1px solid var(--bordure);border-radius:6px;padding:8px 12px;display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:center}
+.champ.large{grid-column:1/3}
+.champ label{font-size:13px;color:var(--texte-doux)}
+.champ .val{font:500 17px var(--mono);font-variant-numeric:tabular-nums}
+.champ .val.latin{font:italic 600 16px var(--serif)}
+.champ .etat{grid-row:1/3;grid-column:2;font:600 13px var(--sans);display:flex;gap:4px;align-items:center}
+.champ.sur .etat{color:var(--ok)}
+.champ.verif{border-left:4px solid var(--a-verifier);background:var(--fond-verif)}
+.champ.verif .etat{color:var(--a-verifier)}
+.champ.illis{border-left:4px solid var(--erreur);background:var(--fond-erreur)}
+.champ.illis .etat{color:var(--erreur)}
+.champ .lu{grid-column:1/3;font:13px var(--mono);color:var(--texte-doux)}
+.actions{display:flex;gap:10px;justify-content:flex-end;padding:14px 28px;border-top:1px solid var(--bordure);background:var(--carte)}
+.recherche{display:flex;gap:10px}
+.recherche .champ-r{flex:1;border:1px solid var(--bordure);background:var(--carte);border-radius:6px;padding:10px 14px;color:var(--texte-doux);min-height:44px}
+.puce{border:1px solid var(--bordure);border-radius:999px;padding:6px 12px;font-size:13px;background:var(--carte)}
+.panneau{width:380px;flex-shrink:0;background:var(--carte);border:1px solid var(--bordure);border-radius:10px;padding:18px;display:flex;flex-direction:column;gap:14px}
+.gros-chiffre{font:500 32px var(--mono);font-variant-numeric:tabular-nums}
+/* téléphone */
+.tel .entete{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid var(--bordure);background:var(--carte)}
+.tel .corps{flex:1;overflow:hidden;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.tel .corps>*{flex-shrink:0}
+.tel .champs{grid-template-columns:1fr}
+.tel .champ.large{grid-column:auto}
+.onglets{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--bordure);background:var(--carte)}
+.onglets span{min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px;color:var(--texte-doux)}
+.onglets span.actif{color:var(--accent);font-weight:600;box-shadow:inset 0 3px 0 var(--accent)}
+</style>
+<style>
+/* Ajouts du cycle 2 : aucun nouveau token, seulement des composants */
+.pastille{display:inline-flex;align-items:center;gap:5px;font:600 13px var(--sans);border:1px solid currentColor;border-radius:999px;padding:1px 9px;white-space:nowrap}
+.p-ok{color:var(--ok)}.p-trier{color:var(--a-verifier)}.p-inconnue{color:var(--erreur)}.p-clos{color:var(--texte-doux)}
+.tampon.trier{color:var(--a-verifier);border-color:var(--a-verifier)}
+.tampon.clos{color:var(--texte-doux);border-color:var(--texte-doux)}
+.panneau.large{width:440px;overflow:hidden}
+.ligne-m{display:grid;grid-template-columns:22px 1fr auto auto;gap:4px 10px;align-items:baseline;padding:6px 0;border-bottom:1px solid var(--bordure);font-size:14px}
+.ligne-m .m{font:500 14px var(--mono);font-variant-numeric:tabular-nums;text-align:right}
+.ligne-m .d{font:13px var(--mono);color:var(--texte-doux)}
+.ligne-m .tag{font:600 11px var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--a-verifier);border:1px solid currentColor;border-radius:3px;padding:0 4px;margin-left:6px}
+.geste{border:1px solid var(--accent);border-radius:10px;background:var(--carte);padding:14px;display:flex;flex-direction:column;gap:10px;box-shadow:var(--ombre)}
+.geste h3{font:600 16px var(--sans)}
+.geste .ligne{display:flex;gap:10px;align-items:flex-end}
+.saisie{display:flex;flex-direction:column;gap:4px;flex:1}
+.saisie label{font-size:13px;color:var(--texte-doux)}
+.saisie .boite{border:1px solid var(--bordure);background:var(--surface);border-radius:6px;padding:9px 12px;min-height:42px;font:500 16px var(--mono);font-variant-numeric:tabular-nums}
+.saisie .boite.focus{outline:2px solid var(--accent);outline-offset:2px}
+.saisie .boite.choix{font:15px var(--sans)}
+.aide{font-size:13px;color:var(--texte-doux)}
+.refus{border-left:4px solid var(--a-verifier);background:var(--fond-verif);border-radius:6px;padding:8px 12px;font-size:14px}
+.menu{position:absolute;right:18px;top:262px;width:240px;background:var(--carte);border:1px solid var(--bordure);border-radius:8px;box-shadow:var(--ombre);padding:6px;display:flex;flex-direction:column;z-index:2}
+.menu span{padding:9px 12px;border-radius:6px;font-size:15px}
+.menu span.sel{background:var(--fond-verif)}
+.bloc-titre{display:flex;justify-content:space-between;align-items:baseline}
+.case{display:flex;gap:10px;align-items:flex-start;border:1px dashed var(--a-verifier);border-radius:6px;padding:10px 12px;font-size:14px}
+.case i{width:18px;height:18px;border:2px solid var(--a-verifier);border-radius:3px;flex-shrink:0;margin-top:2px}
+td.m{white-space:nowrap}
+td i.l{white-space:nowrap}
+td.r{white-space:nowrap}
+.carte-f{background:var(--carte);border:1px solid var(--bordure);border-radius:10px;padding:20px;display:flex;flex-direction:column;gap:14px;max-width:820px}
+</style>
+</head>
+<body>
+<h1 class="page">SIRAS Seed : maquette du cycle 2 (v0.3), la vie du lot</h1>
+<p class="page">Illustre la section 15 de <code>docs/design/DESIGN_PLAN.md</code>, qui fait foi. Mêmes tokens que la maquette v0.2 : aucune couleur nouvelle. Données fictives (espèces, sites, chantiers inventés). Écrans à 1280 px.</p>
+
+<!-- 1 STOCK FILTRE A TRIER + GESTE TRI -->
+<p class="legende">1 · Stock filtré « À trier », fiche du lot avec le geste « Enregistrer le tri » ouvert (PC, clair)</p>
+<div class="ecran pc" data-theme="clair">
+ <div class="rail">
+  <div class="marque"><div class="feuille"></div><div><b>SIRAS</b><span>Seed</span></div></div>
+  <div class="nav"><span class="ic">▣</span>Réception</div><div class="nav"><span class="ic">↗</span>Sorties</div><div class="nav actif"><span class="ic">▤</span>Stock</div><div class="nav"><span class="ic">⇩</span>Exporter l'Excel</div><div class="nav"><span class="ic">⋯</span>Réglages</div>
+  <div class="etat-base"><span><i></i>Base prête</span><span>2 801 lots · format 2</span></div>
+ </div>
+ <div class="contenu">
+  <div class="barre"><h2>Stock</h2><span class="doux">22 lots à trier sur 2 801</span></div>
+  <div class="zone-travail">
+   <div class="col" style="flex:1">
+    <div class="recherche"><div class="champ-r">🔍 lot, espèce, site…</div><span class="puce" style="border-color:var(--a-verifier);color:var(--a-verifier);font-weight:600">Statut : À trier ▾</span><span class="puce">Année : toutes</span></div>
+    <table>
+     <tr><th>Lot</th><th>Espèce · site</th><th style="text-align:right">Restant</th><th style="text-align:right">Statut</th></tr>
+     <tr class="sel"><td class="m">EXA-26 49 02</td><td><i class="l">Exemplum montanum</i><br><span class="doux">Site A</span></td><td class="m r">—</td><td class="r"><span class="pastille p-trier">▽ À trier</span></td></tr>
+     <tr><td class="m">EXB-26 48 01</td><td><i class="l">Genus alterum</i><br><span class="doux">Site B</span></td><td class="m r">—</td><td class="r"><span class="pastille p-trier">▽ À trier</span></td></tr>
+     <tr><td class="m">EXC-26 47 03</td><td><i class="l">Planta fictiva</i><br><span class="doux">Site C</span></td><td class="m r">—</td><td class="r"><span class="pastille p-trier">▽ À trier</span></td></tr>
+     <tr><td class="m">EXA-26 45 01</td><td><i class="l">Exemplum montanum</i><br><span class="doux">Site A</span></td><td class="m r">—</td><td class="r"><span class="pastille p-trier">▽ À trier</span></td></tr>
+    </table>
+    <p class="doux">Les autres statuts restent à un clic : Disponible · Masse inconnue · Épuisé · Clôturés.</p>
+   </div>
+   <div class="panneau large">
+    <div class="etiquette"><div class="num">EXA · 26 49 02</div><div class="latin">Exemplum montanum</div><div class="meta">Commune Nord · Site A · 02/12/2026</div><span class="tampon trier">À TRIER</span></div>
+    <div><p class="doux">Masse brute <b class="m" style="font:500 15px var(--mono)">4 200 g</b> · Masse triée <span class="pastille p-trier">▽ pas encore trié</span></p></div>
+    <div class="geste">
+     <h3>Enregistrer le tri</h3>
+     <div class="ligne">
+      <div class="saisie"><label>Masse triée (g)</label><div class="boite focus">1 850</div></div>
+      <div class="saisie"><label>Date de tri</label><div class="boite">14/12/2026</div></div>
+     </div>
+     <p class="aide">Le lot passera « Disponible » avec 1 850 g en stock. La masse triée ne se modifie plus ensuite : une erreur se corrige par un ajustement.</p>
+     <div style="display:flex;gap:10px;justify-content:flex-end"><button class="btn">Annuler</button><button class="btn primaire">Enregistrer le tri</button></div>
+    </div>
+    <div class="bloc-titre"><p class="groupe">Tests (0)</p><span class="doux">Aucun test</span></div>
+    <div class="bloc-titre"><p class="groupe">Mouvements (0)</p><span class="doux">Aucun mouvement</span></div>
+   </div>
+  </div>
+ </div>
+</div>
+
+<!-- 2 FICHE DISPONIBLE SOMBRE -->
+<p class="legende">2 · Fiche d'un lot Disponible : mouvements typés, tests, menu « Autres actions » ouvert (PC, sombre)</p>
+<div class="ecran pc" data-theme="sombre" style="position:relative">
+ <div class="rail">
+  <div class="marque"><div class="feuille"></div><div><b>SIRAS</b><span>Seed</span></div></div>
+  <div class="nav"><span class="ic">▣</span>Réception</div><div class="nav"><span class="ic">↗</span>Sorties</div><div class="nav actif"><span class="ic">▤</span>Stock</div><div class="nav"><span class="ic">⇩</span>Exporter l'Excel</div><div class="nav"><span class="ic">⋯</span>Réglages</div>
+  <div class="etat-base"><span><i></i>Base prête</span><span>2 801 lots · format 2</span></div>
+ </div>
+ <div class="contenu">
+  <div class="barre"><h2>Stock</h2><span class="doux">2 801 lots</span></div>
+  <div class="zone-travail">
+   <div class="col" style="flex:1">
+    <div class="recherche"><div class="champ-r">🔍 exemplum</div><span class="puce">Statut : tous ▾</span></div>
+    <table>
+     <tr><th>Lot</th><th>Espèce · site</th><th style="text-align:right">Restant</th><th style="text-align:right">Statut</th></tr>
+     <tr class="sel"><td class="m">EXA-25 36 04</td><td><i class="l">Exemplum montanum</i><br><span class="doux">Site A</span></td><td class="m r">1 128 g</td><td class="r"><span class="pastille p-ok">✓ Disponible</span></td></tr>
+     <tr><td class="m">EXA-24 41 09</td><td><i class="l">Exemplum montanum</i><br><span class="doux">Site D</span></td><td class="m r">0 g</td><td class="r"><span class="pastille p-clos">⊖ Épuisé</span></td></tr>
+     <tr><td class="m">EXA-21 17 19</td><td><i class="l">Exemplum montanum</i><br><span class="doux">Site E</span></td><td class="m r">—</td><td class="r"><span class="pastille p-inconnue">? Masse inconnue</span></td></tr>
+     <tr><td class="m">EXA-22 04 07</td><td><i class="l">Exemplum montanum</i><br><span class="doux">Site B</span></td><td class="m r">—</td><td class="r"><span class="pastille p-clos">▤ Éliminé</span></td></tr>
+    </table>
+   </div>
+   <div class="panneau large">
+    <div class="etiquette"><div class="num">EXA · 25 36 04</div><div class="latin">Exemplum montanum</div><div class="meta">Commune Nord · Site A · 04/09/2025</div></div>
+    <div><p class="doux">Stock restant (trié)</p><p class="gros-chiffre">1 128 g</p><p class="doux">Masse brute 3 900 g · masse triée 1 470 g · ≈ 77 800 graines</p></div>
+    <div style="display:flex;gap:10px;position:relative"><button class="btn primaire" style="flex:1">Enregistrer une sortie</button><button class="btn" style="outline:2px solid var(--accent);outline-offset:2px">Autres actions ▾</button><div class="menu" style="right:0;top:52px"><span class="sel">Saisir un test</span><span>Corriger la masse (ajustement)</span><span>Clôturer le lot…</span></div></div>
+    <div>
+     <div class="bloc-titre"><p class="groupe">Mouvements (3)</p><span class="btn lien">Voir tout</span></div>
+     <div class="ligne-m"><span>↗</span><span>Sortie chantier <span class="d">· Chantier X</span></span><span class="d">12/11/2026</span><span class="m">− 250 g</span></div>
+     <div class="ligne-m"><span>⇄</span><span>Ajustement <span class="d">· reprise historique</span></span><span class="d">15/10/2026</span><span class="m">− 92 g</span></div>
+     <div class="ligne-m"><span>↗</span><span>Semis pépinière</span><span class="d">03/03/2026</span><span class="m">− 0,5 g</span></div>
+    </div>
+    <div>
+     <div class="bloc-titre"><p class="groupe">Tests (2)</p><span class="btn lien">Saisir un test</span></div>
+     <div class="ligne-m"><span>✦</span><span><b>Germination</b> <span class="d">· dernier</span></span><span class="d">10/04/2026</span><span class="m">72 %</span></div>
+     <div class="ligne-m"><span>#</span><span>Comptage</span><span class="d">13/03/2026</span><span class="m">69 gr/g</span></div>
+    </div>
+   </div>
+  </div>
+ </div>
+</div>
+
+<!-- 3 NOUVEAU MOUVEMENT -->
+<p class="legende">3 · Sorties : « Nouveau mouvement » sur un lot À trier, case de sortie de brut et refus parlant (PC, clair)</p>
+<div class="ecran pc" data-theme="clair">
+ <div class="rail">
+  <div class="marque"><div class="feuille"></div><div><b>SIRAS</b><span>Seed</span></div></div>
+  <div class="nav"><span class="ic">▣</span>Réception</div><div class="nav actif"><span class="ic">↗</span>Sorties</div><div class="nav"><span class="ic">▤</span>Stock</div><div class="nav"><span class="ic">⇩</span>Exporter l'Excel</div><div class="nav"><span class="ic">⋯</span>Réglages</div>
+  <div class="etat-base"><span><i></i>Base prête</span><span>2 801 lots · format 2</span></div>
+ </div>
+ <div class="contenu">
+  <div class="barre"><div><h2>Sorties</h2><p class="doux">Sorties, semis, ventes, éliminations et ajustements du stock.</p></div></div>
+  <div class="zone-travail">
+   <div class="carte-f" style="flex:1">
+    <h3 style="font:600 18px var(--sans)">Nouveau mouvement</h3>
+    <div class="ligne" style="display:flex;gap:12px;align-items:flex-end">
+     <div class="saisie" style="flex:2"><label>Lot</label><div class="boite">EXA-26 49 02 · <i style="font:italic 600 15px var(--serif)">Exemplum montanum</i></div></div>
+     <div style="padding-bottom:10px"><span class="pastille p-trier">▽ À trier</span> <span class="doux">masse brute 4 200 g</span></div>
+    </div>
+    <div class="saisie" style="max-width:360px"><label>Type</label><div class="boite choix">Semis pépinière ▾</div></div>
+    <div class="case"><i></i><span><b>Sortie de brut (exception).</b> Ce lot n'est pas encore trié : la masse sortira de la masse brute.</span></div>
+    <div class="refus">Ce lot n'est pas encore trié : enregistrez le tri depuis sa fiche, ou cochez « Sortie de brut ».</div>
+    <div style="display:flex;gap:12px">
+     <div class="saisie"><label>Date</label><div class="boite">14/12/2026</div></div>
+     <div class="saisie"><label>Masse (g)</label><div class="boite">500</div></div>
+     <div class="saisie" style="flex:2"><label>Destination</label><div class="boite choix">Pépinière fictive ▾</div></div>
+    </div>
+    <div class="saisie"><label>Remarque</label><div class="boite choix" style="color:var(--texte-doux)">facultative</div></div>
+    <div style="display:flex;justify-content:flex-end"><button class="btn primaire">Enregistrer le mouvement</button></div>
+   </div>
+   <div class="panneau">
+    <p class="groupe">Derniers mouvements</p>
+    <div class="ligne-m"><span>↗</span><span>Sortie chantier <span class="d">EXA-25 36 04</span></span><span class="d">12/11</span><span class="m">− 250 g</span></div>
+    <div class="ligne-m"><span>↗</span><span>Vente <span class="d">EXB-25 12 01</span></span><span class="d">08/11</span><span class="m">− 1 000 g</span></div>
+    <div class="ligne-m"><span>↗</span><span>Semis pépinière <span class="tag">brut</span></span><span class="d">02/11</span><span class="m">− 300 g</span></div>
+   </div>
+  </div>
+ </div>
+</div>
+
+<!-- 4 VALIDATION ENRICHIE -->
+<p class="legende">4 · Validation d'une fiche : groupes Collecte et Masses enrichis (PC, clair, colonne des champs)</p>
+<div class="ecran" data-theme="clair" style="width:760px;padding:24px;flex-direction:column;gap:12px">
+ <p class="groupe">Collecte</p>
+ <div class="champs">
+  <div class="champ sur"><label>Commune</label><div class="val">Commune Nord</div><span class="etat">✓</span></div>
+  <div class="champ verif"><label>Site</label><div class="val">Site A</div><span class="etat">⚠ à vérifier</span><div class="lu">lu : « St A »</div></div>
+  <div class="champ sur"><label>Nombre de sacs</label><div class="val">2</div><span class="etat">✓</span></div>
+  <div class="champ sur"><label>Lieu de stockage</label><div class="val">Local 1</div><span class="etat">✓</span></div>
+ </div>
+ <p class="groupe">Masses</p>
+ <div class="champs">
+  <div class="champ sur"><label>Masse brute (g)</label><div class="val">4 200</div><span class="etat">✓</span></div>
+  <div class="champ"><label>Masse triée (g)</label><div class="val" style="color:var(--texte-doux)">vide</div><span class="etat" style="color:var(--texte-doux)">—</span><div class="lu">Laissez vide si le lot n'est pas encore trié : il sera « À trier ».</div></div>
+ </div>
+ <div class="etiquette" style="margin-top:8px"><div class="num">EXA · 26 49 02</div><div class="latin">Exemplum montanum</div><div class="meta">Commune Nord · Site A · 4 200 g brut</div><span class="tampon trier">À TRIER</span></div>
+</div>
+</body>
+</html>
