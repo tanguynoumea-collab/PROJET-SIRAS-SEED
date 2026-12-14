@@ -7,6 +7,7 @@ import {
   signerClasseur,
   validerExportSiras,
 } from '../../src/domaine/base/signature';
+import { detecterFormat } from '../../src/domaine/xlsx/format';
 import { ouvrirClasseur } from '../../src/domaine/xlsx/zip';
 import { annexeDev, choisirSource, construireAnnexeDev } from './annexeDev';
 
@@ -39,6 +40,16 @@ describe('annexe de développement', () => {
     } finally {
       if (avant !== undefined) process.env['SIRAS_ANNEXE_SOURCE'] = avant;
     }
+  });
+
+  it('une base v1 est servie telle quelle, sans signature (DR2-B5)', async () => {
+    const v1 = new Uint8Array(readFileSync('tests/fixtures/mini-classeur.xlsx'));
+    const texte = await construireAnnexeDev(v1, 'mini-classeur.xlsx');
+    const { octets } = await decoderAnnexe(texte);
+    expect(Buffer.from(octets).equals(Buffer.from(v1))).toBe(true);
+    const zip = await ouvrirClasseur(octets);
+    expect(detecterFormat(zip)).toBe('v1');
+    expect(lireSignature(zip)).toBeNull();
   });
 
   it("ne s'applique qu'en serve", () => {

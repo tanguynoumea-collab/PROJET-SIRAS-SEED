@@ -15,6 +15,15 @@
         "set SIRAS_ANNEXE_SOURCE=donnees\\migration\\Stock_graines_v2.xlsx&& npm run dev -- --port 5174 --strictPort"
       ],
       "port": 5174
+    },
+    {
+      "name": "SIRAS Seed (dev, base v1)",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": [
+        "/c",
+        "set SIRAS_ANNEXE_SOURCE=tests\\fixtures\\mini-classeur.xlsx&& npm run dev -- --port 5175 --strictPort"
+      ],
+      "port": 5175
     }
   ]
 }

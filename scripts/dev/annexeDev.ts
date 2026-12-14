@@ -7,11 +7,15 @@ import { FORMAT_ANNEXE } from '../../src/domaine/base/annexe';
 import { versBase64 } from '../../src/domaine/base/base64';
 import { sha256Hex } from '../../src/domaine/base/empreinte';
 import { lireSignature, signerClasseur } from '../../src/domaine/base/signature';
+import { detecterFormat } from '../../src/domaine/xlsx/format';
 import { ouvrirClasseur } from '../../src/domaine/xlsx/zip';
 
 export async function construireAnnexeDev(octets: Uint8Array, nom: string): Promise<string> {
+  const zip = await ouvrirClasseur(octets);
+  // DR2-B5 : une base au format 1 est servie telle quelle (la signature refuse le format 1) ;
+  // l'app la refuse alors avec le message D-09 (format_ancien), ce que la recette 06-D8 doit voir à l'écran.
   const signe =
-    lireSignature(await ouvrirClasseur(octets)) === null
+    detecterFormat(zip) !== 'v1' && lireSignature(zip) === null
       ? await signerClasseur(octets, new Date().toISOString())
       : octets;
   return JSON.stringify({
