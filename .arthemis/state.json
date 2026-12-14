@@ -43,7 +43,8 @@
       "261207-gka",
       "261207-gv9",
       "261207-l25",
-      "261208-l19"
+      "261208-l19",
+      "261214-mcv"
     ],
     "config_attendue": {
       "commit_docs": true,
@@ -54,7 +55,7 @@
   },
   "iterations": {
     "cadrage_tours": 1,
-    "design_review": 0,
+    "design_review": 2,
     "audit_council": 0,
     "max": 3
   },
