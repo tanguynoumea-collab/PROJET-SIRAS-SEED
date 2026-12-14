@@ -8,6 +8,7 @@ import {
   controlerReception,
   type ResultatReception,
 } from '../domaine/controles/controlerReception';
+import { numerosReserves } from '../domaine/controles/numerosReserves';
 import type { ChampSaisie, SaisieFiche } from '../domaine/controles/types';
 import type { NomBandeau } from '../domaine/fiche-papier/gabarit';
 import { MODE_LECTURE_DEFAUT } from '../domaine/fiche-papier/planDecoupe';
@@ -600,12 +601,7 @@ export function creerReceptionStore(): UseBoundStore<StoreApi<ReceptionEtat>> {
         const etat = baseStore.getState().etat;
         if (fiche === undefined || etat.statut !== 'pret' || deps === null) return null;
         const v2 = etat.base.classeurV2;
-        const numerosFile = get()
-          .fiches.filter(
-            (f) => f.id !== id && (f.statut === 'a_valider' || f.statut === 'enregistrement'),
-          )
-          .map((f) => (f.saisie.textes.numeroLot ?? '').trim())
-          .filter((n) => n !== '');
+        const numerosFile = numerosReserves(get().fiches, id);
         return controlerReception(fiche.saisie, {
           listes: v2.listes,
           lots: v2.lots,
@@ -666,12 +662,8 @@ export function creerReceptionStore(): UseBoundStore<StoreApi<ReceptionEtat>> {
               fiche: aValider,
             };
           }
-          const numerosFile = get()
-            .fiches.filter(
-              (f) => f.id !== id && (f.statut === 'a_valider' || f.statut === 'enregistrement'),
-            )
-            .map((f) => (f.saisie.textes.numeroLot ?? '').trim())
-            .filter((n) => n !== '');
+          // 07.2 D-01 : le numéro du journal d'une fiche en échec reste réservé.
+          const numerosFile = numerosReserves(get().fiches, id);
           const issue = await enregistrerFiche(aValider, {
             depot,
             reception: deps.reception,
