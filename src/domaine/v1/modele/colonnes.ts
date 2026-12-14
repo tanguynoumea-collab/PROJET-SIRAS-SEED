@@ -1,3 +1,4 @@
+// FORMAT 1 : lu seulement par les scripts de migration.
 // En-têtes exacts du classeur et colonnes figées (D-07).
 // Lecture par nom d'en-tête, jamais par lettre : certains noms contiennent un saut de ligne.
 

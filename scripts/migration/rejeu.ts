@@ -1,7 +1,7 @@
 // Rejeu de la migration sur l'inventaire à jour (APP-09) : module pur, sans effet à l'import ni écriture.
 // La commande `rejouer-inventaire.ts` s'en sert ; les tests injectent un exécuteur factice.
 import { isAbsolute, relative, resolve } from 'node:path';
-import { lireClasseur } from '../../src/domaine/xlsx/lecture';
+import { lireClasseur } from '../../src/domaine/v1/xlsx/lecture';
 import { detecterFormat } from '../../src/domaine/xlsx/format';
 import { lireTexte, ouvrirClasseur } from '../../src/domaine/xlsx/zip';
 

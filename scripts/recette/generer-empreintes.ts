@@ -6,7 +6,7 @@
 // Sortie : des nombres uniquement, jamais une valeur.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
-import { lireClasseur } from '../../src/domaine/xlsx/lecture';
+import { lireClasseur } from '../../src/domaine/v1/xlsx/lecture';
 import { CHEMIN_MINI } from '../../tests/fixtures/chemins';
 import { valeursSensibles } from './anonymat';
 import { formeDeValeur, schemaFichierEmpreintes, sha256 } from './empreintes';

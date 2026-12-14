@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { lireClasseur } from '../../src/domaine/xlsx/lecture';
+import { lireClasseur } from '../../src/domaine/v1/xlsx/lecture';
 import { CHEMIN_VRAI_CLASSEUR, vraiClasseurPresent } from '../fixtures/chemins';
 
 // Lecture seule : le vrai classeur de l'utilisatrice n'est jamais modifié ni commité.

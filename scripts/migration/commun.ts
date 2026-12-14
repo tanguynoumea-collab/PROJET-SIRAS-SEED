@@ -13,7 +13,7 @@ import {
   rapportControleMarkdown,
 } from '../../src/domaine/migration/rapports';
 import type { AnomalieV2, SuiviMigration } from '../../src/domaine/migration/types';
-import { lireClasseur } from '../../src/domaine/xlsx/lecture';
+import { lireClasseur } from '../../src/domaine/v1/xlsx/lecture';
 import { lireTables } from '../../src/domaine/xlsx/tables';
 
 export function sha256Fichier(chemin: string): string {

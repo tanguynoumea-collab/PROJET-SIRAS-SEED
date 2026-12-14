@@ -13,7 +13,7 @@ import {
   preflightInventaire,
   type EtapeRejeu,
 } from './rejeu';
-import { lireClasseur } from '../../src/domaine/xlsx/lecture';
+import { lireClasseur } from '../../src/domaine/v1/xlsx/lecture';
 
 const RACINE = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const MINI_V1 = new Uint8Array(readFileSync('tests/fixtures/mini-classeur.xlsx'));

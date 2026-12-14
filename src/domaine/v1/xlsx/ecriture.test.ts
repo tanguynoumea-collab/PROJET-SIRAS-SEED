@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { beforeAll, describe, expect, it } from 'vitest';
-import type { SchemaTable } from '../modele/types';
-import { CHEMIN_MINI } from '../../../tests/fixtures/chemins';
+import type { SchemaTable } from '../../modele/types';
+import { CHEMIN_MINI } from '../../../../tests/fixtures/chemins';
 import {
   annulerPatchs,
   echapperTexteXml,
@@ -9,8 +9,8 @@ import {
   ErreurEcriture,
   formaterNombre,
 } from './ecriture';
-import { lireSchemas } from './schema';
-import { lireTexte, ouvrirClasseur } from './zip';
+import { lireSchemas } from '../../xlsx/schema';
+import { lireTexte, ouvrirClasseur } from '../../xlsx/zip';
 
 let xmlStock = '';
 let xmlSorties = '';

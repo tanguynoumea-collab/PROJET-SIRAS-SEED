@@ -1,14 +1,15 @@
+// FORMAT 1 : lu seulement par les scripts de migration.
 // Lecture du classeur par nom d'en-tête. Seules les colonnes de saisie sont lues :
 // les valeurs en cache des colonnes à formule ne sont jamais utilisées (D-09).
 import type { CellObject, WorkSheet } from 'xlsx';
 import { ENTETES_LISTES, ENTETES_SORTIES, ENTETES_STOCK } from '../modele/colonnes';
 import { schemaClasseur, schemaListes, schemaLot, schemaSortie } from '../modele/schemas';
-import type { Classeur, Listes, Lot, SchemaTable, Sortie } from '../modele/types';
-import { ErreurLecture } from './erreurs';
-import { indexColonne, lireSchemas } from './schema';
-import { ouvrirClasseur } from './zip';
+import type { Classeur, Listes, Lot, SchemaTable, Sortie } from '../../modele/types';
+import { ErreurLecture } from '../../xlsx/erreurs';
+import { indexColonne, lireSchemas } from '../../xlsx/schema';
+import { ouvrirClasseur } from '../../xlsx/zip';
 
-export { ErreurLecture } from './erreurs';
+export { ErreurLecture } from '../../xlsx/erreurs';
 
 type Genre = 'texte' | 'nombre';
 

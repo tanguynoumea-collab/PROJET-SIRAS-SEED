@@ -1,11 +1,12 @@
+// FORMAT 1 : lu seulement par les scripts de migration.
 // Ajout d'une ligne au classeur : écriture chirurgicale, contrôle d'intégrité, relecture (XLSX-02/03/04).
 import { ENTETES_SORTIES, ENTETES_STOCK } from '../modele/colonnes';
-import type { Classeur, NomTable, ValeurCellule } from '../modele/types';
+import type { Classeur, NomTable, ValeurCellule } from '../../modele/types';
 import { ErreurEcriture, ecrireLigne, nettoyerTexte, type Patch } from './ecriture';
-import { comparerParties } from './integrite';
+import { comparerParties } from '../../xlsx/integrite';
 import { lireClasseur } from './lecture';
-import { lireSchemas } from './schema';
-import { lireTexte, ouvrirClasseur, regenererClasseur } from './zip';
+import { lireSchemas } from '../../xlsx/schema';
+import { lireTexte, ouvrirClasseur, regenererClasseur } from '../../xlsx/zip';
 
 export interface ResultatAjout {
   bytes: Uint8Array;

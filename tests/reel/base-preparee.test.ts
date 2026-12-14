@@ -1,10 +1,10 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { COLONNES_SAISIE_STOCK } from '../../src/domaine/modele/colonnes';
+import { COLONNES_SAISIE_STOCK } from '../../src/domaine/v1/modele/colonnes';
 import type { Classeur } from '../../src/domaine/modele/types';
-import { ajouterLigne } from '../../src/domaine/xlsx/ajouterLigne';
+import { ajouterLigne } from '../../src/domaine/v1/xlsx/ajouterLigne';
 import { comparerParties } from '../../src/domaine/xlsx/integrite';
-import { lireClasseur } from '../../src/domaine/xlsx/lecture';
+import { lireClasseur } from '../../src/domaine/v1/xlsx/lecture';
 import { lireTexte, ouvrirClasseur, type ZipClasseur } from '../../src/domaine/xlsx/zip';
 
 // Preuves BASE-01 : la base préparée par COM garde tout l'historique, a plus de 1 000 lignes

@@ -3,7 +3,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve, sep } from 'node:path';
 import { formeRemarque, lireRemarque } from '../../src/domaine/migration/remarques';
-import { lireClasseur } from '../../src/domaine/xlsx/lecture';
+import { lireClasseur } from '../../src/domaine/v1/xlsx/lecture';
 
 function argument(nom: string, defaut: string): string {
   const i = process.argv.indexOf(nom);

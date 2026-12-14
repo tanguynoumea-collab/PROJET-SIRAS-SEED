@@ -1,9 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { ajouterLigne } from '../../src/domaine/xlsx/ajouterLigne';
-import { annulerPatchs, ecrireLigne } from '../../src/domaine/xlsx/ecriture';
+import { ajouterLigne } from '../../src/domaine/v1/xlsx/ajouterLigne';
+import { annulerPatchs, ecrireLigne } from '../../src/domaine/v1/xlsx/ecriture';
 import { comparerParties } from '../../src/domaine/xlsx/integrite';
-import { lireClasseur } from '../../src/domaine/xlsx/lecture';
+import { lireClasseur } from '../../src/domaine/v1/xlsx/lecture';
 import { lireSchemas } from '../../src/domaine/xlsx/schema';
 import { lireTexte, ouvrirClasseur, type ZipClasseur } from '../../src/domaine/xlsx/zip';
 import { CHEMIN_VRAI_CLASSEUR, vraiClasseurPresent } from '../fixtures/chemins';

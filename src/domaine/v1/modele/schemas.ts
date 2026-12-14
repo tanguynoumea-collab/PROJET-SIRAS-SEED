@@ -1,6 +1,7 @@
+// FORMAT 1 : lu seulement par les scripts de migration.
 // Validation zod de tout ce que la lecture du classeur produit (règle projet : toute donnée entrante est validée).
 import { z } from 'zod';
-import type { Classeur, Listes, Lot, SchemaTable, Sortie } from './types';
+import type { Classeur, Listes, Lot, SchemaTable, Sortie } from '../../modele/types';
 
 const texteOuNull = z.string().nullable();
 const nombreOuNull = z.number().finite().nullable();

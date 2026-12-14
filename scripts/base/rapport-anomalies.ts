@@ -8,7 +8,7 @@ import {
   ORDRE_CATEGORIES,
 } from '../../src/domaine/anomalies/detecterAnomalies';
 import { versCsv, versMarkdown } from '../../src/domaine/anomalies/formats';
-import { lireClasseur } from '../../src/domaine/xlsx/lecture';
+import { lireClasseur } from '../../src/domaine/v1/xlsx/lecture';
 
 function argument(nom: string, defaut: string): string {
   const i = process.argv.indexOf(nom);

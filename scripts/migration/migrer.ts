@@ -15,7 +15,7 @@ import {
   ErreurMigration,
   serialiserPlan,
 } from '../../src/domaine/migration/plan';
-import { lireClasseur } from '../../src/domaine/xlsx/lecture';
+import { lireClasseur } from '../../src/domaine/v1/xlsx/lecture';
 import { recouvreReference } from './rejeu';
 import {
   afficherResume,

@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { CHEMIN_MINI } from '../../../tests/fixtures/chemins';
+import { CHEMIN_MINI } from '../../../../tests/fixtures/chemins';
 import { ErreurLecture, lireClasseur } from './lecture';
-import { lireTexte, ouvrirClasseur, regenererClasseur } from './zip';
+import { lireTexte, ouvrirClasseur, regenererClasseur } from '../../xlsx/zip';
 
 const octets = () => new Uint8Array(readFileSync(CHEMIN_MINI));
 

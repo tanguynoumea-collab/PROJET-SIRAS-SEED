@@ -1,3 +1,4 @@
+// FORMAT 1 : lu seulement par les scripts de migration.
 // Écriture chirurgicale d'une ligne dans le XML d'une feuille (D-06, D-07, D-08).
 // Fonction pure sur chaînes : aucun zip, aucun DOM. Seules les cellules de saisie vides de la
 // première ligne libre sont remplacées ; tout le reste de la feuille reste identique octet pour octet.
@@ -10,7 +11,7 @@ import {
   ENTETES_SORTIES,
   ENTETES_STOCK,
 } from '../modele/colonnes';
-import type { SchemaTable, ValeurCellule } from '../modele/types';
+import type { SchemaTable, ValeurCellule } from '../../modele/types';
 
 import {
   ErreurEcriture,
@@ -21,10 +22,10 @@ import {
   localiserCellule,
   nettoyerTexte,
   type Patch,
-} from './cellules';
+} from '../../xlsx/cellules';
 
 export { ErreurEcriture, annulerPatchs, echapperTexteXml, formaterNombre, nettoyerTexte };
-export type { Patch, CodeErreurEcriture } from './cellules';
+export type { Patch, CodeErreurEcriture } from '../../xlsx/cellules';
 
 interface ListesFigees {
   formule: readonly string[];

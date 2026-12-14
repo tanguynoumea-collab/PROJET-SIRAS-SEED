@@ -1,12 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { CHEMIN_MINI } from '../../../tests/fixtures/chemins';
-import type { ValeurCellule } from '../modele/types';
+import { CHEMIN_MINI } from '../../../../tests/fixtures/chemins';
+import type { ValeurCellule } from '../../modele/types';
 import { ajouterLigne } from './ajouterLigne';
 import { ErreurEcriture } from './ecriture';
-import { comparerParties } from './integrite';
+import { comparerParties } from '../../xlsx/integrite';
 import { lireClasseur } from './lecture';
-import { ouvrirClasseur } from './zip';
+import { ouvrirClasseur } from '../../xlsx/zip';
 
 const mini = (): Uint8Array => new Uint8Array(readFileSync(CHEMIN_MINI));
 

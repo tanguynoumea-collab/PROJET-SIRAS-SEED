@@ -1,11 +1,11 @@
 import { readFileSync } from 'node:fs';
 import fc from 'fast-check';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { CHEMIN_MINI } from '../../../tests/fixtures/chemins';
-import type { SchemaTable } from '../modele/types';
+import { CHEMIN_MINI } from '../../../../tests/fixtures/chemins';
+import type { SchemaTable } from '../../modele/types';
 import { annulerPatchs, ecrireLigne, nettoyerTexte } from './ecriture';
-import { lireSchemas } from './schema';
-import { lireTexte, ouvrirClasseur } from './zip';
+import { lireSchemas } from '../../xlsx/schema';
+import { lireTexte, ouvrirClasseur } from '../../xlsx/zip';
 
 let xml = '';
 let schema: SchemaTable;
