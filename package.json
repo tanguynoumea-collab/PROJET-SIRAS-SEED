@@ -14,7 +14,8 @@
     "format": "prettier --write .",
     "test": "vitest run",
     "spike:build": "node scripts/spike/build.mjs",
-    "publication": "node scripts/publication.mjs"
+    "publication": "node scripts/publication.mjs",
+    "verifier-publication": "node scripts/verifier-publication.mjs"
   },
   "dependencies": {
     "jszip": "3.10.2",

@@ -1,6 +1,8 @@
 // npm run publication : build de l'app et du spike v1, copie dans publication/, écriture de publication/A_PUBLIER.json.
 // Idempotent (publication/ vidé puis recopié, aucun horodatage). Ne publie rien : l'agent installateur
 // passe le manifeste à l'outil Artifact (voir INSTALLATION.md). Option --sans-build : réutilise dist/ et spike/dist-v1.
+// 07.2 D-05 : A_PUBLIER.json porte l'empreinte des entrées du build de l'app ; npm run verifier-publication la recalcule.
+// --sans-build suppose dist/ construit depuis les sources actuelles : le pré-vol de clôture lance npm run publication sans option.
 import {
   cpSync,
   existsSync,
@@ -14,6 +16,7 @@ import {
 import { spawnSync } from 'node:child_process';
 import { join, resolve, dirname, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { calculerEmpreinte, lireEntreesBuild } from './empreinte-publication.mjs';
 
 const racine = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const MAX_FICHIERS = 255;
@@ -82,6 +85,7 @@ try {
       join(racine, 'spike', 'capabilities.json'),
       'Test de publication S9 (données factices). Nouvel artifact PRIVÉ, puis cliquer « Lancer S1 à S4 ».',
     ),
+    empreinte: calculerEmpreinte(lireEntreesBuild(racine)),
   };
   writeFileSync(
     join(publication, 'A_PUBLIER.json'),

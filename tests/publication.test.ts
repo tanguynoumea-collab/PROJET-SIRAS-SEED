@@ -35,7 +35,18 @@ const bloc = z.strictObject({
   capabilities: z.record(z.string(), z.unknown()),
   consigne: z.string(),
 });
-const schema = z.strictObject({ note: z.string(), app: bloc, spike_v1: bloc });
+const empreinte = z.strictObject({
+  algorithme: z.literal('sha256'),
+  valeur: z.string().regex(/^[0-9a-f]{64}$/),
+  fichiers: z.number().int().positive(),
+});
+// 07.2 D-05 : facultative tant que publication/ n'est pas régénéré (D-06) ; jamais comparée aux sources ici.
+const schema = z.strictObject({
+  note: z.string(),
+  app: bloc,
+  spike_v1: bloc,
+  empreinte: empreinte.optional(),
+});
 
 const cheminManifeste = join(racine, 'publication', 'A_PUBLIER.json');
 const brut = (): unknown => lireJson(cheminManifeste);

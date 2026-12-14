@@ -28,12 +28,13 @@ L'app garde ses données. Rien d'autre à installer : ni Node, ni Git, ni comman
 
 ## Pour les développeurs
 
-Node 22.12 ou plus. Le dossier `publication/` est versionné exprès (installation sans compilation) : il faut le régénérer et le commiter après tout changement de l'app ou du spike. Le test `tests/publication.test.ts` vérifie sa cohérence.
+Node 22.12 ou plus. Le dossier `publication/` est versionné exprès (installation sans compilation) : il faut le régénérer et le commiter après tout changement de l'app ou du spike. Le test `tests/publication.test.ts` vérifie sa cohérence. `npm run verifier-publication` échoue si `publication/` n'a pas été reconstruit depuis les sources actuelles : à lancer avant tout commit de livraison.
 
 ```powershell
 Set-Location "<chemin du dépôt>"
 npm ci
 npm run publication
+npm run verifier-publication
 git add publication
 git commit -m "build(publication): livrables à jour"
 git push
