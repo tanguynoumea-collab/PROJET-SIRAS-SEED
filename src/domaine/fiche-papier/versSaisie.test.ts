@@ -10,6 +10,8 @@ describe('CHAMPS_TOUJOURS_A_VERIFIER (D-09)', () => {
       'numeroLot',
       'masseBrute',
       'masseTriee',
+      'nombreSacs',
+      'grainesParGramme',
       'remarques',
       'lieuStockage',
     ]);

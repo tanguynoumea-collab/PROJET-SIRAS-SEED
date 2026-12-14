@@ -132,8 +132,8 @@ describe('EcranValidation', () => {
     });
     render(<EcranValidation ficheId="f1" />);
     expect(screen.getByText('Fiche 1/2')).toBeTruthy();
-    // D-09 : le numéro douteux compte avec les quatre champs toujours à vérifier (masses, remarques, stockage).
-    expect(screen.getByText('5 champs à vérifier')).toBeTruthy();
+    // D-09 : le numéro douteux compte avec les six champs toujours à vérifier (masses, sacs, graines par gramme, remarques, stockage).
+    expect(screen.getByText('7 champs à vérifier')).toBeTruthy();
     expect(screen.getByText('lu : « 261S04 »')).toBeTruthy();
     expect(screen.getByText(/champs sûrs \(déplier\)/)).toBeTruthy();
     expect(valider).not.toHaveBeenCalled();
@@ -180,7 +180,7 @@ describe('EcranValidation', () => {
     for (const l of ['Espèce', 'Date de réception']) {
       expect(within(replie).getByLabelText(l)).toBeTruthy();
     }
-    expect(screen.getByText('5 champs à vérifier')).toBeTruthy();
+    expect(screen.getByText('7 champs à vérifier')).toBeTruthy();
   });
 
   it('D-09 : numéro proposé (sans indice) reste hors du repli', () => {
@@ -743,7 +743,7 @@ describe('EcranValidation : champ absent de la lecture (04.3 D-05, DS-04)', () =
       expect(screen.getByLabelText(l)).toBeTruthy();
       expect(within(replie).queryByLabelText(l)).toBeNull();
     }
-    expect(screen.getByText('7 champs à vérifier')).toBeTruthy();
+    expect(screen.getByText('9 champs à vérifier')).toBeTruthy();
   });
 
   it('lecture complète : client et collecteur restent dans le repli', () => {
@@ -754,7 +754,7 @@ describe('EcranValidation : champ absent de la lecture (04.3 D-05, DS-04)', () =
     for (const l of ['Client', 'Collecteur']) {
       expect(within(replie).getByLabelText(l)).toBeTruthy();
     }
-    expect(screen.getByText('5 champs à vérifier')).toBeTruthy();
+    expect(screen.getByText('7 champs à vérifier')).toBeTruthy();
   });
 });
 
