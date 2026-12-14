@@ -1,13 +1,17 @@
-// Modèle de la fiche d'un lot au format v2 (APP-08). Phase 6 : seule action d'écriture, la sortie
-// (D-13) ; le menu « Autres actions » ne contient que la correction de masse (D-22). Tri, test,
-// clôture et annulation de clôture sont omis, pas désactivés.
+// Modèle de la fiche d'un lot au format v2 (APP-08). Phase 7 (D-10, §15.5) : une seule action
+// principale selon le statut (sortie, tri, masse triée), un menu « Autres actions » complet
+// (test, sortie de brut, correction, clôture) ; un lot clôturé n'offre que l'annulation de clôture.
 import { formaterDate } from '../dates/formater';
 import type { ListesV2 } from '../modele/typesV2';
 import { controlesLot, type ControleLot } from '../stock/controlesLot';
 import type { FamilleStatut, LotCalcule, VueBase } from '../stock/vueLots';
 
-export type ActionFiche = 'enregistrer_sortie';
-export type AutreAction = 'corriger_masse';
+export type ActionFiche = 'enregistrer_sortie' | 'enregistrer_tri' | 'enregistrer_masse_triee';
+export type AutreAction =
+  'saisir_test' | 'sortie_brut' | 'corriger_masse' | 'cloturer' | 'annuler_cloture';
+
+export const NOTE_CLOTURE_ANNULEE =
+  'Cette clôture a été annulée : une nouvelle clôture se fait dans Excel.';
 
 export interface LigneMouvementFiche {
   ligne: number;
@@ -49,6 +53,7 @@ export interface FicheLotV2 {
   actionPrincipale: ActionFiche | null;
   autresActions: readonly AutreAction[];
   texteSansAction: string | null;
+  noteCloture: string | null;
   mouvements: readonly LigneMouvementFiche[];
   tests: readonly LigneTestFiche[];
   controles: readonly ControleLot[];
@@ -76,24 +81,41 @@ function actions(lc: LotCalcule): {
   autres: readonly AutreAction[];
   texte: string | null;
 } {
+  const cloturable: readonly AutreAction[] = lc.lot.cloture === null ? ['cloturer'] : [];
   switch (lc.statut) {
     case 'Disponible':
-      return { principale: 'enregistrer_sortie', autres: ['corriger_masse'], texte: null };
+      return {
+        principale: 'enregistrer_sortie',
+        autres: ['saisir_test', 'corriger_masse', ...cloturable],
+        texte: null,
+      };
     case 'Épuisé': {
       const dates = lc.mouvements.map((m) => m.date).filter((d): d is number => d !== null);
       const recente = dates.length === 0 ? null : formaterDate(Math.max(...dates));
       return {
         principale: null,
-        autres: ['corriger_masse'],
+        autres: ['saisir_test', 'corriger_masse', ...cloturable],
         texte: recente === null ? 'Lot épuisé.' : `Lot épuisé le ${recente}`,
       };
     }
     case 'À trier':
-      return { principale: null, autres: [], texte: "Ce lot n'est pas encore trié." };
+      return {
+        principale: 'enregistrer_tri',
+        autres: ['saisir_test', 'sortie_brut', ...cloturable],
+        texte: null,
+      };
     case 'Masse inconnue':
-      return { principale: null, autres: [], texte: "Aucune masse n'est enregistrée pour ce lot." };
+      return {
+        principale: 'enregistrer_masse_triee',
+        autres: ['saisir_test', ...cloturable],
+        texte: null,
+      };
     default:
-      return { principale: null, autres: [], texte: `Lot clôturé : ${lc.statut}.` };
+      return {
+        principale: null,
+        autres: ['annuler_cloture'],
+        texte: `Lot clôturé : ${lc.statut}.`,
+      };
   }
 }
 
@@ -174,6 +196,7 @@ export function construireFicheLot(
     actionPrincipale: a.principale,
     autresActions: a.autres,
     texteSansAction: a.texte,
+    noteCloture: lot.clotureAnnulee !== null ? NOTE_CLOTURE_ANNULEE : null,
     mouvements,
     tests,
     controles: controlesLot(lc, listes),

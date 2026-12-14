@@ -8,7 +8,7 @@ import {
 } from '../../../tests/fabriques/classeurV2';
 import type { LotV2, MouvementV2, TestV2 } from '../modele/typesV2';
 import { calculerVue } from '../stock/vueLots';
-import { construireFicheLot } from './ficheLot';
+import { NOTE_CLOTURE_ANNULEE, construireFicheLot } from './ficheLot';
 
 const listes = listesV2();
 function fiche(lot: LotV2, mouvements: MouvementV2[] = [], tests: TestV2[] = []) {
@@ -27,8 +27,9 @@ describe('construireFicheLot', () => {
     const f = fiche(lotV2(2, base));
     expect(f.etiquette.tampon).toBeNull();
     expect(f.actionPrincipale).toBe('enregistrer_sortie');
-    expect(f.autresActions).toEqual(['corriger_masse']);
+    expect(f.autresActions).toEqual(['saisir_test', 'corriger_masse', 'cloturer']);
     expect(f.texteSansAction).toBeNull();
+    expect(f.noteCloture).toBeNull();
     expect(f.restantTexte).toBe('500 g');
   });
 
@@ -38,23 +39,39 @@ describe('construireFicheLot', () => {
     ]);
     expect(f.etiquette.tampon).toBe('ÉPUISÉ');
     expect(f.actionPrincipale).toBeNull();
-    expect(f.autresActions).toEqual(['corriger_masse']);
+    expect(f.autresActions).toEqual(['saisir_test', 'corriger_masse', 'cloturer']);
     expect(f.texteSansAction).toBe('Lot épuisé le 12/11/2026');
     const sans = fiche(lotV2(2, { ...base, masseTrieeG: 0 }));
     expect(sans.texteSansAction).toBe('Lot épuisé.');
   });
 
-  it('À trier, Masse inconnue et clôturé', () => {
+  // Changement de règle D-10 (14/12/2026) : plus de « aucune action » pour À trier, Masse inconnue
+  // et clôturé ; l'action principale remplace les textes de phase 6.
+  it('À trier, Masse inconnue et clôturé (table §15.5)', () => {
     const t = fiche(lotV2(2, { ...base, masseTrieeG: null }));
     expect(t.etiquette.tampon).toBe('À TRIER');
-    expect(t.texteSansAction).toBe("Ce lot n'est pas encore trié.");
-    expect(t.autresActions).toEqual([]);
+    expect(t.actionPrincipale).toBe('enregistrer_tri');
+    expect(t.autresActions).toEqual(['saisir_test', 'sortie_brut', 'cloturer']);
+    expect(t.texteSansAction).toBeNull();
     const m = fiche(lotV2(2, { ...base, masseTrieeG: null, masseBruteG: null }));
     expect(m.etiquette.tampon).toBe('MASSE INCONNUE');
-    expect(m.texteSansAction).toBe("Aucune masse n'est enregistrée pour ce lot.");
+    expect(m.actionPrincipale).toBe('enregistrer_masse_triee');
+    expect(m.autresActions).toEqual(['saisir_test', 'cloturer']);
+    expect(m.texteSansAction).toBeNull();
     const e = fiche(lotV2(2, { ...base, cloture: 'Éliminé' }));
     expect(e.etiquette.tampon).toBe('ÉLIMINÉ');
+    expect(e.actionPrincipale).toBeNull();
+    expect(e.autresActions).toEqual(['annuler_cloture']);
     expect(e.texteSansAction).toBe('Lot clôturé : Éliminé.');
+    expect(e.noteCloture).toBeNull();
+  });
+
+  it('clôture annulée : statut calculé, pas de nouvelle clôture, note', () => {
+    const f = fiche(lotV2(2, { ...base, cloture: 'Éliminé', clotureAnnulee: 46010 }));
+    expect(f.statut).toBe('Disponible');
+    expect(f.actionPrincipale).toBe('enregistrer_sortie');
+    expect(f.autresActions).toEqual(['saisir_test', 'corriger_masse']);
+    expect(f.noteCloture).toBe(NOTE_CLOTURE_ANNULEE);
   });
 
   it('mouvements typés', () => {

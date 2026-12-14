@@ -1,23 +1,35 @@
-// Menu « Autres actions » de la fiche (D-17, D-22) : en phase 6, la seule entrée est la correction de masse.
+// Menu « Autres actions » de la fiche (D-10, §15.5) : test, sortie de brut, correction de masse,
+// clôture et annulation de clôture, selon le statut du lot.
 import { useEffect, useRef, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
+import type { RefObject } from 'react';
 import type { AutreAction } from '../../domaine/fiche/ficheLot';
+import { gesteStore } from '../../store/gesteStore';
 import { useUiStore } from '../../store/uiStore';
 
 const LIBELLES: Record<AutreAction, string> = {
+  saisir_test: 'Saisir un test',
+  sortie_brut: 'Sortie de brut…',
   corriger_masse: 'Corriger la masse (ajustement)',
+  cloturer: 'Clôturer le lot…',
+  annuler_cloture: 'Annuler la clôture…',
 };
 
 export function MenuAutresActions({
   ligne,
   actions,
+  onChoix,
+  boutonRef,
 }: {
   ligne: number;
   actions: readonly AutreAction[];
+  onChoix?: (a: AutreAction) => void;
+  boutonRef?: RefObject<HTMLButtonElement | null>;
 }) {
   const [ouvert, setOuvert] = useState(false);
   const racine = useRef<HTMLDivElement>(null);
-  const bouton = useRef<HTMLButtonElement>(null);
+  const boutonInterne = useRef<HTMLButtonElement>(null);
+  const bouton = boutonRef ?? boutonInterne;
   const premiere = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -37,8 +49,23 @@ export function MenuAutresActions({
   };
   const choisir = (a: AutreAction) => {
     setOuvert(false);
-    if (a === 'corriger_masse') {
-      useUiStore.getState().ouvrirSortie(ligne, "ajustement d'inventaire");
+    onChoix?.(a);
+    switch (a) {
+      case 'corriger_masse':
+        useUiStore.getState().ouvrirSortie(ligne, "ajustement d'inventaire");
+        break;
+      case 'sortie_brut':
+        useUiStore.getState().ouvrirSortie(ligne, undefined, true);
+        break;
+      case 'cloturer':
+        gesteStore.getState().ouvrir('cloture', ligne);
+        break;
+      case 'annuler_cloture':
+        gesteStore.getState().ouvrir('annulation_cloture', ligne);
+        break;
+      case 'saisir_test':
+        gesteStore.getState().ouvrir('test', ligne);
+        break;
     }
   };
 

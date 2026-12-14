@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { gesteStore } from '../../store/gesteStore';
 import { useUiStore } from '../../store/uiStore';
 import { MenuAutresActions } from './MenuAutresActions';
 
@@ -8,6 +9,7 @@ afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
   useUiStore.getState().aller('stock');
+  gesteStore.setState({ geste: null });
 });
 
 describe('MenuAutresActions', () => {
@@ -16,7 +18,8 @@ describe('MenuAutresActions', () => {
     expect(container.textContent).toBe('');
   });
 
-  it('ouvre un menu à une seule entrée ; clic : ajustement puis fermeture', () => {
+  // Changement de règle D-10 (14/12/2026) : le menu ne se limite plus à « Corriger la masse ».
+  it('ouvre le menu ; clic : ajustement puis fermeture', () => {
     const ouvrir = vi.fn();
     useUiStore.setState({ ouvrirSortie: ouvrir });
     render(<MenuAutresActions ligne={7} actions={['corriger_masse']} />);
@@ -48,5 +51,41 @@ describe('MenuAutresActions', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Autres actions' }));
     fireEvent.mouseDown(document.body);
     expect(screen.queryByRole('menu')).toBeNull();
+  });
+
+  it('menu complet dans l’ordre reçu et chaque geste ouvre sa cible', () => {
+    const ouvrirSortie = vi.fn();
+    useUiStore.setState({ ouvrirSortie });
+    const onChoix = vi.fn();
+    render(
+      <MenuAutresActions
+        ligne={5}
+        onChoix={onChoix}
+        actions={['saisir_test', 'sortie_brut', 'corriger_masse', 'cloturer', 'annuler_cloture']}
+      />,
+    );
+    const ouvrirMenu = () =>
+      fireEvent.click(screen.getByRole('button', { name: 'Autres actions' }));
+    ouvrirMenu();
+    expect(screen.getAllByRole('menuitem').map((e) => e.textContent)).toEqual([
+      'Saisir un test',
+      'Sortie de brut…',
+      'Corriger la masse (ajustement)',
+      'Clôturer le lot…',
+      'Annuler la clôture…',
+    ]);
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Saisir un test' }));
+    expect(gesteStore.getState().geste).toEqual({ type: 'test', ligne: 5 });
+    ouvrirMenu();
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Clôturer le lot…' }));
+    expect(gesteStore.getState().geste).toEqual({ type: 'cloture', ligne: 5 });
+    ouvrirMenu();
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Annuler la clôture…' }));
+    expect(gesteStore.getState().geste).toEqual({ type: 'annulation_cloture', ligne: 5 });
+    ouvrirMenu();
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Sortie de brut…' }));
+    expect(ouvrirSortie).toHaveBeenCalledWith(5, undefined, true);
+    expect(onChoix).toHaveBeenCalledTimes(4);
+    expect(onChoix).toHaveBeenLastCalledWith('sortie_brut');
   });
 });
