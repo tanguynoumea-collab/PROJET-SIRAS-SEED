@@ -29,6 +29,7 @@ Détail complet : [milestones/v1.0-ROADMAP.md](milestones/v1.0-ROADMAP.md).
 - [x] **Phase 5: Format v2 et migration de la base** - Le classeur v2 et le script de migration rejouable, avec rapports de contrôle et d'anomalies (completed 2026-12-08)
 - [x] **Phase 6: L'app sur le format v2** - Lecture et écriture du format v2, stock et statuts calculés depuis les mouvements, réception enrichie, fiche du lot (completed 2026-12-14)
 - [ ] **Phase 7: Nouveaux gestes et publication de la version 0.2.0** - Tri, clôture, tests de germination, export et installation sur base v2, puis gate, audits et publication
+- [ ] **Phase 07.1: Corrections de l'audit du cycle 2** (INSERTED) - ARCH-101 et les 26 mineurs retenus au triage du 14/12
 
 ## Phase Details
 
@@ -110,6 +111,21 @@ Plans:
 - [x] 07-10-PLAN.md — Aide, GUIDE.md, INSTALLATION.md au format 2, publication/ régénéré
 - [ ] 07-11-PLAN.md — Inventaire à jour (B1) : migration rejouée, base v2 signée à transmettre
 
+### Phase 07.1: Corrections de l'audit du cycle 2 (INSERTED)
+**Goal**: Les findings retenus au triage du 14/12 sont corrigés et re-vérifiés avant la publication de la v0.2.0 : une sortie n'est jamais écrite deux fois après une coupure (ARCH-101), et les 26 mineurs de l'audit (fiabilité des écrans, garde-fous, tests manquants, dette de lisibilité) sont soldés. Source : `audits/saas-council-2026-12-14.md`, triage consigné dans `.arthemis/events.jsonl`.
+**Depends on**: Phase 7 (plans 07-01 à 07-10 ; 07-11 reste au checkpoint de l'inventaire et n'est pas touché)
+**Requirements**: aucun nouveau (findings d'audit : ARCH-101, MAINT-101 à 107 et 110, ARCH-106, IA-101, IA-102, SEC-101, SEC-102, TEST-101 à 107, FIAB-101 à 104, DATA-103, DATA-104, et TEN-102 en Info)
+**Success Criteria** (what must be TRUE):
+  1. Après un accusé perdu, une sortie dont la remarque contient un caractère retiré à l'écriture est reconnue comme enregistrée ; une sortie identique à une sortie existante déclenche un avertissement de doublon.
+  2. Une relecture ne remet jamais en mémoire une base plus ancienne que celle affichée, et un échec de préparation d'un geste ou d'une sortie s'affiche en clair ; une exception au rendu affiche une page d'erreur en français.
+  3. Les gardes d'anonymat contrôlent les classeurs suivis et échouent si git est indisponible ; les CSV des scripts neutralisent les formules ; le guide dit de ne jamais partager l'app.
+  4. Le parcours photo, lecture, validation, lot est testé de bout en bout ; l'annulation d'une fusion et la falsification d'une valeur signée sont testées.
+  5. Les en-têtes de colonnes dérivent de la spécification v2, le format 1 est rangé à part, et l'invariant d'écriture des stores n'existe qu'en un exemplaire ; le gate complet reste vert.
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (run /gsd:plan-phase 07.1 to break down)
+
 ## Progress
 
 | Phase | Plans Complete | Status | Completed |
@@ -117,6 +133,7 @@ Plans:
 | 5. Format v2 et migration de la base | 8/8 | Complete    | 2026-12-14 |
 | 6. L'app sur le format v2 | 15/15 | Complete    | 2026-12-14 |
 | 7. Nouveaux gestes et publication de la version 0.2.0 | 10/11 | In Progress|  |
+| 07.1. Corrections de l'audit du cycle 2 | 0/0 | Not started |  |
 
 ## Backlog
 
