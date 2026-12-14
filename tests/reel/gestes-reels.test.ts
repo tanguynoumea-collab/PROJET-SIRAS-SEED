@@ -4,6 +4,7 @@ import type { CompletionLigne } from '../../src/domaine/xlsx/completerLigne';
 import { calculerVue, type LotCalcule } from '../../src/domaine/stock/vueLots';
 import { lireClasseurV2 } from '../../src/domaine/xlsx/lectureV2';
 import { appliquerOperation } from '../../src/domaine/xlsx/operation';
+import { serieDepuisIso } from '../../src/domaine/dates/serie';
 
 // Base v2 écrite par Excel : les gestes de la phase 7 sont rejoués en mémoire, le fichier n'est
 // jamais écrit. Sur le poste de développement seulement (donnees/ est ignoré par git).
@@ -16,7 +17,8 @@ if (!existsSync(V2)) {
 const texte = (valeur: string) => ({ type: 'texte', valeur }) as const;
 const nombre = (valeur: number) => ({ type: 'nombre', valeur }) as const;
 const date = (serie: number) => ({ type: 'date', serie }) as const;
-const aujourdhui = Math.floor(Date.now() / 86_400_000) + 25_569;
+// Date fixe : le test ne dépend pas du jour où il tourne.
+const aujourdhui = serieDepuisIso('2026-12-14') as number;
 
 describe.skipIf(!existsSync(V2))('gestes sur la vraie base v2', () => {
   let octets: Uint8Array;
@@ -35,9 +37,10 @@ describe.skipIf(!existsSync(V2))('gestes sur la vraie base v2', () => {
     );
   }, 120_000);
 
-  it('tri : la masse triée se complète sur un lot À trier', async () => {
+  it('tri : la masse triée se complète sur un lot À trier', async ({ skip }) => {
     const lot = uniques.find((l) => l.famille === 'a_trier');
-    if (!lot) return; // aucun lot À trier dans la base : cas non applicable
+    skip(!lot, 'aucun lot À trier dans la base : cas non applicable');
+    if (!lot) throw new Error('inatteignable');
     const c: CompletionLigne = {
       table: 'TabStock',
       identifiant: lot.lot.identifiant,
@@ -49,9 +52,10 @@ describe.skipIf(!existsSync(V2))('gestes sur la vraie base v2', () => {
     expect(r.lignesCompletees).toEqual([lot.ligne]);
   }, 120_000);
 
-  it('masse inconnue : la masse triée se complète', async () => {
+  it('masse inconnue : la masse triée se complète', async ({ skip }) => {
     const lot = uniques.find((l) => l.famille === 'masse_inconnue');
-    if (!lot) return; // aucun lot à masse inconnue : cas non applicable
+    skip(!lot, 'aucun lot à masse inconnue : cas non applicable');
+    if (!lot) throw new Error('inatteignable');
     const c: CompletionLigne = {
       table: 'TabStock',
       identifiant: lot.lot.identifiant,
@@ -63,10 +67,11 @@ describe.skipIf(!existsSync(V2))('gestes sur la vraie base v2', () => {
     expect(r.lignesCompletees).toEqual([lot.ligne]);
   }, 120_000);
 
-  it('fusion : clôture du lot source et deux mouvements en une opération', async () => {
+  it('fusion : clôture du lot source et deux mouvements en une opération', async ({ skip }) => {
     const dispo = uniques.filter((l) => l.famille === 'disponible' && (l.restantG ?? 0) > 0);
     const [source, cible] = dispo;
-    if (!source || !cible) return; // moins de deux lots disponibles : cas non applicable
+    skip(!source || !cible, 'moins de deux lots disponibles : cas non applicable');
+    if (!source || !cible) throw new Error('inatteignable');
     const g = source.restantG as number;
     const mvt = (id: string, masse: number, type: string, remarque: string) => ({
       table: 'TabMouvements' as const,
@@ -103,9 +108,10 @@ describe.skipIf(!existsSync(V2))('gestes sur la vraie base v2', () => {
     expect(r.lignesCompletees).toEqual([source.ligne]);
   }, 120_000);
 
-  it("annulation : la clôture d'un lot clôturé s'annule", async () => {
+  it("annulation : la clôture d'un lot clôturé s'annule", async ({ skip }) => {
     const lot = uniques.find((l) => l.lot.cloture !== null && l.lot.clotureAnnulee === null);
-    if (!lot) return; // aucun lot clôturé : cas non applicable
+    skip(!lot, 'aucun lot clôturé : cas non applicable');
+    if (!lot) throw new Error('inatteignable');
     const c: CompletionLigne = {
       table: 'TabStock',
       identifiant: lot.lot.identifiant,
