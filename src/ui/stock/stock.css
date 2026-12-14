@@ -327,3 +327,85 @@
 .etiquette-detail {
   font-size: 14px;
 }
+
+/* Blocs Mouvements et Tests */
+.fiche-lignes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fiche-lignes li + li {
+  border-top: 1px solid var(--bordure);
+}
+
+.fiche-ligne {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content max-content;
+  align-items: center;
+  gap: var(--esp-3);
+  min-height: 40px;
+  padding: var(--esp-2) 0;
+}
+
+.fiche-ligne-type {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--esp-2);
+  min-width: 0;
+}
+
+.fiche-ligne-valeur {
+  text-align: right;
+  white-space: nowrap;
+}
+
+@media (max-width: 639px) {
+  .fiche-ligne {
+    grid-template-columns: minmax(0, 1fr) max-content;
+  }
+  .fiche-ligne-date {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .fiche-ligne-valeur {
+    grid-column: 2;
+    grid-row: 1;
+  }
+}
+
+/* Menu « Autres actions » */
+.menu-actions {
+  position: relative;
+  display: inline-block;
+}
+
+.menu-actions-liste {
+  position: absolute;
+  z-index: 10;
+  top: 100%;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  min-width: 260px;
+  margin-top: var(--esp-1);
+  padding: var(--esp-1);
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon-champ);
+  background: var(--carte);
+}
+
+.menu-actions-entree {
+  min-height: 44px;
+  padding: 0 var(--esp-3);
+  border: 0;
+  background: none;
+  color: var(--texte);
+  font: inherit;
+  text-align: left;
+}
+
+.menu-actions-entree:hover,
+.menu-actions-entree:focus-visible {
+  background: var(--surface);
+}

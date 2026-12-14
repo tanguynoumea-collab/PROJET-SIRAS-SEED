@@ -1,0 +1,93 @@
+// Blocs Mouvements et Tests de la fiche d'un lot (DESIGN_PLAN §15.4, §15.6) : trois lignes puis « Voir tout ».
+import { useState } from 'react';
+import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight } from 'lucide-react';
+import type { LigneMouvementFiche, LigneTestFiche } from '../../domaine/fiche/ficheLot';
+
+const VISIBLES = 3;
+
+function Repliable<T>({
+  lignes,
+  rendu,
+  cle,
+}: {
+  lignes: readonly T[];
+  rendu: (l: T) => React.ReactNode;
+  cle: (l: T) => number;
+}) {
+  const [tout, setTout] = useState(false);
+  const montrees = tout ? lignes : lignes.slice(0, VISIBLES);
+  return (
+    <>
+      <ul className="fiche-lignes">
+        {montrees.map((l) => (
+          <li key={cle(l)}>{rendu(l)}</li>
+        ))}
+      </ul>
+      {lignes.length > VISIBLES ? (
+        <button type="button" className="btn btn-discret" onClick={() => setTout(!tout)}>
+          {tout ? 'Voir moins' : `Voir tout (${lignes.length})`}
+        </button>
+      ) : null}
+    </>
+  );
+}
+
+function IconeMouvement({ m }: { m: LigneMouvementFiche }) {
+  const props = { size: 16, strokeWidth: 1.75, 'aria-hidden': true } as const;
+  if (m.typeLibelle.startsWith('Ajustement')) return <ArrowLeftRight {...props} />;
+  return m.entree ? <ArrowDownLeft {...props} /> : <ArrowUpRight {...props} />;
+}
+
+export function BlocMouvements({ lignes }: { lignes: readonly LigneMouvementFiche[] }) {
+  return (
+    <section className="fiche-bloc" aria-labelledby="fiche-mouvements">
+      <h3 id="fiche-mouvements">Mouvements ({lignes.length})</h3>
+      {lignes.length === 0 ? (
+        <p className="doux">Aucun mouvement</p>
+      ) : (
+        <Repliable
+          lignes={lignes}
+          cle={(m) => m.ligne}
+          rendu={(m) => (
+            <div className="fiche-ligne">
+              <span className="fiche-ligne-type">
+                <IconeMouvement m={m} />
+                {`${m.typeLibelle}${m.detail ? ' · ' + m.detail : ''}`}
+              </span>
+              <span className="donnees doux fiche-ligne-date">{m.date ?? ''}</span>
+              <span className="donnees fiche-ligne-valeur">
+                {m.masseTexte}
+                {m.brut ? <span className="doux"> brut</span> : null}
+              </span>
+            </div>
+          )}
+        />
+      )}
+    </section>
+  );
+}
+
+export function BlocTests({ lignes }: { lignes: readonly LigneTestFiche[] }) {
+  return (
+    <section className="fiche-bloc" aria-labelledby="fiche-tests">
+      <h3 id="fiche-tests">Tests ({lignes.length})</h3>
+      {lignes.length === 0 ? (
+        <p className="doux">Aucun test</p>
+      ) : (
+        <Repliable
+          lignes={lignes}
+          cle={(t) => t.ligne}
+          rendu={(t) => (
+            <div className="fiche-ligne">
+              <span className="fiche-ligne-type">
+                {`${t.typeLibelle}${t.dernier ? ' · dernier' : ''}`}
+              </span>
+              <span className="donnees doux fiche-ligne-date">{t.date ?? ''}</span>
+              <span className="donnees fiche-ligne-valeur">{t.valeurTexte}</span>
+            </div>
+          )}
+        />
+      )}
+    </section>
+  );
+}

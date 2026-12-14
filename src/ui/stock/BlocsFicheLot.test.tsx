@@ -1,0 +1,81 @@
+// @vitest-environment jsdom
+import { afterEach, describe, expect, it } from 'vitest';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import type { LigneMouvementFiche, LigneTestFiche } from '../../domaine/fiche/ficheLot';
+import { BlocMouvements, BlocTests } from './BlocsFicheLot';
+
+afterEach(cleanup);
+
+const mvt = (ligne: number, extra: Partial<LigneMouvementFiche> = {}): LigneMouvementFiche => ({
+  ligne,
+  typeLibelle: 'Sortie chantier',
+  date: '01/02/2026',
+  masseTexte: '− 250 g',
+  entree: false,
+  brut: false,
+  detail: null,
+  ...extra,
+});
+
+describe('BlocMouvements', () => {
+  it('cinq lignes : trois visibles, puis tout, puis moins', () => {
+    render(<BlocMouvements lignes={[1, 2, 3, 4, 5].map((i) => mvt(i))} />);
+    expect(screen.getAllByRole('listitem')).toHaveLength(3);
+    fireEvent.click(screen.getByRole('button', { name: 'Voir tout (5)' }));
+    expect(screen.getAllByRole('listitem')).toHaveLength(5);
+    fireEvent.click(screen.getByRole('button', { name: 'Voir moins' }));
+    expect(screen.getAllByRole('listitem')).toHaveLength(3);
+  });
+
+  it('masses, mention brut et ajustement', () => {
+    render(
+      <BlocMouvements
+        lignes={[
+          mvt(1),
+          mvt(2, { typeLibelle: 'Retour', masseTexte: '+ 92 g', entree: true }),
+          mvt(3, { typeLibelle: "Ajustement d'inventaire", brut: true, detail: 'recompte' }),
+        ]}
+      />,
+    );
+    expect(screen.getAllByText('− 250 g').length).toBeGreaterThan(0);
+    expect(screen.getByText('+ 92 g')).toBeTruthy();
+    expect(screen.getByText('brut')).toBeTruthy();
+    expect(screen.getByText(/recompte/)).toBeTruthy();
+  });
+
+  it('vide : « Aucun mouvement »', () => {
+    render(<BlocMouvements lignes={[]} />);
+    expect(screen.getByText('Aucun mouvement')).toBeTruthy();
+  });
+});
+
+describe('BlocTests', () => {
+  const t = (ligne: number, extra: Partial<LigneTestFiche>): LigneTestFiche => ({
+    ligne,
+    typeLibelle: 'Comptage',
+    date: '01/03/2026',
+    valeurTexte: '69 gr/g',
+    dernier: false,
+    ...extra,
+  });
+
+  it('dernier test marqué, valeurs affichées', () => {
+    render(
+      <BlocTests
+        lignes={[
+          t(1, { typeLibelle: 'Germination', valeurTexte: '72 %', dernier: true }),
+          t(2, { dernier: true }),
+        ]}
+      />,
+    );
+    expect(screen.getByText('Germination · dernier')).toBeTruthy();
+    expect(screen.getByText('72 %')).toBeTruthy();
+    expect(screen.getByText('69 gr/g')).toBeTruthy();
+  });
+
+  it('vide : « Aucun test » sans bouton de saisie', () => {
+    render(<BlocTests lignes={[]} />);
+    expect(screen.getByText('Aucun test')).toBeTruthy();
+    expect(screen.queryByRole('button')).toBeNull();
+  });
+});
