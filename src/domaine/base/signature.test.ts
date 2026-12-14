@@ -5,6 +5,7 @@ import { ajouterLignes } from '../xlsx/ajouterLignes';
 import { aFullCalcOnLoad } from '../xlsx/fullCalc';
 import { comparerParties } from '../xlsx/integrite';
 import { lireClasseurV2 } from '../xlsx/lectureV2';
+import { lireSchemasTables } from '../xlsx/schema';
 import { lireTexte, ouvrirClasseur, regenererClasseur } from '../xlsx/zip';
 import {
   lireSignature,
@@ -17,6 +18,34 @@ import {
 const mini = new Uint8Array(readFileSync(CHEMIN_MINI));
 const miniV2 = new Uint8Array(readFileSync(CHEMIN_MINI_V2));
 const DATE = '2026-12-04T10:00:00.000Z';
+
+/**
+ * Change la valeur de la première cellule non vide de la colonne `entete` de `table`, dans le XML de la
+ * feuille : nombre (`<v>`) remplacé, texte converti en `inlineStr`. Le reste du classeur est intact.
+ */
+async function modifierValeur(
+  octets: Uint8Array,
+  table: string,
+  entete: string,
+  nouvelle: number | string,
+): Promise<Uint8Array> {
+  const zip = await ouvrirClasseur(octets);
+  const schema = lireSchemasTables(zip).find((t) => t.nom === table);
+  const colonne = schema?.colonnes.find((c) => c.entete === entete);
+  if (schema === undefined || colonne === undefined) throw new Error(`${table}/${entete} absent`);
+  const xml = lireTexte(zip, schema.cheminFeuille);
+  const re = new RegExp(`<c r="${colonne.lettre}([0-9]+)"([^>]*[^/])?>(<v>[^<]*</v>)</c>`, 'g');
+  // Les lignes de données seulement : l'en-tête du tableau est aussi dans la feuille.
+  const m = [...xml.matchAll(re)].find((x) => Number(x[1]) >= schema.premiereLigne) ?? null;
+  if (m === null) throw new Error(`aucune valeur dans ${table}/${entete}`);
+  const attrs = (m[2] ?? '').replace(/\s+t="[^"]*"/, '');
+  const cellule =
+    typeof nouvelle === 'number'
+      ? `<c r="${colonne.lettre}${m[1]}"${attrs}><v>${nouvelle}</v></c>`
+      : `<c r="${colonne.lettre}${m[1]}"${attrs} t="inlineStr"><is><t>${nouvelle}</t></is></c>`;
+  const modifie = xml.replace(m[0], cellule);
+  return regenererClasseur(zip, new Map([[schema.cheminFeuille, modifie]]));
+}
 
 describe('signature des exports', () => {
   it('signer un classeur v1 lève : seul le format 2 est signé', async () => {
@@ -105,6 +134,25 @@ describe('signature des exports', () => {
         code: 'modifie',
       });
     });
+
+    it('accepte un export signé non modifié (témoin)', async () => {
+      const signe = await signerClasseur(miniV2, DATE);
+      expect(await validerExportSiras(signe)).toMatchObject({ ok: true });
+    });
+
+    it.each([
+      ['TabStock', 'Masse triée (g)', 4242],
+      ['TabMouvements', 'Masse (g)', 4242],
+      ['TabTests', 'Graines par gramme', 4242],
+      ['TabEspeces', 'Espèce', 'Espèce falsifiée'],
+    ] as const)(
+      'refuse un export dont une valeur existante de %s (%s) a été changée',
+      async (table, entete, nouvelle) => {
+        const signe = await signerClasseur(miniV2, DATE);
+        const falsifie = await modifierValeur(signe, table, entete, nouvelle);
+        expect(await validerExportSiras(falsifie)).toMatchObject({ ok: false, code: 'modifie' });
+      },
+    );
 
     it('refuse un classeur v2 portant une signature de format 1', async () => {
       const signe = await signerClasseur(miniV2, DATE);
