@@ -121,10 +121,29 @@ Plans:
   3. Les gardes d'anonymat contrôlent les classeurs suivis et échouent si git est indisponible ; les CSV des scripts neutralisent les formules ; le guide dit de ne jamais partager l'app.
   4. Le parcours photo, lecture, validation, lot est testé de bout en bout ; l'annulation d'une fusion et la falsification d'une valeur signée sont testées.
   5. Les en-têtes de colonnes dérivent de la spécification v2, le format 1 est rangé à part, et l'invariant d'écriture des stores n'existe qu'en un exemplaire ; le gate complet reste vert.
-**Plans:** 0 plans
+**Plans:** 20 plans
 
 Plans:
-- [ ] TBD (run /gsd:plan-phase 07.1 to break down)
+- [ ] 07.1-01-PLAN.md — ARCH-101 : un seul comparateur de relecture, écriture retrouvée pure, valeurs nettoyées avant contrôle
+- [ ] 07.1-02-PLAN.md — FIAB-101/102 : relecture jamais plus ancienne, échec de préparation affiché, boutons Relire grisés
+- [ ] 07.1-03-PLAN.md — FIAB-103/104 : photo à réessayer, frontière d'erreur en français
+- [ ] 07.1-04-PLAN.md — DATA-104, ARCH-106, TEN-102 : clôture annulée sans impasse, cloturesPossibles, consigne de confidentialité
+- [ ] 07.1-05-PLAN.md — SEC-101, TEST-106, SEC-102 : gardes d'anonymat sur les xlsx suivis, échec volontaire, CSV neutralisés
+- [ ] 07.1-06-PLAN.md — DATA-103, TEST-102 : références protégées par chemin résolu, décision du rejeu testée
+- [ ] 07.1-07-PLAN.md — IA-101, IA-102 : champs toujours à vérifier, outil et protocole de mesure de la lecture (item 07.1-D1)
+- [ ] 07.1-08-PLAN.md — TEST-101/103/104 : parcours cœur chaîné, annulations exactes, falsification signée
+- [ ] 07.1-09-PLAN.md — TEST-105/107 : sauts visibles, date fixe, horloges simulées et injectées
+- [ ] 07.1-10-PLAN.md — ARCH-101 (D-03) : avertissement de mouvement en double avec confirmation
+- [ ] 07.1-11-PLAN.md — MAINT-101 : ENTETES_V2 et colonnes complétables dérivées de la spécification
+- [ ] 07.1-12-PLAN.md — MAINT-102 : code mort supprimé
+- [ ] 07.1-13-PLAN.md — MAINT-107/110 : duplications internes de l'écriture, du type ValeurAttendue et du pointeur
+- [ ] 07.1-14-PLAN.md — MAINT-102 : module neutre communFiche, ErreurEcriture depuis cellules
+- [ ] 07.1-15-PLAN.md — MAINT-102 : fabrique baseDeTestV2 rangée sous tests/
+- [ ] 07.1-16-PLAN.md — MAINT-102 : format 1 rangé sous src/domaine/v1 avec sa garde
+- [ ] 07.1-17-PLAN.md — MAINT-103/110 : controlerDemande partagé, un seul état de confirmation
+- [ ] 07.1-18-PLAN.md — MAINT-105 : EcranValidation découpé, règle complexity
+- [ ] 07.1-19-PLAN.md — MAINT-106 : MESSAGE_VERROU unique, traducteur d'erreurs exhaustif
+- [ ] 07.1-20-PLAN.md — MAINT-104 : exécuteur d'écriture commun, messages des stores, disponibilites.ts
 
 ## Progress
 
@@ -133,7 +152,7 @@ Plans:
 | 5. Format v2 et migration de la base | 8/8 | Complete    | 2026-12-14 |
 | 6. L'app sur le format v2 | 15/15 | Complete    | 2026-12-14 |
 | 7. Nouveaux gestes et publication de la version 0.2.0 | 10/11 | In Progress|  |
-| 07.1. Corrections de l'audit du cycle 2 | 0/0 | Not started |  |
+| 07.1. Corrections de l'audit du cycle 2 | 0/20 | Planned |  |
 
 ## Backlog
 
