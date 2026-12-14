@@ -49,6 +49,13 @@ describe('calculerStatutV2', () => {
     clotureAnnulee: null,
     restantG: null,
   };
+  it('clôture annulée : retombe sur la règle sans clôture (À trier, Épuisé)', () => {
+    const annulee = { ...base, cloture: 'Éliminé', clotureAnnulee: 46010 };
+    expect(calculerStatutV2({ ...annulee, masseBruteG: 1000 })).toBe('À trier');
+    expect(calculerStatutV2({ ...annulee, masseBruteG: 1000, masseTrieeG: 5, restantG: 0 })).toBe(
+      'Épuisé',
+    );
+  });
   it('suit la cascade', () => {
     expect(calculerStatutV2({ ...base, masseTrieeG: 1, cloture: 'Éliminé', restantG: 1 })).toBe(
       'Éliminé',
