@@ -114,3 +114,22 @@ publication (PUB-01 à PUB-05). Les plans ne contiennent aucune tâche `checkpoi
 
 *Phase: 07-nouveaux-gestes-et-publication-de-la-version-0-2-0*
 *Context gathered: 2026-12-14*
+
+## Addendum après la recherche (14/12/2026, choix de l'orchestrateur dans la logique du plan de design validé)
+
+- **D-15:** Clôture d'un lot qui a encore du stock (restant trié > 0), dans la même opération atomique que la clôture :
+  Éliminé → mouvement « élimination » du restant (motif de la clôture en tête des Remarques) ; Introuvable → mouvement
+  « ajustement d'inventaire » du restant, motif « introuvable » ; Fusionné → mouvements de fusion (D-05). Un lot clôturé
+  n'affiche donc plus de restant (conforme à §15.5 « 342 g restants partiront avec la clôture » ; règle le point relevé à
+  l'écran en phase 6). Le récapitulatif avant le bouton annonce la masse concernée.
+- **D-16:** Annuler la clôture d'un lot Fusionné ou Éliminé est permis, avec un avertissement dans la confirmation : les
+  mouvements écrits restent ; une correction de masse passe par un ajustement.
+- **D-17:** Textes des mouvements de fusion : « Fusion dans <identifiant destination> » sur le lot source, « Fusion depuis
+  <identifiant source> » sur le lot destinataire.
+- **D-18:** Après une annulation de clôture, la fiche ne propose plus « Clôturer le lot… » (la cellule Clôture reste
+  remplie, D-06) ; un texte l'explique.
+- **D-19:** La migration de l'inventaire à jour écrit dans des sous-dossiers `donnees/migration/inventaire/` sans écraser
+  la base du 15 octobre (référence des tests réels), par un orchestrateur idempotent avec préflight (préparation par
+  `preparer-base.ps1`, migration, porte COM `verifier-v2-com.ps1`, contrôle, rejeu identique, `preparer-transmission`).
+- **D-20:** L'artifact de test v0.1.0 de Tanguy porte une base v1 : il sera réinstallé à neuf avec la base v2 à la
+  publication (étape ARTHEMIS, pas un plan GSD).
