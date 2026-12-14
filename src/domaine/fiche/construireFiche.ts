@@ -1,6 +1,6 @@
 import type { Anomalie } from '../anomalies/detecterAnomalies';
 import { LIBELLES_CATEGORIES, ORDRE_CATEGORIES } from '../anomalies/detecterAnomalies';
-import { serieVersDateUtc } from '../dates/serie';
+import { formaterDate } from '../dates/formater';
 import type { Classeur, Lot, Sortie } from '../modele/types';
 import type { IndexLots } from '../recherche/indexer';
 import type { EtatAnnulation } from '../sorties/rectification';
@@ -43,16 +43,10 @@ export interface FicheLot {
   numeroEnDouble: { nombre: number } | null;
 }
 
+export { formaterDate } from '../dates/formater';
+
 const nombreFr = (n: number): string =>
   new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 2 }).format(n);
-
-/** 'jj/mm/aaaa' en UTC. */
-export function formaterDate(serie: number | null): string | null {
-  if (serie == null) return null;
-  const d = serieVersDateUtc(serie);
-  const p = (n: number): string => String(n).padStart(2, '0');
-  return `${p(d.getUTCDate())}/${p(d.getUTCMonth() + 1)}/${d.getUTCFullYear()}`;
-}
 
 export function anomaliesParLigne(anomalies: readonly Anomalie[]): ReadonlyMap<number, Anomalie[]> {
   const m = new Map<number, Anomalie[]>();
