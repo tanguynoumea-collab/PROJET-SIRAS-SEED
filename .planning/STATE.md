@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: Amélioration du tableau
 status: executing
-stopped_at: Completed 07.1-12-PLAN.md
-last_updated: "2026-12-14T16:53:26.321Z"
+stopped_at: Completed 07.1-11-PLAN.md
+last_updated: "2026-12-14T16:54:32.376Z"
 last_activity: 2026-12-14
 progress:
   total_phases: 7
   completed_phases: 2
   total_plans: 55
-  completed_plans: 44
+  completed_plans: 45
   percent: 33
 ---
 
@@ -26,7 +26,7 @@ See: .planning/PROJECT.md (updated 2026-12-08)
 ## Current Position
 
 Phase: 07.1 (corrections-de-l-audit-du-cycle-2) — EXECUTING
-Plan: 12 of 21
+Plan: 13 of 21
 Status: Ready to execute
 Last activity: 2026-12-14
 
@@ -108,6 +108,7 @@ Progress: [███░░░░░░░] 33%
 | Phase 07.1 P08 | 25min | 3 tasks | 4 files |
 | Phase 07.1 P10 | 20 min | 2 tasks | 8 files |
 | Phase 07.1 P12 | 15 min | 2 tasks | 13 files |
+| Phase 07.1 P11 | 25min | 2 tasks | 14 files |
 
 ### Roadmap Evolution
 
@@ -187,6 +188,7 @@ Recent decisions affecting current work:
 - [Phase ?]: Doublons d'identifiant : suffixes -B/-C gardés à l'installation, signalés au rapport, renommables plus tard dans Excel (05-D1 fermé) — Tanguy, 14/12/2026
 - [Phase ?]: La v0.2.0 s'installe avec la base migrée depuis l'inventaire à jour transmis par Tanguy, migration rejouée juste avant le go de publication — Tanguy, 14/12/2026
 - [Phase 07.1]: Mouvement en double : avertissement bloquant jusqu'à confirmation (doublonConfirme), retiré par tout changement du mouvement
+- [Phase 07.1]: 11 : en-têtes v2 en un seul exemplaire (ENTETES_V2), colonnes complétables dérivées de SPEC_V2
 
 ### Pending Todos
 
@@ -218,6 +220,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-12-14T16:53:26.317Z
-Stopped at: Completed 07.1-12-PLAN.md
+Last session: 2026-12-14T16:54:32.371Z
+Stopped at: Completed 07.1-11-PLAN.md
 Resume file: None
