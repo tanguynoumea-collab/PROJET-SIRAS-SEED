@@ -6,7 +6,7 @@ import type { SerieExcel, ValeurCellule } from '../modele/types';
 import type { ListesV2 } from '../modele/typesV2';
 import { cleIdentifiant, construireIdentifiant, verifierIdentifiant } from '../stock/identifiant';
 import { analyserDateFiche, verifierDateReception, verifierDateSuivi } from './datesFiche';
-import { analyserTaux, NOMS_LISTE } from './controlerFiche';
+import { analyserTaux, NOMS_LISTE } from './communFiche';
 import { analyserMasse, controlerMasses } from './masses';
 import { controlerNumeroLot } from './numeroLotFiche';
 import {
