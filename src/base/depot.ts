@@ -165,12 +165,9 @@ export function creerDepot(dep: DependancesDepot): Depot {
       if (!bail.acquired) throw new ErreurDepot('verrou_occupe');
       bailPris = true;
 
-      const lu = await db.doc(CHEMIN_POINTEUR).get();
-      if (lu.metadata.fromCache || lu.metadata.hasPendingWrites) {
-        throw new ErreurDepot('injoignable');
-      }
-      const analyse = lu.exists ? schemaPointeur.safeParse(lu.data()) : null;
-      const p = analyse?.success ? analyse.data : null;
+      const lu = await lirePointeur();
+      if (lu.fromCache || lu.hasPendingWrites) throw new ErreurDepot('injoignable');
+      const p = lu.pointeur;
       if ((p?.courant.seq ?? null) !== opts.seqCharge) {
         throw new ErreurDepot('base_modifiee');
       }
@@ -206,12 +203,9 @@ export function creerDepot(dep: DependancesDepot): Depot {
       if (!renouvele.acquired) throw new ErreurDepot('verrou_occupe');
       // Le bail a pu expirer pendant un envoi lent : un autre onglet a pu écrire. On relit avant
       // set (DATA-003).
-      const reluApres = await db.doc(CHEMIN_POINTEUR).get();
-      if (reluApres.metadata.fromCache || reluApres.metadata.hasPendingWrites) {
-        throw new ErreurDepot('injoignable');
-      }
-      const analyseApres = reluApres.exists ? schemaPointeur.safeParse(reluApres.data()) : null;
-      const pApres = analyseApres?.success ? analyseApres.data : null;
+      const reluApres = await lirePointeur();
+      if (reluApres.fromCache || reluApres.hasPendingWrites) throw new ErreurDepot('injoignable');
+      const pApres = reluApres.pointeur;
       if ((pApres?.courant.seq ?? null) !== (p?.courant.seq ?? null)) {
         throw new ErreurDepot('base_modifiee');
       }

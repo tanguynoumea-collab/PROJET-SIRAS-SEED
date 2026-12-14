@@ -32,6 +32,19 @@ const TABLES_LISTES = [
   'TabMotifs',
   'TabTypesTest',
 ] as const;
+/** Listes à une colonne (TabEspeces et TabSites, à deux colonnes, se vérifient à part). */
+const LISTES_UNE_COLONNE = [
+  'TabCommunes',
+  'TabClients',
+  'TabCollecteurs',
+  'TabLieuxStockage',
+  'TabDestinations',
+  'TabTypesMouvement',
+  'TabPorteSur',
+  'TabClotures',
+  'TabMotifs',
+  'TabTypesTest',
+] as const satisfies readonly (typeof TABLES_LISTES)[number][];
 
 function verifierEntetes(schema: SchemaTableGenerique, nom: NomTableV2): void {
   const attendu = tableV2(nom).colonnes.map((c) => ({
@@ -132,7 +145,7 @@ export async function lireClasseurV2(bytes: Uint8Array): Promise<ClasseurV2> {
   for (const nom of TABLES_DONNEES) verifierEntetes(table(nom).schema, nom);
   verifierListe(table('TabEspeces').schema, ['Code', 'Espèce']);
   verifierListe(table('TabSites').schema, ['Commune', 'Site']);
-  for (const nom of TABLES_LISTES.slice(2)) {
+  for (const nom of LISTES_UNE_COLONNE) {
     verifierListe(table(nom).schema, [tableV2(nom).colonnes[0]?.entete ?? '']);
   }
 
