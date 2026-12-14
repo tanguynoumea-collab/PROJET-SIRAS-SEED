@@ -5,6 +5,7 @@ import {
   type Anomalie,
   type CategorieAnomalie,
 } from './detecterAnomalies';
+import { champCsv } from '../commun/csv';
 import type { SerieExcel } from '../modele/types';
 
 const BOM = '﻿';
@@ -16,10 +17,6 @@ function formaterDate(s: SerieExcel | null): string {
   const jj = String(d.getUTCDate()).padStart(2, '0');
   const mm = String(d.getUTCMonth() + 1).padStart(2, '0');
   return `${jj}/${mm}/${String(d.getUTCFullYear()).padStart(4, '0')}`;
-}
-
-function champ(v: string): string {
-  return /[;"\r\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v;
 }
 
 /** CSV pour Excel : BOM UTF-8, séparateur point-virgule, fins de ligne CRLF. */
@@ -34,7 +31,7 @@ export function versCsv(anomalies: Anomalie[]): string {
       a.valeurEnCause,
       a.detail,
     ]
-      .map(champ)
+      .map(champCsv)
       .join(';'),
   );
   return BOM + [ENTETE_CSV, ...lignes].join('\r\n') + '\r\n';

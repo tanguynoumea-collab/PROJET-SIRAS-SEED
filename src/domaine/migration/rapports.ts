@@ -1,13 +1,10 @@
 // Rapports de la migration v2 (MIGR-02, MIGR-03) : Markdown et CSV, produits sous donnees/ seulement
 // (ils contiennent des valeurs réelles et ne sont jamais committés).
+import { champCsv } from '../commun/csv';
 import type { RapportControle } from './controle';
 import { ORDRE_ANOMALIES_V2, type AnomalieV2, type CategorieAnomalieV2 } from './types';
 
 const BOM = '﻿';
-
-function champ(v: string): string {
-  return /[;"\r\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v;
-}
 
 function celluleMd(v: string): string {
   return v.replace(/\|/g, '\\|').replace(/\r?\n/g, ' ');
@@ -209,7 +206,7 @@ export function ecartsCsv(r: RapportControle): string {
         e.restantV2 === null ? '' : String(e.restantV2),
         e.raisons.length === 0 ? 'NON EXPLIQUÉ' : e.raisons.join(' + '),
       ]
-        .map(champ)
+        .map(champCsv)
         .join(';'),
     );
   }
@@ -226,7 +223,7 @@ export function ecartsCsv(r: RapportControle): string {
         String(e.excel ?? ''),
         '',
       ]
-        .map(champ)
+        .map(champCsv)
         .join(';'),
     );
   }
@@ -248,7 +245,7 @@ export function anomaliesV2Csv(anomalies: readonly AnomalieV2[]): string {
       a.detail,
       a.tranchee ? 'oui' : 'non',
     ]
-      .map(champ)
+      .map(champCsv)
       .join(';'),
   );
   return BOM + [ENTETE_ANOMALIES, ...lignes].join('\r\n') + '\r\n';

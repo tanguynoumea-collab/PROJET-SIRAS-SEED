@@ -106,6 +106,9 @@ describe('anomalies v2', () => {
     ).toBe(true);
     expect(csv).toContain('"Aucun lot ; ""cité"""');
   });
+  it("csv : une remarque « -5 sacs » sort `'-5 sacs`", () => {
+    expect(anomaliesV2Csv([anomalie({ detail: '-5 sacs' })])).toContain(";'-5 sacs");
+  });
   it('markdown : un compte par catégorie dans l’ordre, une explication chacune', () => {
     const md = anomaliesV2Markdown([anomalie({})], {
       source: 'base_v1.xlsx',
