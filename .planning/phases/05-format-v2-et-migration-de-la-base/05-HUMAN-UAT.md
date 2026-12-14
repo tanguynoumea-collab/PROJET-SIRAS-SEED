@@ -3,7 +3,7 @@ status: partial
 phase: 05-format-v2-et-migration-de-la-base
 source: [05-05-PLAN.md, 05-08-PLAN.md, 05-VERIFICATION.md]
 started: 2026-12-08T22:00:00Z
-updated: 2026-12-08T22:00:00Z
+updated: 2026-12-14T10:00:00Z
 queue: deferred
 horizon: null
 overrides_bloquant: []
@@ -11,16 +11,18 @@ overrides_bloquant: []
 
 ## Current Test
 
-number: 1
-name: Recette du classeur v2 dans Excel (MIGR-04)
-expected: Aucune réparation, aucun #VALEUR!, statuts colorés, menus déroulants alimentés par les listes et le site ajouté proposé, Instructions au format 2, onglet Assistant absent
+number: 2
+name: Identifiants en double : défaut provisoire des suffixes -B, -C dans l'ordre des lignes
+expected: Chaque doublon est tranché dans decisions.json ou le suffixe est confirmé ; le rejeu ne signale plus d'identifiant en double non tranché
 awaiting: user response
 
 ## Tests
 
 ### 1. Recette du classeur v2 dans Excel (MIGR-04)
 expected: Aucune réparation, aucun #VALEUR!, statuts colorés, menus déroulants alimentés par les listes et le site ajouté proposé, Instructions au format 2, onglet Assistant absent
-result: pending
+result: pass
+joue_par: Claude, à la demande de Tanguy (« fais-le toi-même », 14/12/2026), par COM Excel 16 fr sur une copie, fermée sans enregistrer
+constat: ouverture 1,98 s sans réparation ; 0 cellule en erreur sur les 8 onglets ; 7 statuts sur 2 801 lots, couleurs affichées conformes à la spécification ; 8 menus du Stock alimentés (0 vide) ; site ajouté proposé dans Liste_Sites (40 puis 41) ; Instructions « format 2 » ; onglet Assistant absent ; source inchangée (empreinte identique)
 id: 05-D2
 kind: verify
 source: 05-08/T2
@@ -44,9 +46,9 @@ if_fail: issue major, reprise par /gsd:plan-phase 5 --gaps
 ## Summary
 
 total: 2
-passed: 0
+passed: 1
 issues: 0
-pending: 2
+pending: 1
 skipped: 0
 blocked: 0
 
