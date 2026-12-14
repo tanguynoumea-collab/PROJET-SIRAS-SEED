@@ -1,15 +1,22 @@
 // Produit une base v2 écrite par l'app pour la recette Excel (06-D6) : une réception fictive (avec
-// ses tests), puis une sortie chantier et un ajustement d'inventaire sur un lot Disponible.
+// ses tests), une sortie chantier et un ajustement d'inventaire sur un lot Disponible, puis chacun
+// des gestes de vie du lot : tri, test, élimination, fusion, annulation de clôture.
 // Usage : npx tsx scripts/recette/produire-classeur-recette-v2.ts [source]
 // Source par défaut : tests/fixtures/v2/mini-v2.xlsx. Sortie : donnees/recette/recette-v2.xlsx,
 // jamais ailleurs (dossier ignoré par git : la source peut être une base réelle).
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve, sep } from 'node:path';
+import { controlerAnnulationCloture } from '../../src/domaine/gestes/controlerAnnulationCloture';
+import { controlerCloture } from '../../src/domaine/gestes/controlerCloture';
+import { controlerTest } from '../../src/domaine/gestes/controlerTest';
+import { controlerTri } from '../../src/domaine/gestes/controlerTri';
+import type { ResultatGeste } from '../../src/domaine/gestes/types';
 import { controlerReception } from '../../src/domaine/controles/controlerReception';
 import { serieDuJourLocal } from '../../src/domaine/dates/serie';
 import { controlerMouvement } from '../../src/domaine/mouvements/controlerMouvement';
 import { calculerVue } from '../../src/domaine/stock/vueLots';
 import { ajouterLignes } from '../../src/domaine/xlsx/ajouterLignes';
+import { appliquerOperation } from '../../src/domaine/xlsx/operation';
 import { lireClasseurV2 } from '../../src/domaine/xlsx/lectureV2';
 
 const SOURCE_DEFAUT = 'tests/fixtures/v2/mini-v2.xlsx';
@@ -138,12 +145,113 @@ async function principal(): Promise<void> {
   octets = ajoutM.bytes;
   ecrites['TabMouvements'] = ajoutM.lignes.TabMouvements;
 
+  // Gestes de vie du lot : chacun passe par son contrôle puis par appliquerOperation, la base
+  // étant relue entre deux gestes.
+  const lotRecette = ajoutR.lignes.TabStock[0];
+  if (lotRecette === undefined) throw new Error('Ligne de réception de recette introuvable.');
+  const dateGeste = serieDuJourLocal(maintenant);
+  const statuts: string[] = [];
+
+  async function geste(
+    nom: string,
+    preparer: (
+      v: ReturnType<typeof calculerVue>,
+      l: Awaited<ReturnType<typeof lireClasseurV2>>['listes'],
+    ) => ResultatGeste,
+  ): Promise<void> {
+    const c = await lireClasseurV2(octets);
+    const v = calculerVue(c);
+    const r = preparer(v, c.listes);
+    if (!r.pret || r.ecritures === null) {
+      const p = r.problemes.find((x) => x.gravite === 'erreur');
+      throw new Error(`Geste « ${nom} » refusé : ${p?.message ?? 'erreur inconnue'}`);
+    }
+    const e = r.ecritures;
+    const res = await appliquerOperation(octets, {
+      completions: e.completion === null ? [] : [{ table: 'TabStock', ...e.completion }],
+      ajouts: e.ajouts,
+    });
+    octets = res.bytes;
+    for (const [table, lignes] of Object.entries(res.lignes)) {
+      if (lignes.length > 0) (ecrites[table] ??= []).push(...lignes);
+    }
+    if (res.lignesCompletees.length > 0)
+      (ecrites['TabStock (complété)'] ??= []).push(...res.lignesCompletees);
+    statuts.push(`${nom} : ${r.statutApres ?? 'ok'}`);
+  }
+  const ctx = (
+    v: ReturnType<typeof calculerVue>,
+    l: Awaited<ReturnType<typeof lireClasseurV2>>['listes'],
+  ) => ({
+    vue: v,
+    listes: l,
+    aujourdhui: dateGeste,
+  });
+  const identifiantRecette = calculerVue(await lireClasseurV2(octets)).lots.find(
+    (l) => l.ligne === lotRecette,
+  )?.lot.identifiant;
+  if (identifiantRecette === undefined) throw new Error('Lot de recette introuvable dans la vue.');
+  const motif = (await lireClasseurV2(octets)).listes.motifs[0] ?? '';
+  const eligibles = (v: ReturnType<typeof calculerVue>) =>
+    v.lots.filter(
+      (l) =>
+        l.famille === 'disponible' &&
+        (l.restantG ?? 0) > 0 &&
+        l.lot.identifiant !== identifiantRecette &&
+        l.lot.cloture === null,
+    );
+  let elimine = '';
+  let fusionne = '';
+
+  await geste('tri', (v, l) => {
+    const l1 = v.lots.find((x) => x.famille === 'a_trier');
+    if (l1 === undefined) throw new Error('Aucun lot À trier pour le geste de tri.');
+    return controlerTri(
+      { lot: l1.lot.identifiant, masseTexte: '500', dateSerie: dateGeste },
+      ctx(v, l),
+    );
+  });
+  await geste('test de germination', (v, l) =>
+    controlerTest(
+      { lot: identifiantRecette, type: 'germination', dateSerie: dateGeste, valeurTexte: '75' },
+      ctx(v, l),
+    ),
+  );
+  await geste('élimination', (v, l) => {
+    const l1 = eligibles(v)[0];
+    if (l1 === undefined) throw new Error('Aucun lot Disponible à éliminer.');
+    elimine = l1.lot.identifiant;
+    return controlerCloture(
+      { lot: elimine, cloture: 'Éliminé', motif, destination: '', dateSerie: dateGeste },
+      ctx(v, l),
+    );
+  });
+  await geste('fusion', (v, l) => {
+    const l1 = eligibles(v).find((x) => x.lot.identifiant !== elimine);
+    if (l1 === undefined) throw new Error('Aucun second lot Disponible à fusionner.');
+    fusionne = l1.lot.identifiant;
+    return controlerCloture(
+      {
+        lot: fusionne,
+        cloture: 'Fusionné',
+        motif: '',
+        destination: identifiantRecette,
+        dateSerie: dateGeste,
+      },
+      ctx(v, l),
+    );
+  });
+  await geste('annulation de clôture', (v, l) =>
+    controlerAnnulationCloture({ lot: elimine, dateSerie: dateGeste }, ctx(v, l)),
+  );
+
   mkdirSync(DOSSIER, { recursive: true });
   writeFileSync(SORTIE, octets);
   console.log(`Écrit : ${SORTIE}`);
   for (const [table, lignes] of Object.entries(ecrites)) {
     if (lignes.length > 0) console.log(`  ${table} : lignes ${lignes.join(', ')}`);
   }
+  for (const ligne of statuts) console.log(`  ${ligne}`);
 }
 
 principal().catch((e: unknown) => {
