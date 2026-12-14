@@ -8,6 +8,8 @@ Ce guide explique comment installer SIRAS Seed, l'utiliser chaque jour et le met
 2. L'application Claude sur votre ordinateur, avec l'onglet Code.
 3. Le fichier de votre base envoyé par Tanguy (son nom commence par `SIRAS_base_`), rangé dans Téléchargements.
 
+Le fichier de votre base est au format 2 : chaque lot y a son statut (À trier, Disponible, Épuisé…), ses mouvements et ses tests.
+
 ## Installer l'app (une seule fois)
 
 1. Créez un dossier à vous, par exemple `Documents\SIRAS`.
@@ -28,7 +30,10 @@ Tout se fait dans l'app, sur claude.ai. L'écran Aide de l'app explique chaque g
 - ajouter des fiches par photo ;
 - vérifier et valider une fiche ;
 - saisir une fiche à la main ;
+- enregistrer le tri d'un lot ;
 - enregistrer une sortie et la corriger ;
+- saisir un test de germination ou un comptage ;
+- clôturer un lot ou annuler une clôture ;
 - retrouver un lot ;
 - télécharger l'Excel ;
 - secours.
@@ -41,7 +46,7 @@ Tout se fait dans l'app, sur claude.ai. L'écran Aide de l'app explique chaque g
    > Mets à jour SIRAS Seed depuis https://github.com/tanguynoumea-collab/PROJET-SIRAS-SEED
 
 3. Acceptez les demandes d'accès.
-4. L'adresse de l'app ne change pas : votre base, vos sorties et vos photos sont conservées.
+4. L'adresse de l'app ne change pas : votre base, vos mouvements et vos photos sont conservées.
 
 ## Si quelque chose bloque
 

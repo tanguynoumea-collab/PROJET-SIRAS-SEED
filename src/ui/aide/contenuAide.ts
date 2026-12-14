@@ -54,23 +54,67 @@ export const SECTIONS_AIDE: readonly SectionAide[] = [
     liste: 'numerotee',
     lignes: [
       "Ouvrez Sorties, ou cliquez « Enregistrer une sortie » sur la fiche d'un lot.",
+      "Dans « Nouveau mouvement », choisissez d'abord le Type (Sortie chantier par défaut).",
       "Choisissez le lot : tapez son numéro ou le nom de l'espèce, puis cliquez sur le bon lot.",
-      "Vérifiez la date (aujourd'hui par défaut), indiquez le poids en grammes et choisissez la destination dans la liste.",
-      'Ajoutez une remarque si besoin, puis cliquez « Enregistrer la sortie ».',
+      "Vérifiez la date (aujourd'hui par défaut), indiquez la masse en grammes et choisissez la destination dans la liste.",
+      'Ajoutez une remarque si besoin, puis cliquez « Enregistrer le mouvement ».',
     ],
-    note: "« Stock insuffisant » bloque la sortie. « Stock inconnu » prévient seulement : la masse de ce lot n'est pas suivie.",
+    note: "« Stock insuffisant » bloque la sortie. La case « Sortie de brut (exception) » n'apparaît que pour un lot « À trier ».",
   },
   {
     id: 'annulation',
     titre: 'Corriger une sortie',
     liste: 'numerotee',
     lignes: [
-      'Retrouvez la sortie dans « Dernières sorties » ou sur la fiche du lot.',
-      "Cliquez « Annuler cette sortie », puis « Confirmer l'annulation ».",
-      "L'app ajoute une ligne qui remet ce poids au stock, avec la remarque « Annule la sortie du JJ/MM/AAAA ».",
+      'Retrouvez la sortie dans « Derniers mouvements » ou sur la fiche du lot.',
+      "Cliquez « Annuler cette sortie », puis confirmez l'annulation.",
+      "L'app ajoute une ligne qui remet cette masse au stock, avec la remarque « Annule le mouvement du JJ/MM/AAAA ».",
       'Saisissez ensuite la bonne sortie.',
     ],
     note: "Aucune ligne n'est effacée : l'historique reste complet dans l'Excel.",
+  },
+  {
+    id: 'tri',
+    titre: 'Enregistrer le tri',
+    liste: 'numerotee',
+    lignes: [
+      'Ouvrez Stock et filtrez sur « À trier ».',
+      'Ouvrez le lot, puis cliquez « Enregistrer le tri ».',
+      'Indiquez la Masse triée (g) et la Date de tri, puis validez.',
+    ],
+    note: "Pour un lot à masse inconnue, le bouton s'appelle « Enregistrer la masse triée ». Une masse triée enregistrée ne se modifie pas : utilisez « Corriger la masse (ajustement) ».",
+  },
+  {
+    id: 'test',
+    titre: 'Saisir un test',
+    liste: 'numerotee',
+    lignes: [
+      'Ouvrez la fiche du lot, puis « Autres actions » (ou le bloc Tests) et « Saisir un test ».',
+      'Choisissez le Type : Comptage ou Germination.',
+      'Indiquez la Date, puis les Graines par gramme (comptage) ou le Taux de germination en % (germination).',
+      'Validez : le test est ajouté à la fiche du lot.',
+    ],
+  },
+  {
+    id: 'cloture',
+    titre: 'Clôturer le lot',
+    liste: 'numerotee',
+    lignes: [
+      'Ouvrez la fiche du lot, puis « Autres actions » et « Clôturer le lot… ».',
+      'Choisissez : Éliminé (avec un Motif), Fusionné (avec « Fusionné dans », le lot de destination) ou Introuvable.',
+      'Confirmez.',
+    ],
+    note: "Le stock restant part avec la clôture, ou s'ajoute au lot de destination : l'app écrit elle-même les mouvements.",
+  },
+  {
+    id: 'annulation-cloture',
+    titre: 'Annuler la clôture',
+    liste: 'numerotee',
+    lignes: [
+      'Ouvrez la fiche du lot clôturé.',
+      'Cliquez « Annuler la clôture… » dans « Autres actions », puis confirmez.',
+    ],
+    note: "La clôture reste écrite dans l'Excel avec la date d'annulation. Une nouvelle clôture du même lot se fait ensuite dans Excel.",
   },
   {
     id: 'recherche',
@@ -110,7 +154,7 @@ export const SECTIONS_AIDE: readonly SectionAide[] = [
     lignes: [
       "Ouvrez Claude, onglet Code, dans le même dossier que lors de l'installation.",
       `Collez cette phrase, mot pour mot : « ${PHRASE_MISE_A_JOUR} ».`,
-      "Acceptez les demandes d'accès. L'adresse ne change pas : votre base, vos sorties et vos photos sont conservées.",
+      "Acceptez les demandes d'accès. L'adresse ne change pas : votre base, vos mouvements et vos photos sont conservées.",
     ],
   },
   {
@@ -123,6 +167,8 @@ export const SECTIONS_AIDE: readonly SectionAide[] = [
       "« Toutes les lignes préparées des Sorties sont remplies » (ou du Stock) : demandez à Tanguy d'en ajouter.",
       "« Un autre onglet enregistre » : l'app est ouverte deux fois ; attendez un instant puis réessayez.",
       "« Claude ne peut plus lire pour l'instant » : saisissez la fiche à la main.",
+      "« Cette base est à l'ancien format : demandez à Tanguy la base format 2 » : écrivez à Tanguy, il vous envoie la bonne base.",
+      '« Ce lot a déjà une masse triée : corrigez-la par un ajustement » : utilisez « Corriger la masse (ajustement) ».',
     ],
   },
   {
@@ -132,7 +178,7 @@ export const SECTIONS_AIDE: readonly SectionAide[] = [
     lignes: [
       "L'app est ouverte à vous seule.",
       "Les lignes préparées du Stock et des Sorties finissent par s'épuiser : Tanguy en ajoute à la demande.",
-      "Si une remarque « Annule la sortie du … » est modifiée à la main dans Excel, le bouton « Annuler cette sortie » réapparaît : ne l'utilisez pas une seconde fois.",
+      "Si une remarque « Annule le mouvement du … » est modifiée à la main dans Excel, le bouton « Annuler cette sortie » réapparaît : ne l'utilisez pas une seconde fois.",
     ],
   },
 ];

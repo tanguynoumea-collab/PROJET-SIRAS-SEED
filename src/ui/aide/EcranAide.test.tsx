@@ -18,7 +18,7 @@ describe('EcranAide', () => {
     const { container } = render(<EcranAide />);
     const titres = [...container.querySelectorAll('h3')].map((h) => h.textContent);
     expect(titres).toEqual(SECTIONS_AIDE.map((s) => s.titre));
-    expect(SECTIONS_AIDE).toHaveLength(11);
+    expect(SECTIONS_AIDE).toHaveLength(15);
   });
 
   it('numérote ou met en puces, une ligne par élément', () => {

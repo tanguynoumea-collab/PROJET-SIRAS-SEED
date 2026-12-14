@@ -46,6 +46,7 @@ Remove-Item 'siras-seed.zip'
 - S'il imprime `CANDIDATS:` avec un nombre supérieur à 1, dis à l'utilisatrice quel fichier a été pris (nom et date).
 - S'il imprime `AUCUN_FICHIER` : demande-lui où elle a mis le fichier reçu de Tanguy, puis relance avec `-Source "<chemin>"`. Ne publie JAMAIS une première installation sans base.
 - L'annexe est écrite dans `<dossier de travail>\SIRAS_ANNEXE\base\SIRAS_base.json`, à côté de DOSSIER, jamais dedans, jamais committée.
+- La base transmise par Tanguy (`SIRAS_base_AAAAMMJJ.xlsx`) est au format 2. Si, après une mise à jour, l'app affiche « Cette base est à l'ancien format : demandez à Tanguy la base format 2 », ne tente aucune conversion et ne retire rien : dis-le à l'utilisatrice et demande-lui de contacter Tanguy.
 
 ## 4. Publier
 
