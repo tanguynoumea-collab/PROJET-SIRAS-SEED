@@ -17,8 +17,8 @@
     "roadmap_projet": "docs/roadmap/ROADMAP_V2.md"
   },
   "route": "full",
-  "phase": "AUDIT_SENIOR",
-  "phase_status": "en_cours",
+  "phase": "IMPLEMENTATION",
+  "phase_status": "retour_gsd",
   "cycle": {
     "numero": 2,
     "demarre_le": "2026-12-08T15:00:32Z",
@@ -34,7 +34,8 @@
       "5",
       "6",
       "7",
-      "07.1"
+      "07.1",
+      "07.2"
     ],
     "quick_ids": [
       "261204-kkf",
@@ -57,7 +58,7 @@
   "iterations": {
     "cadrage_tours": 1,
     "design_review": 2,
-    "audit_council": 1,
+    "audit_council": 2,
     "max": 3
   },
   "checkpoints": {
@@ -317,5 +318,5 @@
       }
     }
   },
-  "maj": "2026-12-14T18:14:45Z"
+  "maj": "2026-12-14T18:15:44Z"
 }
