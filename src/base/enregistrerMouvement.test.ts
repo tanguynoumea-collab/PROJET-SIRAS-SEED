@@ -453,6 +453,17 @@ describe('enregistrerMouvement : accusé perdu', () => {
     expect(v2(relue).mouvements.length).toBe(v2(b.base).mouvements.length + 1);
   });
 
+  it('remarque collée depuis Word (U+000B) : retrouvée après coupure, une seule ligne', async () => {
+    const b = await creerBanc();
+    b.etat.regle = panneUneFois(true);
+    const issue = attendue(await lancer(b, sortie(b, { remarque: 'collé\u000bdepuis Word' })));
+    b.etat.regle = null;
+    expect(issue.retrouveeApresCoupure).toBe(true);
+    expect(mouvementDe(issue.base, issue.ligne)!.remarques).toBe('collédepuis Word');
+    const relue = await b.depot.charger();
+    expect(v2(relue).mouvements.length).toBe(v2(b.base).mouvements.length + 1);
+  });
+
   it('panne avant l’écriture du pointeur : refus injoignable, base relue au même seq', async () => {
     const b = await creerBanc();
     b.etat.regle = panneUneFois(false);

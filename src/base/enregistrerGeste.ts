@@ -19,11 +19,11 @@ import {
   type SaisieTri,
 } from '../domaine/gestes/types';
 import type { ValeurCellule } from '../domaine/modele/types';
-import type { LotV2 } from '../domaine/modele/typesV2';
 import { calculerVue } from '../domaine/stock/vueLots';
 import { ErreurEcriture } from '../domaine/xlsx/cellules';
 import { appliquerOperation } from '../domaine/xlsx/operation';
-import { confirmerEcriture, mouvementConforme } from './confirmerEcriture';
+import { ecritureRetrouvee } from '../domaine/xlsx/ecritureRetrouvee';
+import { confirmerEcriture } from './confirmerEcriture';
 import { MESSAGE_MOUVEMENTS_EPUISES } from './enregistrerMouvement';
 import { MESSAGE_BASE_EN_REPLI } from './erreurs';
 import type { BaseChargee, Depot } from './types';
@@ -106,28 +106,6 @@ const refus = (code: CodeRefusGeste, message: string, extra: Partial<Refus> = {}
   message,
   ...extra,
 });
-
-/** Entête de TabStock -> champ de LotV2 (colonnes complétables des gestes). */
-const CHAMP_LOT: Readonly<Record<string, keyof LotV2>> = {
-  'Masse triée (g)': 'masseTrieeG',
-  'Date de tri': 'dateTri',
-  Clôture: 'cloture',
-  'Motif de clôture': 'motifCloture',
-  'Fusionné dans': 'fusionneDans',
-  'Date de clôture': 'dateCloture',
-  'Clôture annulée': 'clotureAnnulee',
-};
-
-function valeurEgale(lue: unknown, v: ValeurCellule): boolean {
-  switch (v.type) {
-    case 'nombre':
-      return typeof lue === 'number' && Math.abs(lue - v.valeur) < 1e-9;
-    case 'date':
-      return typeof lue === 'number' && lue === v.serie;
-    case 'texte':
-      return typeof lue === 'string' && lue === v.valeur;
-  }
-}
 
 const FORMAT_GRAMMES = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 3 });
 const grammes = (x: number): string => FORMAT_GRAMMES.format(x);
@@ -263,44 +241,26 @@ export async function enregistrerGeste(
       baseChangee: MESSAGE_BASE_CHANGEE_GESTE,
       nonEnregistre: MESSAGE_NON_ENREGISTRE_GESTE,
     },
-    ecritureRetrouvee: (relu) => {
-      const c = relu.classeurV2;
-      if (e.completion !== null) {
-        const lot = c.lots.find((l) => l.ligne === ligneLot);
-        if (lot === undefined) return false;
-        for (const [entete, v] of Object.entries(completion)) {
-          const champ = CHAMP_LOT[entete];
-          if (champ === undefined || !valeurEgale(lot[champ], v)) return false;
-        }
-      }
-      for (const [i, a] of ajoutsMouvements.entries()) {
-        const ligne = lignesMouvements[i];
-        if (ligne === undefined) return false;
-        if (
-          !mouvementConforme(
-            c.mouvements.find((m) => m.ligne === ligne),
-            a.valeurs,
-          )
-        ) {
-          return false;
-        }
-      }
-      if (ajoutTest !== undefined) {
-        const t = c.tests.find((x) => x.ligne === ligneTest);
-        if (t === undefined) return false;
-        const v = ajoutTest.valeurs;
-        const graines = v['Graines par gramme'];
-        const taux = v['Taux de germination'];
-        return (
-          valeurEgale(t.identifiant, v['Identifiant'] as ValeurCellule) &&
-          valeurEgale(t.date, v['Date'] as ValeurCellule) &&
-          valeurEgale(t.type, v['Type'] as ValeurCellule) &&
-          (graines === undefined || valeurEgale(t.grainesParGramme, graines)) &&
-          (taux === undefined || valeurEgale(t.tauxGermination, taux))
-        );
-      }
-      return true;
-    },
+    ecritureRetrouvee: (relu) =>
+      ecritureRetrouvee(relu.classeurV2, {
+        completion: e.completion === null ? null : { ligne: ligneLot, valeurs: completion },
+        ajouts: [
+          ...ajoutsMouvements.map((a, i) => ({
+            table: 'TabMouvements' as const,
+            ligne: lignesMouvements[i],
+            valeurs: a.valeurs,
+          })),
+          ...(ajoutTest === undefined
+            ? []
+            : [
+                {
+                  table: 'TabTests' as const,
+                  ligne: ligneTest ?? undefined,
+                  valeurs: ajoutTest.valeurs,
+                },
+              ]),
+        ],
+      }),
   });
 
   if (issue.type === 'incertaine') return { type: 'incertaine', message: MESSAGE_INTERROMPU_GESTE };

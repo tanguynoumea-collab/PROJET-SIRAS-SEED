@@ -5,6 +5,7 @@ import { preparerListe, rapprocher } from '../controles/rapprocher';
 import type { SerieExcel, ValeurCellule } from '../modele/types';
 import type { ListesV2 } from '../modele/typesV2';
 import { cleIdentifiant } from '../stock/identifiant';
+import { nettoyerTexte } from '../xlsx/cellules';
 import type { LotCalcule, VueBase } from '../stock/vueLots';
 import { analyserPoids, arrondirCentieme } from './masse';
 
@@ -171,7 +172,8 @@ export function controlerMouvement(
   let destinationRetenue: string | null = null;
   let candidatsDestination: string[] = [];
   if (TYPES_AVEC_DESTINATION.includes(saisie.type)) {
-    const texteDest = saisie.destination.trim();
+    // 07.1 D-02 : les valeurs contrôlées sont exactement celles qui seront écrites.
+    const texteDest = nettoyerTexte(saisie.destination).trim();
     if (texteDest === '') {
       ajouter('destination_vide', 'destination', 'erreur', MESSAGES_MOUVEMENT.destinationVide);
     } else {
@@ -202,7 +204,7 @@ export function controlerMouvement(
   }
 
   // 5. Motif (ajustement et élimination)
-  const motif = saisie.motif.trim();
+  const motif = nettoyerTexte(saisie.motif).trim();
   if (estAjustement && motif === '') {
     ajouter('motif_absent', 'motif', 'erreur', MESSAGES_MOUVEMENT.motifAjustement);
   } else if (saisie.type === 'élimination' && !listes.motifs.includes(motif)) {
@@ -289,7 +291,7 @@ export function controlerMouvement(
       valeurs['Destination / Chantier'] = { type: 'texte', valeur: destinationRetenue };
     }
     // Convention 06-D1 (provisoire) : le motif ouvre les Remarques, TabMouvements n'a pas de colonne Motif.
-    const remarque = saisie.remarque.trim();
+    const remarque = nettoyerTexte(saisie.remarque).trim();
     const avecMotif = estAjustement || saisie.type === 'élimination';
     const texteRemarques = avecMotif
       ? remarque === ''

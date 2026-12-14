@@ -183,3 +183,34 @@ describe('controlerMouvement', () => {
     );
   });
 });
+
+describe('controlerMouvement : valeurs nettoyées dès le contrôle (07.1 D-02)', () => {
+  const c = () => ctx([lotV2(2, { masseTrieeG: 300 })], []);
+
+  it('remarque collée depuis Word : U+000B retiré', () => {
+    const r = controlerMouvement(saisie({ remarque: 'collé\u000bdepuis Word' }), c());
+    expect(r.valeurs['Remarques']).toEqual({ type: 'texte', valeur: 'collédepuis Word' });
+  });
+
+  it('remarque réduite à U+000B : aucune cellule Remarques', () => {
+    const r = controlerMouvement(saisie({ remarque: '\u000b' }), c());
+    expect(r.pret).toBe(true);
+    expect(r.valeurs['Remarques']).toBeUndefined();
+  });
+
+  it('motif nettoyé dans les remarques de l’ajustement', () => {
+    const r = controlerMouvement(
+      saisie({ type: "ajustement d'inventaire", destination: '', motif: 'casse\u000b' }),
+      c(),
+    );
+    expect(r.valeurs['Remarques']).toEqual({ type: 'texte', valeur: 'casse' });
+  });
+
+  it('destination hors liste confirmée : nettoyée', () => {
+    const r = controlerMouvement(
+      saisie({ destination: 'Chantier\u000bNord', destinationHorsListeConfirmee: true }),
+      c(),
+    );
+    expect(r.valeurs['Destination / Chantier']).toEqual({ type: 'texte', valeur: 'ChantierNord' });
+  });
+});

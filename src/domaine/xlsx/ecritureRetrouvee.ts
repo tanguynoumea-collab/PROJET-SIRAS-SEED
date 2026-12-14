@@ -60,7 +60,11 @@ export function ecritureRetrouvee(relu: ClasseurV2, attendu: EcritureAttendue): 
   for (const a of attendu.ajouts) {
     if (a.ligne === undefined) return false;
     const liste: readonly { ligne: number }[] =
-      a.table === 'TabStock' ? relu.lots : a.table === 'TabMouvements' ? relu.mouvements : relu.tests;
+      a.table === 'TabStock'
+        ? relu.lots
+        : a.table === 'TabMouvements'
+          ? relu.mouvements
+          : relu.tests;
     const enregistrement = liste.find((x) => x.ligne === a.ligne);
     if (!ligneRelueConforme(a.table, enregistrement, a.valeurs, 'ajout')) return false;
   }

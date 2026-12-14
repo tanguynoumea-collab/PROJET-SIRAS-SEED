@@ -3,8 +3,6 @@
 // cycle 1 : aucune copie de la logique d'accusé perdu.
 // Pas de journal : la reprise relit la base. L'appelant bloque la saisie sur une issue
 // 'incertaine' tant que la base n'a pas été relue (un second clic créerait un doublon).
-import type { ValeurCellule } from '../domaine/modele/types';
-import type { MouvementV2 } from '../domaine/modele/typesV2';
 import { MESSAGE_VERROU } from './enregistrerFiche';
 import { ErreurDepot, MESSAGES_DEPOT } from './erreurs';
 import type { BaseChargee, Depot } from './types';
@@ -26,30 +24,6 @@ export type IssueConfirmation =
     }
   | { type: 'refusee'; code: CodeRefusConfirmation; message: string; baseRelue?: BaseChargee }
   | { type: 'incertaine' };
-
-const texteDe = (v: ValeurCellule | undefined): string | null =>
-  v !== undefined && v.type === 'texte' ? v.valeur : null;
-
-/** Le mouvement relu à la ligne prévue porte-t-il exactement ce qui a été écrit ? */
-export function mouvementConforme(
-  m: MouvementV2 | undefined,
-  valeurs: Readonly<Record<string, ValeurCellule>>,
-): boolean {
-  if (m === undefined) return false;
-  const date = valeurs['Date'];
-  const masse = valeurs['Masse (g)'];
-  if (date?.type !== 'date' || masse?.type !== 'nombre') return false;
-  return (
-    m.identifiant === texteDe(valeurs['Identifiant']) &&
-    m.date === date.serie &&
-    m.typeMouvement === texteDe(valeurs['Type de mouvement']) &&
-    m.porteSur === texteDe(valeurs['Porte sur']) &&
-    m.masseG !== null &&
-    Math.abs(m.masseG - masse.valeur) < 1e-9 &&
-    (m.destination ?? null) === texteDe(valeurs['Destination / Chantier']) &&
-    (m.remarques ?? null) === texteDe(valeurs['Remarques'])
-  );
-}
 
 export interface OptionsConfirmation {
   depot: Depot;

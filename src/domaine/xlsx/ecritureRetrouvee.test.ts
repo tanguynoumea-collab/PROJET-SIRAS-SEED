@@ -41,9 +41,9 @@ describe('ecritureRetrouvee : mouvement ajouté', () => {
   });
 
   it('colonne de saisie non écrite : vide conforme, remplie non conforme', () => {
-    expect(ecritureRetrouvee(base({ remarques: 'x', destination: null }), ajoutMouvement('x'))).toBe(
-      true,
-    );
+    expect(
+      ecritureRetrouvee(base({ remarques: 'x', destination: null }), ajoutMouvement('x')),
+    ).toBe(true);
     expect(ecritureRetrouvee(base({ remarques: 'x', destination: 'X' }), ajoutMouvement('x'))).toBe(
       false,
     );

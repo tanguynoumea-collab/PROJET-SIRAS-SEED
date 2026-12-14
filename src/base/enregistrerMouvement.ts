@@ -7,7 +7,6 @@
 // incertaine : le mouvement est écrit, la base sera relue (D-03).
 import { serieDuJourLocal } from '../domaine/dates/serie';
 import type { ValeurCellule } from '../domaine/modele/types';
-import type { MouvementV2 } from '../domaine/modele/typesV2';
 import {
   construireAnnulation,
   marquerAnnulationsMouvements,
@@ -20,7 +19,8 @@ import {
 import { calculerVue } from '../domaine/stock/vueLots';
 import { ajouterLignes } from '../domaine/xlsx/ajouterLignes';
 import { ErreurEcriture } from '../domaine/xlsx/cellules';
-import { confirmerEcriture, mouvementConforme } from './confirmerEcriture';
+import { ecritureRetrouvee } from '../domaine/xlsx/ecritureRetrouvee';
+import { confirmerEcriture } from './confirmerEcriture';
 import { MESSAGE_BASE_EN_REPLI } from './erreurs';
 import type { BaseChargee, Depot } from './types';
 
@@ -90,9 +90,6 @@ const refus = (code: CodeRefusMouvement, message: string, extra: Partial<Refus> 
   message,
   ...extra,
 });
-
-const mouvementDe = (b: BaseChargee, ligne: number): MouvementV2 | undefined =>
-  b.classeurV2.mouvements.find((x) => x.ligne === ligne);
 
 export async function enregistrerMouvement(
   demande: DemandeMouvement,
@@ -178,7 +175,11 @@ export async function enregistrerMouvement(
       baseChangee: MESSAGE_BASE_CHANGEE_MOUVEMENT,
       nonEnregistre: MESSAGE_NON_ENREGISTRE,
     },
-    ecritureRetrouvee: (relu) => mouvementConforme(mouvementDe(relu, ligne), valeurs),
+    ecritureRetrouvee: (relu) =>
+      ecritureRetrouvee(relu.classeurV2, {
+        completion: null,
+        ajouts: [{ table: 'TabMouvements', ligne, valeurs }],
+      }),
   });
   if (issue.type === 'incertaine') {
     return { type: 'incertaine', message: MESSAGE_INTERROMPU_MOUVEMENT };
