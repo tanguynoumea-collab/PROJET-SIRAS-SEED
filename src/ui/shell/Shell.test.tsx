@@ -4,7 +4,6 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { baseStore } from '../../store/baseStore';
 import type { EtatBase } from '../../store/baseStore';
 import { useUiStore } from '../../store/uiStore';
-import { lot, pret as pretAvecLots } from '../stock/baseDeTest';
 import { classeurV2, etatPretV2, lotV2 } from '../stock/baseDeTestV2';
 import { Shell } from './Shell';
 
@@ -25,12 +24,16 @@ afterEach(() => {
 const regionDe = (texte: string | RegExp, role: 'status' | 'alert'): HTMLElement =>
   screen.getByText(texte).closest(`[role="${role}"]`) as HTMLElement;
 
-function pret(options: { repli?: boolean; bienvenue?: boolean } = {}): EtatBase {
+const NB_LOTS = 12;
+
+function pret(options: { repli?: boolean; bandeauFormat2?: boolean } = {}): EtatBase {
+  const lots = Array.from({ length: NB_LOTS }, (_, i) => lotV2(i + 2));
+  const e = etatPretV2(classeurV2(lots), options);
+  if (e.statut !== 'pret') throw new Error('état prêt attendu');
   return {
-    statut: 'pret',
+    ...e,
     base: {
-      repli: options.repli ?? false,
-      confirmee: true,
+      ...e.base,
       seqPointeur: 4,
       version: {
         assetId: 'a',
@@ -41,10 +44,7 @@ function pret(options: { repli?: boolean; bienvenue?: boolean } = {}): EtatBase 
         origine: 'ecriture',
       },
     },
-    index: { lignes: new Array(2801).fill(null) },
-    anomalies: new Map(),
-    bienvenue: options.bienvenue ?? false,
-  } as unknown as EtatBase;
+  };
 }
 
 describe('Shell', () => {
@@ -93,19 +93,17 @@ describe('Shell', () => {
   it('pret : compteur en en-tête et en pied de rail', () => {
     baseStore.setState({ etat: pret() });
     render(<Shell />);
-    expect(screen.getByRole('banner').textContent).toMatch(/2\s801 lots/);
+    expect(screen.getByRole('banner').textContent).toMatch(/12 lots/);
     expect(screen.getByRole('navigation', { name: 'Navigation principale' }).textContent).toMatch(
-      /Base : 2\s801 lots/,
+      /Base : 12 lots · format 2/,
     );
   });
 
-  it('bienvenue : message et bouton Compris', () => {
-    const masquer = vi.fn(async () => undefined);
-    baseStore.setState({ etat: pret({ bienvenue: true }), masquerBienvenue: masquer });
+  it('compteurs : l’état v2 affiche le vrai nombre de lots (jamais 0)', () => {
+    baseStore.setState({ etat: pret() });
     render(<Shell />);
-    expect(screen.getByText(/Votre base est prête : 2\s801 lots/)).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Compris' }));
-    expect(masquer).toHaveBeenCalled();
+    expect(screen.getByRole('banner').textContent).not.toMatch(/\b0 lots/);
+    expect(screen.getByRole('banner').textContent).toContain('12 lots');
   });
 
   it('repli : bandeau lecture seule avec Réessayer et Repartir', () => {
@@ -219,7 +217,7 @@ describe('EtatBase : relecture en état d’erreur (04.5 C9)', () => {
   // Lu à la collecte : la vraie relecture du store (un test plus haut la remplace par un espion).
   const relireOrigine = baseStore.getState().relire;
   function baseRelue() {
-    const e = pretAvecLots([lot(2)]) as unknown as { base: Record<string, unknown> };
+    const e = pret() as unknown as { base: Record<string, unknown> };
     return {
       ...e.base,
       confirmee: true,

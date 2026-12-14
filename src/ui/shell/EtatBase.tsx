@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { AlertTriangle, Info, Loader2 } from 'lucide-react';
 import type { BaseChargee } from '../../base/types';
+import type { VueBase } from '../../domaine/stock/vueLots';
 import { baseStore, useEtatBase } from '../../store/baseStore';
 import { useUiStore } from '../../store/uiStore';
 import { BoutonRelire } from '../reglages/BoutonRelire';
@@ -11,7 +12,7 @@ const nombre = (n: number): string => new Intl.NumberFormat('fr-FR').format(n);
 export function CompteurLots() {
   const etat = useEtatBase();
   if (etat.statut !== 'pret') return null;
-  return <span className="compteur-lots">{nombre(etat.index.lignes.length)} lots</span>;
+  return <span className="compteur-lots">{nombre(etat.vue.lots.length)} lots</span>;
 }
 
 type IssueRepli = { ok: true; seq: number } | { ok: false; message: string } | null;
@@ -95,6 +96,40 @@ function BandeauRepli({
   );
 }
 
+function libelleLots(n: number, apres: string): string {
+  return `${nombre(n)} ${n > 1 ? 'lots' : 'lot'} ${apres}`;
+}
+
+/** Première ouverture en format 2 (D-16) : statut et liens vers le Stock filtré. */
+function BandeauFormat2({ vue }: { vue: VueBase }) {
+  const aTrier = vue.compteurs['À trier'] ?? 0;
+  const inconnue = vue.compteurs['Masse inconnue'] ?? 0;
+  const filtrer = (statut: string) => useUiStore.getState().filtrerStock(statut);
+  return (
+    <div className="bandeau-base" role="status">
+      <Info size={18} strokeWidth={1.75} aria-hidden="true" />
+      <span>Votre base est au format 2 : {nombre(vue.lots.length)} lots</span>
+      {aTrier > 0 ? (
+        <button type="button" className="btn btn-discret" onClick={() => filtrer('À trier')}>
+          {libelleLots(aTrier, 'à trier')}
+        </button>
+      ) : null}
+      {inconnue > 0 ? (
+        <button type="button" className="btn btn-discret" onClick={() => filtrer('Masse inconnue')}>
+          {libelleLots(inconnue, 'à masse inconnue')}
+        </button>
+      ) : null}
+      <button
+        type="button"
+        className="btn"
+        onClick={() => void baseStore.getState().masquerBandeauFormat2()}
+      >
+        Compris
+      </button>
+    </div>
+  );
+}
+
 export function EtatBase() {
   const etat = useEtatBase();
   const aller = useUiStore((s) => s.aller);
@@ -115,7 +150,11 @@ export function EtatBase() {
     const reessayable = etat.code === 'injoignable' || etat.code === 'amorcage_en_cours';
     // 04.5 D-11 : en erreur, une base existe peut-être (restauration réussie, relecture ratée) :
     // la relecture débloque sans recharger.
-    const relisible = !reessayable && depot !== null && etat.code !== 'capacite_absente';
+    const relisible =
+      !reessayable &&
+      depot !== null &&
+      etat.code !== 'capacite_absente' &&
+      etat.code !== 'format_ancien';
     return (
       <div className="bandeau-base bandeau-base-erreur" role="alert">
         <AlertTriangle size={18} strokeWidth={1.75} aria-hidden="true" />
@@ -168,19 +207,7 @@ export function EtatBase() {
           </button>
         </div>
       ) : null}
-      {etat.bienvenue ? (
-        <div className="bandeau-base" role="status">
-          <Info size={18} strokeWidth={1.75} aria-hidden="true" />
-          <span>Votre base est prête : {nombre(etat.index.lignes.length)} lots</span>
-          <button
-            type="button"
-            className="btn"
-            onClick={() => void baseStore.getState().masquerBienvenue()}
-          >
-            Compris
-          </button>
-        </div>
-      ) : null}
+      {etat.bandeauFormat2 ? <BandeauFormat2 vue={etat.vue} /> : null}
     </>
   );
 }

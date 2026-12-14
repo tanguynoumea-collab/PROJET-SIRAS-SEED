@@ -26,8 +26,7 @@ export function BoutonRelire() {
       const e = baseStore.getState().etat;
       setEtat({
         nom: 'ok',
-        lots:
-          e.statut === 'pret' ? (e.base.classeurV2?.lots.length ?? e.index.lignes.length) : null,
+        lots: e.statut === 'pret' ? e.vue.lots.length : null,
       });
     }
   }

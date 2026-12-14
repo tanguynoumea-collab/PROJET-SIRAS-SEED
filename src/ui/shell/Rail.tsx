@@ -17,7 +17,7 @@ function PiedBase() {
   const etat = useEtatBase();
   const texte =
     etat.statut === 'pret'
-      ? `Base : ${new Intl.NumberFormat('fr-FR').format(etat.index.lignes.length)} lots`
+      ? `Base : ${new Intl.NumberFormat('fr-FR').format(etat.vue.lots.length)} lots · format 2`
       : etat.statut === 'chargement'
         ? 'Base : ouverture…'
         : 'Base : indisponible';
