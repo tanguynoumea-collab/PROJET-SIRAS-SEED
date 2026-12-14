@@ -27,3 +27,36 @@
 .pastille-cloture {
   color: var(--texte-doux);
 }
+
+/* Tampon qui va tomber (aperçu) puis qui tombe : 400 ms au plus (§15.3). */
+.tampon-sortant {
+  opacity: 0.35;
+  transition: opacity 200ms ease-out;
+}
+
+@keyframes tampon-tombe {
+  from {
+    opacity: 1;
+    transform: rotate(-8deg) translateY(0);
+  }
+
+  to {
+    opacity: 0;
+    transform: rotate(-14deg) translateY(12px);
+  }
+}
+
+.tampon-tombe {
+  animation: tampon-tombe 400ms ease-in forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tampon-sortant {
+    transition: none;
+  }
+
+  .tampon-tombe {
+    animation: none;
+    opacity: 0;
+  }
+}

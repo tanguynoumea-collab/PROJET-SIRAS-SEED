@@ -12,6 +12,10 @@ interface Props {
   /** Tampon statique de statut (D-11) ; aucun pour Disponible. */
   tampon?: string | null;
   famille?: FamilleStatut;
+  /** Aperçu : le tampon est en train de partir (geste en cours de saisie). */
+  tamponSortant?: boolean;
+  /** Le tampon tombe (400 ms au plus, aucune animation si l'utilisatrice les réduit). */
+  tamponTombe?: boolean;
 }
 
 export function EtiquetteLot(props: Props) {
@@ -25,6 +29,8 @@ export function EtiquetteLot(props: Props) {
     variante = 'fiche',
     tampon,
     famille,
+    tamponSortant,
+    tamponTombe,
   } = props;
   const lieuDate = [site, dateReception].filter((v) => v != null && v !== '').join(' · ');
   return (
@@ -39,7 +45,18 @@ export function EtiquetteLot(props: Props) {
         <p className="donnees etiquette-detail">Masse triée {masseTriee}</p>
       ) : null}
       {tampon != null && tampon !== '' ? (
-        <span className={`tampon tampon-${famille ?? 'cloture'}`}>{tampon}</span>
+        <span
+          className={[
+            'tampon',
+            `tampon-${famille ?? 'cloture'}`,
+            tamponSortant === true ? 'tampon-sortant' : '',
+            tamponTombe === true ? 'tampon-tombe' : '',
+          ]
+            .filter(Boolean)
+            .join(' ')}
+        >
+          {tampon}
+        </span>
       ) : null}
     </div>
   );

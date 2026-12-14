@@ -8,6 +8,7 @@ import { useEtatBase } from '../../store/baseStore';
 import { gesteStore, useGeste } from '../../store/gesteStore';
 import type { TypeGesteOuvert } from '../../store/gesteStore';
 import { GesteAnnulerCloture } from './GesteAnnulerCloture';
+import { GesteCloture } from './GesteCloture';
 import { GesteTest } from './GesteTest';
 import { GesteTri } from './GesteTri';
 import { MessagesChamp } from './champsGeste';
@@ -186,6 +187,9 @@ export function PanneauGeste({ ligne, onFerme }: Props) {
       ) : null}
       <div className="geste-champs">
         {type === 'tri' || type === 'masse_triee' ? <GesteTri {...corps} /> : null}
+        {type === 'cloture' ? (
+          <GesteCloture {...corps} famille={controle?.lot?.famille ?? null} />
+        ) : null}
         {type === 'test' ? <GesteTest {...corps} /> : null}
         {type === 'annulation_cloture' ? (
           <GesteAnnulerCloture {...corps} confirmer={confirmer} />
