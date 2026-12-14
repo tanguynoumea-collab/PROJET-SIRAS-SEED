@@ -207,14 +207,14 @@
     {
       "id": "uat-06",
       "type": "uat",
-      "titre": "06-HUMAN-UAT partial : 06-D1 et 06-D2 decisions (blocks 7), 06-D6 et 06-D7 recettes (blocks publication), 06-D3 D4 D5 D8 ecrans",
+      "titre": "06-HUMAN-UAT partial : 06-D6 et 06-D7 recettes (blocks publication), 06-D3 D4 D5 D8 ecrans ; 06-D1 et 06-D2 confirmes le 14/12",
       "gravite": "majeur",
       "statut": "ouvert",
       "proprietaire": "humain",
       "ouvert_le": "2026-12-14T11:31:43Z",
       "source": ".planning/phases/06-l-app-sur-le-format-v2/06-HUMAN-UAT.md",
       "ref": "06-D6",
-      "condition_levee": "decisions 06-D1 et 06-D2 avant la phase 7 ; recettes 06-D6 et 06-D7 avant le go ; ecrans repris en DESIGN_REVIEW"
+      "condition_levee": "recettes 06-D6 et 06-D7 avant le go ; ecrans repris en DESIGN_REVIEW"
     }
   ],
   "livraisons": [
@@ -304,7 +304,7 @@
     }
   },
   "maj": {
-    "le": "2026-12-14T11:31:43Z",
-    "commit": "534a401"
+    "le": "2026-12-14T12:06:31Z",
+    "commit": "bcb38e1"
   }
 }
