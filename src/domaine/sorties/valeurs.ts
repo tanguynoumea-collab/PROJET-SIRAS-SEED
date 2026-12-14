@@ -1,6 +1,6 @@
 import { ENTETES_SORTIES } from '../modele/colonnes';
 import type { SerieExcel, ValeurCellule } from '../modele/types';
-import { arrondirCentieme } from './saisieSortie';
+import { arrondirCentieme } from '../mouvements/masse';
 
 export interface LigneSortieAEcrire {
   numeroLot: string;

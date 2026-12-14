@@ -4,9 +4,9 @@
 // Limite connue : si la remarque d'une rectification est modifiée à la main dans Excel,
 // le bouton « Annuler » réapparaît (échec en sûreté, aucune perte).
 import { dateUtcVersSerie } from '../dates/serie';
-import { formaterDate } from '../fiche/construireFiche';
+import { formaterDate } from '../dates/formater';
 import type { SerieExcel, Sortie } from '../modele/types';
-import { arrondirCentieme } from './saisieSortie';
+import { arrondirCentieme } from '../mouvements/masse';
 import type { LigneSortieAEcrire } from './valeurs';
 
 export type EtatAnnulation = 'annulable' | 'annulee' | 'rectification' | 'non_annulable';

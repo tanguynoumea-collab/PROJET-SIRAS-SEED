@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { arrondirCentieme, analyserPoids } from './saisieSortie';
-import { valeursLigneSortie } from './valeurs';
+import { arrondirCentieme, analyserPoids } from './masse';
+import { valeursLigneSortie } from '../sorties/valeurs';
 
 describe('analyserPoids', () => {
   it('lit la virgule et le point', () => {

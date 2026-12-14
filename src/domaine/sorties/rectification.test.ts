@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formaterDate } from '../fiche/construireFiche';
+import { formaterDate } from '../dates/formater';
 import type { Sortie } from '../modele/types';
 import {
   construireRectification,
