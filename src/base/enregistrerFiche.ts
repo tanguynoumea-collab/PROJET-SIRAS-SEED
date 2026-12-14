@@ -10,6 +10,7 @@
 // réécrite (D-03) ; seules les transitions depuis « enregistrement » passent la garde de stockage (D-04).
 // 04.3 : la fiche est relue hors cache avant son journal ; une fiche enregistrée ailleurs rend
 // deja_traitee (D-02) ; la remise à valider ne touche qu'un document portant son propre journal (D-03).
+// 07.2 D-02 : une fiche n'est conclue par son journal que si le lot relu porte son identifiant et ses valeurs (ligneRelueConforme).
 // 04.5 D-02 : `reexaminerFiches` remet à valider une fiche enregistrée dont le lot a disparu après
 // un remplacement de version sans enregistrement.
 import { ENTETES_V2 } from '../domaine/modele/colonnesV2';
@@ -18,6 +19,7 @@ import { controlerReception } from '../domaine/controles/controlerReception';
 import { cleIdentifiant } from '../domaine/stock/identifiant';
 import { ErreurEcriture } from '../domaine/xlsx/cellules';
 import { ajouterLignes } from '../domaine/xlsx/ajouterLignes';
+import { ligneRelueConforme } from '../domaine/xlsx/ecritureRetrouvee';
 import {
   ErreurDepot,
   MESSAGES_DEPOT,
@@ -94,6 +96,9 @@ export const MESSAGE_LOT_ABSENT_APRES_RETOUR =
 export const MESSAGE_DEJA_TRAITEE =
   'Cette fiche a déjà été enregistrée depuis un autre appareil. La base va être relue.';
 
+export const MESSAGE_NUMERO_PRIS =
+  "Un autre lot porte déjà ce numéro : cette fiche n'a pas été ajoutée. Vérifiez le numéro puis validez-la à nouveau.";
+
 export interface DependancesEnregistrement {
   depot: Depot;
   reception: DepotReception;
@@ -129,7 +134,7 @@ async function remettreAValider(
   return { fiche: remise, dejaTraitee: false };
 }
 
-type JournalFiche = NonNullable<FicheReception['journal']>;
+export type JournalFiche = NonNullable<FicheReception['journal']>;
 
 /** Forme minimale d'un lot pour retrouver celui d'un journal (lots v1 et v2 conviennent). */
 export interface LotPourJournal {
@@ -161,11 +166,36 @@ function lotDuJournal<L extends LotPourJournal>(
   );
 }
 
-function trouverLotDuJournal(base: BaseChargee, journal: JournalFiche) {
-  return lotDuJournal(base.classeurV2.lots, journal);
+type LotsV2 = BaseChargee['classeurV2']['lots'];
+
+/**
+ * 07.2 D-02 : le lot d'un journal n'est retenu pour conclure la fiche que s'il porte son
+ * identifiant ET les valeurs TabStock que la fiche devait écrire (comparateur unique du domaine).
+ * Mode completion : seules les colonnes écrites par la fiche sont comparées, pour qu'un geste fait
+ * après l'écriture (tri, clôture) ne fasse pas conclure à tort que le lot est absent.
+ * Journal antérieur à 07.2 (sans valeursStock) : règle de l'identifiant seul.
+ */
+function lotEcritParLeJournal(lots: LotsV2, journal: JournalFiche): LotsV2[number] | undefined {
+  const lot = lotDuJournal(lots, journal);
+  if (lot === undefined || journal.valeursStock === undefined) return lot;
+  return ligneRelueConforme('TabStock', lot, journal.valeursStock, 'completion') ? lot : undefined;
 }
 
-/** Fiche « enregistree » à journal dont aucun lot ne correspond (numéro, espèce, date). */
+/** 07.2 D-03 : l'identifiant du journal est en base, mais sur un lot aux autres valeurs. */
+export function journalEnCollision(journal: JournalFiche, lots: LotsV2): boolean {
+  return (
+    lotDuJournal(lots, journal) !== undefined && lotEcritParLeJournal(lots, journal) === undefined
+  );
+}
+
+function trouverLotDuJournal(base: BaseChargee, journal: JournalFiche) {
+  return lotEcritParLeJournal(base.classeurV2.lots, journal);
+}
+
+/**
+ * Fiche « enregistree » à journal dont aucun lot ne correspond (numéro, espèce, date).
+ * 07.2 : règle de l'identifiant seule ici : un lot complété depuis par un geste reste présent.
+ */
 export function lotEnregistreAbsent(
   fiche: FicheReception,
   lots: readonly LotPourJournal[],
@@ -357,6 +387,7 @@ export async function enregistrerFiche(
       seqAvant: base.seq,
       debuteLe: horloge().toISOString(),
       identifiant: controle.identifiant,
+      valeursStock: controle.valeurs.stock,
     },
   };
   const dejaTraite = await documentDejaTraite();
@@ -481,7 +512,7 @@ export async function enregistrerFiche(
 
 /**
  * Au démarrage, après chargement de la base : résout les fiches « enregistrement ».
- * Le lot est cherché par le journal seul (numéro retenu, espèce écrite, date de réception écrite).
+ * Le lot est cherché par le journal : identifiant et valeurs écrites (07.2 D-02), jamais le texte saisi.
  */
 export async function reprendreFiches(
   fiches: readonly FicheReception[],

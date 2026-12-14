@@ -14,6 +14,7 @@ import { MESSAGE_BASE_EN_REPLI } from './erreurs';
 import {
   CODE_LOT_ABSENT_APRES_RETOUR,
   enregistrerFiche,
+  journalEnCollision,
   lotEnregistreAbsent,
   MESSAGE_LIGNES_EPUISEES,
   MESSAGE_TESTS_EPUISES,
@@ -1242,6 +1243,14 @@ describe('DS2-01 : numéro du journal repris par une autre fiche (07.2 D-02, D-0
     expect(iX1.fiche.statut).toBe('a_valider');
     const idX = iX1.fiche.journal!.identifiant!;
     const numeroX = iX1.fiche.journal!.numeroRetenu;
+    expect(Object.values(iX1.fiche.journal!.valeursStock!)).toContainEqual({
+      type: 'texte',
+      valeur: idX,
+    });
+    expect(Object.values(iX1.fiche.journal!.valeursStock!)).toContainEqual({
+      type: 'nombre',
+      valeur: 900,
+    });
 
     const y = await fichePrete(b, { masseTriee: '400', remarques: 'Fiche Y' });
     const iY = attendue(await lancer(b, y));
@@ -1286,10 +1295,69 @@ describe('DS2-01 : numéro du journal repris par une autre fiche (07.2 D-02, D-0
     expect(docDe(b, x.id).statut).toBe('a_valider');
     const docs = () => b.claude.inspecter().docs as Record<string, { ficheId: string }>;
     expect(docs()[`photos/${journalX.identifiant}`]!.ficheId).toBe(y.id);
+    expect(journalEnCollision(journalX, iY.base.classeurV2.lots)).toBe(true);
 
     const iX2 = attendue(await lancer(b, reprise!));
     expect(iX2.numeroLot).not.toBe(journalX.numeroRetenu);
     expect(iX2.base.classeurV2.lots.length).toBe(iY.base.classeurV2.lots.length + 1);
     expect(docs()[`photos/${journalX.identifiant}`]!.ficheId).toBe(y.id);
+  });
+
+  it('journalEnCollision : faux pour le lot de la fiche elle-même et pour un identifiant absent', async () => {
+    const b = await creerBanc();
+    const ok = attendue(await lancer(b, await fichePrete(b)));
+    const lots = ok.base.classeurV2.lots;
+    expect(journalEnCollision(ok.fiche.journal!, lots)).toBe(false);
+    expect(journalEnCollision({ ...ok.fiche.journal!, identifiant: 'GTA-999999' }, lots)).toBe(
+      false,
+    );
+  });
+
+  it('journal sans valeursStock (antérieur à 07.2) : la reprise garde la règle de l’identifiant', async () => {
+    const b = await creerBanc();
+    const ok = attendue(await lancer(b, await fichePrete(b)));
+    const sansValeurs = { ...ok.fiche.journal! };
+    delete sansValeurs.valeursStock;
+    const fiche: FicheReception = {
+      ...ok.fiche,
+      statut: 'enregistrement',
+      resultat: null,
+      journal: sansValeurs,
+    };
+    const db = (await b.claude.use('db'))!;
+    await db.doc(`reception/${fiche.id}`).set(fiche as unknown as Record<string, unknown>);
+    const [r] = await reprendreFiches([fiche], ok.base, b.reception);
+    expect(r!.statut).toBe('enregistree');
+  });
+
+  it('geste après écriture : le lot complété depuis reste celui de la fiche, conclue sans seconde écriture', async () => {
+    const b = await creerBanc();
+    const ok = attendue(await lancer(b, await fichePrete(b)));
+    const idFiche = ok.fiche.journal!.identifiant;
+    const completee: BaseChargee = {
+      ...ok.base,
+      classeurV2: {
+        ...ok.base.classeurV2,
+        lots: ok.base.classeurV2.lots.map((l) =>
+          l.identifiant === idFiche ? { ...l, dateTri: 46400 } : l,
+        ),
+      },
+    };
+    expect(journalEnCollision(ok.fiche.journal!, completee.classeurV2.lots)).toBe(false);
+    const db = (await b.claude.use('db'))!;
+    const enBase = (f: FicheReception) =>
+      db.doc(`reception/${f.id}`).set(f as unknown as Record<string, unknown>);
+
+    const enCours: FicheReception = { ...ok.fiche, statut: 'enregistrement', resultat: null };
+    await enBase(enCours);
+    const [r] = await reprendreFiches([enCours], completee, b.reception);
+    expect(r!.statut).toBe('enregistree');
+
+    await enBase(enCours);
+    b.base = completee;
+    const enregistrer = vi.spyOn(b.depot, 'enregistrer');
+    const issue = attendue(await lancer(b, { ...ok.fiche, statut: 'a_valider', resultat: null }));
+    expect(enregistrer).not.toHaveBeenCalled();
+    expect(issue.numeroLot).toBe(ok.numeroLot);
   });
 });

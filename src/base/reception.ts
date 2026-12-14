@@ -5,6 +5,7 @@
 // 04.5 D-02 : depuisEnregistree remet à valider une fiche enregistrée, sous garde de son journal.
 import { z } from 'zod';
 import { segmentLot } from '../domaine/base/segmentLot';
+import type { ValeurCellule } from '../domaine/modele/types';
 import { CHAMPS_SAISIE, type SaisieFiche } from '../domaine/controles/types';
 import { schemaLecture, type ChampsLus } from '../domaine/fiche-papier/schemaLecture';
 import type { Plateforme } from '../plateforme/types';
@@ -99,6 +100,8 @@ export interface FicheReception {
     debuteLe: string;
     /** Identifiant du lot écrit (format 2) ; absent des fiches du cycle 1. */
     identifiant?: string;
+    /** Valeurs TabStock contrôlées, telles qu'elles vont être écrites (07.2 D-02) ; absent des journaux antérieurs. */
+    valeursStock?: Readonly<Record<string, ValeurCellule>>;
   } | null;
   resultat: {
     numeroLot: string;
@@ -123,6 +126,12 @@ const schemaSaisie = z.strictObject({
     z.enum(['espece', 'lieu', 'client', 'collecteur', 'commune', 'site', 'lieuStockage']),
   ),
 });
+
+const schemaValeurCellule = z.discriminatedUnion('type', [
+  z.strictObject({ type: z.literal('texte'), valeur: z.string() }),
+  z.strictObject({ type: z.literal('nombre'), valeur: z.number() }),
+  z.strictObject({ type: z.literal('date'), serie: z.number() }),
+]);
 
 export const schemaFicheReception = z.strictObject({
   schema: z.literal(1),
@@ -150,6 +159,7 @@ export const schemaFicheReception = z.strictObject({
       seqAvant: z.number().int().nonnegative(),
       debuteLe: z.string().min(1),
       identifiant: z.string().min(1).optional(),
+      valeursStock: z.record(z.string().min(1), schemaValeurCellule).optional(),
     })
     .nullable(),
   resultat: z
