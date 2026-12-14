@@ -35,28 +35,30 @@ export function EtiquetteLot(props: Props) {
   const lieuDate = [site, dateReception].filter((v) => v != null && v !== '').join(' · ');
   return (
     <div className={`etiquette etiquette-${variante}`}>
-      <p className="donnees etiquette-numero">
-        {code != null ? `${code} · ` : ''}
-        {numeroGroupe}
-      </p>
+      <div className="etiquette-tete">
+        <p className="donnees etiquette-numero">
+          {code != null ? `${code} · ` : ''}
+          {numeroGroupe}
+        </p>
+        {tampon != null && tampon !== '' ? (
+          <span
+            className={[
+              'tampon',
+              `tampon-${famille ?? 'cloture'}`,
+              tamponSortant === true ? 'tampon-sortant' : '',
+              tamponTombe === true ? 'tampon-tombe' : '',
+            ]
+              .filter(Boolean)
+              .join(' ')}
+          >
+            {tampon}
+          </span>
+        ) : null}
+      </div>
       <p className="etiquette-espece">{espece ?? 'Espèce non renseignée'}</p>
       {lieuDate !== '' ? <p className="donnees etiquette-detail">{lieuDate}</p> : null}
       {masseTriee != null ? (
         <p className="donnees etiquette-detail">Masse triée {masseTriee}</p>
-      ) : null}
-      {tampon != null && tampon !== '' ? (
-        <span
-          className={[
-            'tampon',
-            `tampon-${famille ?? 'cloture'}`,
-            tamponSortant === true ? 'tampon-sortant' : '',
-            tamponTombe === true ? 'tampon-tombe' : '',
-          ]
-            .filter(Boolean)
-            .join(' ')}
-        >
-          {tampon}
-        </span>
       ) : null}
     </div>
   );

@@ -20,6 +20,10 @@ describe('EtiquetteLot : tampon', () => {
     const t = container.querySelector('.tampon.tampon-a_trier');
     expect(t?.textContent).toBe('À TRIER');
   });
+  it("le tampon est dans l'en-tête, après le numéro", () => {
+    const { container } = render(<EtiquetteLot {...base} tampon="À TRIER" famille="a_trier" />);
+    expect(container.querySelector('.etiquette-tete > .etiquette-numero + .tampon')).not.toBeNull();
+  });
   it('sans tampon, aucun élément .tampon', () => {
     const { container } = render(<EtiquetteLot {...base} />);
     expect(container.querySelector('.tampon')).toBeNull();

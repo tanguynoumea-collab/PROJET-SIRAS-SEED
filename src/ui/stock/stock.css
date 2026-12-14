@@ -148,6 +148,25 @@
   .lot-site {
     display: none;
   }
+  .lot-ligne {
+    grid-template-columns: minmax(0, 1fr) max-content;
+    grid-template-areas:
+      'numero restant'
+      'identite statut';
+    row-gap: var(--esp-1);
+  }
+  .lot-numero {
+    grid-area: numero;
+  }
+  .lot-restant {
+    grid-area: restant;
+  }
+  .lot-identite {
+    grid-area: identite;
+  }
+  .lot-statut {
+    grid-area: statut;
+  }
 }
 
 .btn-discret {
@@ -283,11 +302,20 @@
   box-shadow: inset 0 0 0 1px var(--bordure);
 }
 
-/* Tampon statique de statut (D-11) : sans animation. */
+.etiquette-tete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  column-gap: var(--esp-4);
+  row-gap: var(--esp-3);
+}
+
+/* Tampon statique de statut (D-11), dans le flux : il ne recouvre jamais le numéro (DR2-B1). */
 .tampon {
-  position: absolute;
-  right: var(--esp-4);
-  top: var(--esp-3);
+  flex: none;
+  white-space: nowrap;
+  margin-block: var(--esp-2);
   transform: rotate(-8deg);
   font: 700 13px var(--police-donnees);
   letter-spacing: 0.12em;
@@ -315,6 +343,7 @@
 }
 
 .etiquette-numero {
+  min-width: 0;
   font-size: 22px;
   font-weight: 700;
   letter-spacing: 0.04em;
