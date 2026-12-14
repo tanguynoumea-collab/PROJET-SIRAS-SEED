@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import type { FicheReception, StatutFiche } from '../../base/reception';
-import type { IssueEnregistrement } from '../../base/enregistrerFiche';
+import { MESSAGE_NUMERO_PRIS, type IssueEnregistrement } from '../../base/enregistrerFiche';
 import {
   CODE_LOT_ABSENT_APRES_RETOUR,
   MESSAGE_LOT_ABSENT_APRES_RETOUR,
@@ -639,6 +639,21 @@ describe('EcranValidation', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Vérifier dans la base' }));
       const msg = await screen.findByText(/Le lot n'est pas dans la base/);
       expect(msg.getAttribute('role')).toBe('status');
+    });
+
+    it('numéro pris par un autre lot : message en alerte', async () => {
+      poserIncertaine();
+      receptionStore.setState({
+        verifierDansLaBase: vi.fn(async () => ({
+          statut: 'a_valider',
+          message: MESSAGE_NUMERO_PRIS,
+        })),
+      } as Partial<ReceptionEtat>);
+      render(<EcranValidation ficheId="f1" />);
+      fireEvent.click(screen.getByRole('button', { name: 'Vérifier dans la base' }));
+      const msg = await screen.findByText(MESSAGE_NUMERO_PRIS);
+      expect(msg.getAttribute('role')).toBe('alert');
+      expect(screen.queryByText(/Le lot n'est pas dans la base/)).toBeNull();
     });
 
     it('issue incertaine : message en alerte ; bouton occupé pendant l’appel', async () => {

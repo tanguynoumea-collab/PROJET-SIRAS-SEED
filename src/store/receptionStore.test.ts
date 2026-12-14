@@ -16,8 +16,10 @@ import { creerReceptionStore, PAUSE_ECRITURE_MS, PLAFOND_LECTURE_PAR_CLIC } from
 import { ErreurDepot } from '../base/erreurs';
 import {
   CODE_LOT_ABSENT_APRES_RETOUR,
+  enregistrerFiche,
   lotEnregistreAbsent,
   MESSAGE_A_VERIFIER,
+  MESSAGE_NUMERO_PRIS,
   MESSAGE_DEJA_TRAITEE,
 } from '../base/enregistrerFiche';
 import { MESSAGES_DEPOT } from '../base/erreurs';
@@ -762,6 +764,47 @@ describe('receptionStore : fiche à l’issue incertaine (D-05)', () => {
     const issue = await b.store.getState().valider(id);
     expect(issue.type).toBe('enregistree');
     if (issue.type === 'enregistree') expect(lots(issue.numeroLot)).toBe(1);
+  });
+
+  it('« Vérifier dans la base » : identifiant du journal pris par un autre lot → à valider avec son message (07.2 D-03)', async () => {
+    const { b, etat, id, doc } = await bancAvecPannes();
+    etat.regle = surPointeur(false);
+    await b.store.getState().valider(id);
+    etat.regle = null;
+    expect(doc().statut).toBe('enregistrement');
+    const journal = doc().journal!;
+
+    // Y est écrite hors du store, sans réservation : elle prend le numéro du journal de X.
+    const depot = baseStore.getState().depot!;
+    const base = await depot.charger();
+    const y0 = await b.reception.creer({ source: 'manuelle', photo: null });
+    const y: FicheReception = {
+      ...y0,
+      statut: 'a_valider',
+      saisie: {
+        textes: { ...SAISIE_OK, masseTriee: '400', remarques: 'Fiche Y' },
+        origineNumero: 'propose',
+        horsListe: [],
+      },
+    };
+    await b.reception.ecrire(y);
+    const issueY = await enregistrerFiche(y, {
+      depot,
+      reception: b.reception,
+      base,
+      horloge: () => MAINTENANT,
+      numerosFile: [],
+    });
+    expect(issueY).toMatchObject({ type: 'enregistree', numeroLot: journal.numeroRetenu });
+
+    expect(await b.store.getState().verifierDansLaBase(id)).toEqual({
+      statut: 'a_valider',
+      message: MESSAGE_NUMERO_PRIS,
+    });
+    expect(doc().statut).toBe('a_valider');
+    const issue = await b.store.getState().valider(id);
+    expect(issue.type).toBe('enregistree');
+    if (issue.type === 'enregistree') expect(issue.numeroLot).not.toBe(journal.numeroRetenu);
   });
 
   it('rejeter sur une fiche « enregistrement » : aucun changement, aucune écriture', async () => {
