@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { serieDuJourLocal } from '../../domaine/dates/serie';
 import { baseStore } from '../../store/baseStore';
 import { sortiesStore } from '../../store/sortiesStore';
 import { useUiStore } from '../../store/uiStore';
@@ -218,6 +219,32 @@ describe('EcranSorties : Nouveau mouvement', () => {
     saisir('sortie-destination', 'Marché');
     expect(bouton('Enregistrer le mouvement').disabled).toBe(true);
     fireEvent.click(screen.getByLabelText('Écrire « Marché » telle quelle, hors liste'));
+    expect(bouton('Enregistrer le mouvement').disabled).toBe(false);
+  });
+
+  it('mouvement en double : avertissement, case de confirmation et bouton désactivé avec sa raison (07.1 D-03)', () => {
+    const base = classeurV2([lotV2(2)], []);
+    const destination = base.listes.destinations[0]!;
+    const existant = classeurV2(
+      [lotV2(2)],
+      [
+        mouvementV2(3, {
+          identifiant: DISPONIBLE,
+          date: serieDuJourLocal(MAINTENANT),
+          masseG: 10,
+          destination,
+        }),
+      ],
+    );
+    baseStore.setState({ etat: etatPretV2(existant) });
+    render(<EcranSorties />);
+    saisir('sortie-lot', DISPONIBLE);
+    saisir('sortie-masse', '10');
+    saisir('sortie-destination', destination);
+    expect(screen.getByText(/Un mouvement identique existe déjà/)).toBeTruthy();
+    expect(bouton('Enregistrer le mouvement').disabled).toBe(true);
+    expect(screen.getByText('Confirmez le mouvement en double ci-dessus.')).toBeTruthy();
+    fireEvent.click(screen.getByLabelText('Enregistrer quand même ce second mouvement'));
     expect(bouton('Enregistrer le mouvement').disabled).toBe(false);
   });
 

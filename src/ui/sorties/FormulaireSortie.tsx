@@ -132,6 +132,8 @@ export function FormulaireSortie() {
     if (!permission.permis)
       raisonBouton = permission.raison ?? "Votre base n'est pas encore ouverte.";
     else if (bloque) raisonBouton = 'Relisez la base avant de continuer.';
+    else if (controle?.doublon === true && !formulaire.doublonConfirme)
+      raisonBouton = 'Confirmez le mouvement en double ci-dessus.';
     else raisonBouton = 'Complétez les champs signalés ci-dessus.';
   }
 
@@ -222,6 +224,17 @@ export function FormulaireSortie() {
             </p>
           ) : null}
           <Problemes liste={problemesLot} alerte />
+          {controle?.doublon === true ? (
+            <label>
+              <input
+                type="checkbox"
+                checked={formulaire.doublonConfirme}
+                disabled={desactive}
+                onChange={(e) => modifier({ doublonConfirme: e.target.checked })}
+              />{' '}
+              Enregistrer quand même ce second mouvement
+            </label>
+          ) : null}
           {controle?.brutPossible === true && !estAjustement ? (
             <div className="sortie-brut">
               <label>

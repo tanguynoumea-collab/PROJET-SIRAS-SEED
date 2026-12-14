@@ -37,6 +37,8 @@ export interface FormulaireMouvement {
   /** Sortie de brut (exception, lot À trier seulement). */
   brut: boolean;
   remarque: string;
+  /** Mouvement identique à un mouvement existant, confirmé par la case (07.1 D-03). */
+  doublonConfirme: boolean;
 }
 
 export type ResultatMouvement =
@@ -83,6 +85,7 @@ function formulaireVide(horloge: () => Date, destination = ''): FormulaireMouvem
     motif: '',
     brut: false,
     remarque: '',
+    doublonConfirme: false,
   };
 }
 
@@ -105,6 +108,7 @@ function saisieDepuis(f: FormulaireMouvement): SaisieMouvement {
     motif: f.motif,
     brut: f.brut,
     remarque: f.remarque,
+    doublonConfirme: f.doublonConfirme,
   };
 }
 
@@ -255,6 +259,22 @@ export function creerSortiesStore(): UseBoundStore<StoreApi<SortiesEtat>> {
         }
         if (champs.destination !== undefined && champs.destination !== avant.destination) {
           suivant.destinationHorsListeConfirmee = champs.destinationHorsListeConfirmee ?? false;
+        }
+        // Toute modification de ce qui définit le mouvement retire la confirmation du doublon.
+        const definitions = [
+          'lot',
+          'type',
+          'dateIso',
+          'masseTexte',
+          'destination',
+          'sens',
+          'brut',
+        ] as const;
+        if (
+          champs.doublonConfirme === undefined &&
+          definitions.some((c) => suivant[c] !== avant[c])
+        ) {
+          suivant.doublonConfirme = false;
         }
         set({ formulaire: suivant });
       },

@@ -117,6 +117,7 @@ describe('sortiesStore : état et permission', () => {
       motif: '',
       brut: false,
       remarque: '',
+      doublonConfirme: false,
     });
     expect(s.enregistrementEnCours).toBeNull();
     expect(s.bloqueJusquaRelecture).toBe(false);
@@ -188,6 +189,19 @@ describe('sortiesStore : état et permission', () => {
     expect(b.store.getState().formulaire.destinationHorsListeConfirmee).toBe(true);
     b.store.getState().modifier({ destination: 'Autre' });
     expect(b.store.getState().formulaire.destinationHorsListeConfirmee).toBe(false);
+  });
+
+  it('doublonConfirme : remis à false par un changement de masse, pas par la remarque', async () => {
+    const b = await creerBanc();
+    b.store.getState().modifier({ doublonConfirme: true });
+    b.store.getState().modifier({ remarque: 'x' });
+    expect(b.store.getState().formulaire.doublonConfirme).toBe(true);
+    b.store.getState().modifier({ masseTexte: '5' });
+    expect(b.store.getState().formulaire.doublonConfirme).toBe(false);
+    b.store.getState().modifier({ masseTexte: '6', doublonConfirme: true });
+    expect(b.store.getState().formulaire.doublonConfirme).toBe(true);
+    b.store.getState().reinitialiser();
+    expect(b.store.getState().formulaire.doublonConfirme).toBe(false);
   });
 
   it('brut : remis à false quand le lot choisi n’est plus À trier', async () => {
@@ -313,6 +327,30 @@ describe('sortiesStore : valider', () => {
     expect(b.store.getState().dernierResultat?.type).toBe('refus');
     expect(baseStore.getState().ecritureEnCours).toBeNull();
     expect(b.store.getState().enregistrementEnCours).toBeNull();
+  });
+});
+
+describe('sortiesStore : mouvement en double (07.1 D-03)', () => {
+  it('second mouvement identique : refusé tant que non confirmé, enregistré après confirmation', async () => {
+    const b = await creerBanc();
+    remplir(b);
+    expect((await b.store.getState().valider())?.type).toBe('enregistree');
+    remplir(b);
+    expect(b.store.getState().controler()?.doublon).toBe(true);
+    const refus = await b.store.getState().valider();
+    expect(refus).toMatchObject({ type: 'refusee', code: 'controle' });
+    b.store.getState().modifier({ doublonConfirme: true });
+    expect((await b.store.getState().valider())?.type).toBe('enregistree');
+  });
+
+  it('après une issue incertaine puis une relecture contenant la sortie : le doublon est signalé', async () => {
+    const b = await creerBanc();
+    remplir(b);
+    expect((await b.store.getState().valider())?.type).toBe('enregistree');
+    b.store.setState({ bloqueJusquaRelecture: true, messageIncertain: 'Résultat inconnu.' });
+    await b.store.getState().relireBase();
+    remplir(b);
+    expect(b.store.getState().controler()?.doublon).toBe(true);
   });
 });
 
