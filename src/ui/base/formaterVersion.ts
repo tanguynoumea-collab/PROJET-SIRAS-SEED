@@ -28,7 +28,7 @@ export function ligneVersion(v: VersionBase): string {
 
 interface Effectifs {
   lots: number;
-  sorties: number;
+  mouvements: number;
 }
 
 function compte(n: number, mot: string): string {
@@ -36,22 +36,21 @@ function compte(n: number, mot: string): string {
 }
 
 /** Ce que changerait un retour à `version` par rapport à la base `actuelle`. */
-export function phraseEcart(
-  version: Effectifs,
-  actuelle: Effectifs,
-  mot: 'sortie' | 'mouvement' = 'sortie',
-): string {
+export function phraseEcart(version: Effectifs, actuelle: Effectifs): string {
   const dLots = version.lots - actuelle.lots;
-  const dSorties = version.sorties - actuelle.sorties;
-  if (dLots === 0 && dSorties === 0) {
-    return `Cette version a le même nombre de lots et de ${mot}s que votre base actuelle.`;
+  const dMouvements = version.mouvements - actuelle.mouvements;
+  if (dLots === 0 && dMouvements === 0) {
+    return `Cette version a le même nombre de lots et de mouvements que votre base actuelle.`;
   }
   const morceaux: { signe: 1 | -1; texte: string }[] = [];
   if (dLots !== 0) {
     morceaux.push({ signe: dLots > 0 ? 1 : -1, texte: compte(Math.abs(dLots), 'lot') });
   }
-  if (dSorties !== 0) {
-    morceaux.push({ signe: dSorties > 0 ? 1 : -1, texte: compte(Math.abs(dSorties), mot) });
+  if (dMouvements !== 0) {
+    morceaux.push({
+      signe: dMouvements > 0 ? 1 : -1,
+      texte: compte(Math.abs(dMouvements), 'mouvement'),
+    });
   }
   const groupes: string[] = [];
   for (const verbe of [

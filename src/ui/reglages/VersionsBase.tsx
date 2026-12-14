@@ -16,8 +16,7 @@ type Etape =
       nom: 'confirmation';
       version: VersionBase;
       lots: number;
-      sorties: number;
-      mot: 'sortie' | 'mouvement';
+      mouvements: number;
       aRevalider: number;
     }
   | { nom: 'retour' }
@@ -50,8 +49,7 @@ export function VersionsBase() {
         nom: 'confirmation',
         version,
         lots: lue.classeurV2.lots.length,
-        sorties: lue.classeurV2.mouvements.length,
-        mot: 'mouvement',
+        mouvements: lue.classeurV2.mouvements.length,
         aRevalider,
       });
     } catch (e) {
@@ -71,7 +69,7 @@ export function VersionsBase() {
   }
 
   const lotsActuels = etat.statut === 'pret' ? etat.base.classeurV2.lots.length : 0;
-  const sortiesActuelles = etat.statut === 'pret' ? etat.base.classeurV2.mouvements.length : 0;
+  const mouvementsActuels = etat.statut === 'pret' ? etat.base.classeurV2.mouvements.length : 0;
 
   return (
     <section aria-labelledby="titre-base">
@@ -103,13 +101,12 @@ export function VersionsBase() {
           {etape.nom === 'confirmation' && (
             <div role="alertdialog" aria-labelledby="texte-retour" aria-modal="false">
               <p id="texte-retour">
-                Cette version : {nombre(etape.lots, 'lot')}, {nombre(etape.sorties, etape.mot)}.
-                Votre base actuelle : {nombre(lotsActuels, 'lot')},{' '}
-                {nombre(sortiesActuelles, etape.mot)}.{' '}
+                Cette version : {nombre(etape.lots, 'lot')}, {nombre(etape.mouvements, 'mouvement')}
+                . Votre base actuelle : {nombre(lotsActuels, 'lot')},{' '}
+                {nombre(mouvementsActuels, 'mouvement')}.{' '}
                 {phraseEcart(
-                  { lots: etape.lots, sorties: etape.sorties },
-                  { lots: lotsActuels, sorties: sortiesActuelles },
-                  etape.mot,
+                  { lots: etape.lots, mouvements: etape.mouvements },
+                  { lots: lotsActuels, mouvements: mouvementsActuels },
                 )}{' '}
                 {etape.aRevalider > 0
                   ? etape.aRevalider > 1

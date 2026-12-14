@@ -21,17 +21,17 @@ describe('formaterVersion', () => {
   });
 
   it('phraseEcart : retrait, ajout, mixte, égalité', () => {
-    expect(phraseEcart({ lots: 10, sorties: 2 }, { lots: 12, sorties: 2 })).toBe(
+    expect(phraseEcart({ lots: 10, mouvements: 2 }, { lots: 12, mouvements: 2 })).toBe(
       'Revenir à cette version retirera 2 lots.',
     );
-    expect(phraseEcart({ lots: 12, sorties: 3 }, { lots: 10, sorties: 1 })).toBe(
-      'Revenir à cette version ajoutera 2 lots et 2 sorties.',
+    expect(phraseEcart({ lots: 12, mouvements: 3 }, { lots: 10, mouvements: 1 })).toBe(
+      'Revenir à cette version ajoutera 2 lots et 2 mouvements.',
     );
-    expect(phraseEcart({ lots: 9, sorties: 2 }, { lots: 10, sorties: 1 })).toBe(
-      'Revenir à cette version retirera 1 lot et ajoutera 1 sortie.',
+    expect(phraseEcart({ lots: 9, mouvements: 2 }, { lots: 10, mouvements: 1 })).toBe(
+      'Revenir à cette version retirera 1 lot et ajoutera 1 mouvement.',
     );
-    expect(phraseEcart({ lots: 5, sorties: 1 }, { lots: 5, sorties: 1 })).toBe(
-      'Cette version a le même nombre de lots et de sorties que votre base actuelle.',
+    expect(phraseEcart({ lots: 5, mouvements: 1 }, { lots: 5, mouvements: 1 })).toBe(
+      'Cette version a le même nombre de lots et de mouvements que votre base actuelle.',
     );
   });
 });
