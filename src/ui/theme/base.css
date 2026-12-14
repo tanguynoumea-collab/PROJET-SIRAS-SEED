@@ -423,3 +423,18 @@ button {
   color: var(--texte-doux);
   font-weight: 600;
 }
+
+.frontiere-erreur {
+  border: 1px solid var(--erreur);
+  background: var(--fond-erreur);
+  color: var(--texte);
+  border-radius: var(--rayon-carte);
+  padding: var(--esp-4);
+}
+
+.frontiere-erreur-actions {
+  display: flex;
+  gap: var(--esp-2);
+  margin-top: var(--esp-3);
+  flex-wrap: wrap;
+}

@@ -12,6 +12,7 @@ import { receptionStore } from './store/receptionStore';
 import { gesteStore } from './store/gesteStore';
 import { sortiesStore } from './store/sortiesStore';
 import { Application } from './ui/Application';
+import { FrontiereErreur } from './ui/shell/FrontiereErreur';
 
 // Une seule résolution, avant le premier rendu ; le résultat est figé dans le store.
 const plateforme = await resoudrePlateforme();
@@ -19,7 +20,11 @@ capacitesStore.getState().definir(plateforme);
 
 const racine = document.getElementById('racine');
 if (racine) {
-  createRoot(racine).render(<Application />);
+  createRoot(racine).render(
+    <FrontiereErreur>
+      <Application />
+    </FrontiereErreur>,
+  );
 }
 
 // La base s'ouvre après le premier rendu : le squelette « Ouverture de votre base… » s'affiche pendant ce temps.

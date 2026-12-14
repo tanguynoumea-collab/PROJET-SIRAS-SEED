@@ -3,6 +3,7 @@ import { useNombreManquantes } from '../../store/capacitesStore';
 import { useEcran } from '../../store/uiStore';
 import { EmplacementAVenir, TITRES } from './EmplacementAVenir';
 import { CompteurLots, EtatBase } from './EtatBase';
+import { FrontiereErreur } from './FrontiereErreur';
 import { Rail } from './Rail';
 import { Diagnostic } from '../diagnostic/Diagnostic';
 import { PageReglages } from '../reglages/PageReglages';
@@ -44,23 +45,25 @@ export function Shell() {
         <main className="zone">
           <EtatBase />
           <h2 style={{ marginBottom: 'var(--esp-4)' }}>{TITRES[ecran]}</h2>
-          {ecran === 'reglages' ? (
-            <PageReglages />
-          ) : ecran === 'stock' ? (
-            <EcranStock />
-          ) : ecran === 'export' ? (
-            <EcranExport />
-          ) : ecran === 'reception' ? (
-            <EcranReception />
-          ) : ecran === 'sorties' ? (
-            <EcranSorties />
-          ) : ecran === 'diagnostic' ? (
-            <Diagnostic />
-          ) : ecran === 'aide' ? (
-            <EcranAide />
-          ) : (
-            <EmplacementAVenir ecran={ecran} />
-          )}
+          <FrontiereErreur key={ecran}>
+            {ecran === 'reglages' ? (
+              <PageReglages />
+            ) : ecran === 'stock' ? (
+              <EcranStock />
+            ) : ecran === 'export' ? (
+              <EcranExport />
+            ) : ecran === 'reception' ? (
+              <EcranReception />
+            ) : ecran === 'sorties' ? (
+              <EcranSorties />
+            ) : ecran === 'diagnostic' ? (
+              <Diagnostic />
+            ) : ecran === 'aide' ? (
+              <EcranAide />
+            ) : (
+              <EmplacementAVenir ecran={ecran} />
+            )}
+          </FrontiereErreur>
         </main>
       </div>
     </div>
