@@ -13,6 +13,7 @@ Les équipes de collecteurs remplissent une fiche papier par lot. L'utilisatrice
 ## Current State
 
 - **v1.0 livrée le 08/12/2026** (version produit 0.1.0) : saisie des fiches par photo, sorties, consultation, export, installation en un lien. Recettée par Tanguy sur son compte.
+- **Cycle 2 (v1.1) en cours, 14/12/2026 :** phases 5 à 7 livrées, puis la phase 07.1 qui solde l'audit du cycle 2 (ARCH-101 et les 26 mineurs retenus). Il reste la mesure de lecture sur de vraies fiches (IA-102) et la publication de la v0.2.0.
 - **Pas encore en production :** l'utilisatrice installera directement la version suivante, avec la nouvelle base (décision de Tanguy du 08/12/2026).
 
 ## Current Milestone: v1.1 Amélioration du tableau
@@ -118,4 +119,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-12-08 after v1.0 milestone*
+*Last updated: 2026-12-14 after phase 07.1*
