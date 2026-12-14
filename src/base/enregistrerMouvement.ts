@@ -20,8 +20,8 @@ import {
 import { calculerVue } from '../domaine/stock/vueLots';
 import { ajouterLignes } from '../domaine/xlsx/ajouterLignes';
 import { ErreurEcriture } from '../domaine/xlsx/cellules';
-import { MESSAGE_VERROU } from './enregistrerFiche';
-import { ErreurDepot, MESSAGE_BASE_EN_REPLI, MESSAGES_DEPOT } from './erreurs';
+import { confirmerEcriture, mouvementConforme } from './confirmerEcriture';
+import { MESSAGE_BASE_EN_REPLI } from './erreurs';
 import type { BaseChargee, Depot } from './types';
 
 export type DemandeMouvement =
@@ -84,30 +84,6 @@ export const MESSAGE_NON_ENREGISTRE =
   "La connexion a été interrompue : le mouvement n'a pas été enregistré. Réessayez.";
 
 type Refus = Extract<IssueMouvement, { type: 'refusee' }>;
-const texteDe = (v: ValeurCellule | undefined): string | null =>
-  v !== undefined && v.type === 'texte' ? v.valeur : null;
-
-/** Le mouvement relu à la ligne prévue porte-t-il exactement ce qui a été écrit ? */
-function ligneConforme(
-  m: MouvementV2 | undefined,
-  valeurs: Record<string, ValeurCellule>,
-): boolean {
-  if (m === undefined) return false;
-  const date = valeurs['Date'];
-  const masse = valeurs['Masse (g)'];
-  if (date?.type !== 'date' || masse?.type !== 'nombre') return false;
-  return (
-    m.identifiant === texteDe(valeurs['Identifiant']) &&
-    m.date === date.serie &&
-    m.typeMouvement === texteDe(valeurs['Type de mouvement']) &&
-    m.porteSur === texteDe(valeurs['Porte sur']) &&
-    m.masseG !== null &&
-    Math.abs(m.masseG - masse.valeur) < 1e-9 &&
-    (m.destination ?? null) === texteDe(valeurs['Destination / Chantier']) &&
-    (m.remarques ?? null) === texteDe(valeurs['Remarques'])
-  );
-}
-
 const refus = (code: CodeRefusMouvement, message: string, extra: Partial<Refus> = {}): Refus => ({
   type: 'refusee',
   code,
@@ -195,71 +171,29 @@ export async function enregistrerMouvement(
     throw e;
   }
 
-  try {
-    await depot.enregistrer(octets, { seqCharge: base.seq, origine: 'ecriture' });
-  } catch (e) {
-    const code = e instanceof ErreurDepot ? e.code : 'issue_inconnue';
-    if (code === 'base_modifiee') {
-      try {
-        const baseRelue = await depot.charger();
-        // D-02 (04.2) : une relecture non confirmée n'est jamais jointe comme base à jour.
-        if (baseRelue.repli || !baseRelue.confirmee) {
-          return refus('base_modifiee', MESSAGE_BASE_CHANGEE_MOUVEMENT);
-        }
-        return refus('base_modifiee', MESSAGE_BASE_CHANGEE_MOUVEMENT, { baseRelue });
-      } catch {
-        return refus('base_modifiee', MESSAGE_BASE_CHANGEE_MOUVEMENT);
-      }
-    }
-    if (code === 'verrou_occupe') return refus('verrou_occupe', MESSAGE_VERROU);
-    if (code === 'lecture_seule') return refus('lecture_seule', MESSAGES_DEPOT.lecture_seule);
-    if (code === 'capacite_absente') {
-      return refus('capacite_absente', MESSAGES_DEPOT.capacite_absente);
-    }
-    if (code === 'verification') return refus('integrite', MESSAGES_DEPOT.verification);
-    // Échec avant set : rien n'est écrit. Seule l'issue inconnue oblige à relire (D-06).
-    if (code !== 'issue_inconnue') return refus('injoignable', MESSAGE_NON_ENREGISTRE);
-    // Accusé perdu : la base est relue pour savoir si la ligne a été écrite.
-    let relu: BaseChargee;
-    try {
-      relu = await depot.charger();
-    } catch {
-      return { type: 'incertaine', message: MESSAGE_INTERROMPU_MOUVEMENT };
-    }
-    // Une base en repli ou non confirmée n'est jamais la base à jour : l'issue reste incertaine.
-    if (relu.repli || !relu.confirmee) {
-      return { type: 'incertaine', message: MESSAGE_INTERROMPU_MOUVEMENT };
-    }
-    if (relu.seq > base.seq && ligneConforme(mouvementDe(relu, ligne), valeurs)) {
-      return {
-        type: 'enregistree',
-        base: relu,
-        ligne,
-        identifiant,
-        masseG,
-        typeMouvement,
-        annulation,
-        retrouveeApresCoupure: true,
-      };
-    }
-    return refus('injoignable', MESSAGE_NON_ENREGISTRE, { baseRelue: relu });
+  const issue = await confirmerEcriture(octets, {
+    depot,
+    base,
+    messages: {
+      baseChangee: MESSAGE_BASE_CHANGEE_MOUVEMENT,
+      nonEnregistre: MESSAGE_NON_ENREGISTRE,
+    },
+    ecritureRetrouvee: (relu) => mouvementConforme(mouvementDe(relu, ligne), valeurs),
+  });
+  if (issue.type === 'incertaine') {
+    return { type: 'incertaine', message: MESSAGE_INTERROMPU_MOUVEMENT };
   }
-
-  let nouvelle: BaseChargee | null;
-  try {
-    const relue = await depot.charger();
-    nouvelle = relue.repli || !relue.confirmee ? null : relue;
-  } catch {
-    nouvelle = null;
+  if (issue.type === 'refusee') {
+    return refus(issue.code, issue.message, issue.baseRelue ? { baseRelue: issue.baseRelue } : {});
   }
   return {
     type: 'enregistree',
-    base: nouvelle,
+    base: issue.base,
     ligne,
     identifiant,
     masseG,
     typeMouvement,
     annulation,
-    retrouveeApresCoupure: false,
+    retrouveeApresCoupure: issue.retrouveeApresCoupure,
   };
 }
