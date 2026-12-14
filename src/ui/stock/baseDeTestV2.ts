@@ -1,7 +1,6 @@
 // Fabrique d'état de base v2 pour les tests d'écran (jamais importé par le code de l'app).
 import { classeurV1Vide } from '../../domaine/modele/classeurV1Vide';
 import type { ClasseurV2 } from '../../domaine/modele/typesV2';
-import { indexerLots } from '../../domaine/recherche/indexer';
 import { calculerVue } from '../../domaine/stock/vueLots';
 import type { BaseChargee } from '../../base/types';
 import type { EtatBase } from '../../store/baseStore';
@@ -28,9 +27,6 @@ export function etatPretV2(
       seqPointeur: 1,
       confirmee: true,
     } as unknown as BaseChargee,
-    index: indexerLots(classeurV1Vide()),
-    anomalies: new Map(),
-    bienvenue: false,
     vue: calculerVue(c),
     bandeauFormat2: options.bandeauFormat2 ?? false,
   };

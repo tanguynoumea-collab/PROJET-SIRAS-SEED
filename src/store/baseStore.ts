@@ -1,16 +1,11 @@
-// État de la base vivante : chargement, prête (index + anomalies), erreur. Jamais de base vide en cas d'échec.
+// État de la base vivante : chargement, prête (base + vue v2), erreur. Jamais de base vide en cas d'échec.
 import { create } from 'zustand';
 import type { UseBoundStore, StoreApi } from 'zustand';
 import { ErreurDepot, MESSAGES_DEPOT } from '../base/erreurs';
 import type { CodeErreurDepot } from '../base/erreurs';
 import type { BaseChargee, Depot, IssueRestauration, VersionBase } from '../base/types';
-import type { Anomalie } from '../domaine/anomalies/detecterAnomalies';
-import { detecterAnomalies } from '../domaine/anomalies/detecterAnomalies';
-import { anomaliesParLigne } from '../domaine/fiche/construireFiche';
-import { indexerLots } from '../domaine/recherche/indexer';
 import { calculerVue } from '../domaine/stock/vueLots';
 import type { VueBase } from '../domaine/stock/vueLots';
-import type { IndexLots } from '../domaine/recherche/indexer';
 import type { Plateforme } from '../plateforme/types';
 
 type Db = NonNullable<Plateforme['db']>;
@@ -22,12 +17,8 @@ export type EtatBase =
   | {
       statut: 'pret';
       base: BaseChargee;
-      index: IndexLots;
-      anomalies: ReadonlyMap<number, Anomalie[]>;
-      bienvenue: boolean;
-      /** Transition phase 6 : obligatoires en 06-13. */
-      vue?: VueBase | null;
-      bandeauFormat2?: boolean;
+      vue: VueBase;
+      bandeauFormat2: boolean;
     }
   | { statut: 'erreur'; code: CodeErreurDepot; message: string };
 
@@ -68,36 +59,25 @@ interface BaseEtat {
   accepterRepli(): Promise<ResultatRestauration>;
   revenirAVersion(version: VersionBase): Promise<ResultatRestauration>;
   restaurerExport(octets: Uint8Array, seqAttendu: number | null): Promise<ResultatRestauration>;
-  masquerBienvenue(): Promise<void>;
   masquerBandeauFormat2(): Promise<void>;
   reessayer(): Promise<void>;
 }
 
-function calculer(base: BaseChargee): {
-  base: BaseChargee;
-  index: IndexLots;
-  anomalies: ReadonlyMap<number, Anomalie[]>;
-  vue: VueBase | null;
-} {
-  return {
-    base,
-    index: indexerLots(base.classeur),
-    anomalies: anomaliesParLigne(detecterAnomalies(base.classeur)),
-    vue: base.classeurV2 ? calculerVue(base.classeurV2) : null,
-  };
+function calculer(base: BaseChargee): { base: BaseChargee; vue: VueBase } {
+  // Défensif : le dépôt refuse le format 1 depuis 06-12 ; garde retirée en 06-14 quand classeurV2 devient obligatoire.
+  if (!base.classeurV2) throw new ErreurDepot('format_ancien');
+  return { base, vue: calculerVue(base.classeurV2) };
 }
 
-async function lirePreferences(
-  db: Db | null,
-): Promise<{ bienvenueVue: boolean; formatV2Vu: boolean }> {
-  if (db === null) return { bienvenueVue: true, formatV2Vu: true };
+async function lirePreferences(db: Db | null): Promise<{ formatV2Vu: boolean }> {
+  if (db === null) return { formatV2Vu: true };
   try {
     const snap = await db.doc(CHEMIN_PREFERENCES).get();
-    if (!snap.exists) return { bienvenueVue: false, formatV2Vu: false };
-    const d = snap.data() as { bienvenueVue?: unknown; formatV2Vu?: unknown } | undefined;
-    return { bienvenueVue: d?.bienvenueVue === true, formatV2Vu: d?.formatV2Vu === true };
+    if (!snap.exists) return { formatV2Vu: false };
+    const d = snap.data() as { formatV2Vu?: unknown } | undefined;
+    return { formatV2Vu: d?.formatV2Vu === true };
   } catch {
-    return { bienvenueVue: true, formatV2Vu: true }; // on ne dérange pas si on ne sait pas
+    return { formatV2Vu: true }; // on ne dérange pas si on ne sait pas
   }
 }
 
@@ -125,12 +105,11 @@ export const baseStore: UseBoundStore<StoreApi<BaseEtat>> = create<BaseEtat>((se
     try {
       const { base } = await depot.demarrer();
       const prefs = await lirePreferences(db);
-      const v2 = base.classeurV2 != null;
-      const bienvenue = !v2 && !prefs.bienvenueVue;
-      const bandeauFormat2 = v2 && !prefs.formatV2Vu;
+      const bandeauFormat2 = !prefs.formatV2Vu;
+      const calcule = calculer(base);
       // Base lue depuis le cache (non confirmée) : relue avant la première écriture (D-05, 04.2).
       set({
-        etat: { statut: 'pret', ...calculer(base), bienvenue, bandeauFormat2 },
+        etat: { statut: 'pret', ...calcule, bandeauFormat2 },
         baseARelire: !base.confirmee,
       });
     } catch (e) {
@@ -141,11 +120,17 @@ export const baseStore: UseBoundStore<StoreApi<BaseEtat>> = create<BaseEtat>((se
   },
   remplacer(base) {
     const avant = get().etat;
-    const bandeauFormat2 = avant.statut === 'pret' ? (avant.bandeauFormat2 ?? false) : false;
-    set({
-      etat: { statut: 'pret', ...calculer(base), bienvenue: false, bandeauFormat2 },
-      baseARelire: false,
-    });
+    const bandeauFormat2 = avant.statut === 'pret' ? avant.bandeauFormat2 : false;
+    try {
+      set({
+        etat: { statut: 'pret', ...calculer(base), bandeauFormat2 },
+        baseARelire: false,
+      });
+    } catch (e) {
+      const code: CodeErreurDepot = e instanceof ErreurDepot ? e.code : 'injoignable';
+      const message = e instanceof ErreurDepot ? e.message : MESSAGES_DEPOT.injoignable;
+      set({ etat: { statut: 'erreur', code, message } });
+    }
   },
   marquerARelire() {
     set({ baseARelire: true });
@@ -185,16 +170,6 @@ export const baseStore: UseBoundStore<StoreApi<BaseEtat>> = create<BaseEtat>((se
   },
   async restaurerExport(octets, seqAttendu) {
     return sousVerrouRestauration((d) => d.restaurer(octets, { seqAttendu }));
-  },
-  async masquerBienvenue() {
-    const { etat, db } = get();
-    if (etat.statut === 'pret') set({ etat: { ...etat, bienvenue: false } });
-    if (db === null) return;
-    try {
-      await db.doc(CHEMIN_PREFERENCES).set({ bienvenueVue: true });
-    } catch {
-      // lecture seule ou réseau : le message disparaît quand même pour cette visite
-    }
   },
   async masquerBandeauFormat2() {
     const { etat, db } = get();

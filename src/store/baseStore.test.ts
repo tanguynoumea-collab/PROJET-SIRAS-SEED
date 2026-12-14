@@ -15,6 +15,8 @@ let base: BaseChargee;
 beforeAll(async () => {
   const octets = new Uint8Array(readFileSync(CHEMIN_MINI));
   const classeur = await lireClasseur(octets);
+  const octetsV2 = new Uint8Array(readFileSync(CHEMIN_MINI_V2));
+  const classeurV2 = await lireClasseurV2(octetsV2);
   const version = {
     assetId: 'a1',
     sha256: 'a'.repeat(64),
@@ -24,8 +26,9 @@ beforeAll(async () => {
     origine: 'amorcage' as const,
   };
   base = {
-    octets,
+    octets: octetsV2,
     classeur,
+    classeurV2,
     seq: 1,
     seqPointeur: 1,
     version,
@@ -63,15 +66,18 @@ async function dbFactice() {
 }
 
 describe('baseStore', () => {
-  it('démarre : pret avec index, anomalies et bienvenue', async () => {
+  it('démarre : pret avec la base et sa vue v2, sans index ni anomalies', async () => {
     const db = await dbFactice();
     const depot = depotQui(async () => ({ base, amorcee: true }));
     await baseStore.getState().demarrer(depot, db);
     const e = baseStore.getState().etat;
     expect(e.statut).toBe('pret');
     if (e.statut !== 'pret') return;
-    expect(e.index.lignes.length).toBe(base.classeur.lots.length);
-    expect(e.bienvenue).toBe(true);
+    expect(e.vue.lots.length).toBe(base.classeurV2?.lots.length);
+    expect(e.bandeauFormat2).toBe(true);
+    expect('index' in e).toBe(false);
+    expect('anomalies' in e).toBe(false);
+    expect('bienvenue' in e).toBe(false);
   });
 
   it('démarre sur une base non confirmée : prête et à relire ; confirmée : pas à relire', async () => {
@@ -88,43 +94,27 @@ describe('baseStore', () => {
     expect(baseStore.getState().baseARelire).toBe(false);
   });
 
-  it('bienvenue déjà vue : false', async () => {
-    const db = await dbFactice();
-    await db.doc('app/preferences').set({ bienvenueVue: true });
+  it('base sans classeurV2 (défensif) : erreur format_ancien, jamais pret sans vue', async () => {
+    const v1 = { ...base };
+    delete (v1 as { classeurV2?: unknown }).classeurV2;
     await baseStore.getState().demarrer(
-      depotQui(async () => ({ base, amorcee: false })),
-      db,
+      depotQui(async () => ({ base: v1, amorcee: false })),
+      null,
     );
-    const e = baseStore.getState().etat;
-    expect(e.statut === 'pret' && e.bienvenue).toBe(false);
+    expect(baseStore.getState().etat).toEqual({
+      statut: 'erreur',
+      code: 'format_ancien',
+      message: MESSAGES_DEPOT.format_ancien,
+    });
   });
 
-  it('masquerBienvenue écrit la préférence', async () => {
-    const db = await dbFactice();
+  it('dépôt qui lève format_ancien : état erreur avec le message D-09', async () => {
     await baseStore.getState().demarrer(
-      depotQui(async () => ({ base, amorcee: true })),
-      db,
+      depotQui(() => Promise.reject(new ErreurDepot('format_ancien'))),
+      null,
     );
-    await baseStore.getState().masquerBienvenue();
     const e = baseStore.getState().etat;
-    expect(e.statut === 'pret' && e.bienvenue).toBe(false);
-    const snap = await db.doc('app/preferences').get();
-    expect(snap.data()).toEqual({ bienvenueVue: true });
-  });
-
-  it('masquerBienvenue : erreur db silencieuse', async () => {
-    const db = await dbFactice();
-    await baseStore.getState().demarrer(
-      depotQui(async () => ({ base, amorcee: true })),
-      db,
-    );
-    const casse = {
-      doc: () => ({ set: () => Promise.reject(new Error('lecture seule')) }),
-    } as unknown as typeof db;
-    baseStore.setState({ db: casse });
-    await expect(baseStore.getState().masquerBienvenue()).resolves.toBeUndefined();
-    const e = baseStore.getState().etat;
-    expect(e.statut === 'pret' && e.bienvenue).toBe(false);
+    expect(e.statut === 'erreur' && e.code).toBe('format_ancien');
   });
 
   it('ErreurDepot : état erreur avec son code et son message', async () => {
@@ -156,7 +146,7 @@ describe('baseStore', () => {
     expect(demarrer).toHaveBeenCalledTimes(2);
   });
 
-  it('remplacer recalcule et garde bienvenue à false', async () => {
+  it('remplacer recalcule la vue', async () => {
     await baseStore.getState().demarrer(
       depotQui(async () => ({ base, amorcee: true })),
       await dbFactice(),
@@ -164,7 +154,7 @@ describe('baseStore', () => {
     baseStore.getState().remplacer(base);
     const e = baseStore.getState().etat;
     expect(e.statut).toBe('pret');
-    expect(e.statut === 'pret' && e.bienvenue).toBe(false);
+    expect(e.statut === 'pret' && e.vue.lots.length).toBe(base.classeurV2?.lots.length);
   });
 
   it('verrou d’écriture : un seul détenteur, libération réservée au détenteur', () => {
@@ -487,21 +477,14 @@ describe('baseStore : format 2', () => {
     };
   }
 
-  it('base v2 : vue calculée ; base v1 : vue nulle', async () => {
+  it('base v2 : vue calculée', async () => {
     const v2 = await baseV2();
     await baseStore.getState().demarrer(
       depotQui(async () => ({ base: v2, amorcee: false })),
       null,
     );
     const e = baseStore.getState().etat;
-    expect(e.statut === 'pret' && e.vue).toBeTruthy();
-    if (e.statut === 'pret' && e.vue) expect(e.vue.lots.length).toBe(v2.classeurV2?.lots.length);
-    await baseStore.getState().demarrer(
-      depotQui(async () => ({ base, amorcee: false })),
-      null,
-    );
-    const e1 = baseStore.getState().etat;
-    expect(e1.statut === 'pret' && e1.vue).toBeNull();
+    expect(e.statut === 'pret' && e.vue.lots.length).toBe(v2.classeurV2?.lots.length);
   });
 
   it('bandeau : demandé si jamais vu, masqué si formatV2Vu, absent si db en panne', async () => {
@@ -513,7 +496,6 @@ describe('baseStore : format 2', () => {
     );
     let e = baseStore.getState().etat;
     expect(e.statut === 'pret' && e.bandeauFormat2).toBe(true);
-    expect(e.statut === 'pret' && e.bienvenue).toBe(false);
     await db.doc('app/preferences').set({ formatV2Vu: true });
     await baseStore.getState().demarrer(
       depotQui(async () => ({ base: v2, amorcee: false })),
