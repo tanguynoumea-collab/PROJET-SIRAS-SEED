@@ -545,6 +545,60 @@ describe('receptionStore : saisie, validation, rejet', () => {
     expect(b.store.getState().enregistrementEnCours).toBeNull();
   });
 
+  it('parcours cœur : photo → lecture → validation → lot relu', async () => {
+    const champ = (valeur: string) => ({ brut: valeur, valeur, confiance: 'sur' });
+    const lecture = {
+      fiche_lisible: true,
+      champs: {
+        espece: champ('Genre-test alpha'),
+        date_reception: champ('03/12/26'),
+        client: champ('Client Test X'),
+        commune: champ('Commune Test 1'),
+        site: champ('Site Test A'),
+        collecteur: champ('Collecteur Test'),
+        masse_brute: champ('1,2'),
+        masse_brute_unite: champ('kg'),
+        nombre_sacs: champ('3'),
+        masse_triee: champ('850'),
+        masse_triee_unite: champ('g'),
+        remarques: champ('Fiche fictive'),
+        date_comptage: champ('04/12/26'),
+        resultat_comptage: champ('120'),
+        date_germination: champ('05/12/26'),
+        resultat_germination: champ('85'),
+        lieu_stockage: champ('Armoire Test'),
+      },
+    };
+    const b = await creerBanc({ reponsesSample: () => lecture });
+    await b.demarrer();
+    await b.store.getState().ajouterPhotos([jpeg('fiche.jpg')]);
+    await b.store.getState().lireFichesRestantes();
+    const lue = lues(b, 'a_valider')[0]!;
+    expect(lue.saisie.textes.masseBrute).toBe('1,2');
+    // Les champs toujours à vérifier sont repris tels que lus : l'utilisatrice les a confirmés sans les changer.
+    const issue = await b.store.getState().valider(lue.id);
+    expect(issue.type).toBe('enregistree');
+    if (issue.type !== 'enregistree') return;
+    const etat = baseStore.getState().etat;
+    if (etat.statut !== 'pret') throw new Error('base attendue prête');
+    const v2 = etat.base.classeurV2;
+    const lot = v2.lots.find((l) => l.numeroLot === issue.numeroLot);
+    expect(lot).toBeDefined();
+    expect(lot?.ligne).toBe(issue.ligne);
+    expect(lot?.espece).toBe('Genre-test alpha');
+    expect(lot?.masseBruteG).toBe(1200);
+    expect(lot?.masseTrieeG).toBe(850);
+    expect(lot?.commune).toBe('Commune Test 1');
+    expect(lot?.site).toBe('Site Test A');
+    expect(lot?.nombreSacs).toBe(3);
+    expect(lot?.lieuStockage).toBe('Armoire Test');
+    const tests = v2.tests.filter((t) => t.identifiant === lot?.identifiant);
+    expect(tests.some((t) => t.grainesParGramme === 120)).toBe(true);
+    expect(
+      tests.some((t) => t.tauxGermination !== null && Math.abs(t.tauxGermination - 0.85) < 1e-9),
+    ).toBe(true);
+  });
+
   it('valider refusé : la fiche reste « à valider », l’issue est rendue', async () => {
     const b = await creerBanc();
     await b.demarrer();
