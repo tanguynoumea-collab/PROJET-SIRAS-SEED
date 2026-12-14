@@ -123,3 +123,4 @@
 {"ts":"2026-12-14T15:41:40Z","type":"rapport","ref":"audits/saas-council-2026-12-14.md","commit":"18bd4ff","note":"audit council cycle 2 : 0 bloquant, 1 majeur ARCH-101 (conteste), 26 mineurs ; anciens graves fermes ; ecart : /gsd:fast utilise pour DR2-B6 ; triage attendu"}
 {"ts":"2026-12-14T15:45:29Z","type":"checkpoint","ref":"triage","commit":null,"note":"Tanguy (14/12) : ARCH-101 = \"Corriger maintenant (Recommande)\" ; mineurs = \"Fiabilite des ecrans (Recommande), Garde-fous rapides (Recommande), Tests manquants (Recommande), Dette de lisibilite\""}
 {"ts":"2026-12-14T15:45:29Z","type":"fermeture","ref":"triage-audit-2","commit":null,"note":"triage consigne : ARCH-101 et les 26 mineurs retenus, phase inseree a venir"}
+{"ts":"2026-12-14T15:46:15Z","type":"transition","ref":"07.1","commit":null,"note":"retour GSD : phase 07.1 inseree pour ARCH-101 et les 26 mineurs retenus au triage"}
