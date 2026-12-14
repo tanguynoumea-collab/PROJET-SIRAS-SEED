@@ -193,10 +193,14 @@ export function EcranValidation({ ficheId }: { ficheId: string }) {
       if (issue.statut === 'enregistree') {
         setAjout({ numeroLot: issue.numeroLot, ligne: issue.ligne, retrouve: true });
       } else if (issue.statut === 'a_valider') {
-        setMessageVerification({
-          role: 'status',
-          texte: "Le lot n'est pas dans la base : vous pouvez valider la fiche à nouveau.",
-        });
+        setMessageVerification(
+          issue.message !== undefined
+            ? { role: 'alert', texte: issue.message }
+            : {
+                role: 'status',
+                texte: "Le lot n'est pas dans la base : vous pouvez valider la fiche à nouveau.",
+              },
+        );
       } else {
         setMessageVerification({ role: 'alert', texte: issue.message });
       }

@@ -21,6 +21,8 @@ import {
   lotEnregistreAbsent,
   type LotPourJournal,
   enregistrerFiche,
+  journalEnCollision,
+  MESSAGE_NUMERO_PRIS,
   MESSAGE_A_VERIFIER,
   MESSAGE_DEJA_TRAITEE,
   type CodeRefus,
@@ -62,7 +64,8 @@ export interface DependancesReception {
 /** Résultat de « Vérifier dans la base » : la base relue tranche (D-05). */
 export type IssueVerification =
   | { statut: 'enregistree'; numeroLot: string; ligne: number }
-  | { statut: 'a_valider' }
+  // message : 07.2 D-03, numéro du journal pris par un autre lot
+  | { statut: 'a_valider'; message?: string }
   | { statut: 'incertaine'; message: string };
 
 type Indices = Readonly<Record<string, Partial<Record<ChampSaisie, IndiceChamp>>>>;
@@ -754,7 +757,13 @@ export function creerReceptionStore(): UseBoundStore<StoreApi<ReceptionEtat>> {
               ligne: resolue.resultat.ligne,
             };
           }
-          if (resolue.statut === 'a_valider') return { statut: 'a_valider' };
+          if (resolue.statut === 'a_valider') {
+            // 07.2 D-03 : l'identifiant du journal est en base sur un lot aux autres valeurs.
+            return resolue.journal !== null &&
+              journalEnCollision(resolue.journal, etat.base.classeurV2.lots)
+              ? { statut: 'a_valider', message: MESSAGE_NUMERO_PRIS }
+              : { statut: 'a_valider' };
+          }
           return {
             statut: 'incertaine',
             message: "La vérification n'a pas pu aboutir : réessayez dans un instant.",
