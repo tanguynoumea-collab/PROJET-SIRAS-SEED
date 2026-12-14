@@ -286,7 +286,7 @@ describe('creerLecteurAnnexe', () => {
 });
 
 describe('lirePhotoLot', () => {
-  it('absent -> null ; présent -> assetId ; db null -> null ; numéro bizarre sans erreur', async () => {
+  it('absent -> null ; présent -> assetId ; db null -> null ; numéro bizarre sans erreur ; panne -> rejet', async () => {
     const claude = creerClaudeFactice();
     const db = (await claude.use('db'))!;
     expect(await lirePhotoLot(db, '265304')).toBeNull();
@@ -297,6 +297,7 @@ describe('lirePhotoLot', () => {
     const enPanne = creerClaudeFactice({
       pannes: { sur: (op) => (op === 'db.get' ? { code: 'unavailable' } : null) },
     });
-    expect(await lirePhotoLot((await enPanne.use('db'))!, '265304')).toBeNull();
+    // 07.1-03 (D-07) : une panne de lecture n'est plus confondue avec une photo absente.
+    await expect(lirePhotoLot((await enPanne.use('db'))!, '265304')).rejects.toThrow();
   });
 });
