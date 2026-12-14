@@ -633,4 +633,36 @@ describe('schéma de fiche stockée : compatibilité cycle 1 et format 2', () =>
     };
     expect(schemaFicheReception.safeParse(doc).success).toBe(false);
   });
+
+  it('un journal 07.2 avec ses valeurs TabStock se relit', () => {
+    const doc = {
+      ...base,
+      statut: 'enregistrement',
+      saisie: { textes: {}, origineNumero: 'propose', horsListe: [] },
+      journal: {
+        ...journal,
+        identifiant: 'EXA-264902',
+        valeursStock: {
+          Identifiant: { type: 'texte', valeur: 'EXA-264902' },
+          'Masse triée (g)': { type: 'nombre', valeur: 900 },
+          'Date de réception': { type: 'date', serie: 46000 },
+        },
+      },
+    };
+    expect(schemaFicheReception.safeParse(doc).success).toBe(true);
+  });
+
+  it('une valeur de journal d’un type inconnu est refusée', () => {
+    const doc = {
+      ...base,
+      statut: 'enregistrement',
+      saisie: { textes: {}, origineNumero: 'propose', horsListe: [] },
+      journal: {
+        ...journal,
+        identifiant: 'EXA-264902',
+        valeursStock: { Identifiant: { type: 'booleen', valeur: true } },
+      },
+    };
+    expect(schemaFicheReception.safeParse(doc).success).toBe(false);
+  });
 });

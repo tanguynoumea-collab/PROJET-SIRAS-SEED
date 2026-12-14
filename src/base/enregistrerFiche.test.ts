@@ -1226,3 +1226,70 @@ describe('reexaminerFiches (04.5 C2)', () => {
     ).toBe(false);
   });
 });
+
+// Sonde de l'audit senior 2 (DS2-01), assertions inversées : Y est lancée sans réservation
+// (numerosFile vide) pour que le rapprochement strict (D-02) tienne seul ; les numéros réservés
+// (D-01) sont testés au niveau du store.
+describe('DS2-01 : numéro du journal repris par une autre fiche (07.2 D-02, D-04)', () => {
+  it('échec certain : X revalidée est écrite sous un autre numéro, la photo de Y reste à Y', async () => {
+    const b = await creerBanc();
+    const x = await fichePrete(b, { masseTriee: '900', remarques: 'Fiche X' });
+    b.etat.regle = (op, _n, c) =>
+      op === 'db.acquire' && c === 'base/verrou' ? { code: 'unavailable' } : null;
+    const iX1 = refusee(await lancer(b, x));
+    b.etat.regle = null;
+    expect(iX1.code).toBe('injoignable');
+    expect(iX1.fiche.statut).toBe('a_valider');
+    const idX = iX1.fiche.journal!.identifiant!;
+    const numeroX = iX1.fiche.journal!.numeroRetenu;
+
+    const y = await fichePrete(b, { masseTriee: '400', remarques: 'Fiche Y' });
+    const iY = attendue(await lancer(b, y));
+    expect(iY.numeroLot).toBe(numeroX);
+    expect((b.claude.inspecter().docs[`photos/${idX}`] as { ficheId: string }).ficheId).toBe(y.id);
+    b.base = iY.base;
+
+    const iX2 = attendue(await lancer(b, iX1.fiche));
+    expect(iX2.numeroLot).not.toBe(numeroX);
+    expect(iX2.base.classeurV2.lots.length).toBe(iY.base.classeurV2.lots.length + 1);
+    expect(iX2.base.seq).toBe(iY.base.seq + 1);
+    const lots = iX2.base.classeurV2.lots;
+    expect(lots.find((l) => l.identifiant === `GTA-${iX2.numeroLot}`)!.masseTrieeG).toBe(900);
+    expect(lots.find((l) => l.identifiant === idX)!.masseTrieeG).toBe(400);
+    const docs = b.claude.inspecter().docs as Record<string, { ficheId: string }>;
+    expect(docs[`photos/${idX}`]!.ficheId).toBe(y.id);
+    expect(docs[`photos/GTA-${iX2.numeroLot}`]!.ficheId).toBe(x.id);
+    expect(docDe(b, x.id).statut).toBe('enregistree');
+    expect(docDe(b, x.id).resultat!.numeroLot).toBe(iX2.numeroLot);
+  });
+
+  it('issue inconnue : la reprise ne conclut pas X sur le lot de Y ; X revalidée est écrite sous un autre numéro', async () => {
+    const b = await creerBanc();
+    const x = await fichePrete(b, { masseTriee: '900', remarques: 'Fiche X' });
+    b.etat.regle = (op, _n, c) =>
+      op === 'db.set' && c === 'base/pointeur' ? { code: 'unavailable' } : null;
+    const iX1 = refusee(await lancer(b, x));
+    b.etat.regle = null;
+    expect(iX1.fiche.statut).toBe('enregistrement');
+    const journalX = iX1.fiche.journal!;
+    b.base = await b.depot.charger();
+    expect(b.base.seq).toBe(journalX.seqAvant);
+
+    const y = await fichePrete(b, { masseTriee: '400', remarques: 'Fiche Y' });
+    const iY = attendue(await lancer(b, y));
+    expect(iY.numeroLot).toBe(journalX.numeroRetenu);
+    b.base = iY.base;
+
+    const [reprise] = await reprendreFiches([iX1.fiche], iY.base, b.reception);
+    expect(reprise!.statut).toBe('a_valider');
+    expect(reprise!.journal).toEqual(journalX);
+    expect(docDe(b, x.id).statut).toBe('a_valider');
+    const docs = () => b.claude.inspecter().docs as Record<string, { ficheId: string }>;
+    expect(docs()[`photos/${journalX.identifiant}`]!.ficheId).toBe(y.id);
+
+    const iX2 = attendue(await lancer(b, reprise!));
+    expect(iX2.numeroLot).not.toBe(journalX.numeroRetenu);
+    expect(iX2.base.classeurV2.lots.length).toBe(iY.base.classeurV2.lots.length + 1);
+    expect(docs()[`photos/${journalX.identifiant}`]!.ficheId).toBe(y.id);
+  });
+});
