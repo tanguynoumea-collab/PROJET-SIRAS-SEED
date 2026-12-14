@@ -1,4 +1,5 @@
 // Contrôle du tri d'un lot (D-04) : la masse triée et la date de tri complètent la ligne de TabStock.
+import { ENTETES_V2 } from '../modele/colonnesV2';
 import { formaterDate } from '../dates/formater';
 import { analyserPoids } from '../mouvements/masse';
 import { calculerRestantV2, calculerStatutV2 } from '../stock/statut';
@@ -79,13 +80,15 @@ export function controlerTri(saisie: SaisieTri, ctx: ContexteGeste): ResultatGes
     return resultat(problemes, lc, null, null, null);
   }
 
-  const valeurs: Record<string, ValeurCellule> = { 'Masse triée (g)': nombre(masse) };
-  const attendu: Record<string, ValeurAttendue> = { 'Masse triée (g)': null };
+  const valeurs: Record<string, ValeurCellule> = {
+    [ENTETES_V2.TabStock.masseTriee]: nombre(masse),
+  };
+  const attendu: Record<string, ValeurAttendue> = { [ENTETES_V2.TabStock.masseTriee]: null };
   if (ecrireDate) {
-    valeurs['Date de tri'] = date(saisie.dateSerie);
-    attendu['Date de tri'] = null;
+    valeurs[ENTETES_V2.TabStock.dateTri] = date(saisie.dateSerie);
+    attendu[ENTETES_V2.TabStock.dateTri] = null;
   }
-  attendu['Clôture'] = lc.lot.cloture === null ? null : 'rempli';
+  attendu[ENTETES_V2.TabStock.cloture] = lc.lot.cloture === null ? null : 'rempli';
 
   const statutApres = calculerStatutV2({
     masseBruteG: lc.lot.masseBruteG,

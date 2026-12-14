@@ -1,6 +1,6 @@
 // Contrat du plan de migration JSON (zod) et vérification contre la spécification v2.
 import { z } from 'zod';
-import { LIGNES_MIN, SPEC_V2, colonnesSaisie, type SpecV2 } from '../modele/colonnesV2';
+import { LIGNES_MIN, SPEC_V2, colonnesSaisie, type SpecV2, ENTETES_V2 } from '../modele/colonnesV2';
 import { cleIdentifiant, verifierIdentifiant } from '../stock/identifiant';
 import { MARQUEUR_MIGRATION_V2 } from './marqueur';
 
@@ -101,7 +101,8 @@ export function verifierPlanContreSpec(plan: PlanV2, spec: SpecV2 = SPEC_V2): st
         );
       });
     }
-    if (table.nom === 'TabStock') verifierIdentifiants(donnees.colonnes['Identifiant'], erreurs);
+    if (table.nom === 'TabStock')
+      verifierIdentifiants(donnees.colonnes[ENTETES_V2.TabStock.identifiant], erreurs);
   }
   return erreurs;
 }

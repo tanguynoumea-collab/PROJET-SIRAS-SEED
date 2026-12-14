@@ -1,5 +1,6 @@
 // Contrôle de l'annulation d'une clôture (D-06, D-16) : seule la date de « Clôture annulée » est
 // écrite. Les mouvements écrits à la clôture restent.
+import { ENTETES_V2 } from '../modele/colonnesV2';
 import { calculerStatutV2 } from '../stock/statut';
 import { controlerDateGeste, date, probleme, resultat, trouverLot } from './commun';
 import {
@@ -71,8 +72,11 @@ export function controlerAnnulationCloture(
       completion: {
         identifiant: lc.lot.identifiant,
         ligneAttendue: lc.ligne,
-        attendu: { Clôture: 'rempli', 'Clôture annulée': null },
-        valeurs: { 'Clôture annulée': date(saisie.dateSerie) },
+        attendu: {
+          [ENTETES_V2.TabStock.cloture]: 'rempli',
+          [ENTETES_V2.TabStock.clotureAnnulee]: null,
+        },
+        valeurs: { [ENTETES_V2.TabStock.clotureAnnulee]: date(saisie.dateSerie) },
       },
       ajouts: [],
     },

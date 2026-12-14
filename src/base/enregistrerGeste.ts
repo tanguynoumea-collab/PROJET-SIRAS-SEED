@@ -4,6 +4,7 @@
 // enregistrerMouvement. Jamais d'écriture depuis une base en repli.
 // Pas de journal : après un accusé perdu, la base relue dit si le geste a été écrit (cellules
 // complétées et lignes ajoutées conformes) : jamais de doublon de mouvements de fusion.
+import { ENTETES_V2 } from '../domaine/modele/colonnesV2';
 import { serieDuJourLocal } from '../domaine/dates/serie';
 import { controlerAnnulationCloture } from '../domaine/gestes/controlerAnnulationCloture';
 import { controlerCloture } from '../domaine/gestes/controlerCloture';
@@ -130,7 +131,7 @@ function messageSucces(
   controle: ResultatGeste,
   completion: Readonly<Record<string, ValeurCellule>>,
 ): string {
-  const masseTriee = completion['Masse triée (g)'];
+  const masseTriee = completion[ENTETES_V2.TabStock.masseTriee];
   switch (demande.type) {
     case 'tri':
       return `Tri enregistré pour le lot ${identifiant} : ${grammes(masseTriee?.type === 'nombre' ? masseTriee.valeur : 0)} g triés.`;
@@ -139,11 +140,11 @@ function messageSucces(
     case 'cloture': {
       const debut = `Lot ${identifiant} clôturé (${demande.saisie.cloture})`;
       const mouvements = controle.ecritures?.ajouts ?? [];
-      const premiere = mouvements[0]?.valeurs['Masse (g)'];
+      const premiere = mouvements[0]?.valeurs[ENTETES_V2.TabMouvements.masse];
       if (premiere?.type !== 'nombre') return `${debut}.`;
       const g = grammes(premiere.valeur);
       if (demande.saisie.cloture === 'Fusionné') {
-        const dest = mouvements[1]?.valeurs['Identifiant'];
+        const dest = mouvements[1]?.valeurs[ENTETES_V2.TabMouvements.identifiant];
         return `${debut} : ${g} g ajoutés au lot ${dest?.type === 'texte' ? dest.valeur : demande.saisie.destination}.`;
       }
       return `${debut} : ${g} g retirés du stock.`;

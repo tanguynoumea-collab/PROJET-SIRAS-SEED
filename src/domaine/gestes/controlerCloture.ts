@@ -1,6 +1,7 @@
 // Contrôle de la clôture d'un lot (D-05, D-15, D-17) : éliminé, fusionné, introuvable.
 // Le restant éventuel part dans la même écriture, sous forme de mouvement(s) : jamais arrondi
 // au centième (le restant de la vue est déjà arrondi à 3 décimales).
+import { ENTETES_V2 } from '../modele/colonnesV2';
 import type { ValeurCellule } from '../modele/types';
 import {
   CODES_DESTINATION,
@@ -51,12 +52,12 @@ function mouvement(
   remarques: string,
 ): AjoutGeste {
   const valeurs: Record<string, ValeurCellule> = {
-    Identifiant: texte(identifiant),
-    Date: date(serie),
-    'Type de mouvement': texte(type),
-    'Porte sur': texte('trié'),
-    'Masse (g)': nombre(masse),
-    Remarques: texte(remarques),
+    [ENTETES_V2.TabMouvements.identifiant]: texte(identifiant),
+    [ENTETES_V2.TabMouvements.date]: date(serie),
+    [ENTETES_V2.TabMouvements.typeMouvement]: texte(type),
+    [ENTETES_V2.TabMouvements.porteSur]: texte('trié'),
+    [ENTETES_V2.TabMouvements.masse]: nombre(masse),
+    [ENTETES_V2.TabMouvements.remarques]: texte(remarques),
   };
   return { table: 'TabMouvements', valeurs };
 }
@@ -158,15 +159,18 @@ export function controlerCloture(saisie: SaisieCloture, ctx: ContexteGeste): Res
   const restant = lc.restantG !== null && lc.restantG > 0 ? lc.restantG : null;
 
   // Cellules de la ligne de TabStock
-  const valeurs: Record<string, ValeurCellule> = { Clôture: texte(cloture) };
-  const attendu: Record<string, ValeurAttendue> = { Clôture: null, 'Clôture annulée': null };
-  if (cloture === 'Éliminé') valeurs['Motif de clôture'] = texte(motif);
+  const valeurs: Record<string, ValeurCellule> = { [ENTETES_V2.TabStock.cloture]: texte(cloture) };
+  const attendu: Record<string, ValeurAttendue> = {
+    [ENTETES_V2.TabStock.cloture]: null,
+    [ENTETES_V2.TabStock.clotureAnnulee]: null,
+  };
+  if (cloture === 'Éliminé') valeurs[ENTETES_V2.TabStock.motifCloture] = texte(motif);
   if (cloture === 'Fusionné' && destination !== null) {
-    valeurs['Fusionné dans'] = texte(destination.lot.identifiant);
+    valeurs[ENTETES_V2.TabStock.fusionneDans] = texte(destination.lot.identifiant);
   }
-  valeurs['Date de clôture'] = date(serie);
+  valeurs[ENTETES_V2.TabStock.dateCloture] = date(serie);
   for (const nom of Object.keys(valeurs)) attendu[nom] = null;
-  attendu['Masse triée (g)'] = lc.lot.masseTrieeG === null ? null : 'rempli';
+  attendu[ENTETES_V2.TabStock.masseTriee] = lc.lot.masseTrieeG === null ? null : 'rempli';
 
   // Mouvement(s) du restant, dans la même écriture
   const ajouts: AjoutGeste[] = [];

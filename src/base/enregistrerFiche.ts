@@ -12,6 +12,7 @@
 // deja_traitee (D-02) ; la remise à valider ne touche qu'un document portant son propre journal (D-03).
 // 04.5 D-02 : `reexaminerFiches` remet à valider une fiche enregistrée dont le lot a disparu après
 // un remplacement de version sans enregistrement.
+import { ENTETES_V2 } from '../domaine/modele/colonnesV2';
 import type { ValeurCellule } from '../domaine/modele/types';
 import { controlerReception } from '../domaine/controles/controlerReception';
 import { cleIdentifiant } from '../domaine/stock/identifiant';
@@ -318,9 +319,9 @@ export async function enregistrerFiche(
   }
 
   // 2. Journal d'intention : ce qui va réellement être écrit, avant tout upload.
-  const numeroRetenu = texteDe(controle.valeurs.stock['Numéro de lot']);
-  const especeEcrite = texteDe(controle.valeurs.stock['Espèce']);
-  const dateValeur = controle.valeurs.stock['Date de réception'];
+  const numeroRetenu = texteDe(controle.valeurs.stock[ENTETES_V2.TabStock.numeroLot]);
+  const especeEcrite = texteDe(controle.valeurs.stock[ENTETES_V2.TabStock.espece]);
+  const dateValeur = controle.valeurs.stock[ENTETES_V2.TabStock.dateReception];
   if (
     numeroRetenu === null ||
     controle.identifiant === null ||

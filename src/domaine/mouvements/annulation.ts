@@ -2,6 +2,7 @@
 // L'état annulé est dérivé du classeur, aucun état db (comme au cycle 1).
 // Convention 06-D2 (provisoire) : « Annule le mouvement du jj/mm/aaaa ». La forme du cycle 1
 // « Annule la sortie du … » reste reconnue (rectifications migrées).
+import { ENTETES_V2 } from '../modele/colonnesV2';
 import { dateUtcVersSerie } from '../dates/serie';
 import { formaterDate } from '../dates/formater';
 import type { SerieExcel, ValeurCellule } from '../modele/types';
@@ -92,15 +93,21 @@ export function construireAnnulation(
 ): Record<string, ValeurCellule> {
   if (!peutEtreAnnule(m)) throw new Error('Mouvement non annulable.');
   const valeurs: Record<string, ValeurCellule> = {
-    Identifiant: { type: 'texte', valeur: m.identifiant as string },
-    Date: { type: 'date', serie: aujourdhui },
-    'Type de mouvement': { type: 'texte', valeur: m.typeMouvement as string },
-    'Porte sur': { type: 'texte', valeur: m.porteSur ?? 'trié' },
-    'Masse (g)': { type: 'nombre', valeur: arrondirCentieme(-(m.masseG as number)) },
+    [ENTETES_V2.TabMouvements.identifiant]: { type: 'texte', valeur: m.identifiant as string },
+    [ENTETES_V2.TabMouvements.date]: { type: 'date', serie: aujourdhui },
+    [ENTETES_V2.TabMouvements.typeMouvement]: { type: 'texte', valeur: m.typeMouvement as string },
+    [ENTETES_V2.TabMouvements.porteSur]: { type: 'texte', valeur: m.porteSur ?? 'trié' },
+    [ENTETES_V2.TabMouvements.masse]: {
+      type: 'nombre',
+      valeur: arrondirCentieme(-(m.masseG as number)),
+    },
   };
   if (m.destination !== null && m.destination !== '') {
-    valeurs['Destination / Chantier'] = { type: 'texte', valeur: m.destination };
+    valeurs[ENTETES_V2.TabMouvements.destination] = { type: 'texte', valeur: m.destination };
   }
-  valeurs['Remarques'] = { type: 'texte', valeur: remarqueAnnulation(m.date) };
+  valeurs[ENTETES_V2.TabMouvements.remarques] = {
+    type: 'texte',
+    valeur: remarqueAnnulation(m.date),
+  };
   return valeurs;
 }

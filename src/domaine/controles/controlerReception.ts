@@ -1,6 +1,7 @@
 // Contrôle d'une fiche de réception vers une ligne TabStock et 0 à 2 lignes TabTests (APP-02).
 // Même agrégat pour la lecture par Claude et la saisie manuelle. Ne produit jamais de valeur
 // pour les colonnes à formule, ni « Date de tri » (D-20).
+import { ENTETES_V2 } from '../modele/colonnesV2';
 import type { SerieExcel, ValeurCellule } from '../modele/types';
 import type { ListesV2 } from '../modele/typesV2';
 import { cleIdentifiant, construireIdentifiant, verifierIdentifiant } from '../stock/identifiant';
@@ -65,7 +66,7 @@ export function controlerReception(
     reception = r.serie;
     if (reception !== null) {
       problemes.push(...verifierDateReception(reception, contexte.aujourdhui));
-      stock['Date de réception'] = { type: 'date', serie: reception };
+      stock[ENTETES_V2.TabStock.dateReception] = { type: 'date', serie: reception };
     }
   }
 
@@ -78,7 +79,8 @@ export function controlerReception(
     numerosFile: contexte.numerosFile,
   });
   problemes.push(...num.problemes);
-  if (num.numero !== null) stock['Numéro de lot'] = { type: 'texte', valeur: num.numero };
+  if (num.numero !== null)
+    stock[ENTETES_V2.TabStock.numeroLot] = { type: 'texte', valeur: num.numero };
 
   // Listes : retourne la valeur retenue (ou null si bloquant)
   const resoudre = (
@@ -199,16 +201,17 @@ export function controlerReception(
       message: "La masse brute n'est pas renseignée.",
     });
   }
-  if (brute.grammes !== null) stock['Masse brute (g)'] = { type: 'nombre', valeur: brute.grammes };
+  if (brute.grammes !== null)
+    stock[ENTETES_V2.TabStock.masseBrute] = { type: 'nombre', valeur: brute.grammes };
   if (triee.grammes !== null && triee.grammes > 0) {
-    stock['Masse triée (g)'] = { type: 'nombre', valeur: triee.grammes };
+    stock[ENTETES_V2.TabStock.masseTriee] = { type: 'nombre', valeur: triee.grammes };
   }
 
   // Nombre de sacs
   const brutSacs = sansEspaces(texte(saisie, 'nombreSacs'));
   if (brutSacs !== '') {
     if (/^[0-9]+$/.test(brutSacs) && Number(brutSacs) > 0) {
-      stock['Nombre de sacs'] = { type: 'nombre', valeur: Number(brutSacs) };
+      stock[ENTETES_V2.TabStock.nombreSacs] = { type: 'nombre', valeur: Number(brutSacs) };
     } else {
       problemes.push({
         champ: 'nombreSacs',
@@ -220,7 +223,8 @@ export function controlerReception(
   }
 
   const remarques = texte(saisie, 'remarques');
-  if (rempli(remarques)) stock['Remarques'] = { type: 'texte', valeur: remarques };
+  if (rempli(remarques))
+    stock[ENTETES_V2.TabStock.remarques] = { type: 'texte', valeur: remarques };
 
   // Identifiant (D-05)
   let identifiant: string | null = null;
@@ -254,7 +258,7 @@ export function controlerReception(
       });
     } else {
       identifiant = c.identifiant;
-      stock['Identifiant'] = { type: 'texte', valeur: c.identifiant };
+      stock[ENTETES_V2.TabStock.identifiant] = { type: 'texte', valeur: c.identifiant };
     }
   }
 
@@ -288,12 +292,12 @@ export function controlerReception(
     }
     if (identifiant === null) return;
     const ligne: Record<string, ValeurCellule> = {
-      Identifiant: { type: 'texte', valeur: identifiant },
+      [ENTETES_V2.TabTests.identifiant]: { type: 'texte', valeur: identifiant },
     };
-    if (date !== null) ligne['Date'] = { type: 'date', serie: date };
-    ligne['Type'] = { type: 'texte', valeur: type };
+    if (date !== null) ligne[ENTETES_V2.TabTests.date] = { type: 'date', serie: date };
+    ligne[ENTETES_V2.TabTests.type] = { type: 'texte', valeur: type };
     ligne[resultat.entete] = { type: 'nombre', valeur: resultat.valeur };
-    ligne['Source'] = { type: 'texte', valeur: SOURCE_FICHE_RECEPTION };
+    ligne[ENTETES_V2.TabTests.source] = { type: 'texte', valeur: SOURCE_FICHE_RECEPTION };
     tests.push(ligne);
   };
 
@@ -302,7 +306,7 @@ export function controlerReception(
   if (brutGpg !== '') {
     const n = Number(brutGpg.replace(',', '.'));
     if (/^[0-9]+([.,][0-9]+)?$/.test(brutGpg) && n > 0) {
-      comptage = { entete: 'Graines par gramme', valeur: n };
+      comptage = { entete: ENTETES_V2.TabTests.grainesParGramme, valeur: n };
     } else {
       problemes.push({
         champ: 'grainesParGramme',
@@ -319,7 +323,8 @@ export function controlerReception(
   if (rempli(brutTaux)) {
     const t = analyserTaux(brutTaux);
     problemes.push(...t.problemes);
-    if (t.fraction !== null) germination = { entete: 'Taux de germination', valeur: t.fraction };
+    if (t.fraction !== null)
+      germination = { entete: ENTETES_V2.TabTests.tauxGermination, valeur: t.fraction };
   }
   construireTest('germination', 'dateGermination', germination);
 

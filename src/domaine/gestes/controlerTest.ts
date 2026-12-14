@@ -1,5 +1,6 @@
 // Contrôle de la saisie d'un test (D-07) : un comptage écrit les graines par gramme, une
 // germination écrit le taux en fraction (÷ 100, 4 décimales au plus) dans une ligne de TabTests.
+import { ENTETES_V2 } from '../modele/colonnesV2';
 import { analyserPoids } from '../mouvements/masse';
 import type { ValeurCellule } from '../modele/types';
 import { controlerDateGeste, date, nombre, probleme, resultat, texte, trouverLot } from './commun';
@@ -39,7 +40,7 @@ export function controlerTest(saisie: SaisieTest, ctx: ContexteGeste): ResultatG
   if (typeValide && type === 'comptage') {
     if (poids !== null && poids > 0) {
       valeurEcrite = poids;
-      nomColonne = 'Graines par gramme';
+      nomColonne = ENTETES_V2.TabTests.grainesParGramme;
     } else {
       problemes.push(
         probleme('valeur_invalide', 'valeur', 'erreur', MESSAGES_GESTE.grainesParGramme),
@@ -48,7 +49,7 @@ export function controlerTest(saisie: SaisieTest, ctx: ContexteGeste): ResultatG
   } else if (typeValide && type === 'germination') {
     if (poids !== null && poids <= 100) {
       valeurEcrite = Math.round(poids * 100) / 10000;
-      nomColonne = 'Taux de germination';
+      nomColonne = ENTETES_V2.TabTests.tauxGermination;
     } else {
       problemes.push(probleme('taux_hors_bornes', 'valeur', 'erreur', MESSAGES_GESTE.taux));
     }
@@ -81,9 +82,9 @@ export function controlerTest(saisie: SaisieTest, ctx: ContexteGeste): ResultatG
   }
 
   const valeurs: Record<string, ValeurCellule> = {
-    Identifiant: texte(lc.lot.identifiant),
-    Date: date(saisie.dateSerie),
-    Type: texte(type),
+    [ENTETES_V2.TabTests.identifiant]: texte(lc.lot.identifiant),
+    [ENTETES_V2.TabTests.date]: date(saisie.dateSerie),
+    [ENTETES_V2.TabTests.type]: texte(type),
     [nomColonne]: nombre(valeurEcrite),
   };
   return resultat(

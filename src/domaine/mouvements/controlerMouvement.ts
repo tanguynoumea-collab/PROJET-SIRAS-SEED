@@ -1,6 +1,7 @@
 // Contrôle d'un mouvement typé avant écriture dans TabMouvements (MVT-01, MVT-03, APP-06).
 // Pur : aucun DOM. Le statut et le restant viennent de la vue calculée, jamais de l'écran (D-23).
 // Le mouvement est rattaché à l'identifiant exact du lot, jamais au seul numéro (MVT-03).
+import { ENTETES_V2 } from '../modele/colonnesV2';
 import { preparerListe, rapprocher } from '../controles/rapprocher';
 import type { SerieExcel, ValeurCellule } from '../modele/types';
 import type { ListesV2 } from '../modele/typesV2';
@@ -310,13 +311,16 @@ export function controlerMouvement(
     !problemes.some((p) => p.gravite === 'erreur') && (!doublon || saisie.doublonConfirme === true);
   const valeurs: Record<string, ValeurCellule> = {};
   if (pret && lot !== null && date !== null && masseEcrite !== null) {
-    valeurs['Identifiant'] = { type: 'texte', valeur: lot.lot.identifiant };
-    valeurs['Date'] = { type: 'date', serie: date };
-    valeurs['Type de mouvement'] = { type: 'texte', valeur: saisie.type };
-    valeurs['Porte sur'] = { type: 'texte', valeur: porteSur };
-    valeurs['Masse (g)'] = { type: 'nombre', valeur: arrondirCentieme(masseEcrite) };
+    valeurs[ENTETES_V2.TabMouvements.identifiant] = { type: 'texte', valeur: lot.lot.identifiant };
+    valeurs[ENTETES_V2.TabMouvements.date] = { type: 'date', serie: date };
+    valeurs[ENTETES_V2.TabMouvements.typeMouvement] = { type: 'texte', valeur: saisie.type };
+    valeurs[ENTETES_V2.TabMouvements.porteSur] = { type: 'texte', valeur: porteSur };
+    valeurs[ENTETES_V2.TabMouvements.masse] = {
+      type: 'nombre',
+      valeur: arrondirCentieme(masseEcrite),
+    };
     if (destinationRetenue !== null) {
-      valeurs['Destination / Chantier'] = { type: 'texte', valeur: destinationRetenue };
+      valeurs[ENTETES_V2.TabMouvements.destination] = { type: 'texte', valeur: destinationRetenue };
     }
     // Convention 06-D1 (provisoire) : le motif ouvre les Remarques, TabMouvements n'a pas de colonne Motif.
     const remarque = nettoyerTexte(saisie.remarque).trim();
@@ -326,7 +330,8 @@ export function controlerMouvement(
         ? motif
         : `${motif} — ${remarque}`
       : remarque;
-    if (texteRemarques !== '') valeurs['Remarques'] = { type: 'texte', valeur: texteRemarques };
+    if (texteRemarques !== '')
+      valeurs[ENTETES_V2.TabMouvements.remarques] = { type: 'texte', valeur: texteRemarques };
   }
 
   return {

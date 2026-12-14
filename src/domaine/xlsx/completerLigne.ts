@@ -1,5 +1,6 @@
 // Complétion d'une ligne de lot existante : localisation par identifiant et préconditions.
 // Fonctions pures, sans zip : les valeurs viennent d'une lecture du classeur.
+import { ENTETES_V2 } from '../modele/colonnesV2';
 import type { ValeurCellule } from '../modele/types';
 import { cleIdentifiant } from '../stock/identifiant';
 import { ErreurEcriture } from './cellules';
@@ -26,7 +27,7 @@ export function localiserLigneParIdentifiant(
 ): LigneLue {
   const cle = cleIdentifiant(identifiant);
   const trouvees = lignes.filter((l) => {
-    const v = l.valeurs['Identifiant'];
+    const v = l.valeurs[ENTETES_V2.TabStock.identifiant];
     return typeof v === 'string' && cleIdentifiant(v) === cle;
   });
   const premiere = trouvees[0];
