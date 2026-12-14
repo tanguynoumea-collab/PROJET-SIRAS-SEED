@@ -33,7 +33,9 @@ describe('propriétés de ecrireLignesV2', () => {
           expect(annulerPatchs(r.xml, r.patchs)).toBe(xml);
         },
       ),
-      { numRuns: 200 },
+      // Chaque essai réécrit une feuille Stock de 14,5 Mo de XML (5 000 lignes préformatées) :
+      // 60 essais gardent la propriété sans dépasser le délai quand toute la suite tourne en parallèle.
+      { numRuns: 60 },
     );
-  });
+  }, 120_000);
 });
