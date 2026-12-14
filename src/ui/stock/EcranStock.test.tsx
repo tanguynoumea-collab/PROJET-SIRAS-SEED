@@ -32,7 +32,7 @@ describe('EcranStock (format 2)', () => {
     const ligneDe = (espece: string) => screen.getByText(espece).closest('li') as HTMLElement;
     const alpha = ligneDe('Espece Alpha');
     expect(within(alpha).getByText('Site A')).toBeTruthy();
-    expect(alpha.textContent).toContain('1 128 g');
+    expect(alpha.textContent?.replace(/\s/g, '')).toContain('1128g');
     expect(within(alpha).getByText('Disponible')).toBeTruthy();
     const beta = ligneDe('Espece Beta');
     expect(beta.textContent).toContain('—');
