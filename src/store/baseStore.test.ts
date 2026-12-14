@@ -1,10 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { CHEMIN_MINI } from '../../tests/fixtures/chemins';
+import { CHEMIN_MINI, CHEMIN_MINI_V2 } from '../../tests/fixtures/chemins';
 import { creerDepot } from '../base/depot';
 import { ErreurDepot, MESSAGES_DEPOT } from '../base/erreurs';
 import type { AnnexeLue, BaseChargee, Depot } from '../base/types';
+import { classeurV1Vide } from '../domaine/modele/classeurV1Vide';
 import { lireClasseur } from '../domaine/xlsx/lecture';
+import { lireClasseurV2 } from '../domaine/xlsx/lectureV2';
 import { creerClaudeFactice } from '../plateforme/factice/creerClaudeFactice';
 import { baseStore, MESSAGE_ECRITURE_EN_COURS } from './baseStore';
 
@@ -471,5 +473,84 @@ describe('baseStore : compteurs de relecture et de version (04.5 C2 C7)', () => 
     await baseStore.getState().restaurerExport(base.octets, 1);
     desabonner();
     expect(vus).toEqual([avant + 1]);
+  });
+});
+
+describe('baseStore : format 2', () => {
+  async function baseV2(): Promise<BaseChargee> {
+    const octets = new Uint8Array(readFileSync(CHEMIN_MINI_V2));
+    return {
+      ...base,
+      octets,
+      classeur: classeurV1Vide(),
+      classeurV2: await lireClasseurV2(octets),
+    };
+  }
+
+  it('base v2 : vue calculée ; base v1 : vue nulle', async () => {
+    const v2 = await baseV2();
+    await baseStore.getState().demarrer(
+      depotQui(async () => ({ base: v2, amorcee: false })),
+      null,
+    );
+    const e = baseStore.getState().etat;
+    expect(e.statut === 'pret' && e.vue).toBeTruthy();
+    if (e.statut === 'pret' && e.vue) expect(e.vue.lots.length).toBe(v2.classeurV2?.lots.length);
+    await baseStore.getState().demarrer(
+      depotQui(async () => ({ base, amorcee: false })),
+      null,
+    );
+    const e1 = baseStore.getState().etat;
+    expect(e1.statut === 'pret' && e1.vue).toBeNull();
+  });
+
+  it('bandeau : demandé si jamais vu, masqué si formatV2Vu, absent si db en panne', async () => {
+    const v2 = await baseV2();
+    const db = await dbFactice();
+    await baseStore.getState().demarrer(
+      depotQui(async () => ({ base: v2, amorcee: false })),
+      db,
+    );
+    let e = baseStore.getState().etat;
+    expect(e.statut === 'pret' && e.bandeauFormat2).toBe(true);
+    expect(e.statut === 'pret' && e.bienvenue).toBe(false);
+    await db.doc('app/preferences').set({ formatV2Vu: true });
+    await baseStore.getState().demarrer(
+      depotQui(async () => ({ base: v2, amorcee: false })),
+      db,
+    );
+    e = baseStore.getState().etat;
+    expect(e.statut === 'pret' && e.bandeauFormat2).toBe(false);
+    const casse = {
+      doc: () => ({ get: () => Promise.reject(new Error('panne')) }),
+    } as unknown as typeof db;
+    await baseStore.getState().demarrer(
+      depotQui(async () => ({ base: v2, amorcee: false })),
+      casse,
+    );
+    e = baseStore.getState().etat;
+    expect(e.statut === 'pret' && e.bandeauFormat2).toBe(false);
+  });
+
+  it('masquerBandeauFormat2 écrit les préférences ; remplacer garde la valeur', async () => {
+    const v2 = await baseV2();
+    const db = await dbFactice();
+    await baseStore.getState().demarrer(
+      depotQui(async () => ({ base: v2, amorcee: false })),
+      db,
+    );
+    baseStore.getState().remplacer(v2);
+    let e = baseStore.getState().etat;
+    expect(e.statut === 'pret' && e.bandeauFormat2).toBe(true);
+    await baseStore.getState().masquerBandeauFormat2();
+    e = baseStore.getState().etat;
+    expect(e.statut === 'pret' && e.bandeauFormat2).toBe(false);
+    expect((await db.doc('app/preferences').get()).data()).toEqual({
+      bienvenueVue: true,
+      formatV2Vu: true,
+    });
+    baseStore.getState().remplacer(v2);
+    e = baseStore.getState().etat;
+    expect(e.statut === 'pret' && e.bandeauFormat2).toBe(false);
   });
 });

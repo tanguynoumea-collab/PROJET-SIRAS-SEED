@@ -70,3 +70,35 @@ describe('analyserHash', () => {
     }
   });
 });
+
+describe('uiStore : filtre et type demandé', () => {
+  it('filtrerStock pose et efface le filtre ; ouvrirSortie porte le type', () => {
+    vi.stubGlobal('location', { hash: '' });
+    try {
+      useUiStore.getState().filtrerStock('À trier');
+      expect(location.hash).toBe('stock');
+      expect(useUiStore.getState()).toMatchObject({
+        ecran: 'stock',
+        ligneLot: null,
+        filtreStatut: 'À trier',
+      });
+      useUiStore.getState().aller('sorties');
+      expect(useUiStore.getState().filtreStatut).toBe('À trier');
+      useUiStore.getState().filtrerStock(null);
+      expect(useUiStore.getState().filtreStatut).toBeNull();
+      useUiStore.getState().ouvrirSortie(12, "ajustement d'inventaire");
+      expect(useUiStore.getState()).toMatchObject({
+        ecran: 'sorties',
+        ligneLot: 12,
+        typeMouvementDemande: "ajustement d'inventaire",
+      });
+      useUiStore.getState().ouvrirSortie(12);
+      expect(useUiStore.getState().typeMouvementDemande).toBeNull();
+      useUiStore.getState().ouvrirSortie(12, "ajustement d'inventaire");
+      useUiStore.getState().aller('sorties');
+      expect(useUiStore.getState().typeMouvementDemande).toBeNull();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+});

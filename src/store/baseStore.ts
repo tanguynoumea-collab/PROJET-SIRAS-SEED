@@ -8,6 +8,8 @@ import type { Anomalie } from '../domaine/anomalies/detecterAnomalies';
 import { detecterAnomalies } from '../domaine/anomalies/detecterAnomalies';
 import { anomaliesParLigne } from '../domaine/fiche/construireFiche';
 import { indexerLots } from '../domaine/recherche/indexer';
+import { calculerVue } from '../domaine/stock/vueLots';
+import type { VueBase } from '../domaine/stock/vueLots';
 import type { IndexLots } from '../domaine/recherche/indexer';
 import type { Plateforme } from '../plateforme/types';
 
@@ -23,6 +25,9 @@ export type EtatBase =
       index: IndexLots;
       anomalies: ReadonlyMap<number, Anomalie[]>;
       bienvenue: boolean;
+      /** Transition phase 6 : obligatoires en 06-13. */
+      vue?: VueBase | null;
+      bandeauFormat2?: boolean;
     }
   | { statut: 'erreur'; code: CodeErreurDepot; message: string };
 
@@ -64,6 +69,7 @@ interface BaseEtat {
   revenirAVersion(version: VersionBase): Promise<ResultatRestauration>;
   restaurerExport(octets: Uint8Array, seqAttendu: number | null): Promise<ResultatRestauration>;
   masquerBienvenue(): Promise<void>;
+  masquerBandeauFormat2(): Promise<void>;
   reessayer(): Promise<void>;
 }
 
@@ -71,23 +77,27 @@ function calculer(base: BaseChargee): {
   base: BaseChargee;
   index: IndexLots;
   anomalies: ReadonlyMap<number, Anomalie[]>;
+  vue: VueBase | null;
 } {
   return {
     base,
     index: indexerLots(base.classeur),
     anomalies: anomaliesParLigne(detecterAnomalies(base.classeur)),
+    vue: base.classeurV2 ? calculerVue(base.classeurV2) : null,
   };
 }
 
-async function bienvenueAAfficher(db: Db | null): Promise<boolean> {
-  if (db === null) return false;
+async function lirePreferences(
+  db: Db | null,
+): Promise<{ bienvenueVue: boolean; formatV2Vu: boolean }> {
+  if (db === null) return { bienvenueVue: true, formatV2Vu: true };
   try {
     const snap = await db.doc(CHEMIN_PREFERENCES).get();
-    if (!snap.exists) return true;
-    const donnees = snap.data() as { bienvenueVue?: unknown } | undefined;
-    return donnees?.bienvenueVue !== true;
+    if (!snap.exists) return { bienvenueVue: false, formatV2Vu: false };
+    const d = snap.data() as { bienvenueVue?: unknown; formatV2Vu?: unknown } | undefined;
+    return { bienvenueVue: d?.bienvenueVue === true, formatV2Vu: d?.formatV2Vu === true };
   } catch {
-    return false; // on ne dérange pas si on ne sait pas
+    return { bienvenueVue: true, formatV2Vu: true }; // on ne dérange pas si on ne sait pas
   }
 }
 
@@ -114,10 +124,13 @@ export const baseStore: UseBoundStore<StoreApi<BaseEtat>> = create<BaseEtat>((se
     set({ etat: { statut: 'chargement' }, depot, db, baseARelire: false });
     try {
       const { base } = await depot.demarrer();
-      const bienvenue = await bienvenueAAfficher(db);
+      const prefs = await lirePreferences(db);
+      const v2 = base.classeurV2 != null;
+      const bienvenue = !v2 && !prefs.bienvenueVue;
+      const bandeauFormat2 = v2 && !prefs.formatV2Vu;
       // Base lue depuis le cache (non confirmée) : relue avant la première écriture (D-05, 04.2).
       set({
-        etat: { statut: 'pret', ...calculer(base), bienvenue },
+        etat: { statut: 'pret', ...calculer(base), bienvenue, bandeauFormat2 },
         baseARelire: !base.confirmee,
       });
     } catch (e) {
@@ -127,7 +140,12 @@ export const baseStore: UseBoundStore<StoreApi<BaseEtat>> = create<BaseEtat>((se
     }
   },
   remplacer(base) {
-    set({ etat: { statut: 'pret', ...calculer(base), bienvenue: false }, baseARelire: false });
+    const avant = get().etat;
+    const bandeauFormat2 = avant.statut === 'pret' ? (avant.bandeauFormat2 ?? false) : false;
+    set({
+      etat: { statut: 'pret', ...calculer(base), bienvenue: false, bandeauFormat2 },
+      baseARelire: false,
+    });
   },
   marquerARelire() {
     set({ baseARelire: true });
@@ -176,6 +194,16 @@ export const baseStore: UseBoundStore<StoreApi<BaseEtat>> = create<BaseEtat>((se
       await db.doc(CHEMIN_PREFERENCES).set({ bienvenueVue: true });
     } catch {
       // lecture seule ou réseau : le message disparaît quand même pour cette visite
+    }
+  },
+  async masquerBandeauFormat2() {
+    const { etat, db } = get();
+    if (etat.statut === 'pret') set({ etat: { ...etat, bandeauFormat2: false } });
+    if (db === null) return;
+    try {
+      await db.doc(CHEMIN_PREFERENCES).set({ bienvenueVue: true, formatV2Vu: true });
+    } catch {
+      // lecture seule ou réseau : le bandeau disparaît quand même pour cette visite
     }
   },
   async reessayer() {

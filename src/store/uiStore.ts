@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import type { TypeMouvement } from '../domaine/stock/valeursV2';
 
 export type Ecran =
   'reception' | 'sorties' | 'stock' | 'export' | 'reglages' | 'diagnostic' | 'aide';
@@ -39,9 +40,14 @@ interface UiEtat {
   ecran: Ecran;
   ligneLot: number | null;
   ficheOuverte: string | null;
+  /** Filtre de statut du Stock ; survit à la navigation, effacé par filtrerStock(null). */
+  filtreStatut: string | null;
+  /** Type de mouvement demandé à l'ouverture de l'écran Sorties. */
+  typeMouvementDemande: TypeMouvement | null;
+  filtrerStock: (statut: string | null) => void;
   aller: (ecran: Ecran) => void;
   ouvrirLot: (ligne: number) => void;
-  ouvrirSortie: (ligne: number) => void;
+  ouvrirSortie: (ligne: number, type?: TypeMouvement) => void;
   fermerLot: () => void;
   ouvrirFiche: (id: string) => void;
   fermerFiche: () => void;
@@ -49,30 +55,41 @@ interface UiEtat {
 
 export const useUiStore = create<UiEtat>((set) => ({
   ...adresseCourante(),
+  filtreStatut: null,
+  typeMouvementDemande: null,
+  filtrerStock: (statut) => {
+    if (typeof location !== 'undefined') location.hash = 'stock';
+    set({ ecran: 'stock', ligneLot: null, ficheOuverte: null, filtreStatut: statut });
+  },
   aller: (ecran) => {
     if (typeof location !== 'undefined') location.hash = ecran;
-    set({ ecran, ligneLot: null, ficheOuverte: null });
+    set({ ecran, ligneLot: null, ficheOuverte: null, typeMouvementDemande: null });
   },
   ouvrirLot: (ligne) => {
     if (typeof location !== 'undefined') location.hash = `stock/l${ligne}`;
-    set({ ecran: 'stock', ligneLot: ligne, ficheOuverte: null });
+    set({ ecran: 'stock', ligneLot: ligne, ficheOuverte: null, typeMouvementDemande: null });
   },
   // La fiche du lot n'appelle jamais aller('sorties') : aller remet ligneLot à null.
-  ouvrirSortie: (ligne) => {
+  ouvrirSortie: (ligne, type) => {
     if (typeof location !== 'undefined') location.hash = `sorties/l${ligne}`;
-    set({ ecran: 'sorties', ligneLot: ligne, ficheOuverte: null });
+    set({
+      ecran: 'sorties',
+      ligneLot: ligne,
+      ficheOuverte: null,
+      typeMouvementDemande: type ?? null,
+    });
   },
   fermerLot: () => {
     if (typeof location !== 'undefined') location.hash = 'stock';
-    set({ ecran: 'stock', ligneLot: null, ficheOuverte: null });
+    set({ ecran: 'stock', ligneLot: null, ficheOuverte: null, typeMouvementDemande: null });
   },
   ouvrirFiche: (id) => {
     if (typeof location !== 'undefined') location.hash = `reception/f${id}`;
-    set({ ecran: 'reception', ligneLot: null, ficheOuverte: id });
+    set({ ecran: 'reception', ligneLot: null, ficheOuverte: id, typeMouvementDemande: null });
   },
   fermerFiche: () => {
     if (typeof location !== 'undefined') location.hash = 'reception';
-    set({ ecran: 'reception', ligneLot: null, ficheOuverte: null });
+    set({ ecran: 'reception', ligneLot: null, ficheOuverte: null, typeMouvementDemande: null });
   },
 }));
 
