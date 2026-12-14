@@ -12,11 +12,12 @@
 // deja_traitee (D-02) ; la remise à valider ne touche qu'un document portant son propre journal (D-03).
 // 04.5 D-02 : `reexaminerFiches` remet à valider une fiche enregistrée dont le lot a disparu après
 // un remplacement de version sans enregistrement.
-import { ENTETES_STOCK } from '../domaine/modele/colonnes';
-import type { Lot, ValeurCellule } from '../domaine/modele/types';
-import { controlerFiche } from '../domaine/controles/controlerFiche';
+import type { ValeurCellule } from '../domaine/modele/types';
+import { controlerReception } from '../domaine/controles/controlerReception';
+import { cleIdentifiant } from '../domaine/stock/identifiant';
 import { ErreurEcriture } from '../domaine/xlsx/ecriture';
-import { ajouterLigne } from '../domaine/xlsx/ajouterLigne';
+import { ajouterLignes } from '../domaine/xlsx/ajouterLignes';
+import { MESSAGE_FORMAT_ANCIEN } from '../domaine/xlsx/erreurs';
 import { ErreurDepot, MESSAGES_DEPOT, MESSAGE_BASE_EN_REPLI } from './erreurs';
 import {
   CODE_JOURNAL_DIFFERENT,
@@ -30,6 +31,7 @@ export type CodeRefus =
   | 'controle'
   | 'numero_change'
   | 'lignes_epuisees'
+  | 'format_ancien'
   | 'cellule_non_vide'
   | 'colonne_formule'
   | 'integrite'
@@ -63,6 +65,8 @@ export type IssueEnregistrement =
 
 export const MESSAGE_LIGNES_EPUISEES =
   "Toutes les lignes préparées du Stock sont remplies : demandez à Tanguy d'en ajouter.";
+export const MESSAGE_TESTS_EPUISES =
+  "Toutes les lignes préparées des Tests sont remplies : demandez à Tanguy d'en ajouter.";
 export const MESSAGE_VERROU = 'Un autre onglet enregistre, réessayez dans une minute.';
 export const MESSAGE_INTERROMPU =
   "La connexion a été coupée pendant l'enregistrement : la fiche est peut-être déjà dans la base. Touchez « Vérifier dans la base ».";
@@ -116,8 +120,28 @@ async function remettreAValider(
 
 type JournalFiche = NonNullable<FicheReception['journal']>;
 
-/** Le lot est cherché par le journal seul : numéro retenu, espèce écrite, date de réception écrite. */
-function lotDuJournal(lots: readonly Lot[], journal: JournalFiche): Lot | undefined {
+/** Forme minimale d'un lot pour retrouver celui d'un journal (lots v1 et v2 conviennent). */
+export interface LotPourJournal {
+  ligne: number;
+  numeroLot: string | null;
+  espece: string | null;
+  dateReception: number | null;
+  identifiant?: string;
+}
+
+/**
+ * Le lot est cherché par le journal seul : l'identifiant s'il est posé (format 2), sinon numéro
+ * retenu, espèce écrite et date de réception écrite.
+ */
+function lotDuJournal<L extends LotPourJournal>(
+  lots: readonly L[],
+  journal: JournalFiche,
+): L | undefined {
+  const identifiant = journal.identifiant;
+  if (identifiant !== undefined) {
+    const cle = cleIdentifiant(identifiant);
+    return lots.find((l) => l.identifiant !== undefined && cleIdentifiant(l.identifiant) === cle);
+  }
   return lots.find(
     (l) =>
       l.numeroLot === journal.numeroRetenu &&
@@ -127,11 +151,14 @@ function lotDuJournal(lots: readonly Lot[], journal: JournalFiche): Lot | undefi
 }
 
 function trouverLotDuJournal(base: BaseChargee, journal: JournalFiche) {
-  return lotDuJournal(base.classeur.lots, journal);
+  return lotDuJournal(base.classeurV2?.lots ?? [], journal);
 }
 
 /** Fiche « enregistree » à journal dont aucun lot ne correspond (numéro, espèce, date). */
-export function lotEnregistreAbsent(fiche: FicheReception, lots: readonly Lot[]): boolean {
+export function lotEnregistreAbsent(
+  fiche: FicheReception,
+  lots: readonly LotPourJournal[],
+): boolean {
   return (
     fiche.statut === 'enregistree' &&
     fiche.journal !== null &&
@@ -153,7 +180,11 @@ async function conclureEnregistree(
   let photoAttachee = fiche.photo === null;
   if (fiche.photo !== null) {
     try {
-      await reception.rattacherPhoto(journal.numeroRetenu, fiche.photo.assetId, fiche.id);
+      await reception.rattacherPhoto(
+        journal.identifiant ?? journal.numeroRetenu,
+        fiche.photo.assetId,
+        fiche.id,
+      );
       photoAttachee = true;
     } catch {
       return fiche;
@@ -200,6 +231,8 @@ export async function enregistrerFiche(
   if (fiche.statut === 'enregistrement') return refus('a_verifier', MESSAGE_A_VERIFIER, fiche);
   if (fiche.statut === 'enregistree') return refus('deja_traitee', MESSAGE_DEJA_TRAITEE, fiche);
   if (base.repli) return refus('base_en_repli', MESSAGE_BASE_EN_REPLI, fiche);
+  const v2 = base.classeurV2 ?? null;
+  if (v2 === null) return refus('format_ancien', MESSAGE_FORMAT_ANCIEN, fiche);
 
   // D-02 : relecture hors cache du document avant toute écriture. Une fiche conclue ailleurs, ou
   // reprise par un autre journal, n'est jamais réécrite.
@@ -242,9 +275,9 @@ export async function enregistrerFiche(
   }
 
   // 1. Contrôle sur la base à jour : le numéro proposé est recalculé ici, jamais à la lecture.
-  const controle = controlerFiche(fiche.saisie, {
-    listes: base.classeur.listes,
-    numerosBase: base.classeur.lots.map((l) => l.numeroLot),
+  const controle = controlerReception(fiche.saisie, {
+    listes: v2.listes,
+    lots: v2.lots,
     numerosFile,
     aujourdhui: horloge(),
   });
@@ -275,17 +308,25 @@ export async function enregistrerFiche(
     );
   }
 
-  const ligneLibre = base.classeur.premiereLigneLibre.stock;
-  if (ligneLibre === null || ligneLibre > base.classeur.schemas.stock.derniereLigne) {
+  const ligneLibre = v2.premiereLigneLibre.TabStock;
+  if (ligneLibre === null || ligneLibre > v2.schemas.TabStock.derniereLigne) {
     return refus('lignes_epuisees', MESSAGE_LIGNES_EPUISEES, fiche);
+  }
+  const nbTests = controle.valeurs.tests.length;
+  if (nbTests > 0) {
+    const libreTests = v2.premiereLigneLibre.TabTests;
+    if (libreTests === null || libreTests + nbTests - 1 > v2.schemas.TabTests.derniereLigne) {
+      return refus('lignes_epuisees', MESSAGE_TESTS_EPUISES, fiche);
+    }
   }
 
   // 2. Journal d'intention : ce qui va réellement être écrit, avant tout upload.
-  const numeroRetenu = texteDe(controle.valeurs[ENTETES_STOCK.numeroLot]);
-  const especeEcrite = texteDe(controle.valeurs[ENTETES_STOCK.espece]);
-  const dateValeur = controle.valeurs[ENTETES_STOCK.dateReception];
+  const numeroRetenu = texteDe(controle.valeurs.stock['Numéro de lot']);
+  const especeEcrite = texteDe(controle.valeurs.stock['Espèce']);
+  const dateValeur = controle.valeurs.stock['Date de réception'];
   if (
     numeroRetenu === null ||
+    controle.identifiant === null ||
     especeEcrite === null ||
     dateValeur === undefined ||
     dateValeur.type !== 'date'
@@ -305,6 +346,7 @@ export async function enregistrerFiche(
       dateReceptionSerie: dateValeur.serie,
       seqAvant: base.seq,
       debuteLe: horloge().toISOString(),
+      identifiant: controle.identifiant,
     },
   };
   const dejaTraite = await documentDejaTraite();
@@ -333,13 +375,19 @@ export async function enregistrerFiche(
   let octets: Uint8Array;
   let ligne: number;
   try {
-    const ajout = await ajouterLigne(base.octets, 'TabStock', controle.valeurs);
+    const ajout = await ajouterLignes(base.octets, [
+      { table: 'TabStock', valeurs: controle.valeurs.stock },
+      ...controle.valeurs.tests.map((valeurs) => ({ table: 'TabTests' as const, valeurs })),
+    ]);
     octets = ajout.bytes;
-    ligne = ajout.ligne;
+    ligne = ajout.lignes.TabStock[0]!;
   } catch (e) {
     if (e instanceof ErreurEcriture) {
       if (e.code === 'lignes_epuisees') {
-        return refusApresRemise('lignes_epuisees', MESSAGE_LIGNES_EPUISEES);
+        return refusApresRemise(
+          'lignes_epuisees',
+          e.message.includes('TabTests') ? MESSAGE_TESTS_EPUISES : MESSAGE_LIGNES_EPUISEES,
+        );
       }
       if (
         e.code === 'cellule_non_vide' ||
@@ -399,7 +447,7 @@ export async function enregistrerFiche(
   let photoAttachee = fiche.photo === null;
   if (fiche.photo !== null) {
     try {
-      await reception.rattacherPhoto(numeroRetenu, fiche.photo.assetId, fiche.id);
+      await reception.rattacherPhoto(controle.identifiant, fiche.photo.assetId, fiche.id);
       photoAttachee = true;
     } catch {
       return {
@@ -502,7 +550,7 @@ export async function reexaminerFiches(
   for (const f of reprises) {
     // Garde de fraîcheur : une base plus ancienne que le journal ne permet jamais de conclure.
     if (
-      !lotEnregistreAbsent(f, base.classeur.lots) ||
+      !lotEnregistreAbsent(f, base.classeurV2?.lots ?? []) ||
       f.journal === null ||
       base.seq < f.journal.seqAvant
     ) {

@@ -97,6 +97,8 @@ export interface FicheReception {
     /** base.seq au moment de l'écriture. */
     seqAvant: number;
     debuteLe: string;
+    /** Identifiant du lot écrit (format 2) ; absent des fiches du cycle 1. */
+    identifiant?: string;
   } | null;
   resultat: {
     numeroLot: string;
@@ -117,7 +119,9 @@ const schemaPhoto = z.strictObject({
 const schemaSaisie = z.strictObject({
   textes: z.partialRecord(z.enum(CHAMPS_SAISIE), z.string()),
   origineNumero: z.enum(['lu', 'propose', 'saisi']),
-  horsListe: z.array(z.enum(['espece', 'lieu', 'client', 'collecteur'])),
+  horsListe: z.array(
+    z.enum(['espece', 'lieu', 'client', 'collecteur', 'commune', 'site', 'lieuStockage']),
+  ),
 });
 
 export const schemaFicheReception = z.strictObject({
@@ -145,6 +149,7 @@ export const schemaFicheReception = z.strictObject({
       dateReceptionSerie: z.number(),
       seqAvant: z.number().int().nonnegative(),
       debuteLe: z.string().min(1),
+      identifiant: z.string().min(1).optional(),
     })
     .nullable(),
   resultat: z
@@ -174,7 +179,8 @@ export interface DepotReception {
   rejeter(id: string): Promise<void>;
   /** Enregistrées > 30 j (asset gardé), rejetées > 7 j (asset supprimé). Retourne le nombre de fiches supprimées. */
   menage(maintenant: Date): Promise<number>;
-  rattacherPhoto(numeroLot: string, assetId: string, ficheId: string): Promise<void>;
+  /** `cle` = identifiant du lot pour le format 2. */
+  rattacherPhoto(cle: string, assetId: string, ficheId: string): Promise<void>;
   lireNiveau(): Promise<'default' | 'complex'>;
   ecrireNiveau(n: 'default' | 'complex'): Promise<void>;
 }
@@ -331,9 +337,9 @@ export function creerDepotReception(deps: {
       return supprimees;
     },
 
-    async rattacherPhoto(numeroLot, assetId, ficheId) {
+    async rattacherPhoto(cle, assetId, ficheId) {
       await db
-        .doc('photos/' + segmentLot(numeroLot))
+        .doc('photos/' + segmentLot(cle))
         .set({ assetId, ficheId, creeLe: horloge().toISOString() });
     },
 

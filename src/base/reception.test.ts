@@ -577,3 +577,60 @@ describe('reception.ecrire : remise à valider après un retour de version (04.5
     expect(doc().statut).toBe('enregistree');
   });
 });
+
+describe('schéma de fiche stockée : compatibilité cycle 1 et format 2', () => {
+  const base = {
+    schema: 1,
+    id: 'fiche-1',
+    statut: 'a_valider',
+    source: 'manuelle',
+    creeLe: '2026-12-07T09:00:00Z',
+    majLe: '2026-12-07T09:00:00Z',
+    photo: null,
+    lecture: null,
+    erreurLecture: null,
+    resultat: null,
+  };
+  const journal = {
+    numeroRetenu: '264902',
+    especeEcrite: 'Fictivia exempla',
+    dateReceptionSerie: 46000,
+    seqAvant: 3,
+    debuteLe: '2026-12-07T09:00:00Z',
+  };
+
+  it('une fiche du cycle 1 (horsListe lieu, journal sans identifiant) se relit', () => {
+    const doc = {
+      ...base,
+      statut: 'enregistrement',
+      saisie: { textes: {}, origineNumero: 'propose', horsListe: ['lieu'] },
+      journal,
+    };
+    expect(schemaFicheReception.safeParse(doc).success).toBe(true);
+  });
+
+  it('une fiche du format 2 (commune, site, lieu de stockage, identifiant) se relit', () => {
+    const doc = {
+      ...base,
+      statut: 'enregistrement',
+      saisie: {
+        textes: {},
+        origineNumero: 'propose',
+        horsListe: ['commune', 'site', 'lieuStockage'],
+      },
+      journal: { ...journal, identifiant: 'EXA-264902' },
+    };
+    const r = schemaFicheReception.safeParse(doc);
+    expect(r.success).toBe(true);
+  });
+
+  it('un identifiant vide dans le journal est refusé', () => {
+    const doc = {
+      ...base,
+      statut: 'enregistrement',
+      saisie: { textes: {}, origineNumero: 'propose', horsListe: [] },
+      journal: { ...journal, identifiant: '' },
+    };
+    expect(schemaFicheReception.safeParse(doc).success).toBe(false);
+  });
+});
