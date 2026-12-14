@@ -17,8 +17,8 @@
     "roadmap_projet": "docs/roadmap/ROADMAP_V2.md"
   },
   "route": "full",
-  "phase": "IMPLEMENTATION",
-  "phase_status": "en_cours",
+  "phase": "AUDIT_COUNCIL",
+  "phase_status": "attente_humaine",
   "cycle": {
     "numero": 2,
     "demarre_le": "2026-12-08T15:00:32Z",
@@ -56,7 +56,7 @@
   "iterations": {
     "cadrage_tours": 1,
     "design_review": 2,
-    "audit_council": 0,
+    "audit_council": 1,
     "max": 3
   },
   "checkpoints": {
@@ -206,18 +206,6 @@
       "condition_levee": "05-D1 tranche avec l utilisatrice et migration rejouee avant la phase 7"
     },
     {
-      "id": "uat-06",
-      "type": "uat",
-      "titre": "06-HUMAN-UAT partial : 06-D6 et 06-D7 recettes (blocks publication), 06-D3 D4 D5 D8 ecrans ; 06-D1 et 06-D2 confirmes le 14/12",
-      "gravite": "majeur",
-      "statut": "ouvert",
-      "proprietaire": "humain",
-      "ouvert_le": "2026-12-14T11:31:43Z",
-      "source": ".planning/phases/06-l-app-sur-le-format-v2/06-HUMAN-UAT.md",
-      "ref": "06-D6",
-      "condition_levee": "recettes 06-D6 et 06-D7 avant le go ; ecrans repris en DESIGN_REVIEW"
-    },
-    {
       "id": "inventaire-a-jour",
       "type": "action_humaine",
       "titre": "Transmettre l inventaire a jour : la migration est rejouee dessus avant le go de la v0.2.0",
@@ -228,6 +216,30 @@
       "source": "07-CONTEXT.md D-14",
       "ref": "v0.2.0",
       "condition_levee": "fichier d inventaire depose sous donnees/source et chemin donne a Claude"
+    },
+    {
+      "id": "ARCH-101",
+      "type": "finding",
+      "titre": "Comparateurs de relecture stricts (confirmerEcriture, enregistrerGeste) : double sortie possible apres un accuse perdu",
+      "gravite": "majeur",
+      "statut": "ouvert",
+      "proprietaire": "ia",
+      "ouvert_le": "2026-12-14T15:41:40Z",
+      "source": "audits/saas-council-2026-12-14.md",
+      "ref": "ARCH-101",
+      "condition_levee": "triage par Tanguy ; si retenu, phase inseree puis re-verification /saas-council-role"
+    },
+    {
+      "id": "triage-audit-2",
+      "type": "decision",
+      "titre": "triage a faire : 1 majeur (ARCH-101, severite contestee) et 26 mineurs ; severite de TEST-101 (angle mort A2)",
+      "gravite": "majeur",
+      "statut": "ouvert",
+      "proprietaire": "humain",
+      "ouvert_le": "2026-12-14T15:41:40Z",
+      "source": "audits/saas-council-2026-12-14.md",
+      "ref": "triage",
+      "condition_levee": "phrase de Tanguy citee dans events.jsonl"
     }
   ],
   "livraisons": [
@@ -317,7 +329,7 @@
     }
   },
   "maj": {
-    "le": "2026-12-14T12:09:09Z",
-    "commit": "bc2e88d"
+    "le": "2026-12-14T15:41:40Z",
+    "commit": "18bd4ff"
   }
 }
