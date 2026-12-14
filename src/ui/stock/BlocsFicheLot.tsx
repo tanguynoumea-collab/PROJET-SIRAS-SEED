@@ -1,5 +1,6 @@
 // Blocs Mouvements et Tests de la fiche d'un lot (DESIGN_PLAN §15.4, §15.6) : trois lignes puis « Voir tout ».
 import { useState } from 'react';
+import type { RefObject } from 'react';
 import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight } from 'lucide-react';
 import type { LigneMouvementFiche, LigneTestFiche } from '../../domaine/fiche/ficheLot';
 
@@ -67,10 +68,31 @@ export function BlocMouvements({ lignes }: { lignes: readonly LigneMouvementFich
   );
 }
 
-export function BlocTests({ lignes }: { lignes: readonly LigneTestFiche[] }) {
+export function BlocTests({
+  lignes,
+  onSaisirTest,
+  boutonRef,
+}: {
+  lignes: readonly LigneTestFiche[];
+  /** Absent (lot clôturé) : aucun bouton de saisie. */
+  onSaisirTest?: () => void;
+  boutonRef?: RefObject<HTMLButtonElement | null>;
+}) {
   return (
     <section className="fiche-bloc" aria-labelledby="fiche-tests">
       <h3 id="fiche-tests">Tests ({lignes.length})</h3>
+      {onSaisirTest !== undefined ? (
+        <p>
+          <button
+            type="button"
+            ref={boutonRef}
+            className="btn btn-secondaire"
+            onClick={onSaisirTest}
+          >
+            Saisir un test
+          </button>
+        </p>
+      ) : null}
       {lignes.length === 0 ? (
         <p className="doux">Aucun test</p>
       ) : (

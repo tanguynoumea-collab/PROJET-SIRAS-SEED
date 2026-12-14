@@ -1,7 +1,9 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act } from '@testing-library/react';
 import { baseStore } from '../../store/baseStore';
+import { gesteStore } from '../../store/gesteStore';
 import { useUiStore } from '../../store/uiStore';
 import { sortiesStore } from '../../store/sortiesStore';
 import { lirePhotoLot } from '../../base/photos';
@@ -11,16 +13,20 @@ import { FicheLotVue } from './FicheLotVue';
 
 vi.mock('../../base/photos');
 const photo = vi.mocked(lirePhotoLot);
+const gesteInitial = gesteStore.getState();
 
 beforeEach(() => {
   photo.mockResolvedValue(null);
   baseStore.setState({ db: {} as never });
   permettre(true);
+  gesteStore.setState({ permission: () => ({ permis: true, raison: null }) } as never);
 });
 
 afterEach(() => {
   cleanup();
+  vi.useRealTimers();
   vi.resetAllMocks();
+  gesteStore.setState(gesteInitial, true);
   baseStore.setState({ etat: { statut: 'chargement' }, depot: null, db: null, baseARelire: false });
   useUiStore.getState().aller('stock');
 });
@@ -83,13 +89,15 @@ describe('FicheLotVue (format 2)', () => {
     expect(screen.getByText('Base indisponible.')).toBeTruthy();
   });
 
-  it('À trier : tampon, aucune action, texte et pastille « pas encore trié »', () => {
+  // Changement de règle D-10 (14/12/2026) : un lot À trier offre « Enregistrer le tri » et le menu.
+  it('À trier : tampon, action principale de tri, menu, pastille « pas encore trié »', () => {
     baseStore.setState({ etat: base() });
     const { container } = render(<FicheLotVue ligne={3} />);
     expect(container.querySelector('.tampon')?.textContent).toBe('À TRIER');
     expect(screen.queryByRole('button', { name: 'Enregistrer une sortie' })).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Autres actions' })).toBeNull();
-    expect(screen.getByText("Ce lot n'est pas encore trié.")).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Enregistrer le tri' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Autres actions' })).toBeTruthy();
+    expect(screen.queryByText("Ce lot n'est pas encore trié.")).toBeNull();
     expect(screen.getByText('pas encore trié')).toBeTruthy();
     expect(screen.getByText('Aucun mouvement')).toBeTruthy();
     expect(screen.getByText('Aucun test')).toBeTruthy();
@@ -104,14 +112,20 @@ describe('FicheLotVue (format 2)', () => {
     expect(screen.queryByRole('button', { name: 'Enregistrer une sortie' })).toBeNull();
   });
 
-  it('Éliminé : tampon, aucun menu', () => {
+  // Changement de règle D-10 (14/12/2026) : un lot clôturé offre « Annuler la clôture… » seul.
+  it('Éliminé : tampon, menu réduit à l’annulation de clôture, pas de bouton de test', () => {
     baseStore.setState({ etat: base() });
     const { container } = render(<FicheLotVue ligne={5} />);
     expect(container.querySelector('.tampon')?.textContent).toBe('ÉLIMINÉ');
-    expect(screen.queryByRole('button', { name: 'Autres actions' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Autres actions' }));
+    expect(screen.getAllByRole('menuitem').map((e) => e.textContent)).toEqual([
+      'Annuler la clôture…',
+    ]);
+    expect(screen.queryByRole('button', { name: 'Saisir un test' })).toBeNull();
+    expect(screen.getByText('Lot clôturé : Éliminé.')).toBeTruthy();
   });
 
-  it('contrôles repliés sans contrôle, fiche d’origine repliée, aucun geste de phase 7', () => {
+  it('contrôles repliés sans contrôle, fiche d’origine repliée', () => {
     baseStore.setState({ etat: base() });
     const { container } = render(<FicheLotVue ligne={2} />);
     const details = container.querySelectorAll('details');
@@ -119,14 +133,100 @@ describe('FicheLotVue (format 2)', () => {
     expect((details[0] as HTMLDetailsElement).open).toBe(false);
     expect((details[1] as HTMLDetailsElement).open).toBe(false);
     expect(screen.getByText('Aucun contrôle signalé.')).toBeTruthy();
-    for (const interdit of [
-      'Saisir un test',
-      'Enregistrer le tri',
-      'Clôturer le lot',
-      'Annuler la clôture',
-    ]) {
-      expect(screen.queryByText(interdit)).toBeNull();
-    }
+  });
+
+  it('le bloc Tests offre « Saisir un test », même à vide', () => {
+    baseStore.setState({ etat: base() });
+    render(<FicheLotVue ligne={3} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Saisir un test' }));
+    expect(gesteStore.getState().geste).toEqual({ type: 'test', ligne: 3 });
+    expect(screen.getByRole('heading', { name: 'Saisir un test' })).toBeTruthy();
+  });
+
+  it('le panneau remplace le bloc d’actions ; Annuler rend le focus au bouton d’origine', async () => {
+    baseStore.setState({ etat: base() });
+    render(<FicheLotVue ligne={3} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Enregistrer le tri' }));
+    expect(gesteStore.getState().geste).toEqual({ type: 'tri', ligne: 3 });
+    expect(screen.getByRole('heading', { name: 'Enregistrer le tri' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Autres actions' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Annuler' }));
+    expect(gesteStore.getState().geste).toBeNull();
+    const bouton = screen.getByRole('button', { name: 'Enregistrer le tri' });
+    await vi.waitFor(() => expect(document.activeElement).toBe(bouton));
+  });
+
+  it('lot sans masse : « Enregistrer la masse triée »', () => {
+    const l = lotV2(2, { masseBruteG: null, masseTrieeG: null });
+    baseStore.setState({ etat: etatPretV2(classeurV2([l], [], [])) });
+    render(<FicheLotVue ligne={2} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Enregistrer la masse triée' }));
+    expect(gesteStore.getState().geste).toEqual({ type: 'masse_triee', ligne: 2 });
+  });
+
+  it('permission refusée : le bouton de tri est désactivé', () => {
+    permettre(false, 'Base indisponible.');
+    baseStore.setState({ etat: base() });
+    render(<FicheLotVue ligne={3} />);
+    const b = screen.getByRole('button', { name: 'Enregistrer le tri' });
+    expect((b as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it('le geste ouvert sur une autre ligne est fermé', () => {
+    baseStore.setState({ etat: base() });
+    gesteStore.getState().ouvrir('tri', 4);
+    render(<FicheLotVue ligne={3} />);
+    expect(gesteStore.getState().geste).toBeNull();
+  });
+
+  it('une masse triée valide fait pâlir le tampon', () => {
+    baseStore.setState({ etat: base() });
+    const { container } = render(<FicheLotVue ligne={3} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Enregistrer le tri' }));
+    expect(container.querySelector('.tampon-sortant')).toBeNull();
+    fireEvent.change(screen.getByLabelText('Masse triée (g)'), { target: { value: '500' } });
+    expect(container.querySelector('.tampon-sortant')).not.toBeNull();
+  });
+
+  it('après un tri enregistré, le tampon tombe 400 ms puis disparaît', () => {
+    vi.useFakeTimers();
+    baseStore.setState({ etat: base() });
+    const { container } = render(<FicheLotVue ligne={3} />);
+    expect(container.querySelector('.tampon')?.textContent).toBe('À TRIER');
+    act(() => {
+      baseStore.setState({
+        etat: etatPretV2(
+          classeurV2(
+            [
+              lotV2(2, { numeroLot: '250101', masseBruteG: 3900, masseTrieeG: 1470 }),
+              lotV2(3, { masseBruteG: 800, masseTrieeG: 500 }),
+            ],
+            [],
+            [],
+          ),
+        ),
+      });
+      gesteStore.setState({
+        dernierResultat: { type: 'succes', message: 'Tri enregistré.', ligne: 3 },
+      });
+    });
+    expect(container.querySelector('.tampon-tombe')?.textContent).toBe('À TRIER');
+    expect(screen.getByRole('status').textContent).toBe('Tri enregistré.');
+    act(() => {
+      vi.advanceTimersByTime(450);
+    });
+    expect(container.querySelector('.tampon')).toBeNull();
+  });
+
+  it('clôture annulée : note affichée, pas de « Clôturer le lot… »', () => {
+    const l = lotV2(2, { cloture: 'Éliminé', clotureAnnulee: 46010 });
+    baseStore.setState({ etat: etatPretV2(classeurV2([l], [], [])) });
+    render(<FicheLotVue ligne={2} />);
+    expect(
+      screen.getByText('Cette clôture a été annulée : une nouvelle clôture se fait dans Excel.'),
+    ).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Autres actions' }));
+    expect(screen.queryByRole('menuitem', { name: 'Clôturer le lot…' })).toBeNull();
   });
 
   it('photo absente : message ; photo présente : image puis repli', async () => {

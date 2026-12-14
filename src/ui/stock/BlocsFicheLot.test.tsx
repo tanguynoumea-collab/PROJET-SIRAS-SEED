@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import type { LigneMouvementFiche, LigneTestFiche } from '../../domaine/fiche/ficheLot';
 import { BlocMouvements, BlocTests } from './BlocsFicheLot';
@@ -73,9 +73,18 @@ describe('BlocTests', () => {
     expect(screen.getByText('69 gr/g')).toBeTruthy();
   });
 
-  it('vide : « Aucun test » sans bouton de saisie', () => {
+  it('vide : « Aucun test » sans bouton de saisie quand la saisie est absente', () => {
     render(<BlocTests lignes={[]} />);
     expect(screen.getByText('Aucun test')).toBeTruthy();
     expect(screen.queryByRole('button')).toBeNull();
+  });
+
+  // Changement de règle D-10 (14/12/2026) : le bloc Tests offre « Saisir un test », même vide.
+  it('« Saisir un test » présent, y compris à vide, et il appelle la fiche', () => {
+    const saisir = vi.fn();
+    render(<BlocTests lignes={[]} onSaisirTest={saisir} />);
+    expect(screen.getByText('Aucun test')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Saisir un test' }));
+    expect(saisir).toHaveBeenCalledTimes(1);
   });
 });

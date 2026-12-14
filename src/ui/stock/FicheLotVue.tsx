@@ -1,15 +1,32 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { AlertTriangle, ArrowLeft } from 'lucide-react';
 import { construireFicheLot } from '../../domaine/fiche/ficheLot';
+import type { ActionFiche } from '../../domaine/fiche/ficheLot';
 import { baseStore, useEtatBase } from '../../store/baseStore';
+import { gesteStore, useGeste } from '../../store/gesteStore';
 import { sortiesStore } from '../../store/sortiesStore';
 import { useUiStore } from '../../store/uiStore';
 import { BoutonRelire } from '../reglages/BoutonRelire';
 import { BlocMouvements, BlocTests } from './BlocsFicheLot';
 import { EtiquetteLot } from './EtiquetteLot';
 import { MenuAutresActions } from './MenuAutresActions';
+import { PanneauGeste } from './PanneauGeste';
 import { PastilleStatut } from './PastilleStatut';
 import { PhotoLot } from './PhotoLot';
+
+const DUREE_CHUTE_MS = 400;
+
+const LIBELLES_PRINCIPALE: Record<ActionFiche, string> = {
+  enregistrer_sortie: 'Enregistrer une sortie',
+  enregistrer_tri: 'Enregistrer le tri',
+  enregistrer_masse_triee: 'Enregistrer la masse triée',
+};
+
+type Origine = 'principal' | 'menu' | 'tests';
+
+const mouvementReduit = (): boolean =>
+  typeof window.matchMedia === 'function' &&
+  window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export function FicheLotVue({ ligne }: { ligne: number }) {
   const etat = useEtatBase();
@@ -21,6 +38,51 @@ export function FicheLotVue({ ligne }: { ligne: number }) {
   const fiche = useMemo(
     () => (vue && classeurV2 ? construireFicheLot(vue, classeurV2.listes, ligne) : null),
     [vue, classeurV2, ligne],
+  );
+
+  const geste = useGeste((g) => g.geste);
+  // Abonné au formulaire : l'aperçu du tampon suit la saisie.
+  const formulaire = useGeste((g) => g.formulaire);
+  const dernierResultat = useGeste((g) => g.dernierResultat);
+  const refPrincipal = useRef<HTMLButtonElement>(null);
+  const refMenu = useRef<HTMLButtonElement>(null);
+  const refTests = useRef<HTMLButtonElement>(null);
+  const origine = useRef<Origine>('principal');
+  const [tamponQuiTombe, setTamponQuiTombe] = useState<string | null>(null);
+  const dernierTampon = useRef<{ ligne: number; tampon: string } | null>(null);
+  const minuteur = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const tamponFiche = fiche?.etiquette.tampon ?? null;
+  const succes =
+    dernierResultat !== null &&
+    dernierResultat.type === 'succes' &&
+    dernierResultat.ligne === ligne;
+
+  // Le geste ouvert vise une autre ligne, ou le lot a disparu : le panneau se ferme.
+  useEffect(() => {
+    if (geste !== null && (fiche === null || geste.ligne !== ligne)) gesteStore.getState().fermer();
+  }, [geste, fiche, ligne]);
+
+  // Le tampon qui tombe : seulement après un enregistrement réussi qui l'a retiré.
+  useEffect(() => {
+    if (tamponFiche !== null) {
+      dernierTampon.current = { ligne, tampon: tamponFiche };
+      return;
+    }
+    const avant = dernierTampon.current;
+    if (avant === null || avant.ligne !== ligne || !succes) return;
+    dernierTampon.current = null;
+    if (mouvementReduit()) return;
+    setTamponQuiTombe(avant.tampon);
+    if (minuteur.current !== null) clearTimeout(minuteur.current);
+    minuteur.current = setTimeout(() => setTamponQuiTombe(null), DUREE_CHUTE_MS);
+  }, [tamponFiche, succes, ligne]);
+
+  useEffect(
+    () => () => {
+      if (minuteur.current !== null) clearTimeout(minuteur.current);
+    },
+    [],
   );
 
   const retour = (
@@ -49,6 +111,32 @@ export function FicheLotVue({ ligne }: { ligne: number }) {
     );
   }
 
+  const panneauOuvert = geste !== null && geste.ligne === fiche.ligne;
+  const rendreFocus = () => {
+    const ref = { principal: refPrincipal, menu: refMenu, tests: refTests }[origine.current];
+    setTimeout(() => ref.current?.focus(), 0);
+  };
+  const ouvrirGeste = (type: 'tri' | 'masse_triee' | 'test', depuis: Origine) => {
+    origine.current = depuis;
+    gesteStore.getState().ouvrir(type, fiche.ligne);
+  };
+  const actionPrincipale = (): void => {
+    origine.current = 'principal';
+    if (fiche.actionPrincipale === 'enregistrer_sortie') ouvrirSortie(fiche.ligne);
+    else if (fiche.actionPrincipale === 'enregistrer_tri') ouvrirGeste('tri', 'principal');
+    else if (fiche.actionPrincipale === 'enregistrer_masse_triee')
+      ouvrirGeste('masse_triee', 'principal');
+  };
+  // Aperçu : une masse triée valide fait pâlir le tampon À TRIER (il part au prochain statut).
+  let tamponSortant = false;
+  if (panneauOuvert && (geste.type === 'tri' || geste.type === 'masse_triee')) {
+    const c = formulaire === null ? null : gesteStore.getState().controler();
+    tamponSortant =
+      c !== null &&
+      c.pret &&
+      fiche.etiquette.tampon !== null &&
+      !['À trier', 'Masse inconnue'].includes(c.statutApres ?? '');
+  }
   const permission = sortiesStore.getState().permission();
   const negatif = fiche.controles.find((c) => c.code === 'restant_negatif');
   const aTrier = fiche.statut === 'À trier';
@@ -68,9 +156,16 @@ export function FicheLotVue({ ligne }: { ligne: number }) {
         site={fiche.etiquette.lieu}
         dateReception={fiche.etiquette.dateReception}
         masseTriee={null}
-        tampon={fiche.etiquette.tampon}
+        tampon={tamponQuiTombe ?? fiche.etiquette.tampon}
         famille={fiche.etiquette.famille}
+        tamponSortant={tamponSortant}
+        tamponTombe={tamponQuiTombe !== null}
       />
+      {succes && dernierResultat !== null ? (
+        <p role="status" className="doux">
+          {dernierResultat.message}
+        </p>
+      ) : null}
 
       <section className="fiche-bloc" aria-label="Stock">
         <p>
@@ -96,27 +191,48 @@ export function FicheLotVue({ ligne }: { ligne: number }) {
         ) : null}
       </section>
 
-      <div className="fiche-bloc fiche-actions">
-        {fiche.actionPrincipale === 'enregistrer_sortie' ? (
-          <>
-            <button
-              type="button"
-              className="btn"
-              disabled={!permission.permis}
-              title={permission.raison ?? undefined}
-              onClick={() => ouvrirSortie(fiche.ligne)}
-            >
-              Enregistrer une sortie
-            </button>
-            {!permission.permis ? <p className="doux">{permission.raison}</p> : null}
-          </>
-        ) : null}
-        <MenuAutresActions ligne={fiche.ligne} actions={fiche.autresActions} />
-        {fiche.texteSansAction !== null ? <p className="doux">{fiche.texteSansAction}</p> : null}
-      </div>
+      {panneauOuvert ? (
+        <PanneauGeste ligne={fiche.ligne} onFerme={rendreFocus} />
+      ) : (
+        <div className="fiche-bloc fiche-actions">
+          {fiche.actionPrincipale !== null ? (
+            <>
+              <button
+                type="button"
+                ref={refPrincipal}
+                className="btn"
+                disabled={!permission.permis}
+                title={permission.raison ?? undefined}
+                onClick={actionPrincipale}
+              >
+                {LIBELLES_PRINCIPALE[fiche.actionPrincipale]}
+              </button>
+              {!permission.permis ? <p className="doux">{permission.raison}</p> : null}
+            </>
+          ) : null}
+          <MenuAutresActions
+            ligne={fiche.ligne}
+            actions={fiche.autresActions}
+            boutonRef={refMenu}
+            onChoix={() => {
+              origine.current = 'menu';
+            }}
+          />
+          {fiche.texteSansAction !== null ? <p className="doux">{fiche.texteSansAction}</p> : null}
+          {fiche.noteCloture !== null ? <p className="doux">{fiche.noteCloture}</p> : null}
+        </div>
+      )}
 
       <BlocMouvements lignes={fiche.mouvements} />
-      <BlocTests lignes={fiche.tests} />
+      <BlocTests
+        lignes={fiche.tests}
+        boutonRef={refTests}
+        onSaisirTest={
+          fiche.autresActions.includes('saisir_test')
+            ? () => ouvrirGeste('test', 'tests')
+            : undefined
+        }
+      />
 
       <details className="fiche-bloc" open={fiche.controles.length > 0}>
         <summary>Contrôles ({fiche.controles.length})</summary>
