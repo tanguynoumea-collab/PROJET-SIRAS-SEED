@@ -121,7 +121,7 @@ Plans:
   3. Les gardes d'anonymat contrôlent les classeurs suivis et échouent si git est indisponible ; les CSV des scripts neutralisent les formules ; le guide dit de ne jamais partager l'app.
   4. Le parcours photo, lecture, validation, lot est testé de bout en bout ; l'annulation d'une fusion et la falsification d'une valeur signée sont testées.
   5. Les en-têtes de colonnes dérivent de la spécification v2, le format 1 est rangé à part, et l'invariant d'écriture des stores n'existe qu'en un exemplaire ; le gate complet reste vert.
-**Plans:** 12/21 plans executed
+**Plans:** 13/21 plans executed
 
 Plans:
 - [x] 07.1-01-PLAN.md — ARCH-101 : un seul comparateur de relecture, écriture retrouvée pure, valeurs nettoyées avant contrôle
@@ -138,7 +138,7 @@ Plans:
 - [x] 07.1-12-PLAN.md — MAINT-102 : code mort supprimé
 - [ ] 07.1-13-PLAN.md — MAINT-107/110 : duplications internes de l'écriture, du type ValeurAttendue et du pointeur
 - [ ] 07.1-14-PLAN.md — MAINT-102 : module neutre communFiche, ErreurEcriture depuis cellules
-- [ ] 07.1-15-PLAN.md — MAINT-102 : fabrique baseDeTestV2 rangée sous tests/
+- [x] 07.1-15-PLAN.md — MAINT-102 : fabrique baseDeTestV2 rangée sous tests/
 - [ ] 07.1-16-PLAN.md — MAINT-102 : format 1 rangé sous src/domaine/v1, première moitié (xlsx/, modele/)
 - [ ] 07.1-17-PLAN.md — MAINT-102 : format 1 rangé sous src/domaine/v1, seconde moitié (stock/, anomalies/) et garde finale
 - [ ] 07.1-18-PLAN.md — MAINT-103/110 : controlerDemande partagé, un seul état de confirmation
@@ -153,7 +153,7 @@ Plans:
 | 5. Format v2 et migration de la base | 8/8 | Complete    | 2026-12-14 |
 | 6. L'app sur le format v2 | 15/15 | Complete    | 2026-12-14 |
 | 7. Nouveaux gestes et publication de la version 0.2.0 | 10/11 | In Progress|  |
-| 07.1. Corrections de l'audit du cycle 2 | 12/21 | In Progress|  |
+| 07.1. Corrections de l'audit du cycle 2 | 13/21 | In Progress|  |
 
 ## Backlog
 
