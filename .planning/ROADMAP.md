@@ -64,13 +64,13 @@ Plans:
   3. Elle saisit un mouvement typé (sortie chantier, semis pépinière, vente, élimination, ajustement) rattaché à l'identifiant unique du lot ; l'app refuse une sortie sur un lot non Disponible, sauf sortie de brut explicite sur un lot À trier.
   4. Le stock restant et le statut de chaque lot se calculent depuis la masse triée et tous les mouvements ; « stock inconnu » ne reste que pour les lots sans aucune masse.
   5. La fiche d'un lot montre son statut, ses masses brute et triée, ses mouvements typés, l'historique de ses tests ainsi que son dernier comptage et son dernier test dans le Stock.
-**Plans:** 1/15 plans executed
+**Plans:** 3/15 plans executed
 **UI hint**: yes
 
 Plans:
 - [x] 06-01-PLAN.md — Lecture du format v2 : modèle zod, detecterFormat, lireClasseurV2, option saisieSeulement
-- [ ] 06-02-PLAN.md — Vue calculée par lot (parité Excel), recherche filtrée, contrôles de lot, modèle de la fiche
-- [ ] 06-03-PLAN.md — Écriture v2 : contrat SPEC_V2, ajouterLignes multi-tables atomique
+- [x] 06-02-PLAN.md — Vue calculée par lot (parité Excel), recherche filtrée, contrôles de lot, modèle de la fiche
+- [x] 06-03-PLAN.md — Écriture v2 : contrat SPEC_V2, ajouterLignes multi-tables atomique
 - [ ] 06-04-PLAN.md — Domaine : mouvement typé, annulation d'une sortie, contrôle de la réception v2
 - [ ] 06-05-PLAN.md — Dépôt et signature bilingues, annexe de dev v2, tests du dépôt sur v2
 - [ ] 06-06-PLAN.md — État de base (vue, bandeau format 2), état d'interface, pastille de statut et tampon
@@ -102,7 +102,7 @@ Plans:
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 5. Format v2 et migration de la base | 8/8 | Complete    | 2026-12-14 |
-| 6. L'app sur le format v2 | 1/15 | In Progress|  |
+| 6. L'app sur le format v2 | 3/15 | In Progress|  |
 | 7. Nouveaux gestes et publication v0.2.0 | 0/TBD | Not started | - |
 
 ## Backlog
