@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { NOMS_CAPACITES } from '../plateforme/types';
-import type { ModePlateforme, NomCapacite, Plateforme, StatutCapacite } from '../plateforme/types';
+import type { NomCapacite, Plateforme, StatutCapacite } from '../plateforme/types';
 
 interface CapacitesEtat {
   etat: 'chargement' | 'pret';
@@ -20,9 +20,6 @@ export const capacitesStore = create<CapacitesEtat>((set, get) => ({
 
 export const useStatut = (nom: NomCapacite): StatutCapacite | null =>
   capacitesStore((s) => s.plateforme?.capacites[nom].statut ?? null);
-
-export const useMode = (): ModePlateforme | null =>
-  capacitesStore((s) => s.plateforme?.mode ?? null);
 
 export const useNombreManquantes = (): number =>
   capacitesStore((s) =>

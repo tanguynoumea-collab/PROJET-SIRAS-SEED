@@ -15,6 +15,3 @@ export const LIMITES_FACTICE = {
   // Mesuré : sample.limits().images.maxInputBytes = 20000000 (20 Mo décimaux, pas 20 Mio).
   imagesMaxInputBytes: 20000000,
 } as const;
-
-// Date de la mesure réelle qui a calé ces valeurs ; null tant qu'elle n'a pas eu lieu.
-export const MESURE_LE: string | null = '2026-12-04';

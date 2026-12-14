@@ -37,5 +37,3 @@ export const schemaLecture = z.object({
     >,
   ),
 });
-
-export type LectureFiche = z.output<typeof schemaLecture>;

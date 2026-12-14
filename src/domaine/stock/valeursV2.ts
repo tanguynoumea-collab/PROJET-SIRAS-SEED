@@ -4,7 +4,6 @@ export const CLOTURES = ['Éliminé', 'Fusionné', 'Introuvable', 'Épuisé (his
 export type Cloture = (typeof CLOTURES)[number];
 
 export const STATUTS_CALCULES = ['À trier', 'Disponible', 'Épuisé', 'Masse inconnue'] as const;
-export type StatutCalcule = (typeof STATUTS_CALCULES)[number];
 
 export const TYPES_MOUVEMENT = [
   'sortie chantier',
@@ -18,7 +17,6 @@ export const TYPES_MOUVEMENT = [
 export type TypeMouvement = (typeof TYPES_MOUVEMENT)[number];
 
 export const PORTE_SUR = ['trié', 'brut'] as const;
-export type PorteSur = (typeof PORTE_SUR)[number];
 
 export const MOTIFS_CLOTURE = [
   'Graines immatures',
@@ -29,7 +27,6 @@ export const MOTIFS_CLOTURE = [
 export type MotifCloture = (typeof MOTIFS_CLOTURE)[number];
 
 export const TYPES_TEST = ['comptage', 'germination'] as const;
-export type TypeTest = (typeof TYPES_TEST)[number];
 
 /** Libellé des ajustements créés par la migration (D-14). */
 export const LIBELLE_REPRISE_HISTORIQUE = 'reprise historique';
