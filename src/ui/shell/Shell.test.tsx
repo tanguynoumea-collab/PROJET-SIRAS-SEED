@@ -4,7 +4,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { baseStore } from '../../store/baseStore';
 import type { EtatBase } from '../../store/baseStore';
 import { useUiStore } from '../../store/uiStore';
-import { classeurV2, etatPretV2, lotV2 } from '../stock/baseDeTestV2';
+import { classeurV2, etatPretV2, lotV2 } from '../../../tests/fabriques/baseDeTestV2';
 import { Shell } from './Shell';
 
 afterEach(() => {

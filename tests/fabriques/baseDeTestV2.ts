@@ -1,16 +1,10 @@
 // Fabrique d'état de base v2 pour les tests d'écran (jamais importé par le code de l'app).
-import type { ClasseurV2 } from '../../domaine/modele/typesV2';
-import { calculerVue } from '../../domaine/stock/vueLots';
-import type { BaseChargee } from '../../base/types';
-import type { EtatBase } from '../../store/baseStore';
+import type { ClasseurV2 } from '../../src/domaine/modele/typesV2';
+import { calculerVue } from '../../src/domaine/stock/vueLots';
+import type { BaseChargee } from '../../src/base/types';
+import type { EtatBase } from '../../src/store/baseStore';
 
-export {
-  classeurV2,
-  listesV2,
-  lotV2,
-  mouvementV2,
-  testV2,
-} from '../../../tests/fabriques/classeurV2';
+export { classeurV2, listesV2, lotV2, mouvementV2, testV2 } from './classeurV2';
 
 export function etatPretV2(
   c: ClasseurV2,

@@ -15,7 +15,7 @@ import type { ChampsLus } from '../../domaine/fiche-papier/schemaLecture';
 import { receptionStore } from '../../store/receptionStore';
 import type { ReceptionEtat } from '../../store/receptionStore';
 import { useUiStore } from '../../store/uiStore';
-import { etatPretV2, classeurV2 } from '../stock/baseDeTestV2';
+import { etatPretV2, classeurV2 } from '../../../tests/fabriques/baseDeTestV2';
 import { EcranValidation } from './EcranValidation';
 
 const OUI = { permis: true, raison: null };

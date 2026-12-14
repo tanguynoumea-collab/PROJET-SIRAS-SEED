@@ -7,7 +7,13 @@ import { gesteStore } from '../../store/gesteStore';
 import { useUiStore } from '../../store/uiStore';
 import { sortiesStore } from '../../store/sortiesStore';
 import { lirePhotoLot } from '../../base/photos';
-import { classeurV2, etatPretV2, lotV2, mouvementV2, testV2 } from './baseDeTestV2';
+import {
+  classeurV2,
+  etatPretV2,
+  lotV2,
+  mouvementV2,
+  testV2,
+} from '../../../tests/fabriques/baseDeTestV2';
 import { EcranStock } from './EcranStock';
 import { FicheLotVue } from './FicheLotVue';
 

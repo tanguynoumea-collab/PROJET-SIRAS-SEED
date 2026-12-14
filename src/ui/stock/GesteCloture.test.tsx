@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { baseStore } from '../../store/baseStore';
 import { gesteStore } from '../../store/gesteStore';
-import { classeurV2, etatPretV2, lotV2, mouvementV2 } from './baseDeTestV2';
+import { classeurV2, etatPretV2, lotV2, mouvementV2 } from '../../../tests/fabriques/baseDeTestV2';
 import { PanneauGeste } from './PanneauGeste';
 
 const initial = gesteStore.getState();

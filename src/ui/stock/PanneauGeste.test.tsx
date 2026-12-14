@@ -5,7 +5,7 @@ import { baseStore } from '../../store/baseStore';
 import { gesteStore } from '../../store/gesteStore';
 import type { TypeGesteOuvert } from '../../store/gesteStore';
 import { ChampLot } from '../sorties/ChampLot';
-import { classeurV2, etatPretV2, lotV2, mouvementV2 } from './baseDeTestV2';
+import { classeurV2, etatPretV2, lotV2, mouvementV2 } from '../../../tests/fabriques/baseDeTestV2';
 import { PanneauGeste } from './PanneauGeste';
 
 const initial = gesteStore.getState();

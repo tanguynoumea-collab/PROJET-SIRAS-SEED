@@ -5,7 +5,7 @@ import type { MouvementV2 } from '../../domaine/modele/typesV2';
 import { baseStore } from '../../store/baseStore';
 import { sortiesStore } from '../../store/sortiesStore';
 import { useUiStore } from '../../store/uiStore';
-import { classeurV2, etatPretV2, lotV2, mouvementV2 } from '../stock/baseDeTestV2';
+import { classeurV2, etatPretV2, lotV2, mouvementV2 } from '../../../tests/fabriques/baseDeTestV2';
 import { BoutonAnnulerSortie } from './BoutonAnnulerSortie';
 import { HistoriqueSorties } from './HistoriqueSorties';
 

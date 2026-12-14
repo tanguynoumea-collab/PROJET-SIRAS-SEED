@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { baseStore } from '../../store/baseStore';
 import { useUiStore } from '../../store/uiStore';
-import { classeurV2, etatPretV2, lotV2 } from '../stock/baseDeTestV2';
+import { classeurV2, etatPretV2, lotV2 } from '../../../tests/fabriques/baseDeTestV2';
 import { EtatBase } from './EtatBase';
 
 afterEach(() => {

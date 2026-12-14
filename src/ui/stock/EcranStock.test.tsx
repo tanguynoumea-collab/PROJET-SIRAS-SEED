@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { baseStore } from '../../store/baseStore';
 import { useUiStore } from '../../store/uiStore';
-import { classeurV2, etatPretV2, lotV2, mouvementV2 } from './baseDeTestV2';
+import { classeurV2, etatPretV2, lotV2, mouvementV2 } from '../../../tests/fabriques/baseDeTestV2';
 import { MESSAGE_FORMAT_ANCIEN } from '../../domaine/xlsx/erreurs';
 import { EcranStock } from './EcranStock';
 

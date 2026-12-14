@@ -5,7 +5,7 @@ import { serieDuJourLocal } from '../../domaine/dates/serie';
 import { baseStore } from '../../store/baseStore';
 import { sortiesStore } from '../../store/sortiesStore';
 import { useUiStore } from '../../store/uiStore';
-import { classeurV2, etatPretV2, lotV2, mouvementV2 } from '../stock/baseDeTestV2';
+import { classeurV2, etatPretV2, lotV2, mouvementV2 } from '../../../tests/fabriques/baseDeTestV2';
 import { EcranSorties } from './EcranSorties';
 
 const CLASSES_BOUTON = ['btn', 'btn-secondaire', 'lien-bouton', 'fiche-ligne'];
