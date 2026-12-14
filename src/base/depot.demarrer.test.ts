@@ -1,11 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { CHEMIN_MINI } from '../../tests/fixtures/chemins';
+import { miniV2Signee, octetsMiniV2 } from '../../tests/fixtures/baseV2';
 import { versBase64 } from '../domaine/base/base64';
 import { sha256Hex } from '../domaine/base/empreinte';
 import { MESSAGES_REFUS, preparerExport } from '../domaine/base/signature';
 import { aFullCalcOnLoad } from '../domaine/xlsx/fullCalc';
-import { lireClasseur } from '../domaine/xlsx/lecture';
+import { lireClasseurV2 } from '../domaine/xlsx/lectureV2';
 import { lireTexte, ouvrirClasseur } from '../domaine/xlsx/zip';
 import { creerClaudeFactice, type ClaudeFactice } from '../plateforme/factice/creerClaudeFactice';
 import { CHEMIN_ANNEXE, creerLecteurAnnexe } from './annexe';
@@ -18,8 +19,8 @@ let mini: Uint8Array;
 let signe: Uint8Array;
 
 beforeAll(async () => {
-  mini = new Uint8Array(readFileSync(CHEMIN_MINI));
-  signe = (await preparerExport(mini, new Date('2026-12-04T09:00:00Z'))).octets;
+  mini = octetsMiniV2();
+  signe = await miniV2Signee(mini);
 });
 
 async function depotSur(
@@ -63,8 +64,8 @@ describe('demarrer', () => {
     expect(amorcee).toBe(true);
     expect(base.seq).toBe(1);
     expect(base.version.origine).toBe('amorcage');
-    expect((await lireClasseur(base.octets)).lots.length).toBe(
-      (await lireClasseur(mini)).lots.length,
+    expect((await lireClasseurV2(base.octets)).lots.length).toBe(
+      (await lireClasseurV2(mini)).lots.length,
     );
     const zip = await ouvrirClasseur(base.octets);
     expect(aFullCalcOnLoad(lireTexte(zip, 'xl/workbook.xml'))).toBe(true);
@@ -163,6 +164,32 @@ describe('demarrer', () => {
     const r = await (await depotSur(claude)).demarrer();
     expect(r.amorcee).toBe(false);
     expect(claude.journal().filter((l) => l === 'assets.upload')).toHaveLength(avant);
+  });
+});
+
+describe('bilingue', () => {
+  it('base v2 : classeurV2 rempli, classeur v1 vide, lireVersion aussi', async () => {
+    const claude = creerClaudeFactice();
+    const depot = await depotSur(claude);
+    const { base } = await depot.demarrer();
+    expect(base.classeurV2?.lots.length).toBe((await lireClasseurV2(mini)).lots.length);
+    expect(base.classeur.lots).toEqual([]);
+    const lue = await depot.lireVersion(base.version);
+    expect(lue.classeurV2?.lots.length).toBe(base.classeurV2?.lots.length);
+  });
+
+  it('transition : une base v1 se charge encore, classeurV2 nul', async () => {
+    const v1 = (
+      await preparerExport(
+        new Uint8Array(readFileSync(CHEMIN_MINI)),
+        new Date('2026-12-04T09:00:00Z'),
+      )
+    ).octets;
+    const claude = creerClaudeFactice();
+    const depot = await depotSur(claude, { annexe: async () => ({ nom: 'v1.xlsx', octets: v1 }) });
+    const { base } = await depot.demarrer();
+    expect(base.classeurV2).toBeNull();
+    expect(base.classeur.lots.length).toBeGreaterThan(0);
   });
 });
 

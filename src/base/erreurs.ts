@@ -1,3 +1,5 @@
+import { MESSAGE_FORMAT_ANCIEN } from '../domaine/xlsx/erreurs';
+
 export type CodeErreurDepot =
   | 'capacite_absente'
   | 'injoignable'
@@ -11,7 +13,9 @@ export type CodeErreurDepot =
   | 'amorcage_en_cours'
   | 'restauration_refusee'
   | 'issue_inconnue'
-  | 'version_illisible';
+  | 'version_illisible'
+  // Levé par le dépôt à partir de 06-12 (D-25) ; jamais traité comme une corruption.
+  | 'format_ancien';
 
 export const MESSAGES_DEPOT: Record<CodeErreurDepot, string> = {
   capacite_absente: "Le stockage de l'app n'est pas disponible : votre base ne peut pas s'ouvrir.",
@@ -30,6 +34,7 @@ export const MESSAGES_DEPOT: Record<CodeErreurDepot, string> = {
   issue_inconnue:
     "La connexion a été coupée au moment d'enregistrer : on ne sait pas encore si c'est fait. Relisez la base avant de recommencer.",
   version_illisible: "Cette version n'a pas pu être relue : elle est abîmée ou n'existe plus.",
+  format_ancien: MESSAGE_FORMAT_ANCIEN,
 };
 
 export const MESSAGE_BASE_EN_REPLI =
