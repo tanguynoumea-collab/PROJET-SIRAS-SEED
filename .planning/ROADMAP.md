@@ -155,10 +155,12 @@ Plans:
   1. Une fiche X sans numéro dont l'enregistrement a échoué, puis une fiche Y de la même espèce validée ensuite, reçoivent deux numéros différents ; à la revalidation de X ou sur « Vérifier dans la base », X n'est jamais conclue enregistrée sur le lot de Y, et la photo de Y n'est pas remplacée.
   2. Une fiche n'est conclue « enregistrée » par son journal que si le lot relu porte son identifiant et ses valeurs ; sinon elle reste à valider ou part en vérification.
   3. `npm run verifier-publication` échoue si `publication/` n'a pas été construit depuis les sources actuelles (empreinte dans `A_PUBLIER.json`) ; le calcul de l'empreinte est testé ; le gate complet reste vert.
-**Plans:** 0 plans
+**Plans:** 3 plans
 
 Plans:
-- [ ] TBD (run /gsd:plan-phase 07.2 to break down)
+- [ ] 07.2-01-PLAN.md — Journal avec ses valeurs et rapprochement strict : une fiche n'est plus conclue sur le lot d'une autre (DS2-01, D-02 à D-04)
+- [ ] 07.2-02-PLAN.md — Empreinte des entrées du build dans A_PUBLIER.json et npm run verifier-publication (DS2-02, D-05)
+- [ ] 07.2-03-PLAN.md — Numéros réservés par le journal, message de « Vérifier dans la base », gate complet (DS2-01, D-01, D-03)
 
 ## Progress
 
