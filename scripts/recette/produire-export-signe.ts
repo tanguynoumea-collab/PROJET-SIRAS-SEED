@@ -3,7 +3,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { preparerExport, validerExportSiras } from '../../src/domaine/base/signature';
 
-const BASE = process.env['SIRAS_BASE'] ?? 'donnees/prepare/Stock_graines_base_v1.xlsx';
+const BASE = process.env['SIRAS_BASE'] ?? 'donnees/migration/Stock_graines_v2.xlsx';
 const DOSSIER = 'donnees/prepare/recette-signature';
 
 async function principal(): Promise<void> {
