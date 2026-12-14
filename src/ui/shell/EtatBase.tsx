@@ -106,9 +106,11 @@ function BandeauFormat2({ vue }: { vue: VueBase }) {
   const inconnue = vue.compteurs['Masse inconnue'] ?? 0;
   const filtrer = (statut: string) => useUiStore.getState().filtrerStock(statut);
   return (
-    <div className="bandeau-base" role="status">
+    <div className="bandeau-base bandeau-base-repli" role="status">
       <Info size={18} strokeWidth={1.75} aria-hidden="true" />
-      <span>Votre base est au format 2 : {nombre(vue.lots.length)} lots</span>
+      <span className="bandeau-base-texte">
+        Votre base est au format 2 : {nombre(vue.lots.length)} lots
+      </span>
       {aTrier > 0 ? (
         <button type="button" className="btn btn-discret" onClick={() => filtrer('À trier')}>
           {libelleLots(aTrier, 'à trier')}

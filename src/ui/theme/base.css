@@ -380,6 +380,17 @@ button {
   flex-wrap: wrap;
 }
 
+/* Téléphone (DR2-B6) : le texte prend toute la ligne, les boutons passent dessous sans déborder. */
+@media (max-width: 639px) {
+  .bandeau-base-texte {
+    flex: 1 1 calc(100% - 40px);
+  }
+
+  .bandeau-base-repli .btn {
+    margin-left: 0;
+  }
+}
+
 .bandeau-base-actions {
   display: flex;
   gap: var(--esp-3);
