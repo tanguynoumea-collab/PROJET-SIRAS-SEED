@@ -7,6 +7,7 @@ import type { BaseChargee, Depot, IssueRestauration, VersionBase } from '../base
 import { calculerVue } from '../domaine/stock/vueLots';
 import type { VueBase } from '../domaine/stock/vueLots';
 import type { Plateforme } from '../plateforme/types';
+import { RAISON_BASE } from './messages';
 
 type Db = NonNullable<Plateforme['db']>;
 
@@ -79,8 +80,6 @@ async function lirePreferences(db: Db | null): Promise<{ formatV2Vu: boolean }> 
     return { formatV2Vu: true }; // on ne dérange pas si on ne sait pas
   }
 }
-
-const RAISON_NON_OUVERTE = "Votre base n'est pas encore ouverte.";
 
 export const baseStore: UseBoundStore<StoreApi<BaseEtat>> = create<BaseEtat>((set, get) => ({
   etat: { statut: 'chargement' },
@@ -171,7 +170,7 @@ export const baseStore: UseBoundStore<StoreApi<BaseEtat>> = create<BaseEtat>((se
   },
   async revenirAVersion(version) {
     const etat = get().etat;
-    if (etat.statut !== 'pret') return { ok: false, message: RAISON_NON_OUVERTE };
+    if (etat.statut !== 'pret') return { ok: false, message: RAISON_BASE };
     const base = etat.base;
     return sousVerrouRestauration((d) => d.revenirA(version, { seqAttendu: base.seqPointeur }));
   },
