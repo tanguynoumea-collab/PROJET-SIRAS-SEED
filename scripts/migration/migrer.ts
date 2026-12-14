@@ -1,6 +1,8 @@
 // Migration v1 vers v2 (MIGR-01) : commande unique et rejouable.
 // Usage : npx tsx scripts/migration/migrer.ts [--source <v1.xlsx>] [--decisions <decisions.json>]
-//         [--sortie <dossier>] [--nom <v2.xlsx>] [--plan-seulement]
+//         [--sortie <dossier>] [--nom <v2.xlsx>] [--plan-seulement] [--remplacer-references]
+// La sortie par défaut (donnees/migration) contient des références protégées : elle est refusée
+// sans --remplacer-references. Passez un --sortie explicite pour tout autre usage.
 // Codes de sortie : 0 succès, 1 échec (construction, contrôle ou source modifiée), 2 refus.
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -14,6 +16,7 @@ import {
   serialiserPlan,
 } from '../../src/domaine/migration/plan';
 import { lireClasseur } from '../../src/domaine/xlsx/lecture';
+import { recouvreReference } from './rejeu';
 import {
   afficherResume,
   ecrireRapportsAnomalies,
@@ -45,6 +48,23 @@ try {
   verifierSortieAutorisee(racine, dossier);
 } catch (e) {
   refuser(e instanceof Error ? e.message : String(e));
+}
+if (!process.argv.includes('--remplacer-references')) {
+  for (const f of [
+    'plan.json',
+    nom,
+    'controle.json',
+    'construction.json',
+    'RAPPORT_ANOMALIES_V2.md',
+    'anomalies-v2.csv',
+  ]) {
+    const fichier = join(dossier, f);
+    if (recouvreReference(racine, fichier) !== null) {
+      refuser(
+        `${fichier} recouvre une référence protégée (option --remplacer-references pour les régénérer exprès).`,
+      );
+    }
+  }
 }
 if (!existsSync(source)) refuser(`source introuvable : ${source}`);
 if (!existsSync(decisionsChemin)) {

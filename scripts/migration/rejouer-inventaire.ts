@@ -12,6 +12,7 @@ import {
   CHEMINS_REJEU,
   REFERENCES_PROTEGEES,
   comparerRejeu,
+  decisionRejeu,
   etapesRejeu,
   executerRejeu,
   preflightInventaire,
@@ -131,9 +132,9 @@ async function rejouer(chemin: string): Promise<number> {
     };
   const controle = lire(CHEMINS_REJEU.migration);
   const ecarts = comparerRejeu(controle, lire(CHEMINS_REJEU.rejeu));
-  for (const e of ecarts) console.error(`Écart au rejeu : ${e}`);
   const inchange = sha256Fichier(inventaire) === shaAvant;
-  if (!inchange) console.error("L'inventaire a été modifié : échec.");
+  const decision = decisionRejeu({ ecarts, inventaireInchange: inchange });
+  for (const m of decision.messages) console.error(m);
 
   const transmission = sorties.get('transmission') ?? '';
   writeFileSync(
@@ -155,7 +156,7 @@ async function rejouer(chemin: string): Promise<number> {
     )}\n`,
     'utf8',
   );
-  return ecarts.length === 0 && inchange ? 0 : 1;
+  return decision.code;
 }
 
 async function principal(): Promise<number> {

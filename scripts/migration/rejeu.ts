@@ -1,5 +1,6 @@
 // Rejeu de la migration sur l'inventaire à jour (APP-09) : module pur, sans effet à l'import ni écriture.
 // La commande `rejouer-inventaire.ts` s'en sert ; les tests injectent un exécuteur factice.
+import { isAbsolute, relative, resolve } from 'node:path';
 import { lireClasseur } from '../../src/domaine/xlsx/lecture';
 import { detecterFormat } from '../../src/domaine/xlsx/format';
 import { lireTexte, ouvrirClasseur } from '../../src/domaine/xlsx/zip';
@@ -100,12 +101,40 @@ type Chemins = {
 
 const POWERSHELL = ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File'];
 
-function normaliser(chemin: string): string {
-  return chemin.replace(/\\/g, '/').replace(/^\.\//, '').toLowerCase();
+function cle(chemin: string): string {
+  return process.platform === 'win32' ? chemin.toLowerCase() : chemin;
+}
+
+/** Vrai si `chemin` (résolu) est égal à la référence, ou, avec `parent`, contient la référence. */
+function touche(racine: string, chemin: string, ref: string, parent: boolean): boolean {
+  const c = cle(resolve(racine, chemin));
+  const r = cle(resolve(racine, ref));
+  if (c === r) return true;
+  if (!parent) return false;
+  const rel = relative(c, r);
+  return rel !== '' && !rel.startsWith('..') && !isAbsolute(rel);
+}
+
+/** Référence protégée recouverte par `chemin` (égal, ou dossier qui la contient), ou null. Chemins résolus. */
+export function recouvreReference(
+  racine: string,
+  chemin: string,
+  references: readonly string[] = REFERENCES_PROTEGEES,
+): string | null {
+  return references.find((ref) => touche(racine, chemin, ref, true)) ?? null;
+}
+
+/** Référence protégée égale à `chemin` une fois résolu (pour les arguments), ou null. */
+function egaleReference(racine: string, chemin: string): string | null {
+  return REFERENCES_PROTEGEES.find((ref) => touche(racine, chemin, ref, false)) ?? null;
 }
 
 /** Les sept étapes du rejeu, avec des sorties toujours sous les dossiers `inventaire/`. */
-export function etapesRejeu(c: Chemins = CHEMINS_REJEU, inventaire: string): EtapeRejeu[] {
+export function etapesRejeu(
+  c: Chemins = CHEMINS_REJEU,
+  inventaire: string,
+  racine: string = process.cwd(),
+): EtapeRejeu[] {
   const v1 = `${c.preparation}/${c.nomV1}`;
   const v2 = `${c.migration}/${c.nomV2}`;
   const migrer = (sortie: string, plus: string[]): string[] => [
@@ -180,16 +209,14 @@ export function etapesRejeu(c: Chemins = CHEMINS_REJEU, inventaire: string): Eta
       sortie: 'donnees/prepare/transmission',
     },
   ];
-  const protegees = REFERENCES_PROTEGEES.map(normaliser);
   for (const e of etapes) {
-    const s = normaliser(e.sortie);
-    if (protegees.includes(s)) {
+    if (recouvreReference(racine, e.sortie) !== null) {
       throw new Error(`Sortie refusée : ${e.sortie} recouvre une référence protégée.`);
     }
   }
   for (const e of etapes) {
     for (const a of e.arguments) {
-      if (protegees.includes(normaliser(a))) {
+      if (/[/\\]/.test(a) && egaleReference(racine, a) !== null) {
         throw new Error(`Argument refusé : ${a} est une référence protégée.`);
       }
     }
@@ -236,4 +263,16 @@ export function comparerRejeu(a: ControleRejeu, b: ControleRejeu): string[] {
     motifs.push("L'empreinte de contenu diffère au rejeu.");
   }
   return motifs;
+}
+
+export interface EntreeDecisionRejeu {
+  ecarts: readonly string[];
+  inventaireInchange: boolean;
+}
+
+/** Décision finale du rejeu : 0 si aucun écart et inventaire intact, sinon 1, avec les messages à afficher. */
+export function decisionRejeu(e: EntreeDecisionRejeu): { code: 0 | 1; messages: string[] } {
+  const messages = e.ecarts.map((x) => `Écart au rejeu : ${x}`);
+  if (!e.inventaireInchange) messages.push("L'inventaire a été modifié : échec.");
+  return { code: messages.length === 0 ? 0 : 1, messages };
 }

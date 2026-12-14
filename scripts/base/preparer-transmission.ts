@@ -22,7 +22,7 @@ export async function preparerTransmission(
   const format = detecterFormat(await ouvrirClasseur(octets));
   if (format === 'v1') {
     throw new Error(
-      "Cette base est au format 1 : passez-la d'abord par la migration (scripts/migration/migrer.ts).",
+      "Cette base est au format 1 : passez-la d'abord par la migration (npx tsx scripts/migration/migrer.ts --source <base v1> --sortie <dossier de travail>).",
     );
   }
   if (format !== 'v2') throw new Error("Ce fichier n'est pas une base SIRAS au format 2.");

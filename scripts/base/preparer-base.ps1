@@ -16,6 +16,7 @@ $racine = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 function Resoudre([string]$p) { if ([System.IO.Path]::IsPathRooted($p)) { $p } else { Join-Path $racine $p } }
 $Source = Resoudre $Source
 $Cible = Resoudre $Cible
+if (-not $PSBoundParameters.ContainsKey('Cible') -and (Test-Path -LiteralPath $Cible)) { Write-Error "La cible par défaut existe déjà ($Cible) : passez -Cible explicitement pour l'écraser."; exit 2 }
 $Journal = Resoudre $Journal
 $BorneSorties = 3025
 $ancienStock = 2994
