@@ -111,3 +111,5 @@
 {"ts":"2026-12-14T08:23:38Z","type":"checkpoint","ref":"plan_design","commit":"ca2e932","note":"plan de design cycle 2 (v0.3) valide par Tanguy le 14/12 ; graphiques gardes pour le cycle de visualisation"}
 {"ts":"2026-12-14T08:23:38Z","type":"fermeture","ref":"plan-design-cycle-2","commit":"ca2e932","note":"plan de design valide avant le plan de la phase 6"}
 {"ts":"2026-12-14T09:23:19Z","type":"rapport","ref":".planning/phases/06-l-app-sur-le-format-v2","commit":"98dd12a","note":"phase 6 planifiee : recherche + 15 plans en 7 vagues (expansion puis contraction), verification passed apres 2 revisions ; items 06-D1 a 06-D8"}
+{"ts":"2026-12-14T11:28:43Z","type":"gate","ref":".arthemis/reports/gate-2-06.log","commit":"dd43135","note":"gate phase 06 vert : npm ci, typecheck, lint, 1277 tests, build"}
+{"ts":"2026-12-14T11:28:43Z","type":"renonciation","ref":"tests-v1-phase-06","commit":"dd43135","note":"tests retires en phase 06 car ils ne verifiaient que du code v1 supprime (formats 1, classeurV1Vide, gardes defensives) ; liste et motif par test dans les SUMMARY 06-12 a 06-15 (SOC-02)"}
