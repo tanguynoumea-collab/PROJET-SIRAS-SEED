@@ -127,7 +127,7 @@ export const MESSAGES_GESTE = {
   avantReception: 'Cette date est avant la réception du lot.',
   // Clôture
   dejaCloture: (statut: string) => `Ce lot est déjà clôturé (${statut}).`,
-  clotureAnnulee: 'Cette clôture a été annulée : une nouvelle clôture se fait dans Excel.',
+  clotureAnnulee: 'Cette clôture a été annulée. Pour clôturer à nouveau ce lot, demandez à Tanguy.',
   clotureAbsente: 'Choisissez la clôture.',
   motifElimination: "Choisissez le motif de l'élimination.",
   destinationVide: 'Indiquez le lot de destination.',

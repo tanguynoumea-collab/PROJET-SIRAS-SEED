@@ -114,7 +114,7 @@ export const SECTIONS_AIDE: readonly SectionAide[] = [
       'Ouvrez la fiche du lot clôturé.',
       'Cliquez « Annuler la clôture… » dans « Autres actions », puis confirmez.',
     ],
-    note: "La clôture reste écrite dans l'Excel avec la date d'annulation. Une nouvelle clôture du même lot se fait ensuite dans Excel.",
+    note: "La clôture reste écrite dans l'Excel avec la date d'annulation. Pour clôturer à nouveau ce lot, demandez à Tanguy.",
   },
   {
     id: 'recherche',
@@ -177,6 +177,7 @@ export const SECTIONS_AIDE: readonly SectionAide[] = [
     liste: 'puces',
     lignes: [
       "L'app est ouverte à vous seule.",
+      "Ne partagez jamais cette app : toute personne qui l'ouvre verrait votre stock.",
       "Les lignes préparées du Stock et des Sorties finissent par s'épuiser : Tanguy en ajoute à la demande.",
       "Si une remarque « Annule le mouvement du … » est modifiée à la main dans Excel, le bouton « Annuler cette sortie » réapparaît : ne l'utilisez pas une seconde fois.",
     ],

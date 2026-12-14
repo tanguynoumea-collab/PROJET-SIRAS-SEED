@@ -11,7 +11,7 @@ export type AutreAction =
   'saisir_test' | 'sortie_brut' | 'corriger_masse' | 'cloturer' | 'annuler_cloture';
 
 export const NOTE_CLOTURE_ANNULEE =
-  'Cette clôture a été annulée : une nouvelle clôture se fait dans Excel.';
+  'Cette clôture a été annulée. Pour clôturer à nouveau ce lot, demandez à Tanguy.';
 
 export interface LigneMouvementFiche {
   ligne: number;

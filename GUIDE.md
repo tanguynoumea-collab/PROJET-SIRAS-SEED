@@ -62,4 +62,4 @@ Pour installer ou mettre à jour, suis INSTALLATION.md, étape par étape.
 
 ## Confidentialité
 
-Ce dépôt est public et ne contient aucune donnée de SIRAS. Votre base vous est envoyée à part, puis reste rangée dans votre app, ouverte à vous seule.
+Ce dépôt est public et ne contient aucune donnée de SIRAS. Votre base vous est envoyée à part, puis reste rangée dans votre app, ouverte à vous seule. Ne partagez jamais cette app : toute personne qui l'ouvre verrait votre stock.
