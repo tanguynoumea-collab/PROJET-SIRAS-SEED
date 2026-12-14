@@ -3,6 +3,7 @@ import { miniV2Signee } from '../../tests/fixtures/baseV2';
 import { serieDuJourLocal } from '../domaine/dates/serie';
 import { preparerExport, validerExportSiras } from '../domaine/base/signature';
 import type { SaisieCloture, SaisieTest, SaisieTri } from '../domaine/gestes/types';
+import { calculerStatutV2 } from '../domaine/stock/statut';
 import { calculerVue } from '../domaine/stock/vueLots';
 import {
   creerClaudeFactice,
@@ -213,8 +214,63 @@ describe('enregistrerGeste : écritures des cinq gestes', () => {
     );
     expect(issue.lignesMouvements).toEqual([]);
     expect(issue.message).toBe('Clôture annulée pour le lot TST-260112.');
-    expect(calcule(issue.base, 'TST-260112').statut).not.toBe('Éliminé');
+    const apres = calcule(issue.base, 'TST-260112');
+    // Clôture annulée : le lot (masse triée 100 g, aucun mouvement) redevient Disponible avec 100 g restants.
+    expect(apres.restantG).toBe(100);
+    expect(apres.statut).toBe(
+      calculerStatutV2({
+        masseBruteG: apres.lot.masseBruteG,
+        masseTrieeG: apres.lot.masseTrieeG,
+        cloture: apres.lot.cloture,
+        clotureAnnulee: apres.lot.clotureAnnulee,
+        restantG: apres.restantG,
+      }),
+    );
+    expect(apres.statut).toBe('Disponible');
     expect(v2(issue.base).mouvements.length).toBe(v2(b.base).mouvements.length);
+  });
+
+  it('fusion puis annulation de la clôture de la source : mouvements conservés, destination inchangée (07 D-16)', async () => {
+    const b = await creerBanc();
+    const fusionnee = attendue(await lancer(b, cloture({})));
+    const mouvementsApresFusion = v2(fusionnee.base).mouvements;
+    // L'annulation s'applique sur la base relue depuis le dépôt, comme dans l'app.
+    const relue = await b.depot.charger();
+    const issue = attendue(
+      await lancer(
+        b,
+        { type: 'annulation_cloture', saisie: { lot: 'TST-260101', dateSerie: AUJOURDHUI } },
+        relue,
+      ),
+    );
+    expect(issue.lignesMouvements).toEqual([]);
+    const source = calcule(issue.base, 'TST-260101');
+    expect(source.lot.clotureAnnulee).toBe(AUJOURDHUI);
+    expect(source.restantG).toBe(0);
+    expect(source.statut).toBe(
+      calculerStatutV2({
+        masseBruteG: source.lot.masseBruteG,
+        masseTrieeG: source.lot.masseTrieeG,
+        cloture: source.lot.cloture,
+        clotureAnnulee: source.lot.clotureAnnulee,
+        restantG: source.restantG,
+      }),
+    );
+    // Les 60 g restent sortis par le mouvement de fusion conservé : sans clôture, le lot est épuisé.
+    expect(source.statut).toBe('Épuisé');
+    // Destination : 90 g + 60 g fusionnés, l'annulation n'y touche pas.
+    expect(calcule(issue.base, 'TST-260114').restantG).toBe(150);
+    const mouvements = v2(issue.base).mouvements;
+    expect(mouvements.filter((m) => m.typeMouvement === 'fusion sortie')).toHaveLength(
+      mouvementsApresFusion.filter((m) => m.typeMouvement === 'fusion sortie').length,
+    );
+    expect(
+      mouvements.some((m) => m.typeMouvement === 'fusion sortie' && m.identifiant === 'TST-260101'),
+    ).toBe(true);
+    expect(
+      mouvements.some((m) => m.typeMouvement === 'fusion entrée' && m.identifiant === 'TST-260114'),
+    ).toBe(true);
+    expect(mouvements.length).toBe(mouvementsApresFusion.length);
   });
 
   it('test de germination : ligne de TabTests, taux en fraction', async () => {

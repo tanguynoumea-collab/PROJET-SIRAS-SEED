@@ -134,7 +134,10 @@ describe('appliquerOperation', () => {
       ],
       ajouts: [],
     });
-    expect((await lot(r.bytes, 'TST-260112')).statut).not.toBe('Éliminé');
+    const apres = await lot(r.bytes, 'TST-260112');
+    // Clôture annulée : le lot (masse triée 100 g, aucun mouvement) redevient Disponible avec 100 g restants.
+    expect(apres.restantG).toBe(100);
+    expect(apres.statut).toBe('Disponible');
   }, 60_000);
 
   it('fusionne en une opération : clôture du lot source et deux mouvements', async () => {
