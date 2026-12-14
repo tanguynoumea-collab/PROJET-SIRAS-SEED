@@ -217,6 +217,13 @@
       "source": "07-CONTEXT.md D-14",
       "ref": "v0.2.0",
       "condition_levee": "fichier d inventaire depose sous donnees/source et chemin donne a Claude"
+    },
+    {
+      "id": "DS2-01",
+      "type": "finding",
+      "statut": "ouvert",
+      "ref": ".arthemis/reports/dev-senior-2-1.md",
+      "note": "Bloquant : une fiche dont l enregistrement a echoue peut etre conclue enregistree sur le lot d une autre fiche (numerosFile ignore journal.numeroRetenu ; lotDuJournal compare le seul identifiant)"
     }
   ],
   "livraisons": [
@@ -305,5 +312,5 @@
       }
     }
   },
-  "maj": "2026-12-14T17:59:44Z"
+  "maj": "2026-12-14T18:14:45Z"
 }
