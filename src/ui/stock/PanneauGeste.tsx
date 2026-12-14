@@ -1,0 +1,253 @@
+// Panneau de geste de la fiche du lot (§15.5, §15.7) : un titre, deux à quatre champs, « Annuler »
+// et un bouton qui dit ce qu'il fait. Aucun affichage optimiste : le store n'écrit qu'après relecture.
+import { useEffect, useMemo, useRef, useState } from 'react';
+import type { KeyboardEvent } from 'react';
+import { AlertTriangle } from 'lucide-react';
+import type { ProblemeGeste } from '../../domaine/gestes/types';
+import { useEtatBase } from '../../store/baseStore';
+import { gesteStore, useGeste } from '../../store/gesteStore';
+import type { TypeGesteOuvert } from '../../store/gesteStore';
+import { GesteAnnulerCloture } from './GesteAnnulerCloture';
+import { GesteTest } from './GesteTest';
+import { GesteTri } from './GesteTri';
+import { MessagesChamp } from './champsGeste';
+import type { PropsCorpsGeste } from './champsGeste';
+
+export const TITRES_GESTE: Record<TypeGesteOuvert, string> = {
+  tri: 'Enregistrer le tri',
+  masse_triee: 'Enregistrer la masse triée',
+  cloture: 'Clôturer le lot',
+  annulation_cloture: 'Annuler la clôture',
+  test: 'Saisir un test',
+};
+
+const RAISON_BASE = "Votre base n'est pas encore ouverte.";
+
+/** Texte du bouton d'action : il dit exactement ce qu'il fait. */
+function texteAction(type: TypeGesteOuvert, fusion: boolean): string {
+  if (type === 'annulation_cloture') return 'Annuler la clôture…';
+  if (type === 'test') return 'Enregistrer le test';
+  if (type === 'cloture') return fusion ? 'Clôturer et fusionner' : 'Clôturer le lot';
+  return TITRES_GESTE[type];
+}
+
+interface Props {
+  ligne: number;
+  onFerme: () => void;
+}
+
+export function PanneauGeste({ ligne, onFerme }: Props) {
+  const etat = useEtatBase();
+  const geste = useGeste((s) => s.geste);
+  const formulaire = useGeste((s) => s.formulaire);
+  const enCours = useGeste((s) => s.enregistrementEnCours);
+  const bloque = useGeste((s) => s.bloqueJusquaRelecture);
+  const messageIncertain = useGeste((s) => s.messageIncertain);
+  const resultat = useGeste((s) => s.dernierResultat);
+  const [tente, setTente] = useState(false);
+  const [confirmer, setConfirmer] = useState(false);
+  // Un autre geste ou un autre lot repart de zéro (réglage d'état pendant le rendu).
+  const [cle, setCle] = useState<string | null>(null);
+  const section = useRef<HTMLElement | null>(null);
+
+  const visible = geste !== null && geste.ligne === ligne;
+  const type = visible ? geste.type : null;
+  const cleCourante = type === null ? null : `${type}-${ligne}`;
+  if (cle !== cleCourante) {
+    setCle(cleCourante);
+    setTente(false);
+    setConfirmer(false);
+  }
+
+  const controle = useMemo(
+    () => (visible ? gesteStore.getState().controler() : null),
+    // Le contrôle dépend du formulaire et de la base affichée.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [visible, formulaire, etat, type],
+  );
+
+  // Focus sur le premier champ à l'ouverture (et quand on change de geste).
+  useEffect(() => {
+    if (type === null) return;
+    section.current
+      ?.querySelector<HTMLElement>('input:not([disabled]), select:not([disabled])')
+      ?.focus();
+  }, [type, ligne]);
+
+  if (!visible || type === null) return null;
+
+  const permission = gesteStore.getState().permission();
+  const desactive = !permission.permis || etat.statut !== 'pret' || enCours;
+
+  // Une erreur de champ s'affiche après une tentative, ou dès que le champ est rempli.
+  const touche = (p: ProblemeGeste): boolean => {
+    if (p.gravite !== 'erreur' || tente) return true;
+    switch (p.champ) {
+      case 'masse':
+        return formulaire.masseTexte !== '';
+      case 'cloture':
+        return formulaire.cloture !== '';
+      case 'destination':
+        return formulaire.destination.trim() !== '';
+      case 'valeur':
+        return formulaire.valeurTexte !== '';
+      case 'date':
+      case 'lot':
+        return true;
+      default:
+        return false;
+    }
+  };
+  const tous = controle?.problemes ?? [];
+  const problemes = tous.filter(touche);
+  const problemesLot = problemes.filter(
+    (p) =>
+      p.champ === 'lot' && !(type === 'annulation_cloture' && p.code === 'mouvements_conserves'),
+  );
+
+  const corps: PropsCorpsGeste = {
+    formulaire,
+    modifier: gesteStore.getState().modifier,
+    desactive,
+    problemes,
+  };
+
+  const fermer = (): void => {
+    if (enCours) return;
+    gesteStore.getState().fermer();
+    onFerme();
+  };
+
+  const surTouche = (e: KeyboardEvent<HTMLElement>): void => {
+    if (e.key === 'Escape') {
+      e.stopPropagation();
+      fermer();
+    }
+  };
+
+  const agir = (): void => {
+    setTente(true);
+    if (controle?.pret !== true) return;
+    if (type === 'annulation_cloture') {
+      setConfirmer(true);
+      return;
+    }
+    void gesteStore.getState().valider();
+  };
+
+  const confirmerAnnulation = (): void => {
+    gesteStore.getState().modifier({ confirmation: true });
+    void gesteStore.getState().valider();
+  };
+
+  const refusIci = resultat?.type === 'refus' && resultat.ligne === ligne && !bloque;
+  const raison = !permission.permis
+    ? (permission.raison ?? RAISON_BASE)
+    : etat.statut !== 'pret'
+      ? RAISON_BASE
+      : null;
+  const enConfirmation = type === 'annulation_cloture' && confirmer;
+  const fusion = type === 'cloture' && formulaire.cloture === 'Fusionné';
+
+  return (
+    <section
+      ref={section}
+      className="fiche-bloc panneau-geste"
+      role="region"
+      aria-labelledby="panneau-geste-titre"
+      onKeyDown={surTouche}
+    >
+      <h3 id="panneau-geste-titre">{TITRES_GESTE[type]}</h3>
+      {problemesLot.length > 0 ? (
+        <div role="alert" className="geste-bloc-lot">
+          <MessagesChamp liste={problemesLot} champ="lot" />
+        </div>
+      ) : null}
+      {bloque ? (
+        <div role="alert" className="geste-bandeau">
+          <p className="geste-erreur">
+            <AlertTriangle size={18} strokeWidth={1.75} aria-hidden="true" />
+            <span>{messageIncertain}</span>
+          </p>
+          <button
+            type="button"
+            className="btn"
+            onClick={() => void gesteStore.getState().relireBase()}
+          >
+            Relire la base
+          </button>
+        </div>
+      ) : null}
+      {refusIci ? (
+        <p role="alert" className="geste-erreur">
+          <AlertTriangle size={18} strokeWidth={1.75} aria-hidden="true" />
+          <span>{resultat.message}</span>
+        </p>
+      ) : null}
+      <div className="geste-champs">
+        {type === 'tri' || type === 'masse_triee' ? <GesteTri {...corps} /> : null}
+        {type === 'test' ? <GesteTest {...corps} /> : null}
+        {type === 'annulation_cloture' ? (
+          <GesteAnnulerCloture {...corps} confirmer={confirmer} />
+        ) : null}
+      </div>
+      {controle?.recapitulatif ? (
+        <p className="doux geste-recap">{controle.recapitulatif}</p>
+      ) : null}
+      <div className="panneau-geste-pied">
+        {enConfirmation ? (
+          <>
+            <button
+              type="button"
+              className="btn btn-secondaire"
+              disabled={enCours}
+              onClick={() => setConfirmer(false)}
+            >
+              Revenir
+            </button>
+            <button
+              type="button"
+              className="btn"
+              disabled={desactive || bloque}
+              aria-busy={enCours}
+              onClick={confirmerAnnulation}
+            >
+              {enCours ? 'Enregistrement…' : "Confirmer l'annulation"}
+            </button>
+          </>
+        ) : (
+          <>
+            <button
+              type="button"
+              className="btn btn-secondaire"
+              disabled={enCours}
+              onClick={fermer}
+            >
+              Annuler
+            </button>
+            <button
+              type="button"
+              className="btn"
+              disabled={desactive || bloque}
+              aria-busy={enCours}
+              aria-describedby={raison !== null ? 'geste-raison' : undefined}
+              onClick={agir}
+            >
+              {enCours ? 'Enregistrement…' : texteAction(type, fusion)}
+            </button>
+          </>
+        )}
+      </div>
+      {raison !== null ? (
+        <p id="geste-raison" className="doux">
+          {raison}
+        </p>
+      ) : null}
+      {bloque && raison === null ? (
+        <p id="geste-raison" className="doux">
+          Relisez la base avant de continuer.
+        </p>
+      ) : null}
+    </section>
+  );
+}

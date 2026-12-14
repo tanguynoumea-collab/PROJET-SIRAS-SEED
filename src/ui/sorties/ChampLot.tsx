@@ -13,13 +13,25 @@ interface Props {
   invalide?: boolean;
   /** Ids des messages liés au champ : pose aria-describedby. */
   decritPar?: string;
+  /** Id du champ (défaut : sortie-lot) ; permet de poser deux champs Lot sur un même écran. */
+  id?: string;
+  /** Libellé visible (défaut : Lot). */
+  libelle?: string;
 }
 
 /**
  * Champ Lot : l'identifiant se tape, les suggestions (identifiant, numéro ou espèce) se choisissent
  * par un clic, jamais de choix silencieux. Annonce son état aux technologies d'assistance.
  */
-export function ChampLot({ valeur, onChange, desactive, invalide, decritPar }: Props) {
+export function ChampLot({
+  valeur,
+  onChange,
+  desactive,
+  invalide,
+  decritPar,
+  id = 'sortie-lot',
+  libelle = 'Lot',
+}: Props) {
   const etat = useEtatBase();
   const vue = etat.statut === 'pret' ? etat.vue : null;
   const suggestions = useMemo(() => {
@@ -32,9 +44,9 @@ export function ChampLot({ valeur, onChange, desactive, invalide, decritPar }: P
 
   return (
     <div className="sortie-champ">
-      <label htmlFor="sortie-lot">Lot</label>
+      <label htmlFor={id}>{libelle}</label>
       <input
-        id="sortie-lot"
+        id={id}
         type="text"
         autoComplete="off"
         placeholder="Identifiant, numéro ou espèce"

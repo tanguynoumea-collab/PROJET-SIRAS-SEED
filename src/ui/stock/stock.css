@@ -409,3 +409,86 @@
 .menu-actions-entree:focus-visible {
   background: var(--surface);
 }
+
+/* Panneau de geste de la fiche du lot (§15.5) */
+.panneau-geste {
+  padding: var(--esp-4);
+  background: var(--carte);
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon-carte);
+  gap: var(--esp-3);
+}
+
+.geste-champs {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--esp-3);
+}
+
+.geste-champ {
+  display: grid;
+  gap: var(--esp-1);
+  align-content: start;
+}
+
+.geste-champ input[type='text'],
+.geste-champ input[type='date'],
+.geste-champ select {
+  padding: var(--esp-2) var(--esp-3);
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon-champ);
+  background: var(--carte);
+  color: inherit;
+  font: inherit;
+}
+
+.geste-champ input:focus-visible,
+.geste-champ select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.geste-erreur,
+.geste-avertissement {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--esp-2);
+  margin: 0;
+}
+
+.geste-erreur {
+  color: var(--erreur);
+}
+
+.geste-avertissement {
+  color: var(--a-verifier);
+}
+
+.geste-bandeau,
+.geste-bloc-lot,
+.geste-confirmation {
+  display: grid;
+  gap: var(--esp-2);
+}
+
+.geste-recap {
+  margin: 0;
+}
+
+.panneau-geste-pied {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--esp-2);
+}
+
+@media (max-width: 640px) {
+  .panneau-geste-pied {
+    flex-direction: column-reverse;
+  }
+}
+
+@media (min-width: 900px) {
+  .geste-champs {
+    grid-template-columns: 1fr 1fr;
+  }
+}
