@@ -22,7 +22,8 @@ export const CHAMPS_SAISIE = [
   'lieuStockage',
 ] as const;
 export type ChampSaisie = (typeof CHAMPS_SAISIE)[number];
-export type ChampListe = 'espece' | 'lieu' | 'client' | 'collecteur';
+export type ChampListe =
+  'espece' | 'lieu' | 'client' | 'collecteur' | 'commune' | 'site' | 'lieuStockage';
 
 export interface SaisieFiche {
   /** Texte courant, lu ou corrigé ; unités 'kg' | 'g'. */

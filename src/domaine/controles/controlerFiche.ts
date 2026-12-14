@@ -21,18 +21,21 @@ import type {
   SaisieFiche,
 } from './types';
 
-const NOMS_LISTE: Record<ChampListe, string> = {
+export const NOMS_LISTE: Record<ChampListe, string> = {
   espece: "l'espèce",
   lieu: 'le lieu de collecte',
   client: 'le client',
   collecteur: 'le collecteur',
+  commune: 'la commune',
+  site: 'le site',
+  lieuStockage: 'le lieu de stockage',
 };
 
 const texte = (saisie: SaisieFiche, champ: ChampSaisie): string => saisie.textes[champ] ?? '';
 const rempli = (s: string): boolean => s.trim() !== '';
 
 /** Taux de germination en fraction : « 85 % » et « 85 » valent 0,85 ; « 0,8 » sans % est à vérifier. */
-function analyserTaux(brut: string): { fraction: number | null; problemes: Probleme[] } {
+export function analyserTaux(brut: string): { fraction: number | null; problemes: Probleme[] } {
   const t = brut.replace(/[\s\u00a0\u202f]/g, '');
   const avecPourcent = t.endsWith('%');
   const nombre = (avecPourcent ? t.slice(0, -1) : t).replace(',', '.');
