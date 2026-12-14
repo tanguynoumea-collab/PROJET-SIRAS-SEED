@@ -225,6 +225,11 @@ Ajoutés après l'audit senior du cycle 2 (`.arthemis/reports/dev-senior-2-1.md`
 - **DS2-03 :** Mineur, hypothèse. Aucune borne de longueur sur les textes écrits en cellule ; Excel limite une cellule à 32 767 caractères.
 - **DS2-04 :** reste à faire une fois la phase 07.2 passée. La réception est hors de l'exécuteur commun, et l'en-tête de `enregistrerFiche.ts` empile les décisions de six phases.
 - **DS-06 (999.3) :** l'audit senior le remonte en Majeur. C'est la carte d'architecture de `CLAUDE.md`.
+- **DS2-04, reste (re-vérification `.arthemis/reports/dev-senior-2-2.md`) :** `lotEnregistreAbsent` (`enregistrerFiche.ts:199-208`) garde la règle de l'identifiant seul ; le faire passer par `ligneRelueConforme` en mode `completion`.
+- **DS2-05 :** Mineur, démontré. Une fiche « enregistree » dont le lot a disparu après un retour de version peut rester « enregistree » si une autre fiche reprend son numéro avant le réexamen ; sa photo est remplacée. Même correctif que DS2-04.
+- **DS2-06 :** Mineur, démontré. En mode `completion`, une fiche presque vide (espèce et date) peut être conclue sur le lot d'une autre fiche qui a pris son numéro dans un autre onglet. Piste : exiger vides les colonnes que la fiche pouvait écrire et qu'aucun geste n'écrit.
+- **DS2-07 :** Mineur. `numerosReserves` ne nettoie pas le numéro saisi comme `numeroLotFiche.ts:28`, et ne réserve plus le numéro du journal quand un numéro est saisi.
+- **DS2-08, DS2-09 :** Info. Une collision vue au démarrage ou au réexamen remet la fiche à valider sans message ; la garde de publication ne relie pas le bundle au manifeste (`--sans-build` sur un `dist/` périmé, spike v1 hors empreinte).
 - **À décider par Tanguy :** la proposition 3 de DS2-01, qui revoit D-06 et D-03 du cycle 1 : après un échec certain, le journal passe en trace.
 
 Toujours en attente de décision : TEN-101, règle `db` admin dans le manifeste.
