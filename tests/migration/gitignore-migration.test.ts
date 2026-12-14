@@ -15,13 +15,15 @@ function estIgnore(chemin: string): boolean {
 }
 
 describe('donnees/migration ignoré (phase 5)', () => {
-  it.each(['donnees/migration/plan.json', 'donnees/migration/sous/dossier/Stock_graines_v2.xlsx'])(
-    '%s est ignoré par git',
-    (chemin) => {
-      expect(
-        estIgnore(chemin),
-        "donnees/migration/ n'est pas ignoré par git : dépôt public exposé",
-      ).toBe(true);
-    },
-  );
+  it.each([
+    'donnees/migration/plan.json',
+    'donnees/migration/sous/dossier/Stock_graines_v2.xlsx',
+    'donnees/migration/inventaire/plan.json',
+    'donnees/prepare/inventaire/Stock_graines_base_v1.xlsx',
+  ])('%s est ignoré par git', (chemin) => {
+    expect(
+      estIgnore(chemin),
+      "donnees/migration/ n'est pas ignoré par git : dépôt public exposé",
+    ).toBe(true);
+  });
 });
