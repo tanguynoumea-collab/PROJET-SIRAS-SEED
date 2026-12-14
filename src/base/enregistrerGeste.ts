@@ -6,19 +6,8 @@
 // complétées et lignes ajoutées conformes) : jamais de doublon de mouvements de fusion.
 import { ENTETES_V2 } from '../domaine/modele/colonnesV2';
 import { serieDuJourLocal } from '../domaine/dates/serie';
-import { controlerAnnulationCloture } from '../domaine/gestes/controlerAnnulationCloture';
-import { controlerCloture } from '../domaine/gestes/controlerCloture';
-import { controlerTest } from '../domaine/gestes/controlerTest';
-import { controlerTri } from '../domaine/gestes/controlerTri';
-import {
-  MESSAGES_GESTE,
-  type ProblemeGeste,
-  type ResultatGeste,
-  type SaisieAnnulationCloture,
-  type SaisieCloture,
-  type SaisieTest,
-  type SaisieTri,
-} from '../domaine/gestes/types';
+import { controlerDemande, type DemandeGeste } from '../domaine/gestes/demande';
+import { MESSAGES_GESTE, type ProblemeGeste, type ResultatGeste } from '../domaine/gestes/types';
 import type { ValeurCellule } from '../domaine/modele/types';
 import { calculerVue } from '../domaine/stock/vueLots';
 import { ErreurEcriture } from '../domaine/xlsx/cellules';
@@ -29,11 +18,7 @@ import { MESSAGE_MOUVEMENTS_EPUISES } from './enregistrerMouvement';
 import { MESSAGE_BASE_EN_REPLI } from './erreurs';
 import type { BaseChargee, Depot } from './types';
 
-export type DemandeGeste =
-  | { type: 'tri' | 'masse_triee'; saisie: SaisieTri }
-  | { type: 'cloture'; saisie: SaisieCloture }
-  | { type: 'annulation_cloture'; saisie: SaisieAnnulationCloture }
-  | { type: 'test'; saisie: SaisieTest };
+export type { DemandeGeste };
 
 export type CodeRefusGeste =
   | 'controle'
@@ -111,20 +96,6 @@ const refus = (code: CodeRefusGeste, message: string, extra: Partial<Refus> = {}
 const FORMAT_GRAMMES = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 3 });
 const grammes = (x: number): string => FORMAT_GRAMMES.format(x);
 
-function controler(demande: DemandeGeste, ctx: Parameters<typeof controlerTri>[1]): ResultatGeste {
-  switch (demande.type) {
-    case 'tri':
-    case 'masse_triee':
-      return controlerTri(demande.saisie, ctx);
-    case 'cloture':
-      return controlerCloture(demande.saisie, ctx);
-    case 'annulation_cloture':
-      return controlerAnnulationCloture(demande.saisie, ctx);
-    case 'test':
-      return controlerTest(demande.saisie, ctx);
-  }
-}
-
 function messageSucces(
   demande: DemandeGeste,
   identifiant: string,
@@ -168,7 +139,11 @@ export async function enregistrerGeste(
   // Heure locale : le fuseau de la Nouvelle-Calédonie (UTC+11) décalerait la date en UTC.
   const aujourdhui = serieDuJourLocal(horloge());
 
-  const controle = controler(demande, { vue: calculerVue(v2), listes: v2.listes, aujourdhui });
+  const controle = controlerDemande(demande, {
+    vue: calculerVue(v2),
+    listes: v2.listes,
+    aujourdhui,
+  });
   if (!controle.pret || controle.ecritures === null || controle.lot === null) {
     const premiere = controle.problemes.find((p) => p.gravite === 'erreur');
     return refus('controle', premiere?.message ?? 'Le geste contient des erreurs.', {

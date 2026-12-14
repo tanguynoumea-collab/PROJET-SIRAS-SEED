@@ -5,13 +5,11 @@
 import { create } from 'zustand';
 import type { UseBoundStore, StoreApi } from 'zustand';
 import { enregistrerGeste } from '../base/enregistrerGeste';
-import type { DemandeGeste, IssueGeste } from '../base/enregistrerGeste';
+import type { IssueGeste } from '../base/enregistrerGeste';
+import type { DemandeGeste } from '../domaine/gestes/demande';
 import { MESSAGE_BASE_EN_REPLI, MESSAGES_DEPOT } from '../base/erreurs';
 import { isoDepuisSerie, serieDepuisIso, serieDuJourLocal } from '../domaine/dates/serie';
-import { controlerAnnulationCloture } from '../domaine/gestes/controlerAnnulationCloture';
-import { controlerCloture } from '../domaine/gestes/controlerCloture';
-import { controlerTest } from '../domaine/gestes/controlerTest';
-import { controlerTri } from '../domaine/gestes/controlerTri';
+import { controlerDemande } from '../domaine/gestes/demande';
 import type { ClotureSaisie, ContexteGeste, ResultatGeste } from '../domaine/gestes/types';
 import type { Plateforme } from '../plateforme/types';
 import { baseStore, MESSAGE_ECRITURE_EN_COURS } from './baseStore';
@@ -41,7 +39,7 @@ export type ResultatGesteAffiche = {
   ligne: number;
 } | null;
 
-export interface DependancesGeste {
+export interface DependancesGesteStore {
   plateforme: Plateforme;
   horloge: () => Date;
 }
@@ -53,7 +51,7 @@ export interface GesteEtat {
   bloqueJusquaRelecture: boolean;
   messageIncertain: string | null;
   dernierResultat: ResultatGesteAffiche;
-  demarrer(deps: DependancesGeste): void;
+  demarrer(deps: DependancesGesteStore): void;
   permission(): Permission;
   ouvrir(type: TypeGesteOuvert, ligne: number): void;
   fermer(): void;
@@ -83,7 +81,7 @@ function detailCourt(e: unknown): string {
 }
 
 export function creerGesteStore(): UseBoundStore<StoreApi<GesteEtat>> {
-  let deps: DependancesGeste | null = null;
+  let deps: DependancesGesteStore | null = null;
   let desabonner: (() => void) | null = null;
   const horloge = (): Date => (deps === null ? new Date() : deps.horloge());
 
@@ -267,32 +265,9 @@ export function creerGesteStore(): UseBoundStore<StoreApi<GesteEtat>> {
 
       controler() {
         const c = contexte();
-        const { geste, formulaire: f } = get();
-        if (c === null || geste === null) return null;
-        const dateSerie = serieDepuisIso(f.dateIso);
-        switch (geste.type) {
-          case 'tri':
-          case 'masse_triee':
-            return controlerTri({ lot: c.lot, masseTexte: f.masseTexte, dateSerie }, c.ctx);
-          case 'cloture':
-            return controlerCloture(
-              {
-                lot: c.lot,
-                cloture: f.cloture,
-                motif: f.motif,
-                destination: f.destination,
-                dateSerie,
-              },
-              c.ctx,
-            );
-          case 'annulation_cloture':
-            return controlerAnnulationCloture({ lot: c.lot, dateSerie }, c.ctx);
-          case 'test':
-            return controlerTest(
-              { lot: c.lot, type: f.typeTest, dateSerie, valeurTexte: f.valeurTexte },
-              c.ctx,
-            );
-        }
+        if (c === null) return null;
+        const demande = demandeDepuis(c.lot);
+        return demande === null ? null : controlerDemande(demande, c.ctx);
       },
 
       valider() {
