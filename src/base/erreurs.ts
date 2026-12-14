@@ -1,3 +1,4 @@
+import type { CodeErreurEcriture, ErreurEcriture } from '../domaine/xlsx/cellules';
 import { MESSAGE_FORMAT_ANCIEN } from '../domaine/xlsx/erreurs';
 
 export type CodeErreurDepot =
@@ -46,5 +47,73 @@ export class ErreurDepot extends Error {
     super(message ?? MESSAGES_DEPOT[code], options);
     this.name = 'ErreurDepot';
     this.code = code;
+  }
+}
+
+export const MESSAGE_VERROU = MESSAGES_DEPOT.verrou_occupe;
+
+export const MESSAGE_LIGNES_EPUISEES =
+  "Toutes les lignes préparées du Stock sont remplies : demandez à Tanguy d'en ajouter.";
+export const MESSAGE_TESTS_EPUISES =
+  "Toutes les lignes préparées des Tests sont remplies : demandez à Tanguy d'en ajouter.";
+export const MESSAGE_MOUVEMENTS_EPUISES =
+  "Toutes les lignes préparées des Mouvements sont remplies : demandez à Tanguy d'en ajouter.";
+export const MESSAGE_CELLULE_INTROUVABLE =
+  'Une cellule attendue manque sur la ligne de ce lot : le classeur a été modifié dans Excel, demandez à Tanguy.';
+
+/** Règles propres à chaque enregistrement pour traduire une erreur d'écriture en refus. */
+export interface ProfilRefusEcriture {
+  /** Message rendu quand les lignes préparées d'une table sont épuisées. */
+  lignesEpuisees: (e: ErreurEcriture) => string;
+  /** Gestes : message de cellule_non_vide et precondition_echouee (code conservé). */
+  dejaFait?: string;
+  /** Gestes : message de cellule_introuvable (code conservé). */
+  celluleIntrouvable?: string;
+  /** Codes rendus tels quels avec le message de l'erreur ; les autres deviennent « controle ». */
+  codesExposes: ReadonlySet<CodeErreurEcriture>;
+}
+
+export interface RefusEcriture {
+  code: CodeErreurEcriture | 'controle';
+  message: string;
+}
+
+/** Seule traduction ErreurEcriture vers refus : exhaustive sur CodeErreurEcriture. */
+export function refusDepuisErreurEcriture(
+  e: ErreurEcriture,
+  p: ProfilRefusEcriture,
+): RefusEcriture {
+  const code: CodeErreurEcriture = e.code;
+  const expose = (): RefusEcriture =>
+    p.codesExposes.has(code)
+      ? { code, message: e.message }
+      : { code: 'controle', message: e.message };
+  switch (code) {
+    case 'lignes_epuisees':
+      return { code, message: p.lignesEpuisees(e) };
+    case 'cellule_non_vide':
+    case 'precondition_echouee':
+      return p.dejaFait !== undefined ? { code, message: p.dejaFait } : expose();
+    case 'cellule_introuvable':
+      return p.celluleIntrouvable !== undefined
+        ? { code, message: p.celluleIntrouvable }
+        : expose();
+    case 'colonne_formule':
+    case 'integrite':
+    case 'relecture':
+    case 'ligne_introuvable':
+    case 'identifiant_ambigu':
+      return expose();
+    case 'colonne_non_saisissable':
+    case 'colonne_inconnue':
+    case 'desaccord_colonnes':
+    case 'occurrences_multiples':
+    case 'valeur_invalide':
+    case 'colonne_non_completable':
+      return { code: 'controle', message: e.message };
+    default: {
+      const _exhaustif: never = code;
+      return _exhaustif;
+    }
   }
 }
