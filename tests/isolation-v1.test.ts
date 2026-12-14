@@ -5,13 +5,8 @@ import { describe, expect, it } from 'vitest';
 
 const racine = resolve(__dirname, '..');
 
-const CHEMINS_V1 = [
-  'domaine/xlsx/lecture',
-  'domaine/xlsx/ajouterLigne',
-  'domaine/fiche/construireFiche',
-  'domaine/stock/stock',
-];
-const DOSSIERS_V1 = ['domaine/anomalies/'];
+const CHEMINS_V1 = ['domaine/stock/stock'];
+const DOSSIERS_V1 = ['domaine/anomalies/', 'domaine/v1/', '/v1/'];
 
 function echapper(s: string): string {
   return s.replace(/[.*+?^${}()|[\]\\/]/g, (c) => '\\' + c);
@@ -47,7 +42,9 @@ describe('isolation du format 1', () => {
   });
 
   it('le motif reconnaît un module v1 et pas un module voisin', () => {
-    expect(MOTIF_V1.test("import { x } from '../domaine/xlsx/lecture';")).toBe(true);
+    expect(MOTIF_V1.test("import { x } from '../domaine/v1/xlsx/lecture';")).toBe(true);
+    expect(MOTIF_V1.test("import { x } from '../../v1/modele/colonnes';")).toBe(true);
+    expect(MOTIF_V1.test("import { x } from '../domaine/xlsx/lectureV2';")).toBe(false);
     expect(MOTIF_V1.test("import { x } from '../domaine/anomalies/detecter';")).toBe(true);
     expect(MOTIF_V1.test("import { x } from '../domaine/recherche/rechercherLots';")).toBe(false);
   });
