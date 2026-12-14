@@ -8,7 +8,8 @@ import {
   MESSAGE_LOT_ABSENT_APRES_RETOUR,
 } from '../../base/enregistrerFiche';
 import { baseStore } from '../../store/baseStore';
-import type { Probleme, ResultatControle } from '../../domaine/controles/types';
+import type { ResultatReception } from '../../domaine/controles/controlerReception';
+import type { Probleme } from '../../domaine/controles/types';
 import { saisieDepuisLecture } from '../../domaine/fiche-papier/versSaisie';
 import type { ChampsLus } from '../../domaine/fiche-papier/schemaLecture';
 import { receptionStore } from '../../store/receptionStore';
@@ -51,12 +52,13 @@ function fiche(
   } as FicheReception;
 }
 
-const controle = (problemes: Probleme[] = []): ResultatControle => ({
-  valeurs: {},
+const controle = (problemes: Probleme[] = []): ResultatReception => ({
+  valeurs: { stock: {}, tests: [] },
   problemes,
   pret: !problemes.some((p) => p.gravite === 'erreur'),
   numeroLot: '261504',
   numeroPropose: '264905',
+  identifiant: null,
 });
 
 let valider: ReturnType<typeof vi.fn>;

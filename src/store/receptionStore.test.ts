@@ -1,6 +1,5 @@
-import { readFileSync } from 'node:fs';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
-import { CHEMIN_MINI } from '../../tests/fixtures/chemins';
+import { miniV2Signee } from '../../tests/fixtures/baseV2';
 import { creerDepot } from '../base/depot';
 import { MESSAGE_BASE_EN_REPLI } from '../base/erreurs';
 import { creerDepotReception, type DepotReception } from '../base/reception';
@@ -23,23 +22,24 @@ import {
 } from '../base/enregistrerFiche';
 import { MESSAGES_DEPOT } from '../base/erreurs';
 import type { FicheReception } from '../base/reception';
+import { MESSAGE_FORMAT_ANCIEN } from '../domaine/xlsx/erreurs';
 import type { PanneFactice, OperationFactice } from '../plateforme/factice/creerClaudeFactice';
 
 const MAINTENANT = new Date('2026-12-07T09:00:00Z');
 const LUE = {
   fiche_lisible: true,
   champs: {
-    espece: { brut: 'Acacia spirorbis', valeur: 'Acacia spirorbis', confiance: 'sur' },
+    espece: { brut: 'Genre-test alpha', valeur: 'Genre-test alpha', confiance: 'sur' },
     masse_brute: { brut: '1,25', valeur: '1.25', confiance: 'a_verifier' },
   },
 };
 const SAISIE_OK = {
-  espece: 'ASP',
+  espece: 'GTA',
   dateReception: '03/12/26',
-  commune: '',
-  site: '',
-  client: 'Client A',
-  collecteur: 'Équipe 1',
+  commune: 'Commune Test 1',
+  site: 'Site Test A',
+  client: 'Client Test X',
+  collecteur: 'Collecteur Test',
   masseBrute: '1,25',
   masseBruteUnite: 'kg',
   masseTriee: '900',
@@ -48,8 +48,8 @@ const SAISIE_OK = {
 } as const;
 
 let mini: Uint8Array;
-beforeAll(() => {
-  mini = new Uint8Array(readFileSync(CHEMIN_MINI));
+beforeAll(async () => {
+  mini = await miniV2Signee();
 });
 // Stores créés par les tests : rendus inactifs après chaque test, pour qu'un store d'un test passé
 // ne réexamine pas sa file quand un test suivant change de version (04.5 C2).
@@ -360,7 +360,7 @@ describe('receptionStore : lecture séquentielle', () => {
     const f = lues(b, 'a_valider')[0];
     expect(f?.lecture?.niveau).toBe('default');
     expect(f?.lecture?.mode).toBe('bandeaux');
-    expect(f?.saisie.textes.espece).toBe('Acacia spirorbis');
+    expect(f?.saisie.textes.espece).toBe('Genre-test alpha');
     const indice = b.store.getState().indices[f?.id ?? '']?.masseBrute;
     expect(indice?.confiance).toBe('a_verifier');
   });
@@ -481,6 +481,37 @@ describe('receptionStore : saisie, validation, rejet', () => {
     expect(b.store.getState().controler('inconnu')).toBeNull();
   });
 
+  it('controler sur les listes v2 : une commune hors liste est signalée sur le champ commune', async () => {
+    const b = await creerBanc();
+    await b.demarrer();
+    const id = await b.store.getState().creerFicheManuelle();
+    const saisie = b.store.getState().fiches[0]!.saisie;
+    b.store
+      .getState()
+      .modifierSaisie(id, { ...saisie, textes: { ...SAISIE_OK, commune: 'Zzzzz Inconnue' } });
+    const controle = b.store.getState().controler(id);
+    expect(controle?.pret).toBe(false);
+    expect(controle?.problemes.some((p) => p.champ === 'commune')).toBe(true);
+    b.store.getState().modifierSaisie(id, { ...saisie, textes: { ...SAISIE_OK } });
+    const ok = b.store.getState().controler(id);
+    expect(ok?.pret).toBe(true);
+    expect(ok?.identifiant).toMatch(/^GTA-[0-9]{6}$/);
+  });
+
+  it('base au format 1 : controler rend null, photo, saisie et enregistrement refusés (D-09)', async () => {
+    const b = await creerBanc();
+    await b.demarrer();
+    const id = await b.store.getState().creerFicheManuelle();
+    const e = baseStore.getState().etat;
+    if (e.statut !== 'pret') throw new Error('base attendue prête');
+    baseStore.setState({ etat: { ...e, base: { ...e.base, classeurV2: null } } });
+    expect(b.store.getState().controler(id)).toBeNull();
+    const d = b.store.getState().disponibilites;
+    for (const p of [d.ajoutPhoto, d.saisieManuelle, d.enregistrement]) {
+      expect(p).toEqual({ permis: false, raison: MESSAGE_FORMAT_ANCIEN });
+    }
+  });
+
   it('modifierSaisie : mémoire immédiate, un seul set db après 600 ms de calme', async () => {
     const b = await creerBanc();
     await b.demarrer();
@@ -488,10 +519,10 @@ describe('receptionStore : saisie, validation, rejet', () => {
     vi.useFakeTimers();
     const ecrire = vi.spyOn(b.reception, 'ecrire');
     const base = b.store.getState().fiches[0]!.saisie;
-    for (const espece of ['A', 'AS', 'ASP']) {
+    for (const espece of ['G', 'GT', 'GTA']) {
       b.store.getState().modifierSaisie(id, { ...base, textes: { espece } });
     }
-    expect(b.store.getState().fiches[0]?.saisie.textes.espece).toBe('ASP');
+    expect(b.store.getState().fiches[0]?.saisie.textes.espece).toBe('GTA');
     expect(b.store.getState().nonSauvegardees.has(id)).toBe(true);
     await vi.advanceTimersByTimeAsync(599);
     expect(ecrire).not.toHaveBeenCalled();
@@ -506,24 +537,24 @@ describe('receptionStore : saisie, validation, rejet', () => {
     const id = await b.store.getState().creerFicheManuelle();
     vi.spyOn(b.reception, 'ecrire').mockRejectedValue(new Error('indisponible'));
     const base = b.store.getState().fiches[0]!.saisie;
-    b.store.getState().modifierSaisie(id, { ...base, textes: { espece: 'ASP' } });
+    b.store.getState().modifierSaisie(id, { ...base, textes: { espece: 'GTA' } });
     await b.store.getState().sauverMaintenant(id);
     expect(b.store.getState().nonSauvegardees.has(id)).toBe(true);
-    expect(b.store.getState().fiches[0]?.saisie.textes.espece).toBe('ASP');
+    expect(b.store.getState().fiches[0]?.saisie.textes.espece).toBe('GTA');
   });
 
   it('valider : ligne écrite dans TabStock, base remplacée, fiche « enregistrée »', async () => {
     const b = await creerBanc();
     await b.demarrer();
-    const avant = (baseStore.getState().etat as { base: { classeur: { lots: unknown[] } } }).base
-      .classeur.lots.length;
+    const avant = (baseStore.getState().etat as { base: { classeurV2: { lots: unknown[] } } }).base
+      .classeurV2.lots.length;
     const id = await b.store.getState().creerFicheManuelle();
     const base = b.store.getState().fiches[0]!.saisie;
     b.store.getState().modifierSaisie(id, { ...base, textes: { ...SAISIE_OK } });
     const issue = await b.store.getState().valider(id);
     expect(issue.type).toBe('enregistree');
-    const apres = (baseStore.getState().etat as { base: { classeur: { lots: unknown[] } } }).base
-      .classeur.lots.length;
+    const apres = (baseStore.getState().etat as { base: { classeurV2: { lots: unknown[] } } }).base
+      .classeurV2.lots.length;
     expect(apres).toBe(avant + 1);
     expect(b.store.getState().fiches.find((f) => f.id === id)?.statut).toBe('enregistree');
     expect(b.store.getState().enregistrementEnCours).toBeNull();
@@ -640,7 +671,7 @@ async function bancAvecPannes(extra: OptionsFactice = {}) {
   const lots = (numero: string) => {
     const e = baseStore.getState().etat;
     if (e.statut !== 'pret') throw new Error('base attendue prête');
-    return e.base.classeur.lots.filter((l) => l.numeroLot === numero).length;
+    return (e.base.classeurV2?.lots ?? []).filter((l) => l.numeroLot === numero).length;
   };
   return { b, etat, id, uploads, doc, lots };
 }
@@ -812,12 +843,14 @@ describe('receptionStore : fiche verrouillée pendant l’enregistrement (D-04, 
     const porte = new Promise<void>((r) => {
       liberer = r;
     });
-    vi.spyOn(depot, 'enregistrer').mockImplementation(async (...args) => {
+    const espion = vi.spyOn(depot, 'enregistrer').mockImplementation(async (...args) => {
       await porte;
       return original(...args);
     });
     const promesse = banc.b.store.getState().valider(banc.id);
     await vi.waitFor(() => expect(banc.doc().statut).toBe('enregistrement'));
+    // L'écriture du classeur (JSZip asynchrone) est terminée avant de figer les minuteurs.
+    await vi.waitFor(() => expect(espion).toHaveBeenCalled(), { timeout: 60_000 });
     return { ...banc, liberer, promesse };
   }
 
@@ -836,7 +869,7 @@ describe('receptionStore : fiche verrouillée pendant l’enregistrement (D-04, 
     const issue = await promesse;
     expect(issue.type).toBe('enregistree');
     vi.restoreAllMocks();
-  });
+  }, 120_000);
 
   it('rejeter pendant un enregistrement lent : mémoire et document inchangés', async () => {
     const { b, id, doc, liberer, promesse } = await validerLent();
@@ -858,7 +891,7 @@ describe('receptionStore : fiche verrouillée pendant l’enregistrement (D-04, 
     const saisie = b.store.getState().fiches[0]!.saisie;
     vi.useFakeTimers();
     const ecrire = vi.spyOn(b.reception, 'ecrire');
-    b.store.getState().modifierSaisie(id, { ...saisie, textes: { espece: 'ASP' } });
+    b.store.getState().modifierSaisie(id, { ...saisie, textes: { espece: 'GTA' } });
     b.store.setState({ enregistrementEnCours: id });
     await vi.advanceTimersByTimeAsync(PAUSE_ECRITURE_MS + 100);
     expect(ecrire).not.toHaveBeenCalled();
@@ -940,7 +973,7 @@ describe('receptionStore : fiche enregistrée ailleurs (04.3 DS-01)', () => {
       statut: 'enregistree',
       journal: {
         numeroRetenu: '261504',
-        especeEcrite: 'ASP',
+        especeEcrite: 'Genre-test alpha',
         dateReceptionSerie: 46000,
         seqAvant: 1,
         debuteLe: '2026-12-07T08:59:00.000Z',
@@ -1030,7 +1063,7 @@ describe('receptionStore : réexamen après un retour de version (04.5 C2)', () 
 
   it('retour à une version : la fiche enregistrée après repasse à valider, l’antérieure reste', async () => {
     const { b, f0, f1, v1, fiche, doc, depot } = await bancDeuxLots();
-    const lotsV1 = (await depot.lireVersion(v1)).classeur.lots;
+    const lotsV1 = (await depot.lireVersion(v1)).classeurV2!.lots;
     expect(b.store.getState().compterARevalider(lotsV1)).toBe(1);
     const r = await baseStore.getState().revenirAVersion(v1);
     expect(r.ok).toBe(true);
@@ -1099,14 +1132,17 @@ describe('receptionStore : réexamen après un retour de version (04.5 C2)', () 
     const e = baseStore.getState().etat;
     if (e.statut !== 'pret') throw new Error('base attendue prête');
     const numero = fiche(f0)!.journal!.numeroRetenu;
-    const lotsSansF0 = e.base.classeur.lots.filter((l) => l.numeroLot !== numero);
+    const lotsSansF0 = e.base.classeurV2!.lots.filter((l) => l.numeroLot !== numero);
     expect(lotEnregistreAbsent(fiche(f0)!, lotsSansF0)).toBe(true);
     const ecrire = vi.spyOn(b.reception, 'ecrire');
     const charger = vi.spyOn(depot, 'charger');
     baseStore.setState({ ecritureEnCours: 'sortie' });
     baseStore.setState({
       versionsRemplacees: baseStore.getState().versionsRemplacees + 1,
-      etat: { ...e, base: { ...e.base, classeur: { ...e.base.classeur, lots: lotsSansF0 } } },
+      etat: {
+        ...e,
+        base: { ...e.base, classeurV2: { ...e.base.classeurV2!, lots: lotsSansF0 } },
+      },
     });
     baseStore.getState().libererEcriture('sortie');
     await vi.waitFor(() => expect(charger).toHaveBeenCalledTimes(1));

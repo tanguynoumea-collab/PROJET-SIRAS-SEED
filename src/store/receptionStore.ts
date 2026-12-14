@@ -4,8 +4,12 @@
 // réessai, l'état en mémoire est la vérité de la session (Pitfall 5), rien d'optimiste à l'enregistrement.
 import { create } from 'zustand';
 import type { UseBoundStore, StoreApi } from 'zustand';
-import { controlerFiche } from '../domaine/controles/controlerFiche';
-import type { ChampSaisie, ResultatControle, SaisieFiche } from '../domaine/controles/types';
+import {
+  controlerReception,
+  type ResultatReception,
+} from '../domaine/controles/controlerReception';
+import type { ChampSaisie, SaisieFiche } from '../domaine/controles/types';
+import { MESSAGE_FORMAT_ANCIEN } from '../domaine/xlsx/erreurs';
 import type { NomBandeau } from '../domaine/fiche-papier/gabarit';
 import { MODE_LECTURE_DEFAUT } from '../domaine/fiche-papier/planDecoupe';
 import { saisieDepuisLecture, type IndiceChamp } from '../domaine/fiche-papier/versSaisie';
@@ -15,6 +19,7 @@ import {
   reprendreFiches,
   reexaminerFiches,
   lotEnregistreAbsent,
+  type LotPourJournal,
   enregistrerFiche,
   MESSAGE_A_VERIFIER,
   MESSAGE_DEJA_TRAITEE,
@@ -31,7 +36,6 @@ import {
   type StatutFiche,
 } from '../base/reception';
 import type { BaseChargee } from '../base/types';
-import type { Lot } from '../domaine/modele/types';
 import { lireFiche, type NiveauLecture } from '../plateforme/lireFiche';
 import type { Plateforme } from '../plateforme/types';
 import { baseStore, MESSAGE_ECRITURE_EN_COURS } from './baseStore';
@@ -98,13 +102,13 @@ export interface ReceptionEtat {
   basculerManuelle(id: string): void;
   modifierSaisie(id: string, saisie: SaisieFiche): void;
   sauverMaintenant(id: string): Promise<void>;
-  controler(id: string): ResultatControle | null;
+  controler(id: string): ResultatReception | null;
   valider(id: string): Promise<IssueEnregistrement>;
   rejeter(id: string): Promise<void>;
   verifierDansLaBase(id: string): Promise<IssueVerification>;
   changerNiveau(n: NiveauLecture): Promise<void>;
   /** 04.5 D-03 : nombre de fiches enregistrées dont le lot n'est pas dans ces lots. */
-  compterARevalider(lots: readonly Lot[]): number;
+  compterARevalider(lots: readonly LotPourJournal[]): number;
 }
 
 const ORDRE: readonly StatutFiche[] = [
@@ -179,6 +183,19 @@ export function creerReceptionStore(): UseBoundStore<StoreApi<ReceptionEtat>> {
           raison: statut === 'erreur' ? RAISON_FILE_ILLISIBLE : RAISON_FILE_EN_LECTURE,
         };
         set({ disponibilites: { ...calculees, ajoutPhoto: refus, saisieManuelle: refus } });
+        return;
+      }
+      if (etat.statut === 'pret' && !etat.base.classeurV2) {
+        // Base au format 1 : la réception n'écrit rien (D-09).
+        const refus: Permission = { permis: false, raison: MESSAGE_FORMAT_ANCIEN };
+        set({
+          disponibilites: {
+            ...calculees,
+            ajoutPhoto: refus,
+            saisieManuelle: refus,
+            enregistrement: refus,
+          },
+        });
         return;
       }
       set({ disponibilites: calculees });
@@ -395,7 +412,7 @@ export function creerReceptionStore(): UseBoundStore<StoreApi<ReceptionEtat>> {
         // « enregistree » (base assez fraîche) compte comme un échec, retenté plus tard.
         const restees = resultat.some(
           (f) =>
-            lotEnregistreAbsent(f, relue.classeur.lots) &&
+            lotEnregistreAbsent(f, relue.classeurV2?.lots ?? []) &&
             f.journal !== null &&
             relue.seq >= f.journal.seqAvant,
         );
@@ -600,15 +617,17 @@ export function creerReceptionStore(): UseBoundStore<StoreApi<ReceptionEtat>> {
         const fiche = ficheDe(id);
         const etat = baseStore.getState().etat;
         if (fiche === undefined || etat.statut !== 'pret' || deps === null) return null;
+        const v2 = etat.base.classeurV2;
+        if (!v2) return null;
         const numerosFile = get()
           .fiches.filter(
             (f) => f.id !== id && (f.statut === 'a_valider' || f.statut === 'enregistrement'),
           )
           .map((f) => (f.saisie.textes.numeroLot ?? '').trim())
           .filter((n) => n !== '');
-        return controlerFiche(fiche.saisie, {
-          listes: etat.base.classeur.listes,
-          numerosBase: etat.base.classeur.lots.map((l) => l.numeroLot),
+        return controlerReception(fiche.saisie, {
+          listes: v2.listes,
+          lots: v2.lots,
           numerosFile,
           aujourdhui: deps.horloge(),
         });
