@@ -183,3 +183,30 @@ Plans:
 
 Plans:
 - [ ] TBD (promote with /gsd:review-backlog when ready)
+
+### Phase 999.4: Mineurs de l'audit council 2 (BACKLOG)
+
+**Goal:** [Captured for future planning] Points restés ouverts après la re-vérification de la phase 07.1 (`audits/saas-council-reverification-2026-12-14.md`).
+
+À faire avant la mesure 07.1-D1 :
+- **IA-106 :** noter `""` pour une case vide dans le protocole de mesure.
+
+Mineurs nouveaux :
+- **SEC-108 (+IA-105, TEST-110) :** ignorer `donnees/` en entier ; passer `livraison.test.ts` à `git ls-files -z` ; corriger la phrase « `donnees/` est ignoré » du protocole.
+- **FIAB-106 :** une absence de photo lue depuis le cache doit s'afficher « indisponible ».
+- **DATA-110 :** `preparer-base.ps1` doit refuser une cible égale à la source.
+- **MAINT-112 :** l'en-tête de `v1/xlsx/ajouterLigne` et de `ecriture` est faux ; corriger l'en-tête, ou supprimer les deux modules avec l'accord de Tanguy.
+
+Résidus de findings partiellement fermés :
+- **MAINT-101 / ARCH-102 :** en-têtes des listes et de `controlerReception` encore en littéraux.
+- **MAINT-104 :** 51 lignes jumelles entre `gesteStore` et `sortiesStore` ; `RAISON_BASE` recopié 6 fois ; `receptionStore.valider` hors de l'exécuteur commun.
+- **MAINT-105 :** découpage de `creerReceptionStore` et 33 avertissements de complexité.
+
+Info : FIAB-105, FIAB-107 (avec ARCH-108), FIAB-108, ARCH-107, SEC-109, TEST-111 à TEST-113, IA-107, MAINT-113.
+
+Toujours en attente de décision : TEN-101, règle `db` admin dans le manifeste.
+**Requirements:** TBD
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (promote with /gsd:review-backlog when ready)
