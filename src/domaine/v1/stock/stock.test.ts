@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Sortie } from '../modele/types';
+import type { Sortie } from '../../modele/types';
 import {
   calculerStock,
   extraireMasseOrigine,

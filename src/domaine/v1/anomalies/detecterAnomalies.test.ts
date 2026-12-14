@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { Classeur, Lot } from '../modele/types';
-import { dateUtcVersSerie } from '../dates/serie';
+import type { Classeur, Lot } from '../../modele/types';
+import { dateUtcVersSerie } from '../../dates/serie';
 import { detecterAnomalies, type CategorieAnomalie } from './detecterAnomalies';
 
 const serie = (a: number, m: number, j: number) =>

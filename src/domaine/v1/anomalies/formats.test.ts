@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dateUtcVersSerie } from '../dates/serie';
+import { dateUtcVersSerie } from '../../dates/serie';
 import type { Anomalie } from './detecterAnomalies';
 import { versCsv, versMarkdown } from './formats';
 

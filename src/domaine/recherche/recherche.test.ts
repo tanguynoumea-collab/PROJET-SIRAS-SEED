@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { normaliserRemarque } from '../stock/stock';
+import { normaliserRemarque } from '../v1/stock/stock';
 import { normaliserTexte } from './normaliser';
 
 describe('normalisation', () => {

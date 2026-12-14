@@ -1,7 +1,7 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { serieDepuisIso } from '../dates/serie';
-import { extraireMasseOrigine } from '../stock/stock';
+import { extraireMasseOrigine } from '../v1/stock/stock';
 import { formeRemarque, lireRemarque } from './remarques';
 
 const SANS = { lieuxStockage: [] as string[] };

@@ -6,8 +6,8 @@ import {
   detecterAnomalies,
   LIBELLES_CATEGORIES,
   ORDRE_CATEGORIES,
-} from '../../src/domaine/anomalies/detecterAnomalies';
-import { versCsv, versMarkdown } from '../../src/domaine/anomalies/formats';
+} from '../../src/domaine/v1/anomalies/detecterAnomalies';
+import { versCsv, versMarkdown } from '../../src/domaine/v1/anomalies/formats';
 import { lireClasseur } from '../../src/domaine/v1/xlsx/lecture';
 
 function argument(nom: string, defaut: string): string {

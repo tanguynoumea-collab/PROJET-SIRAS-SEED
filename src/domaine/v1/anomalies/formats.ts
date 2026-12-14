@@ -1,12 +1,13 @@
-import { serieVersDateUtc } from '../dates/serie';
+// FORMAT 1 : lu seulement par les scripts de migration.
+import { serieVersDateUtc } from '../../dates/serie';
 import {
   LIBELLES_CATEGORIES,
   ORDRE_CATEGORIES,
   type Anomalie,
   type CategorieAnomalie,
 } from './detecterAnomalies';
-import { champCsv } from '../commun/csv';
-import type { SerieExcel } from '../modele/types';
+import { champCsv } from '../../commun/csv';
+import type { SerieExcel } from '../../modele/types';
 
 const BOM = '﻿';
 const ENTETE_CSV = 'categorie;ligne_excel;numero_lot;espece;date_reception;valeur_en_cause;detail';

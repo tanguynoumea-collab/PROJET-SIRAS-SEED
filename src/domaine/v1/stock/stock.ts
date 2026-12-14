@@ -1,5 +1,6 @@
-import type { Lot, Sortie } from '../modele/types';
-import { normaliserTexte } from '../recherche/normaliser';
+// FORMAT 1 : lu seulement par les scripts de migration.
+import type { Lot, Sortie } from '../../modele/types';
+import { normaliserTexte } from '../../recherche/normaliser';
 
 export type StatutStock =
   | { type: 'connu'; restantG: number; grainesDisponibles: number | null }

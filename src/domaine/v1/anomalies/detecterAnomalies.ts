@@ -1,8 +1,9 @@
+// FORMAT 1 : lu seulement par les scripts de migration.
 // BASE-02 (D-13) : détection pure des anomalies de la base. Rien n'est corrigé ni modifié.
-import type { Classeur, SerieExcel } from '../modele/types';
-import { serieVersDateUtc } from '../dates/serie';
-import { analyserNumeroLot } from '../lot/numeroLot';
-import { semaineIso } from '../lot/semaineIso';
+import type { Classeur, SerieExcel } from '../../modele/types';
+import { serieVersDateUtc } from '../../dates/serie';
+import { analyserNumeroLot } from '../../lot/numeroLot';
+import { semaineIso } from '../../lot/semaineIso';
 import { calculerStock, extraireMasseOrigine, mentionsRemarque } from '../stock/stock';
 
 export type CategorieAnomalie =
