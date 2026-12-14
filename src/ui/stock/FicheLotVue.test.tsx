@@ -5,8 +5,6 @@ import { baseStore } from '../../store/baseStore';
 import { useUiStore } from '../../store/uiStore';
 import { sortiesStore } from '../../store/sortiesStore';
 import { lirePhotoLot } from '../../base/photos';
-import { MESSAGE_FORMAT_ANCIEN } from '../../domaine/xlsx/erreurs';
-import { lot as lotV1, pret } from './baseDeTest';
 import { classeurV2, etatPretV2, lotV2, mouvementV2, testV2 } from './baseDeTestV2';
 import { EcranStock } from './EcranStock';
 import { FicheLotVue } from './FicheLotVue';
@@ -144,12 +142,6 @@ describe('FicheLotVue (format 2)', () => {
     await waitFor(() =>
       expect(screen.getByText("Pas de photo pour ce lot (saisi avant l'app)")).toBeTruthy(),
     );
-  });
-
-  it('base au format 1 : message de transition', () => {
-    baseStore.setState({ etat: pret([lotV1(2)]) });
-    render(<FicheLotVue ligne={2} />);
-    expect(screen.getByText(MESSAGE_FORMAT_ANCIEN)).toBeTruthy();
   });
 
   it('ligne inexistante : message et retour', () => {

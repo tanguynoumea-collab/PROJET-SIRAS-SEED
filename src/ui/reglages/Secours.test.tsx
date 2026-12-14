@@ -43,18 +43,17 @@ function pret(): EtatBase {
     statut: 'pret',
     base: {
       octets: new Uint8Array([1]),
-      classeur: { lots: [], sorties: new Array(181) },
+      classeur: { lots: [], sorties: [] },
+      classeurV2: { lots: new Array(2801), mouvements: new Array(181) },
       seqPointeur: 4,
       version: v(4),
       precedentes: [v(3), v(2)],
     },
-    index: { lignes: new Array(2801) },
-    anomalies: new Map(),
-    bienvenue: false,
+    vue: { lots: new Array(2801) },
   } as unknown as EtatBase;
 }
 
-// Base au format 2 : 3 lots et 2 mouvements (l'index v1 reste vide, comme dans l'app).
+// Base au format 2 : 3 lots et 2 mouvements (la vue compte les lots).
 function pretV2(): EtatBase {
   const e = pret();
   if (e.statut !== 'pret') throw new Error('état attendu : prêt');
@@ -65,7 +64,7 @@ function pretV2(): EtatBase {
       classeur: { lots: [], sorties: [] },
       classeurV2: { lots: new Array(3), mouvements: new Array(2) },
     },
-    index: { lignes: [] },
+    vue: { lots: new Array(3) },
   } as unknown as EtatBase;
 }
 
@@ -84,7 +83,7 @@ async function choisir() {
 const resumeOk = {
   ok: true as const,
   octets: new Uint8Array([9]),
-  format: 'v1' as const,
+  format: 'v2' as const,
   classeur: {} as never,
   classeurV2: null,
   resume: { lots: 2801, sorties: 181, exporteLe: '2026-12-04T09:00:00.000Z', empreinte: 'e' },
@@ -123,14 +122,14 @@ describe('Secours', () => {
   it('résumé, deux temps, puis restauration et remplacement', async () => {
     poser();
     valider.mockResolvedValue(resumeOk);
-    const base = { classeur: { lots: new Array(2801) } };
+    const base = { classeurV2: { lots: new Array(2801) } };
     restaurer.mockResolvedValue({ version: { seq: 5 }, base });
     const remplacer = vi.spyOn(baseStore.getState(), 'remplacer').mockImplementation(() => {});
     render(<Secours lire={lire} />);
     await choisir();
     expect(
       await screen.findByText(
-        /2 801 lots, 181 sorties\. Votre base actuelle : 2 801 lots, 181 sorties\./,
+        /2 801 lots, 181 mouvements\. Votre base actuelle : 2 801 lots, 181 mouvements\./,
       ),
     ).toBeTruthy();
     expect(restaurer).not.toHaveBeenCalled();
@@ -349,7 +348,7 @@ describe('Secours : restauration sans base relue (04.5 C9)', () => {
   });
 
   it('base relue : pas de « Relire la base » (inchangé)', async () => {
-    await restaurerAvec({ version: { seq: 5 }, base: { classeur: { lots: new Array(3) } } });
+    await restaurerAvec({ version: { seq: 5 }, base: { classeurV2: { lots: new Array(3) } } });
     expect(await screen.findByText('Base restaurée : 3 lots.')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Relire la base' })).toBeNull();
   });

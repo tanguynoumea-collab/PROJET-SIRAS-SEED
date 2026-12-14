@@ -1,7 +1,6 @@
 import { useMemo } from 'react';
 import { AlertTriangle, ArrowLeft } from 'lucide-react';
 import { construireFicheLot } from '../../domaine/fiche/ficheLot';
-import { MESSAGE_FORMAT_ANCIEN } from '../../domaine/xlsx/erreurs';
 import { baseStore, useEtatBase } from '../../store/baseStore';
 import { sortiesStore } from '../../store/sortiesStore';
 import { useUiStore } from '../../store/uiStore';
@@ -30,16 +29,6 @@ export function FicheLotVue({ ligne }: { ligne: number }) {
       Retour à la liste
     </button>
   );
-
-  // Base encore au format 1 pendant la transition (D-09).
-  if (etat.statut === 'pret' && !vue) {
-    return (
-      <article className="carte fiche">
-        <p>{MESSAGE_FORMAT_ANCIEN}</p>
-        {retour}
-      </article>
-    );
-  }
 
   if (fiche === null) {
     // 04.5 D-05 : « n'existe plus » seulement sur une base à jour ; sinon le lot vient peut-être d'être écrit.

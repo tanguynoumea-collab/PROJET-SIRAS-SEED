@@ -38,14 +38,13 @@ function pret(): EtatBase {
     statut: 'pret',
     base: {
       octets: new Uint8Array([1]),
-      classeur: { lots: new Array(12), sorties: new Array(2) },
+      classeur: { lots: [], sorties: [] },
+      classeurV2: { lots: new Array(12), mouvements: new Array(2) },
       seqPointeur: 4,
       version: version(4),
       precedentes: [version(3), version(2)],
     },
-    index: { lignes: new Array(12) },
-    anomalies: new Map(),
-    bienvenue: false,
+    vue: { lots: new Array(12) },
   } as unknown as EtatBase;
 }
 
@@ -59,6 +58,7 @@ function pretV2(): EtatBase {
       classeur: { lots: [], sorties: [] },
       classeurV2: { lots: new Array(3), mouvements: new Array(2) },
     },
+    vue: { lots: new Array(3) },
   } as unknown as EtatBase;
 }
 

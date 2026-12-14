@@ -2,7 +2,6 @@ import { useDeferredValue, useMemo, useState } from 'react';
 import { Search } from 'lucide-react';
 import { rechercherLots } from '../../domaine/recherche/rechercherLots';
 import { STATUTS_FILTRE } from '../../domaine/stock/vueLots';
-import { MESSAGE_FORMAT_ANCIEN } from '../../domaine/xlsx/erreurs';
 import { baseStore, useEtatBase } from '../../store/baseStore';
 import { useUiStore } from '../../store/uiStore';
 import { ListeLots } from './ListeLots';
@@ -31,10 +30,20 @@ export function EcranStock() {
   if (etat.statut === 'erreur') {
     return (
       <section className="carte" role="alert" aria-label="Stock">
-        <p>Votre base n'a pas pu être ouverte : {etat.message}</p>
-        <button type="button" className="btn" onClick={() => void baseStore.getState().reessayer()}>
-          Réessayer
-        </button>
+        {etat.code === 'format_ancien' ? (
+          <p>{etat.message}</p>
+        ) : (
+          <>
+            <p>Votre base n&apos;a pas pu être ouverte : {etat.message}</p>
+            <button
+              type="button"
+              className="btn"
+              onClick={() => void baseStore.getState().reessayer()}
+            >
+              Réessayer
+            </button>
+          </>
+        )}
       </section>
     );
   }
@@ -49,14 +58,7 @@ export function EcranStock() {
     );
   }
 
-  // Base encore au format 1 pendant la transition (D-09) : le refus définitif vient au dépôt.
-  if (!vue) {
-    return (
-      <section className="carte" role="alert" aria-label="Stock">
-        <p>{MESSAGE_FORMAT_ANCIEN}</p>
-      </section>
-    );
-  }
+  if (!vue) return null; // seul l'état prêt reste ici : ne sert qu'à rétrécir le type
 
   const nombre = resultats.length;
   const total = vue.lots.length;

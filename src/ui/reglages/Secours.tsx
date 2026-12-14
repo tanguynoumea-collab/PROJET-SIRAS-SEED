@@ -16,7 +16,6 @@ type Etape =
   | { nom: 'refuse'; message: string }
   | {
       nom: 'pret';
-      format: 'v1' | 'v2';
       resume: ResumeExport;
       octets: Uint8Array;
       seqLu: number | null;
@@ -72,7 +71,7 @@ export function Secours({ lire = lireOctets }: { lire?: (f: File) => Promise<Uin
         setEtape({ nom: 'refuse', message: MESSAGES_DEPOT.injoignable });
         return;
       }
-      setEtape({ nom: 'pret', format: res.format, resume: res.resume, octets: res.octets, seqLu });
+      setEtape({ nom: 'pret', resume: res.resume, octets: res.octets, seqLu });
     } catch {
       setEtape({
         nom: 'refuse',
@@ -88,18 +87,15 @@ export function Secours({ lire = lireOctets }: { lire?: (f: File) => Promise<Uin
       r.ok
         ? {
             nom: 'fini',
-            lots: r.base?.classeurV2?.lots.length ?? r.base?.classeur.lots.length ?? null,
+            lots: r.base?.classeurV2?.lots.length ?? null,
           }
         : { nom: 'echec', message: r.message, ...(r.code !== undefined ? { code: r.code } : {}) },
     );
   }
 
-  // Transition (retrait des replis v1 : 06-13 et 06-14) : une base v2 compte ses lots et ses mouvements.
   const actuelle =
     etat.statut === 'pret'
-      ? etat.base.classeurV2
-        ? `Votre base actuelle : ${nombre(etat.base.classeurV2.lots.length, 'lot')}, ${nombre(etat.base.classeurV2.mouvements.length, 'mouvement')}.`
-        : `Votre base actuelle : ${nombre(etat.index.lignes.length, 'lot')}, ${nombre(etat.base.classeur.sorties.length, 'sortie')}.`
+      ? `Votre base actuelle : ${nombre(etat.vue.lots.length, 'lot')}, ${nombre(etat.base.classeurV2?.mouvements.length ?? 0, 'mouvement')}.`
       : '';
 
   return (
@@ -128,8 +124,7 @@ export function Secours({ lire = lireOctets }: { lire?: (f: File) => Promise<Uin
         <>
           <p>
             Exporté le {dateExport(etape.resume.exporteLe)}, {nombre(etape.resume.lots, 'lot')},{' '}
-            {nombre(etape.resume.sorties, etape.format === 'v2' ? 'mouvement' : 'sortie')}.{' '}
-            {actuelle}
+            {nombre(etape.resume.sorties, 'mouvement')}. {actuelle}
           </p>
           <button
             type="button"

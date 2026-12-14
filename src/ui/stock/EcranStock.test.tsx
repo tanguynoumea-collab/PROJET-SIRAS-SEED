@@ -5,7 +5,6 @@ import { baseStore } from '../../store/baseStore';
 import { useUiStore } from '../../store/uiStore';
 import { classeurV2, etatPretV2, lotV2, mouvementV2 } from './baseDeTestV2';
 import { MESSAGE_FORMAT_ANCIEN } from '../../domaine/xlsx/erreurs';
-import { pret, lot } from './baseDeTest';
 import { EcranStock } from './EcranStock';
 
 afterEach(() => {
@@ -91,10 +90,13 @@ describe('EcranStock (format 2)', () => {
     expect(useUiStore.getState().ligneLot).toBe(2);
   });
 
-  it('base au format 1 : message de transition', () => {
-    baseStore.setState({ etat: pret([lot(2)]) });
+  it('base au format 1 : message D-09 seul, sans Réessayer', () => {
+    baseStore.setState({
+      etat: { statut: 'erreur', code: 'format_ancien', message: MESSAGE_FORMAT_ANCIEN },
+    });
     render(<EcranStock />);
-    expect(screen.getByRole('alert').textContent).toContain(MESSAGE_FORMAT_ANCIEN);
+    expect(screen.getByRole('alert').textContent).toBe(MESSAGE_FORMAT_ANCIEN);
+    expect(screen.queryByRole('button', { name: 'Réessayer' })).toBeNull();
   });
 
   it('base non prête : squelette occupé', () => {

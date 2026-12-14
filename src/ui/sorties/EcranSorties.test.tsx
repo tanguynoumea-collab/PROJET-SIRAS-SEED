@@ -1,7 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
-import { MESSAGE_FORMAT_ANCIEN } from '../../domaine/xlsx/erreurs';
 import { baseStore } from '../../store/baseStore';
 import { sortiesStore } from '../../store/sortiesStore';
 import { useUiStore } from '../../store/uiStore';
@@ -270,15 +269,6 @@ describe('EcranSorties : Nouveau mouvement', () => {
     sortiesStore.setState({ enregistrementEnCours: 'sortie' });
     render(<EcranSorties />);
     expect(bouton('Enregistrement…').disabled).toBe(true);
-  });
-
-  it('base encore au format 1 : message du format, ni formulaire ni historique', () => {
-    const etat = baseStore.getState().etat;
-    if (etat.statut !== 'pret') throw new Error('base attendue prête');
-    baseStore.setState({ etat: { ...etat, vue: null } });
-    render(<EcranSorties />);
-    expect(screen.getByText(MESSAGE_FORMAT_ANCIEN)).toBeTruthy();
-    expect(screen.queryByRole('heading', { name: 'Nouveau mouvement' })).toBeNull();
   });
 });
 

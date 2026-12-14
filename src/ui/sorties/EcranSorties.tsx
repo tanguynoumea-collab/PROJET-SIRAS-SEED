@@ -1,7 +1,6 @@
 import { useEffect } from 'react';
 import { TYPES_SAISIS } from '../../domaine/mouvements/controlerMouvement';
 import type { TypeSaisi } from '../../domaine/mouvements/controlerMouvement';
-import { MESSAGE_FORMAT_ANCIEN } from '../../domaine/xlsx/erreurs';
 import { useEtatBase } from '../../store/baseStore';
 import { sortiesStore } from '../../store/sortiesStore';
 import { useUiStore } from '../../store/uiStore';
@@ -26,9 +25,6 @@ export function EcranSorties() {
 
   if (etat.statut === 'chargement') {
     return <p className="doux">Ouverture de votre base…</p>;
-  }
-  if (etat.statut === 'pret' && !etat.vue) {
-    return <p className="sortie-etat">{MESSAGE_FORMAT_ANCIEN}</p>;
   }
   return (
     <div className="sorties">
