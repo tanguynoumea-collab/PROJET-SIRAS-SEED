@@ -4,13 +4,13 @@ milestone: v1.1
 milestone_name: Amélioration du tableau
 status: Phase 5 — not started
 stopped_at: Phase 5 context gathered
-last_updated: "2026-12-08T15:38:17.633Z"
-last_activity: 2026-12-08 — Roadmap v1.1 created
+last_updated: "2026-12-14T07:40:56.770Z"
+last_activity: 2026-12-14
 progress:
   total_phases: 2
-  completed_phases: 0
-  total_plans: 0
-  completed_plans: 0
+  completed_phases: 1
+  total_plans: 8
+  completed_plans: 8
   percent: 0
 ---
 
@@ -25,10 +25,10 @@ See: .planning/PROJECT.md (updated 2026-12-08)
 
 ## Current Position
 
-Phase: 5 of 7 (Format v2 et migration de la base)
-Plan: —
+Phase: 6 of 7 (l'app sur le format v2)
+Plan: Not started
 Status: Phase 5 — not started
-Last activity: 2026-12-08 — Roadmap v1.1 created
+Last activity: 2026-12-14
 
 Progress: [░░░░░░░░░░] 0%
 

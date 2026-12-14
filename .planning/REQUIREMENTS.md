@@ -10,39 +10,39 @@ Exigences du milestone v1.1. Chacune est rattachée à une seule phase.
 
 ### Migration de la base (MIGR)
 
-- [ ] **MIGR-01**: Un script de migration transforme une base au format v1 en base au format v2, sans toucher au fichier d'origine, et se rejoue à l'identique sur un autre inventaire au format v1 (base du 15 octobre 2026, puis inventaire à jour transmis par Tanguy).
-- [ ] **MIGR-02**: La migration produit un rapport de contrôle avant et après : nombre de lots, masse triée totale, restant par espèce et par lot identiques, sauf écarts listés et justifiés.
-- [ ] **MIGR-03**: Ce que la migration ne peut pas trancher (lots sans aucune masse, identifiants en double, numéros hors format, alertes de remarque) va dans un rapport d'anomalies v2 pour l'utilisatrice, sans correction silencieuse.
-- [ ] **MIGR-04**: Le classeur v2 s'ouvre dans Excel sans réparation, avec ses formules recalculées, ses tableaux, ses listes déroulantes et ses couleurs intacts (recette humaine).
+- [x] **MIGR-01**: Un script de migration transforme une base au format v1 en base au format v2, sans toucher au fichier d'origine, et se rejoue à l'identique sur un autre inventaire au format v1 (base du 15 octobre 2026, puis inventaire à jour transmis par Tanguy).
+- [x] **MIGR-02**: La migration produit un rapport de contrôle avant et après : nombre de lots, masse triée totale, restant par espèce et par lot identiques, sauf écarts listés et justifiés.
+- [x] **MIGR-03**: Ce que la migration ne peut pas trancher (lots sans aucune masse, identifiants en double, numéros hors format, alertes de remarque) va dans un rapport d'anomalies v2 pour l'utilisatrice, sans correction silencieuse.
+- [x] **MIGR-04**: Le classeur v2 s'ouvre dans Excel sans réparation, avec ses formules recalculées, ses tableaux, ses listes déroulantes et ses couleurs intacts (recette humaine).
 
 ### Lots (LOT)
 
-- [ ] **LOT-01**: Chaque lot porte une masse brute (pesée à la réception) et une masse triée (après tri), dans deux colonnes distinctes ; la masse triée est la masse finale du lot, reprise des Remarques quand elle y figure, et la masse actuelle est gardée quand elle dépasse l'origine.
-- [ ] **LOT-02**: Chaque lot a un statut lisible dans Excel et dans l'app : À trier, Disponible, Épuisé, Masse inconnue (calculés) ou une clôture saisie (Éliminé avec motif de liste, Fusionné avec le lot de destination, Introuvable, Épuisé (historique)) ; une clôture erronée s'annule par une colonne « clôture annulée » en ajout seul.
-- [ ] **LOT-03**: Le lieu de collecte est séparé en commune et site, reliés à un référentiel des sites prêt à recevoir des attributs SIG.
-- [ ] **LOT-04**: Le nombre de sacs, le lieu de stockage, l'ancien numéro d'un autre organisme et le second client ou programme ont chacun leur colonne ; les informations régulières sont retirées des Remarques, qui ne gardent que le texte libre.
-- [ ] **LOT-05**: Chaque lot a un identifiant unique en colonne de saisie figée (plus une formule), écrit par la migration et par l'app à la réception, utilisé par toutes les références ; les doublons sont tranchés avec l'utilisatrice avant la migration finale (fichier de décisions).
-- [ ] **LOT-06**: Plus aucune formule n'affiche `#VALEUR!` (colonnes de graines disponibles et de pépinière/ventes, lignes vides comprises), et les colonnes mortes sont retirées.
+- [x] **LOT-01**: Chaque lot porte une masse brute (pesée à la réception) et une masse triée (après tri), dans deux colonnes distinctes ; la masse triée est la masse finale du lot, reprise des Remarques quand elle y figure, et la masse actuelle est gardée quand elle dépasse l'origine.
+- [x] **LOT-02**: Chaque lot a un statut lisible dans Excel et dans l'app : À trier, Disponible, Épuisé, Masse inconnue (calculés) ou une clôture saisie (Éliminé avec motif de liste, Fusionné avec le lot de destination, Introuvable, Épuisé (historique)) ; une clôture erronée s'annule par une colonne « clôture annulée » en ajout seul.
+- [x] **LOT-03**: Le lieu de collecte est séparé en commune et site, reliés à un référentiel des sites prêt à recevoir des attributs SIG.
+- [x] **LOT-04**: Le nombre de sacs, le lieu de stockage, l'ancien numéro d'un autre organisme et le second client ou programme ont chacun leur colonne ; les informations régulières sont retirées des Remarques, qui ne gardent que le texte libre.
+- [x] **LOT-05**: Chaque lot a un identifiant unique en colonne de saisie figée (plus une formule), écrit par la migration et par l'app à la réception, utilisé par toutes les références ; les doublons sont tranchés avec l'utilisatrice avant la migration finale (fichier de décisions).
+- [x] **LOT-06**: Plus aucune formule n'affiche `#VALEUR!` (colonnes de graines disponibles et de pépinière/ventes, lignes vides comprises), et les colonnes mortes sont retirées.
 
 ### Mouvements (MVT)
 
 - [ ] **MVT-01**: Chaque mouvement a un type (sortie chantier, semis pépinière, vente, élimination, ajustement d'inventaire, fusion sortie, fusion entrée) et une colonne « porte sur » (trié par défaut) ; une sortie de brut n'est possible qu'en exception explicite, sur un lot À trier ; une erreur de masse triée se corrige par un ajustement.
-- [ ] **MVT-02**: Pour chaque lot dont la masse triée dépasse le restant connu, la migration inscrit un ajustement d'inventaire égal à la différence, de sorte que le restant affiché ne change pas.
+- [x] **MVT-02**: Pour chaque lot dont la masse triée dépasse le restant connu, la migration inscrit un ajustement d'inventaire égal à la différence, de sorte que le restant affiché ne change pas.
 - [ ] **MVT-03**: Chaque mouvement référence l'identifiant unique du lot, plus jamais le seul numéro de lot.
 
 ### Tests de germination et comptages (GERM)
 
-- [ ] **GERM-01**: Un onglet garde l'historique des comptages et des tests de germination (lot, date, type, graines par gramme, taux) ; les tests antérieurs noyés dans les Remarques y sont repris.
+- [x] **GERM-01**: Un onglet garde l'historique des comptages et des tests de germination (lot, date, type, graines par gramme, taux) ; les tests antérieurs noyés dans les Remarques y sont repris.
 - [ ] **GERM-02**: Le Stock montre le dernier comptage et le dernier test de chaque lot par des colonnes calculées par Excel depuis l'onglet des tests (fonctions Excel 2010 et plus) ; l'app calcule et affiche les mêmes valeurs de son côté.
 
 ### Listes et référentiels (LIST)
 
-- [ ] **LIST-01**: Les listes sont des tableaux Excel nommés, et les menus déroulants suivent la liste quand elle grandit.
-- [ ] **LIST-02**: Un tableau des espèces porte le code, le nom et des colonnes d'attributs prêtes à remplir (famille, port, endémisme, milieu, type de graine, durée de conservation, seuil d'alerte).
+- [x] **LIST-01**: Les listes sont des tableaux Excel nommés, et les menus déroulants suivent la liste quand elle grandit.
+- [x] **LIST-02**: Un tableau des espèces porte le code, le nom et des colonnes d'attributs prêtes à remplir (famille, port, endémisme, milieu, type de graine, durée de conservation, seuil d'alerte).
 
 ### Classeur (CLAS)
 
-- [ ] **CLAS-01**: L'onglet « Assistant N° de lot » est retiré, l'onglet « Instructions » décrit le format v2, et la base offre au moins 5 000 lignes de lots et 10 000 lignes de mouvements préformatées.
+- [x] **CLAS-01**: L'onglet « Assistant N° de lot » est retiré, l'onglet « Instructions » décrit le format v2, et la base offre au moins 5 000 lignes de lots et 10 000 lignes de mouvements préformatées.
 
 ### Application (APP)
 
@@ -121,21 +121,21 @@ Rempli par la feuille de route (2026-12-08).
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| MIGR-01 | Phase 5 | Pending |
-| MIGR-02 | Phase 5 | Pending |
-| MIGR-03 | Phase 5 | Pending |
-| MIGR-04 | Phase 5 | Pending |
-| LOT-01 | Phase 5 | Pending |
-| LOT-02 | Phase 5 | Pending |
-| LOT-03 | Phase 5 | Pending |
-| LOT-04 | Phase 5 | Pending |
-| LOT-05 | Phase 5 | Pending |
-| LOT-06 | Phase 5 | Pending |
-| MVT-02 | Phase 5 | Pending |
-| GERM-01 | Phase 5 | Pending |
-| LIST-01 | Phase 5 | Pending |
-| LIST-02 | Phase 5 | Pending |
-| CLAS-01 | Phase 5 | Pending |
+| MIGR-01 | Phase 5 | Complete |
+| MIGR-02 | Phase 5 | Complete |
+| MIGR-03 | Phase 5 | Complete |
+| MIGR-04 | Phase 5 | Complete |
+| LOT-01 | Phase 5 | Complete |
+| LOT-02 | Phase 5 | Complete |
+| LOT-03 | Phase 5 | Complete |
+| LOT-04 | Phase 5 | Complete |
+| LOT-05 | Phase 5 | Complete |
+| LOT-06 | Phase 5 | Complete |
+| MVT-02 | Phase 5 | Complete |
+| GERM-01 | Phase 5 | Complete |
+| LIST-01 | Phase 5 | Complete |
+| LIST-02 | Phase 5 | Complete |
+| CLAS-01 | Phase 5 | Complete |
 | APP-01 | Phase 6 | Pending |
 | APP-02 | Phase 6 | Pending |
 | APP-06 | Phase 6 | Pending |

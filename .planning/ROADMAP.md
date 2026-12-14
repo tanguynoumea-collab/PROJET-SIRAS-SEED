@@ -84,7 +84,7 @@ Plans:
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 5. Format v2 et migration de la base | 8/8 | Complete   | 2026-12-08 |
+| 5. Format v2 et migration de la base | 8/8 | Complete    | 2026-12-14 |
 | 6. L'app sur le format v2 | 0/TBD | Not started | - |
 | 7. Nouveaux gestes et publication v0.2.0 | 0/TBD | Not started | - |
 
