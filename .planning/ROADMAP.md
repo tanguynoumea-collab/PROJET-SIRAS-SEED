@@ -154,7 +154,7 @@ Plans:
 **Success Criteria** (what must be TRUE):
   1. Une fiche X sans numéro dont l'enregistrement a échoué, puis une fiche Y de la même espèce validée ensuite, reçoivent deux numéros différents ; à la revalidation de X ou sur « Vérifier dans la base », X n'est jamais conclue enregistrée sur le lot de Y, et la photo de Y n'est pas remplacée.
   2. Une fiche n'est conclue « enregistrée » par son journal que si le lot relu porte son identifiant et ses valeurs ; sinon elle reste à valider ou part en vérification.
-  3. Un test échoue si `publication/` n'a pas été construit depuis les sources actuelles ; le gate complet reste vert.
+  3. `npm run verifier-publication` échoue si `publication/` n'a pas été construit depuis les sources actuelles (empreinte dans `A_PUBLIER.json`) ; le calcul de l'empreinte est testé ; le gate complet reste vert.
 **Plans:** 0 plans
 
 Plans:
@@ -218,6 +218,12 @@ Résidus de findings partiellement fermés :
 - **MAINT-105 :** découpage de `creerReceptionStore` et 33 avertissements de complexité.
 
 Info : FIAB-105, FIAB-107 (avec ARCH-108), FIAB-108, ARCH-107, SEC-109, TEST-111 à TEST-113, IA-107, MAINT-113.
+
+Ajoutés après l'audit senior du cycle 2 (`.arthemis/reports/dev-senior-2-1.md`) :
+- **DS2-03 :** Mineur, hypothèse. Aucune borne de longueur sur les textes écrits en cellule ; Excel limite une cellule à 32 767 caractères.
+- **DS2-04 :** reste à faire une fois la phase 07.2 passée. La réception est hors de l'exécuteur commun, et l'en-tête de `enregistrerFiche.ts` empile les décisions de six phases.
+- **DS-06 (999.3) :** l'audit senior le remonte en Majeur. C'est la carte d'architecture de `CLAUDE.md`.
+- **À décider par Tanguy :** la proposition 3 de DS2-01, qui revoit D-06 et D-03 du cycle 1 : après un échec certain, le journal passe en trace.
 
 Toujours en attente de décision : TEN-101, règle `db` admin dans le manifeste.
 **Requirements:** TBD
