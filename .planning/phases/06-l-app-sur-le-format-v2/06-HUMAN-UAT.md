@@ -3,7 +3,7 @@ status: partial
 phase: 06-l-app-sur-le-format-v2
 source: [06-04-PLAN.md, 06-07-PLAN.md, 06-10-PLAN.md, 06-11-PLAN.md, 06-12-PLAN.md, 06-13-PLAN.md, 06-VERIFICATION.md]
 started: 2026-12-14T20:00:00Z
-updated: 2026-12-14T20:00:00Z
+updated: 2026-12-14T21:00:00Z
 queue: deferred
 horizon: null
 overrides_bloquant: []
@@ -11,16 +11,17 @@ overrides_bloquant: []
 
 ## Current Test
 
-number: 1
-name: Motif d'un ajustement ou d'une élimination en tête des Remarques du mouvement
-expected: Convention confirmée : Remarques = motif, puis « — remarque » si une remarque est saisie
+number: 6
+name: Base v2 écrite par l'app ouverte dans Excel
+expected: Aucune réparation demandée, aucun #VALEUR!, statut et restant recalculés, derniers comptage et test remplis, listes déroulantes intactes
 awaiting: user response
 
 ## Tests
 
 ### 1. Motif d'un ajustement ou d'une élimination en tête des Remarques du mouvement
 expected: Convention confirmée : Remarques = motif, puis « — remarque » si une remarque est saisie
-result: pending
+result: pass
+confirme_par: Tanguy le 14/12/2026 (« Oui, les deux »)
 id: 06-D1
 kind: decision-confirm
 source: 06-04/T1
@@ -31,7 +32,8 @@ if_fail: issue major, reprise par /gsd:plan-phase 6 --gaps
 
 ### 2. Texte de la ligne d'annulation d'une sortie : « Annule le mouvement du jj/mm/aaaa »
 expected: Texte confirmé ; les deux formes restent reconnues par l'app
-result: pending
+result: pass
+confirme_par: Tanguy le 14/12/2026 (« Oui, les deux »)
 id: 06-D2
 kind: decision-confirm
 source: 06-04/T2
@@ -103,9 +105,9 @@ if_fail: gap, /gsd:plan-phase 6 --gaps
 ## Summary
 
 total: 8
-passed: 0
+passed: 2
 issues: 0
-pending: 8
+pending: 6
 skipped: 0
 blocked: 0
 
