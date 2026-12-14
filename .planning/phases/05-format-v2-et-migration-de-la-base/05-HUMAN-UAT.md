@@ -1,5 +1,5 @@
 ---
-status: partial
+status: complete
 phase: 05-format-v2-et-migration-de-la-base
 source: [05-05-PLAN.md, 05-08-PLAN.md, 05-VERIFICATION.md]
 started: 2026-12-08T22:00:00Z
@@ -33,7 +33,8 @@ if_fail: gap, /gsd:plan-phase 5 --gaps
 
 ### 2. Identifiants en double : défaut provisoire des suffixes -B, -C dans l'ordre des lignes
 expected: Chaque doublon est tranché dans decisions.json ou le suffixe est confirmé ; le rejeu ne signale plus d'identifiant en double non tranché
-result: pending
+result: pass
+confirme_par: Tanguy le 14/12/2026 : suffixes -B/-C gardés, signalés au rapport d'anomalies, renommables plus tard dans Excel
 id: 05-D1
 kind: decision-confirm
 source: 05-05/T1
@@ -46,9 +47,9 @@ if_fail: issue major, reprise par /gsd:plan-phase 5 --gaps
 ## Summary
 
 total: 2
-passed: 1
+passed: 2
 issues: 0
-pending: 1
+pending: 0
 skipped: 0
 blocked: 0
 

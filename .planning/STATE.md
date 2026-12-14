@@ -4,7 +4,7 @@ milestone: v1.1
 milestone_name: Amélioration du tableau
 status: completed
 stopped_at: Phase 6 context gathered
-last_updated: "2026-12-14T12:06:19.439Z"
+last_updated: "2026-12-14T12:07:50.760Z"
 last_activity: 2026-12-14
 progress:
   total_phases: 2
@@ -178,6 +178,8 @@ Recent decisions affecting current work:
 - [Phase ?]: Architecture de migration : transformation TS pure, construction du classeur v2 par COM Excel (seul auteur du fichier livré), parité TS/Excel par oracle Excel, fichier de décisions hors dépôt — .arthemis/reports/llm-council-2.md
 - [Phase ?]: Plan de design cycle 2 (DESIGN_PLAN.md section 15, v0.3) validé ; graphiques de visualisation reportés au cycle de visualisation — validation de Tanguy du 14/12/2026
 - [Phase ?]: Conventions 06-D1 (motif d'un ajustement ou d'une élimination en tête des Remarques) et 06-D2 (« Annule le mouvement du jj/mm/aaaa ») confirmées — Tanguy, 14/12/2026
+- [Phase ?]: Doublons d'identifiant : suffixes -B/-C gardés à l'installation, signalés au rapport, renommables plus tard dans Excel (05-D1 fermé) — Tanguy, 14/12/2026
+- [Phase ?]: La v0.2.0 s'installe avec la base migrée depuis l'inventaire à jour transmis par Tanguy, migration rejouée juste avant le go de publication — Tanguy, 14/12/2026
 
 ### Pending Todos
 
