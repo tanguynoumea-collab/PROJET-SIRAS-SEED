@@ -147,7 +147,6 @@ Plans:
 - [x] 07.1-20-PLAN.md — MAINT-106 : MESSAGE_VERROU unique, traducteur d'erreurs exhaustif
 - [x] 07.1-21-PLAN.md — MAINT-104 : exécuteur d'écriture commun, messages des stores, disponibilites.ts, gate final
 
-
 ### Phase 07.2: Corrections de l'audit senior du cycle 2 (INSERTED)
 **Goal**: Une fiche validée n'est jamais annoncée « ajoutée » sans avoir été écrite, même après l'échec d'enregistrement d'une autre fiche sans numéro. Le build publié est relié au code livré. Source : `.arthemis/reports/dev-senior-2-1.md` (DS2-01 bloquant, DS2-02 majeur).
 **Depends on**: Phase 07.1
@@ -160,6 +159,7 @@ Plans:
 
 Plans:
 - [ ] TBD (run /gsd:plan-phase 07.2 to break down)
+
 ## Progress
 
 | Phase | Plans Complete | Status | Completed |
