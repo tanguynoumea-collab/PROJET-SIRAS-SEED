@@ -47,9 +47,16 @@ describe('dépôt public (D-06)', () => {
   it("git ne suit aucune donnée de l'utilisatrice", () => {
     let liste: string;
     try {
-      liste = execFileSync('git', ['ls-files'], { cwd: racine, encoding: 'utf8' });
+      liste = execFileSync('git', ['ls-files'], {
+        cwd: racine,
+        encoding: 'utf8',
+        maxBuffer: 64 * 1024 * 1024,
+      });
     } catch {
-      return; // git absent ou pas un dépôt : rien à vérifier ici
+      if (!existsSync(join(racine, '.git'))) return; // pas un dépôt git : rien à contrôler
+      throw new Error(
+        'garde de livraison présente mais git indisponible : contrôle impossible, échec volontaire',
+      );
     }
     const suivis = liste.split(/\r?\n/).filter(Boolean);
     const interdits = suivis.filter(

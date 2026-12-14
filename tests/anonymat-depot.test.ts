@@ -2,7 +2,7 @@
 // Les formes interdites sont données par empreinte sha256 de leur forme normalisée : le nom n'est jamais écrit ici.
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
@@ -81,9 +81,16 @@ describe("garde d'anonymat (D-11)", () => {
   it('aucun fichier suivi ne porte le prénom ni le nom de la cliente', () => {
     let liste: string;
     try {
-      liste = execFileSync('git', ['ls-files', '-z'], { cwd: racine, encoding: 'utf8' });
+      liste = execFileSync('git', ['ls-files', '-z'], {
+        cwd: racine,
+        encoding: 'utf8',
+        maxBuffer: 64 * 1024 * 1024,
+      });
     } catch {
-      return; // git absent ou pas un dépôt : rien à contrôler
+      if (!existsSync(join(racine, '.git'))) return; // pas un dépôt git : rien à contrôler
+      throw new Error(
+        "garde d'anonymat du dépôt présente mais git indisponible : contrôle impossible, échec volontaire",
+      );
     }
     const chemins = liste
       .split('\0')
