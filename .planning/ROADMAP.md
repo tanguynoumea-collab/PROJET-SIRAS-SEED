@@ -30,6 +30,7 @@ Détail complet : [milestones/v1.0-ROADMAP.md](milestones/v1.0-ROADMAP.md).
 - [x] **Phase 6: L'app sur le format v2** - Lecture et écriture du format v2, stock et statuts calculés depuis les mouvements, réception enrichie, fiche du lot (completed 2026-12-14)
 - [ ] **Phase 7: Nouveaux gestes et publication de la version 0.2.0** - Tri, clôture, tests de germination, export et installation sur base v2, puis gate, audits et publication
 - [x] **Phase 07.1: Corrections de l'audit du cycle 2** (INSERTED) - ARCH-101 et les 26 mineurs retenus au triage du 14/12 (completed 2026-12-14)
+- [ ] **Phase 07.2: Corrections de l'audit senior du cycle 2** (INSERTED) - DS2-01 (fiche annoncée ajoutée sans être écrite) et DS2-02 (build publié relié au code)
 
 ## Phase Details
 
@@ -146,6 +147,19 @@ Plans:
 - [x] 07.1-20-PLAN.md — MAINT-106 : MESSAGE_VERROU unique, traducteur d'erreurs exhaustif
 - [x] 07.1-21-PLAN.md — MAINT-104 : exécuteur d'écriture commun, messages des stores, disponibilites.ts, gate final
 
+
+### Phase 07.2: Corrections de l'audit senior du cycle 2 (INSERTED)
+**Goal**: Une fiche validée n'est jamais annoncée « ajoutée » sans avoir été écrite, même après l'échec d'enregistrement d'une autre fiche sans numéro. Le build publié est relié au code livré. Source : `.arthemis/reports/dev-senior-2-1.md` (DS2-01 bloquant, DS2-02 majeur).
+**Depends on**: Phase 07.1
+**Requirements**: aucun nouveau (findings d'audit : DS2-01, DS2-02)
+**Success Criteria** (what must be TRUE):
+  1. Une fiche X sans numéro dont l'enregistrement a échoué, puis une fiche Y de la même espèce validée ensuite, reçoivent deux numéros différents ; à la revalidation de X ou sur « Vérifier dans la base », X n'est jamais conclue enregistrée sur le lot de Y, et la photo de Y n'est pas remplacée.
+  2. Une fiche n'est conclue « enregistrée » par son journal que si le lot relu porte son identifiant et ses valeurs ; sinon elle reste à valider ou part en vérification.
+  3. Un test échoue si `publication/` n'a pas été construit depuis les sources actuelles ; le gate complet reste vert.
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (run /gsd:plan-phase 07.2 to break down)
 ## Progress
 
 | Phase | Plans Complete | Status | Completed |
@@ -154,6 +168,7 @@ Plans:
 | 6. L'app sur le format v2 | 15/15 | Complete    | 2026-12-14 |
 | 7. Nouveaux gestes et publication de la version 0.2.0 | 10/11 | In Progress|  |
 | 07.1. Corrections de l'audit du cycle 2 | 21/21 | Complete    | 2026-12-14 |
+| 07.2. Corrections de l'audit senior du cycle 2 | 0/0 | Not started | - |
 
 ## Backlog
 

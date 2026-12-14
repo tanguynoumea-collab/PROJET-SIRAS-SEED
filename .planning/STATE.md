@@ -124,6 +124,7 @@ Progress: [███░░░░░░░] 33%
 - Phase 04.1 inserted after Phase 4: Corrections audit council 1 (URGENT)
 - Phase 04.2 inserted after Phase 4: Corrections audit council 2 (URGENT)
 - Phase 07.1 inserted after Phase 7: Corrections de l'audit du cycle 2 (URGENT) : ARCH-101 et les 26 mineurs retenus au triage du 14/12 (audits/saas-council-2026-12-14.md)
+- Phase 07.2 inserted after Phase 7: Corrections de l'audit senior du cycle 2 (URGENT) : DS2-01 bloquant et DS2-02 (.arthemis/reports/dev-senior-2-1.md)
 
 ### Decisions
 
