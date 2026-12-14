@@ -1,10 +1,13 @@
 import { useMemo } from 'react';
-import { rechercher } from '../../domaine/recherche/rechercher';
+import { rechercherLots } from '../../domaine/recherche/rechercherLots';
+import { cleIdentifiant } from '../../domaine/stock/identifiant';
 import { useEtatBase } from '../../store/baseStore';
+import { PastilleStatut } from '../stock/PastilleStatut';
 
 interface Props {
   valeur: string;
-  onChange: (numero: string) => void;
+  /** Reçoit toujours l'identifiant exact d'un lot (suggestion) ou le texte tapé. */
+  onChange: (identifiant: string) => void;
   desactive: boolean;
   /** Vrai quand le lot est en erreur : pose aria-invalid. */
   invalide?: boolean;
@@ -13,18 +16,19 @@ interface Props {
 }
 
 /**
- * Champ Lot : le numéro se tape, les suggestions se choisissent par un clic (jamais de choix silencieux).
- * Annonce son état aux technologies d'assistance (aria-invalid, aria-describedby).
+ * Champ Lot : l'identifiant se tape, les suggestions (identifiant, numéro ou espèce) se choisissent
+ * par un clic, jamais de choix silencieux. Annonce son état aux technologies d'assistance.
  */
 export function ChampLot({ valeur, onChange, desactive, invalide, decritPar }: Props) {
   const etat = useEtatBase();
+  const vue = etat.statut === 'pret' ? etat.vue : null;
   const suggestions = useMemo(() => {
-    if (etat.statut !== 'pret') return [];
+    if (!vue) return [];
     const v = valeur.trim();
     if (v.length < 3) return [];
-    if (etat.index.occurrencesNumero.has(v)) return [];
-    return rechercher(etat.index, v).slice(0, 6);
-  }, [etat, valeur]);
+    if (vue.parCle.has(cleIdentifiant(v))) return [];
+    return rechercherLots(vue, v, null).slice(0, 6);
+  }, [vue, valeur]);
 
   return (
     <div className="sortie-champ">
@@ -33,7 +37,7 @@ export function ChampLot({ valeur, onChange, desactive, invalide, decritPar }: P
         id="sortie-lot"
         type="text"
         autoComplete="off"
-        placeholder="Numéro ou espèce"
+        placeholder="Identifiant, numéro ou espèce"
         value={valeur}
         disabled={desactive}
         aria-invalid={invalide === true ? true : undefined}
@@ -47,11 +51,13 @@ export function ChampLot({ valeur, onChange, desactive, invalide, decritPar }: P
               key={l.ligne}
               type="button"
               className="btn btn-discret sortie-suggestion"
-              onClick={() => onChange(l.numeroLot)}
+              onClick={() => onChange(l.lot.identifiant)}
             >
-              <span className="donnees">{l.numeroGroupe}</span> {l.code ?? ''}{' '}
-              {l.espece !== null ? <em>{l.espece}</em> : null} · {l.libelleStock}
-              {l.numeroEnDouble ? ' · numéro en double' : ''}
+              <span className="donnees">{l.lot.identifiant}</span>
+              {' · '}
+              {l.lot.espece !== null ? <em>{l.lot.espece}</em> : null}
+              {' · '}
+              <PastilleStatut statut={l.statut} />
             </button>
           ))}
         </div>

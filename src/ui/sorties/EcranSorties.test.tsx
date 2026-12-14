@@ -1,13 +1,11 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
-import { indexerLots } from '../../domaine/recherche/indexer';
-import type { Classeur, Sortie } from '../../domaine/modele/types';
+import { MESSAGE_FORMAT_ANCIEN } from '../../domaine/xlsx/erreurs';
 import { baseStore } from '../../store/baseStore';
-import type { EtatBase } from '../../store/baseStore';
 import { sortiesStore } from '../../store/sortiesStore';
 import { useUiStore } from '../../store/uiStore';
-import { lot } from '../stock/baseDeTest';
+import { classeurV2, etatPretV2, lotV2, mouvementV2 } from '../stock/baseDeTestV2';
 import { EcranSorties } from './EcranSorties';
 
 const CLASSES_BOUTON = ['btn', 'btn-secondaire', 'lien-bouton', 'fiche-ligne'];
@@ -19,41 +17,26 @@ function attendreClassesBouton(container: HTMLElement): void {
 }
 
 const MAINTENANT = new Date(2026, 11, 7, 9, 0);
-const SORTIE_5: Sortie = {
-  ligne: 2,
-  numeroLot: '252401',
-  dateSortie: 46000,
-  poidsFourniG: 5,
-  destination: 'Chantier 1',
-  remarques: null,
-};
+
+// Lots fictifs : 2 Disponible (500 g), 3 À trier (brut 1 000 g), 4 Épuisé, 5 Éliminé, 6 Masse inconnue.
+const DISPONIBLE = 'EXA-250002';
+const A_TRIER = 'EXA-250003';
+const EPUISE = 'EXA-250004';
+const ELIMINE = 'EXA-250005';
+const INCONNU = 'EXA-250006';
 
 function poserBase(): void {
-  const classeur = {
-    lots: [
-      lot(1, { numeroLot: '252401', masseTrieeG: 75 }),
-      lot(2, { numeroLot: '252402', masseTrieeG: null }),
-      lot(3, { numeroLot: '250101', masseTrieeG: 40 }),
-      lot(4, { numeroLot: '250101', masseTrieeG: 40 }),
+  const c = classeurV2(
+    [
+      lotV2(2),
+      lotV2(3, { masseTrieeG: null }),
+      lotV2(4),
+      lotV2(5, { cloture: 'Éliminé' }),
+      lotV2(6, { masseTrieeG: null, masseBruteG: null }),
     ],
-    sorties: [SORTIE_5],
-    listes: {
-      especes: [],
-      sites: [],
-      clients: [],
-      collecteurs: [],
-      destinations: ['Chantier 1', 'Pépinière'],
-    },
-  } as unknown as Classeur;
-  baseStore.setState({
-    etat: {
-      statut: 'pret',
-      base: { repli: false, classeur },
-      index: indexerLots(classeur),
-      anomalies: new Map(),
-      bienvenue: false,
-    } as unknown as EtatBase,
-  });
+    [mouvementV2(2, { identifiant: EPUISE, masseG: 500 })],
+  );
+  baseStore.setState({ etat: etatPretV2(c) });
 }
 
 function saisir(id: string, valeur: string): void {
@@ -64,124 +47,201 @@ function bouton(nom: string): HTMLButtonElement {
   return screen.getByRole('button', { name: nom }) as HTMLButtonElement;
 }
 
+const champ = (id: string): HTMLElement => document.getElementById(id) as HTMLElement;
+
 let valider: ReturnType<typeof vi.fn<() => Promise<null>>>;
-let preremplir: ReturnType<typeof vi.fn<(ligne: number) => void>>;
 
 beforeEach(() => {
   poserBase();
   valider = vi.fn(() => Promise.resolve(null));
-  preremplir = vi.fn();
+  sortiesStore.getState().demarrer({ plateforme: {} as never, horloge: () => MAINTENANT });
   sortiesStore.getState().reinitialiser();
   sortiesStore.setState({
     valider,
-    preremplirLot: preremplir,
     permission: () => ({ permis: true, raison: null }),
     enregistrementEnCours: null,
     bloqueJusquaRelecture: false,
     messageIncertain: null,
     dernierResultat: null,
   });
-  useUiStore.setState({ ecran: 'sorties', ligneLot: null, ficheOuverte: null });
+  useUiStore.setState({
+    ecran: 'sorties',
+    ligneLot: null,
+    ficheOuverte: null,
+    typeMouvementDemande: null,
+  });
 });
 afterEach(() => {
   cleanup();
   baseStore.setState({ etat: { statut: 'chargement' } });
 });
 
-describe('EcranSorties', () => {
-  it('montre les deux cartes et la date du jour par défaut', () => {
-    sortiesStore.setState({ formulaire: { ...sortiesStore.getState().formulaire, dateIso: '' } });
-    sortiesStore.getState().demarrer({
-      plateforme: {} as never,
-      horloge: () => MAINTENANT,
-    });
+describe('EcranSorties : Nouveau mouvement', () => {
+  it('montre le sous-titre, les deux cartes et la date du jour', () => {
     render(<EcranSorties />);
-    expect(screen.getByRole('heading', { name: 'Nouvelle sortie' })).toBeTruthy();
-    expect(screen.getByRole('heading', { name: 'Dernières sorties' })).toBeTruthy();
-    expect((document.getElementById('sortie-date') as HTMLInputElement).value).toBe('2026-12-07');
+    expect(
+      screen.getByText('Sorties, semis, ventes, éliminations et ajustements du stock.'),
+    ).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Nouveau mouvement' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Derniers mouvements' })).toBeTruthy();
+    expect((champ('sortie-date') as HTMLInputElement).value).toBe('2026-12-07');
   });
 
-  it('préremplit le lot à l’arrivée par #sorties/l<ligne>', () => {
-    useUiStore.setState({ ligneLot: 1 });
+  it('le Type vient avant la Date et la Masse, Sortie chantier par défaut', () => {
     render(<EcranSorties />);
-    expect(preremplir).toHaveBeenCalledTimes(1);
-    expect(preremplir).toHaveBeenCalledWith(1);
+    const type = champ('sortie-type') as HTMLSelectElement;
+    const apres = (autre: HTMLElement): boolean =>
+      (type.compareDocumentPosition(autre) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
+    expect(apres(champ('sortie-date'))).toBe(true);
+    expect(apres(champ('sortie-masse'))).toBe(true);
+    expect(type.value).toBe('sortie chantier');
+    expect(Array.from(type.options).map((o) => [o.value, o.textContent])).toEqual([
+      ['sortie chantier', 'Sortie chantier'],
+      ['semis pépinière', 'Semis pépinière'],
+      ['vente', 'Vente'],
+      ['élimination', 'Élimination'],
+      ["ajustement d'inventaire", "Ajustement d'inventaire"],
+    ]);
   });
 
-  it('propose au plus 6 suggestions et pose le numéro au clic', () => {
+  it('lot Disponible : pastille, restant, aucune case de brut', () => {
     const { container } = render(<EcranSorties />);
-    saisir('sortie-lot', '2524');
+    saisir('sortie-lot', DISPONIBLE);
+    const etat = container.querySelector('.sortie-etat-lot') as HTMLElement;
+    expect(within(etat).getByText('Disponible')).toBeTruthy();
+    expect(etat.textContent).toMatch(/restant 500\sg/);
+    expect(screen.queryByLabelText(/Sortie de brut/)).toBeNull();
+  });
+
+  it('lot À trier : pastille, masse brute, case et aide ; sans la case, refus parlant', () => {
+    const { container } = render(<EcranSorties />);
+    saisir('sortie-lot', A_TRIER);
+    saisir('sortie-masse', '10');
+    saisir('sortie-destination', 'Chantier X');
+    const etat = container.querySelector('.sortie-etat-lot') as HTMLElement;
+    expect(within(etat).getByText('À trier')).toBeTruthy();
+    expect(etat.textContent).toMatch(/masse brute 1\s000\sg/);
+    expect(screen.getByLabelText('Sortie de brut (exception)')).toBeTruthy();
+    expect(
+      screen.getByText("Ce lot n'est pas encore trié : la masse sortira de la masse brute."),
+    ).toBeTruthy();
+    const alerte = within(container).getAllByRole('alert')[0] as HTMLElement;
+    expect(alerte.textContent).toBe(
+      "Ce lot n'est pas encore trié : enregistrez le tri, ou cochez Sortie de brut",
+    );
+    expect(bouton('Enregistrer le mouvement').disabled).toBe(true);
+    expect(screen.getByText('Complétez les champs signalés ci-dessus.')).toBeTruthy();
+    fireEvent.click(screen.getByLabelText('Sortie de brut (exception)'));
+    expect(bouton('Enregistrer le mouvement').disabled).toBe(false);
+    fireEvent.click(bouton('Enregistrer le mouvement'));
+    expect(valider).toHaveBeenCalledTimes(1);
+    attendreClassesBouton(container);
+  });
+
+  it('lot Épuisé, clôturé ou à masse inconnue : refus qui dit pourquoi', () => {
+    render(<EcranSorties />);
+    saisir('sortie-masse', '10');
+    saisir('sortie-destination', 'Chantier X');
+    saisir('sortie-lot', EPUISE);
+    expect(screen.getByText('Ce lot est épuisé : aucune sortie possible')).toBeTruthy();
+    saisir('sortie-lot', ELIMINE);
+    expect(screen.getByText('Ce lot est clôturé (Éliminé) : aucune sortie possible')).toBeTruthy();
+    saisir('sortie-lot', INCONNU);
+    expect(
+      screen.getByText("Ce lot n'a aucune masse enregistrée : aucune sortie possible"),
+    ).toBeTruthy();
+    expect(bouton('Enregistrer le mouvement').disabled).toBe(true);
+  });
+
+  it('masse supérieure au restant : erreur bloquante avec le restant', () => {
+    render(<EcranSorties />);
+    saisir('sortie-lot', DISPONIBLE);
+    saisir('sortie-masse', '800');
+    saisir('sortie-destination', 'Chantier X');
+    expect(screen.getByText('Stock insuffisant : il reste 500 g.')).toBeTruthy();
+    expect(bouton('Enregistrer le mouvement').disabled).toBe(true);
+  });
+
+  it('lot introuvable : « Aucun lot … »', () => {
+    render(<EcranSorties />);
+    saisir('sortie-lot', 'ZZZ-999999');
+    expect(screen.getByText('Aucun lot ZZZ-999999. Vérifier le numéro ?')).toBeTruthy();
+  });
+
+  it('Ajustement : Sens, Motif et aide, sans Destination', () => {
+    render(<EcranSorties />);
+    fireEvent.change(champ('sortie-type'), { target: { value: "ajustement d'inventaire" } });
+    expect(screen.getByText('Sens')).toBeTruthy();
+    expect(screen.getByLabelText('en moins')).toBeTruthy();
+    fireEvent.click(screen.getByLabelText('en plus'));
+    expect(sortiesStore.getState().formulaire.sens).toBe('en plus');
+    expect(champ('sortie-motif')).toBeTruthy();
+    expect(
+      screen.getByText(
+        'La masse triée enregistrée ne se modifie pas ; un ajustement garde la trace de la correction.',
+      ),
+    ).toBeTruthy();
+    expect(document.getElementById('sortie-destination')).toBeNull();
+  });
+
+  it('Élimination : Motif en liste', () => {
+    render(<EcranSorties />);
+    fireEvent.change(champ('sortie-type'), { target: { value: 'élimination' } });
+    const motif = champ('sortie-motif') as HTMLSelectElement;
+    expect(motif.tagName).toBe('SELECT');
+    expect(Array.from(motif.options).map((o) => o.value)).toContain('Graines immatures');
+    expect(document.getElementById('sortie-destination')).toBeNull();
+  });
+
+  it('arrivée par « Corriger la masse » : lot prérempli et Type Ajustement', () => {
+    useUiStore.setState({ ligneLot: 4, typeMouvementDemande: "ajustement d'inventaire" });
+    render(<EcranSorties />);
+    expect((champ('sortie-lot') as HTMLInputElement).value).toBe(EPUISE);
+    expect((champ('sortie-type') as HTMLSelectElement).value).toBe("ajustement d'inventaire");
+    expect(screen.getByText('Sens')).toBeTruthy();
+  });
+
+  it('propose au plus 6 suggestions et pose l’identifiant au clic', () => {
+    const { container } = render(<EcranSorties />);
+    saisir('sortie-lot', 'EXA');
     const suggestions = container.querySelectorAll('.sortie-suggestion');
     expect(suggestions.length).toBeGreaterThan(0);
     expect(suggestions.length).toBeLessThanOrEqual(6);
     fireEvent.click(suggestions[0] as HTMLElement);
-    expect((document.getElementById('sortie-lot') as HTMLInputElement).value).toMatch(/^2524/);
-  });
-
-  it('stock insuffisant : erreur et bouton désactivé', () => {
-    render(<EcranSorties />);
-    saisir('sortie-lot', '252401');
-    saisir('sortie-poids', '80');
-    saisir('sortie-destination', 'Chantier 1');
-    expect(screen.getByText('Stock insuffisant : il reste 70 g.')).toBeTruthy();
-    expect(bouton('Enregistrer la sortie').disabled).toBe(true);
-  });
-
-  it('stock inconnu : avertissement, bouton actif', () => {
-    const { container } = render(<EcranSorties />);
-    saisir('sortie-lot', '252402');
-    saisir('sortie-poids', '10');
-    saisir('sortie-destination', 'Chantier 1');
-    expect(container.querySelector('.sortie-avertissement')?.textContent).toMatch(/^Stock inconnu/);
-    expect(bouton('Enregistrer la sortie').disabled).toBe(false);
-    fireEvent.click(bouton('Enregistrer la sortie'));
-    expect(valider).toHaveBeenCalledTimes(1);
-  });
-
-  it('numéro inconnu : « Aucun lot 999999. Vérifier le numéro ? »', () => {
-    render(<EcranSorties />);
-    saisir('sortie-lot', '999999');
-    expect(screen.getByText('Aucun lot 999999. Vérifier le numéro ?')).toBeTruthy();
-    expect(bouton('Enregistrer la sortie').disabled).toBe(true);
-  });
-
-  it('numéro en double : erreur, bouton désactivé', () => {
-    const { container } = render(<EcranSorties />);
-    saisir('sortie-lot', '250101');
-    saisir('sortie-poids', '10');
-    saisir('sortie-destination', 'Chantier 1');
-    expect(container.querySelector('.sortie-erreur')).not.toBeNull();
-    expect(bouton('Enregistrer la sortie').disabled).toBe(true);
+    expect((champ('sortie-lot') as HTMLInputElement).value).toMatch(/^EXA-2500/);
+    expect(container.querySelectorAll('.sortie-suggestion').length).toBe(0);
   });
 
   it('destination hors liste : case de confirmation qui active le bouton', () => {
     render(<EcranSorties />);
-    saisir('sortie-lot', '252401');
-    saisir('sortie-poids', '10');
+    saisir('sortie-lot', DISPONIBLE);
+    saisir('sortie-masse', '10');
     saisir('sortie-destination', 'Marché');
-    expect(bouton('Enregistrer la sortie').disabled).toBe(true);
+    expect(bouton('Enregistrer le mouvement').disabled).toBe(true);
     fireEvent.click(screen.getByLabelText('Écrire « Marché » telle quelle, hors liste'));
-    expect(bouton('Enregistrer la sortie').disabled).toBe(false);
+    expect(bouton('Enregistrer le mouvement').disabled).toBe(false);
   });
 
-  it('succès : message, Voir la fiche du lot et Nouvelle sortie', () => {
+  it('succès : message, Voir la fiche du lot et Nouveau mouvement', () => {
     sortiesStore.setState({
       dernierResultat: {
         type: 'succes',
-        message: 'Sortie enregistrée : 10 g du lot 252401.',
-        numeroLot: '252401',
-        ligneSortie: 3,
+        message: 'Mouvement enregistré (Sortie chantier) : − 10 g pour le lot EXA-250002.',
+        identifiant: DISPONIBLE,
+        ligneMouvement: 3,
       },
     });
     const { container } = render(<EcranSorties />);
-    expect(screen.getByText('Sortie enregistrée : 10 g du lot 252401.')).toBeTruthy();
+    expect(
+      screen.getByText('Mouvement enregistré (Sortie chantier) : − 10 g pour le lot EXA-250002.'),
+    ).toBeTruthy();
     fireEvent.click(bouton('Voir la fiche du lot'));
     expect(useUiStore.getState().ecran).toBe('stock');
-    expect(useUiStore.getState().ligneLot).toBe(1);
+    expect(useUiStore.getState().ligneLot).toBe(2);
     attendreClassesBouton(container);
   });
 
-  it('blocage jusqu’à relecture : message, Relire la base, enregistrement désactivé', () => {
+  it('blocage jusqu’à relecture : message, Relire la base, enregistrement désactivé avec sa raison', () => {
     const relire = vi.fn(() => Promise.resolve());
     sortiesStore.setState({
       bloqueJusquaRelecture: true,
@@ -190,35 +250,39 @@ describe('EcranSorties', () => {
     });
     render(<EcranSorties />);
     expect(screen.getByText('Résultat incertain.')).toBeTruthy();
-    expect(bouton('Enregistrer la sortie').disabled).toBe(true);
+    expect(bouton('Enregistrer le mouvement').disabled).toBe(true);
+    expect(screen.getByText('Relisez la base avant de continuer.')).toBeTruthy();
     fireEvent.click(bouton('Relire la base'));
     expect(relire).toHaveBeenCalledTimes(1);
   });
 
-  it('permission refusée : formulaire désactivé avec la raison', () => {
+  it('permission refusée : formulaire désactivé avec la raison, jamais muet', () => {
     sortiesStore.setState({
       permission: () => ({ permis: false, raison: 'Espace en lecture seule.' }),
     });
     render(<EcranSorties />);
-    expect(screen.getByText('Espace en lecture seule.')).toBeTruthy();
-    expect((document.getElementById('sortie-poids') as HTMLInputElement).disabled).toBe(true);
-    expect(bouton('Enregistrer la sortie').disabled).toBe(true);
+    expect(screen.getAllByText('Espace en lecture seule.').length).toBeGreaterThan(0);
+    expect((champ('sortie-masse') as HTMLInputElement).disabled).toBe(true);
+    expect(bouton('Enregistrer le mouvement').disabled).toBe(true);
   });
 
-  it('tous les boutons portent une classe de bouton', () => {
-    const { container } = render(<EcranSorties />);
-    saisir('sortie-destination', 'Marché');
-    attendreClassesBouton(container);
+  it('enregistrement en cours : bouton occupé « Enregistrement… »', () => {
+    sortiesStore.setState({ enregistrementEnCours: 'sortie' });
+    render(<EcranSorties />);
+    expect(bouton('Enregistrement…').disabled).toBe(true);
+  });
+
+  it('base encore au format 1 : message du format, ni formulaire ni historique', () => {
+    const etat = baseStore.getState().etat;
+    if (etat.statut !== 'pret') throw new Error('base attendue prête');
+    baseStore.setState({ etat: { ...etat, vue: null } });
+    render(<EcranSorties />);
+    expect(screen.getByText(MESSAGE_FORMAT_ANCIEN)).toBeTruthy();
+    expect(screen.queryByRole('heading', { name: 'Nouveau mouvement' })).toBeNull();
   });
 });
 
 describe('EcranSorties : annonces accessibles (DR1-B1)', () => {
-  function demarrerAvecDate(): void {
-    sortiesStore.getState().demarrer({
-      plateforme: {} as never,
-      horloge: () => MAINTENANT,
-    });
-  }
   function idsDistincts(container: HTMLElement): void {
     const ids = Array.from(container.querySelectorAll('[id]')).map((e) => e.id);
     expect(new Set(ids).size).toBe(ids.length);
@@ -228,13 +292,10 @@ describe('EcranSorties : annonces accessibles (DR1-B1)', () => {
       }
     }
   }
-  const champ = (id: string): HTMLElement => document.getElementById(id) as HTMLElement;
 
   it('formulaire vide : champs en erreur reliés à leur message, autres champs neutres', () => {
-    sortiesStore.setState({ formulaire: { ...sortiesStore.getState().formulaire, dateIso: '' } });
-    demarrerAvecDate();
     const { container } = render(<EcranSorties />);
-    for (const nom of ['lot', 'poids', 'destination']) {
+    for (const nom of ['lot', 'masse', 'destination']) {
       const el = champ(`sortie-${nom}`);
       expect(el.getAttribute('aria-invalid')).toBe('true');
       expect(el.getAttribute('aria-describedby')).toBe(`sortie-${nom}-erreur`);
@@ -249,73 +310,40 @@ describe('EcranSorties : annonces accessibles (DR1-B1)', () => {
 
   it('lot reconnu : le champ Lot n’est plus en erreur', () => {
     render(<EcranSorties />);
-    saisir('sortie-lot', '252401');
+    saisir('sortie-lot', DISPONIBLE);
     expect(champ('sortie-lot').hasAttribute('aria-invalid')).toBe(false);
     expect(champ('sortie-lot').hasAttribute('aria-describedby')).toBe(false);
-    expect(document.getElementById('sortie-lot-erreur')).toBeNull();
   });
 
-  it('stock insuffisant : Poids invalide et relié au message de stock', () => {
+  it('stock insuffisant : Masse invalide et reliée au message', () => {
     const { container } = render(<EcranSorties />);
-    saisir('sortie-lot', '252401');
-    saisir('sortie-poids', '80');
-    saisir('sortie-destination', 'Chantier 1');
-    const poids = champ('sortie-poids');
-    expect(poids.getAttribute('aria-invalid')).toBe('true');
-    expect((poids.getAttribute('aria-describedby') ?? '').split(' ')).toContain(
-      'sortie-stock-erreur',
-    );
-    expect(champ('sortie-stock-erreur').textContent).toBe('Stock insuffisant : il reste 70 g.');
+    saisir('sortie-lot', DISPONIBLE);
+    saisir('sortie-masse', '800');
+    saisir('sortie-destination', 'Chantier X');
+    const masse = champ('sortie-masse');
+    expect(masse.getAttribute('aria-invalid')).toBe('true');
+    expect(champ('sortie-masse-erreur').textContent).toBe('Stock insuffisant : il reste 500 g.');
     idsDistincts(container);
-  });
-
-  it('stock inconnu : avertissement relié au Poids, sans aria-invalid', () => {
-    render(<EcranSorties />);
-    saisir('sortie-lot', '252402');
-    saisir('sortie-poids', '10');
-    saisir('sortie-destination', 'Chantier 1');
-    const poids = champ('sortie-poids');
-    expect(poids.hasAttribute('aria-invalid')).toBe(false);
-    expect((poids.getAttribute('aria-describedby') ?? '').split(' ')).toContain(
-      'sortie-stock-avertissement',
-    );
-    const avert = champ('sortie-stock-avertissement');
-    expect(avert.classList.contains('sortie-avertissement')).toBe(true);
-    expect(avert.textContent).toMatch(/^Stock inconnu/);
   });
 
   it('région de statut permanente : succès annoncé dedans', () => {
     render(<EcranSorties />);
-    expect(screen.getByRole('status')).toBeTruthy();
     expect(screen.getByRole('status').textContent).toBe('');
     sortiesStore.setState({
       dernierResultat: {
         type: 'succes',
-        message: 'Sortie enregistrée : 10 g du lot 252401.',
-        numeroLot: '252401',
-        ligneSortie: 3,
+        message: 'Mouvement annulé : 5 g remis au lot EXA-250002.',
+        identifiant: DISPONIBLE,
+        ligneMouvement: 3,
       },
     });
     return Promise.resolve().then(() => {
       expect(
-        within(screen.getByRole('status')).getByText('Sortie enregistrée : 10 g du lot 252401.'),
+        within(screen.getByRole('status')).getByText(
+          'Mouvement annulé : 5 g remis au lot EXA-250002.',
+        ),
       ).toBeTruthy();
     });
-  });
-
-  it('annulation : message dans la région de statut', () => {
-    sortiesStore.setState({
-      dernierResultat: {
-        type: 'succes',
-        message: 'Sortie annulée : 5 g remis au lot 252401.',
-        numeroLot: '252401',
-        ligneSortie: 3,
-      },
-    });
-    render(<EcranSorties />);
-    expect(
-      within(screen.getByRole('status')).getByText('Sortie annulée : 5 g remis au lot 252401.'),
-    ).toBeTruthy();
   });
 
   it('refus : annoncé en alerte, hors de la région de statut', () => {
@@ -323,8 +351,8 @@ describe('EcranSorties : annonces accessibles (DR1-B1)', () => {
       dernierResultat: { type: 'refus', message: 'Le lot a changé, relisez.' },
     });
     render(<EcranSorties />);
-    const alerte = screen.getByRole('alert');
-    expect(alerte.textContent).toContain('Le lot a changé, relisez.');
+    const alertes = screen.getAllByRole('alert').map((a) => a.textContent ?? '');
+    expect(alertes.some((t) => t.includes('Le lot a changé, relisez.'))).toBe(true);
     expect(within(screen.getByRole('status')).queryByText('Le lot a changé, relisez.')).toBeNull();
   });
 });

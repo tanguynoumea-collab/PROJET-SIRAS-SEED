@@ -1,19 +1,22 @@
 import { useMemo } from 'react';
 import type { ReactNode } from 'react';
 import { AlertTriangle, CheckCircle2, Info } from 'lucide-react';
-import type { ProblemeSortie } from '../../domaine/sorties/controlerSortie';
+import { TYPES_SAISIS } from '../../domaine/mouvements/controlerMouvement';
+import type { ProblemeMouvement, TypeSaisi } from '../../domaine/mouvements/controlerMouvement';
+import { cleIdentifiant } from '../../domaine/stock/identifiant';
 import { useEtatBase } from '../../store/baseStore';
 import { sortiesStore, useSorties } from '../../store/sortiesStore';
 import { useUiStore } from '../../store/uiStore';
+import { PastilleStatut } from '../stock/PastilleStatut';
 import { ChampLot } from './ChampLot';
 
 /** Id stable du message d'un problème : sortie-<champ>-erreur ou sortie-<champ>-avertissement. */
-function idProbleme(p: ProblemeSortie): string {
+function idProbleme(p: ProblemeMouvement): string {
   return `sortie-${p.champ}-${p.gravite === 'erreur' ? 'erreur' : 'avertissement'}`;
 }
 
 /** Regroupe les problèmes de même id (un seul message par id, messages concaténés). */
-function regrouper(liste: ProblemeSortie[]): { id: string; gravite: string; message: string }[] {
+function regrouper(liste: ProblemeMouvement[]): { id: string; gravite: string; message: string }[] {
   const groupes = new Map<string, { id: string; gravite: string; message: string }>();
   for (const p of liste) {
     const id = idProbleme(p);
@@ -25,7 +28,7 @@ function regrouper(liste: ProblemeSortie[]): { id: string; gravite: string; mess
 }
 
 /** Ids des messages d'une liste, erreurs d'abord, puis avertissements. */
-function idsDe(liste: ProblemeSortie[]): string | undefined {
+function idsDe(liste: ProblemeMouvement[]): string | undefined {
   const ids = regrouper([
     ...liste.filter((p) => p.gravite === 'erreur'),
     ...liste.filter((p) => p.gravite !== 'erreur'),
@@ -34,7 +37,7 @@ function idsDe(liste: ProblemeSortie[]): string | undefined {
 }
 
 /** Attributs d'accessibilité d'un champ : invalide s'il y a une erreur, relié à ses messages. */
-function aria(liste: ProblemeSortie[]): {
+function aria(liste: ProblemeMouvement[]): {
   'aria-invalid': true | undefined;
   'aria-describedby': string | undefined;
 } {
@@ -44,12 +47,22 @@ function aria(liste: ProblemeSortie[]): {
   };
 }
 
-function Problemes({ liste }: { liste: ProblemeSortie[] }) {
+const nombre = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 2 });
+const majuscule = (t: string): string => t.charAt(0).toUpperCase() + t.slice(1);
+const AJUSTEMENT: TypeSaisi = "ajustement d'inventaire";
+const TYPES_AVEC_DESTINATION: readonly TypeSaisi[] = [
+  'sortie chantier',
+  'semis pépinière',
+  'vente',
+];
+
+/** Problèmes d'un champ ; `alerte` les annonce aussitôt (refus par statut près du champ Lot). */
+function Problemes({ liste, alerte }: { liste: ProblemeMouvement[]; alerte?: boolean }) {
   return (
     <>
       {regrouper(liste).map((g) =>
         g.gravite === 'erreur' ? (
-          <p key={g.id} id={g.id} className="sortie-erreur">
+          <p key={g.id} id={g.id} className="sortie-erreur" role={alerte ? 'alert' : undefined}>
             <AlertTriangle size={18} strokeWidth={1.75} aria-hidden="true" />
             <span>{g.message}</span>
           </p>
@@ -82,32 +95,49 @@ export function FormulaireSortie() {
   const desactive = !permission.permis || etat.statut !== 'pret';
 
   const problemes = controle?.problemes ?? [];
-  const de = (...champs: ProblemeSortie['champ'][]): ProblemeSortie[] =>
+  const de = (...champs: ProblemeMouvement['champ'][]): ProblemeMouvement[] =>
     problemes.filter((p) => champs.includes(p.champ));
-  const problemesLot = de('lot');
+  // Refus par statut (champ 'type') et sortie de brut : affichés près du champ Lot, qui dit pourquoi.
+  const problemesLot = de('lot', 'type', 'brut');
   const problemesDate = de('date');
-  const problemesPoids = de('poids', 'stock');
+  const problemesMasse = de('masse');
   const problemesDestination = de('destination');
+  const problemesMotif = de('motif');
 
-  const destinations = etat.statut === 'pret' ? etat.base.classeur.listes.destinations : [];
+  const listes = etat.statut === 'pret' ? etat.base.classeurV2?.listes : undefined;
+  const destinations = listes?.destinations ?? [];
+  const motifs = listes?.motifs ?? [];
+  const type = formulaire.type;
+  const estAjustement = type === AJUSTEMENT;
+  const avecDestination = TYPES_AVEC_DESTINATION.includes(type);
   const texteDestination = formulaire.destination.trim();
   const horsListe = problemes.some(
     (p) => p.code === 'destination_hors_liste' || p.code === 'destination_hors_liste_confirmee',
   );
   const candidats = controle?.candidatsDestination ?? [];
+  const lot = controle?.lot ?? null;
 
-  const ligneDuLotSucces = (numero: string): number | null => {
-    if (etat.statut !== 'pret' || etat.index.occurrencesNumero.get(numero) !== 1) return null;
-    return etat.index.lignes.find((l) => l.numeroLot === numero)?.ligne ?? null;
+  const ligneDuLotSucces = (identifiant: string): number | null => {
+    if (etat.statut !== 'pret' || !etat.vue) return null;
+    const lots = etat.vue.parCle.get(cleIdentifiant(identifiant));
+    return lots?.length === 1 ? (lots[0]?.ligne ?? null) : null;
   };
 
   const peutEnregistrer =
     controle?.pret === true && enCours === null && !bloque && permission.permis;
+  // Le bouton n'est jamais désactivé sans que sa raison soit écrite à côté.
+  let raisonBouton: string | null = null;
+  if (!peutEnregistrer && enCours === null) {
+    if (!permission.permis)
+      raisonBouton = permission.raison ?? "Votre base n'est pas encore ouverte.";
+    else if (bloque) raisonBouton = 'Relisez la base avant de continuer.';
+    else raisonBouton = 'Complétez les champs signalés ci-dessus.';
+  }
 
   let succes: ReactNode = null;
   let bandeau: ReactNode = null;
   if (resultat?.type === 'succes') {
-    const ligne = ligneDuLotSucces(resultat.numeroLot);
+    const ligne = ligneDuLotSucces(resultat.identifiant);
     succes = (
       <div className="sortie-bandeau">
         <p className="sortie-succes">
@@ -125,7 +155,7 @@ export function FormulaireSortie() {
             className="btn"
             onClick={() => sortiesStore.getState().reinitialiser()}
           >
-            Nouvelle sortie
+            Nouveau mouvement
           </button>
         </div>
       </div>
@@ -140,8 +170,8 @@ export function FormulaireSortie() {
   }
 
   return (
-    <section className="carte" aria-labelledby="titre-nouvelle-sortie">
-      <h3 id="titre-nouvelle-sortie">Nouvelle sortie</h3>
+    <section className="carte" aria-labelledby="titre-nouveau-mouvement">
+      <h3 id="titre-nouveau-mouvement">Nouveau mouvement</h3>
       {desactive ? (
         <p className="sortie-etat">{permission.raison ?? "Votre base n'est pas encore ouverte."}</p>
       ) : null}
@@ -167,18 +197,64 @@ export function FormulaireSortie() {
         </div>
       ) : null}
       <div className="sortie-champs">
-        <div>
+        <div className="sortie-champ-large">
           <ChampLot
-            valeur={formulaire.numeroLot}
+            valeur={formulaire.lot}
             desactive={desactive}
             invalide={problemesLot.some((p) => p.gravite === 'erreur')}
             decritPar={idsDe(problemesLot)}
-            onChange={(numeroLot) => modifier({ numeroLot })}
+            onChange={(identifiant) => modifier({ lot: identifiant })}
           />
-          <Problemes liste={problemesLot} />
+          {lot !== null ? (
+            <p className="sortie-etat-lot">
+              <PastilleStatut statut={lot.statut} />
+              {lot.famille === 'a_trier' ? (
+                <span className="donnees">
+                  {lot.lot.masseBruteG === null
+                    ? 'masse brute inconnue'
+                    : `masse brute ${nombre.format(lot.lot.masseBruteG)} g`}
+                </span>
+              ) : lot.famille === 'disponible' || lot.famille === 'epuise' ? (
+                <span className="donnees">{`restant ${nombre.format(lot.restantG ?? 0)} g`}</span>
+              ) : null}
+            </p>
+          ) : null}
+          <Problemes liste={problemesLot} alerte />
+          {controle?.brutPossible === true && !estAjustement ? (
+            <div className="sortie-brut">
+              <label>
+                <input
+                  type="checkbox"
+                  checked={formulaire.brut}
+                  disabled={desactive}
+                  aria-describedby="sortie-brut-aide"
+                  onChange={(e) => modifier({ brut: e.target.checked })}
+                />{' '}
+                Sortie de brut (exception)
+              </label>
+              <p id="sortie-brut-aide" className="doux">
+                Ce lot n'est pas encore trié : la masse sortira de la masse brute.
+              </p>
+            </div>
+          ) : null}
         </div>
         <div className="sortie-champ">
-          <label htmlFor="sortie-date">Date de sortie</label>
+          <label htmlFor="sortie-type">Type</label>
+          <select
+            id="sortie-type"
+            value={type}
+            disabled={desactive}
+            onChange={(e) => modifier({ type: e.target.value as TypeSaisi })}
+          >
+            {TYPES_SAISIS.map((t) => (
+              <option key={t} value={t}>
+                {majuscule(t)}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className="sortie-champ">
+          <label htmlFor="sortie-date">Date du mouvement</label>
           <input
             id="sortie-date"
             type="date"
@@ -190,62 +266,124 @@ export function FormulaireSortie() {
           <Problemes liste={problemesDate} />
         </div>
         <div className="sortie-champ">
-          <label htmlFor="sortie-poids">Poids (g)</label>
+          <label htmlFor="sortie-masse">Masse (g)</label>
           <input
-            id="sortie-poids"
+            id="sortie-masse"
             type="text"
             inputMode="decimal"
-            value={formulaire.poidsTexte}
+            value={formulaire.masseTexte}
             disabled={desactive}
-            {...aria(problemesPoids)}
-            onChange={(e) => modifier({ poidsTexte: e.target.value })}
+            {...aria(problemesMasse)}
+            onChange={(e) => modifier({ masseTexte: e.target.value })}
           />
-          <Problemes liste={problemesPoids} />
+          <Problemes liste={problemesMasse} />
         </div>
-        <div className="sortie-champ">
-          <label htmlFor="sortie-destination">Destination</label>
-          <input
-            id="sortie-destination"
-            type="text"
-            list="sortie-destinations"
-            value={formulaire.destination}
-            disabled={desactive}
-            {...aria(problemesDestination)}
-            onChange={(e) => modifier({ destination: e.target.value })}
-          />
-          <datalist id="sortie-destinations">
-            {destinations.map((d) => (
-              <option key={d} value={d} />
-            ))}
-          </datalist>
-          <Problemes liste={problemesDestination} />
-          {candidats.length > 0 ? (
-            <div className="sortie-actions">
-              {candidats.map((c) => (
-                <button
-                  key={c}
-                  type="button"
-                  className="btn btn-secondaire"
-                  onClick={() => modifier({ destination: c })}
-                >
-                  {c}
-                </button>
+        {estAjustement ? (
+          <>
+            <fieldset className="sortie-champ sortie-sens">
+              <legend>Sens</legend>
+              {(['en moins', 'en plus'] as const).map((sens) => (
+                <label key={sens}>
+                  <input
+                    type="radio"
+                    name="sortie-sens"
+                    value={sens}
+                    checked={formulaire.sens === sens}
+                    disabled={desactive}
+                    onChange={() => modifier({ sens })}
+                  />{' '}
+                  {sens}
+                </label>
               ))}
-            </div>
-          ) : null}
-          {horsListe && texteDestination !== '' ? (
-            <label>
+            </fieldset>
+            <div className="sortie-champ">
+              <label htmlFor="sortie-motif">Motif</label>
               <input
-                type="checkbox"
-                checked={formulaire.destinationHorsListeConfirmee}
-                onChange={(e) => modifier({ destinationHorsListeConfirmee: e.target.checked })}
-              />{' '}
-              Écrire « {texteDestination} » telle quelle, hors liste
-            </label>
-          ) : null}
-        </div>
+                id="sortie-motif"
+                type="text"
+                value={formulaire.motif}
+                disabled={desactive}
+                aria-describedby={
+                  ['sortie-ajustement-aide', idsDe(problemesMotif)].filter(Boolean).join(' ') ||
+                  undefined
+                }
+                aria-invalid={problemesMotif.some((p) => p.gravite === 'erreur') ? true : undefined}
+                onChange={(e) => modifier({ motif: e.target.value })}
+              />
+              <Problemes liste={problemesMotif} />
+              <p id="sortie-ajustement-aide" className="doux">
+                La masse triée enregistrée ne se modifie pas ; un ajustement garde la trace de la
+                correction.
+              </p>
+            </div>
+          </>
+        ) : null}
+        {type === 'élimination' ? (
+          <div className="sortie-champ">
+            <label htmlFor="sortie-motif">Motif</label>
+            <select
+              id="sortie-motif"
+              value={formulaire.motif}
+              disabled={desactive}
+              {...aria(problemesMotif)}
+              onChange={(e) => modifier({ motif: e.target.value })}
+            >
+              <option value="">Choisir un motif</option>
+              {motifs.map((m) => (
+                <option key={m} value={m}>
+                  {m}
+                </option>
+              ))}
+            </select>
+            <Problemes liste={problemesMotif} />
+          </div>
+        ) : null}
+        {avecDestination ? (
+          <div className="sortie-champ">
+            <label htmlFor="sortie-destination">Destination</label>
+            <input
+              id="sortie-destination"
+              type="text"
+              list="sortie-destinations"
+              value={formulaire.destination}
+              disabled={desactive}
+              {...aria(problemesDestination)}
+              onChange={(e) => modifier({ destination: e.target.value })}
+            />
+            <datalist id="sortie-destinations">
+              {destinations.map((d) => (
+                <option key={d} value={d} />
+              ))}
+            </datalist>
+            <Problemes liste={problemesDestination} />
+            {candidats.length > 0 ? (
+              <div className="sortie-actions">
+                {candidats.map((c) => (
+                  <button
+                    key={c}
+                    type="button"
+                    className="btn btn-secondaire"
+                    onClick={() => modifier({ destination: c })}
+                  >
+                    {c}
+                  </button>
+                ))}
+              </div>
+            ) : null}
+            {horsListe && texteDestination !== '' ? (
+              <label>
+                <input
+                  type="checkbox"
+                  checked={formulaire.destinationHorsListeConfirmee}
+                  onChange={(e) => modifier({ destinationHorsListeConfirmee: e.target.checked })}
+                />{' '}
+                Écrire « {texteDestination} » telle quelle, hors liste
+              </label>
+            ) : null}
+          </div>
+        ) : null}
         <div className="sortie-champ">
-          <label htmlFor="sortie-remarque">Remarque</label>
+          <label htmlFor="sortie-remarque">Remarque (facultative)</label>
           <input
             id="sortie-remarque"
             type="text"
@@ -259,10 +397,16 @@ export function FormulaireSortie() {
         type="button"
         className="btn"
         disabled={!peutEnregistrer}
+        aria-describedby={raisonBouton !== null ? 'sortie-raison-bouton' : undefined}
         onClick={() => void sortiesStore.getState().valider()}
       >
-        {enCours === 'sortie' ? 'Enregistrement…' : 'Enregistrer la sortie'}
+        {enCours === 'sortie' ? 'Enregistrement…' : 'Enregistrer le mouvement'}
       </button>
+      {raisonBouton !== null ? (
+        <p id="sortie-raison-bouton" className="doux">
+          {raisonBouton}
+        </p>
+      ) : null}
       <p className="doux">L'Excel se télécharge depuis Exporter l'Excel.</p>
     </section>
   );

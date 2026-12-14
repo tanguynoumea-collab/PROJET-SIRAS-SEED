@@ -5,6 +5,7 @@ import { baseStore } from '../../store/baseStore';
 import type { EtatBase } from '../../store/baseStore';
 import { useUiStore } from '../../store/uiStore';
 import { lot, pret as pretAvecLots } from '../stock/baseDeTest';
+import { classeurV2, etatPretV2, lotV2 } from '../stock/baseDeTestV2';
 import { Shell } from './Shell';
 
 afterEach(() => {
@@ -75,11 +76,11 @@ describe('Shell', () => {
   });
 
   it('rend l’écran Sorties à la place de l’annonce « prochaine version »', () => {
-    baseStore.setState({ etat: pretAvecLots([lot(1)]) });
+    baseStore.setState({ etat: etatPretV2(classeurV2([lotV2(2)])) });
     useUiStore.setState({ ecran: 'sorties', ligneLot: null, ficheOuverte: null });
     render(<Shell />);
     expect(screen.getByRole('heading', { level: 2, name: 'Sorties' })).toBeTruthy();
-    expect(screen.getByRole('heading', { name: 'Nouvelle sortie' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Nouveau mouvement' })).toBeTruthy();
     expect(screen.queryByText(/prochaine version/)).toBeNull();
   });
 
