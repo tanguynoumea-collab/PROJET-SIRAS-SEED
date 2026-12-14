@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { classeurV2, listesV2, lotV2, mouvementV2 } from '../../../tests/fabriques/classeurV2';
 import { calculerVue } from '../stock/vueLots';
+import { remarqueAnnulation } from './annulation';
 import { controlerMouvement, MESSAGES_MOUVEMENT, type SaisieMouvement } from './controlerMouvement';
 
 const AUJOURDHUI = 46000;
@@ -212,5 +213,79 @@ describe('controlerMouvement : valeurs nettoyées dès le contrôle (07.1 D-02)'
       c(),
     );
     expect(r.valeurs['Destination / Chantier']).toEqual({ type: 'texte', valeur: 'ChantierNord' });
+  });
+});
+
+describe('controlerMouvement : mouvement en double (07.1 D-03)', () => {
+  const existant = (extra = {}) =>
+    mouvementV2(5, {
+      identifiant: 'EXA-250002',
+      date: 45990,
+      masseG: 100,
+      destination: 'Chantier X',
+      ...extra,
+    });
+  const controle = (s: Partial<SaisieMouvement>, mouvements = [existant()]) =>
+    controlerMouvement(
+      saisie({ masseTexte: '100', ...s }),
+      ctx([lotV2(2, { masseTrieeG: 300 })], mouvements),
+    );
+
+  it('mouvement identique : avertissement, pas prêt tant que non confirmé', () => {
+    const r = controle({});
+    expect(r.doublon).toBe(true);
+    expect(r.pret).toBe(false);
+    expect(r.problemes).toContainEqual({
+      code: 'mouvement_en_double',
+      champ: 'type',
+      gravite: 'avertissement',
+      message: MESSAGES_MOUVEMENT.enDouble,
+    });
+    expect(r.valeurs).toEqual({});
+  });
+
+  it('confirmé : avertissement conservé, prêt, valeurs construites', () => {
+    const r = controle({ doublonConfirme: true });
+    expect(r.problemes.some((p) => p.code === 'mouvement_en_double')).toBe(true);
+    expect(r.pret).toBe(true);
+    expect(r.valeurs['Masse (g)']).toEqual({ type: 'nombre', valeur: 100 });
+  });
+
+  it.each([
+    ['masse', { masseTexte: '101' }],
+    ['date', { dateSerie: 45991 }],
+    ['type', { type: 'vente' as const }],
+    ['destination', { destination: 'Autre chantier' }],
+  ])('%s différente : pas de doublon', (_n, extra) => {
+    const r = controle(extra);
+    expect(r.doublon).toBe(false);
+    expect(r.problemes.some((p) => p.code === 'mouvement_en_double')).toBe(false);
+  });
+
+  it('mouvement existant annulé ou ligne d’annulation : pas de doublon', () => {
+    const annulation = mouvementV2(6, {
+      identifiant: 'EXA-250002',
+      date: 45995,
+      masseG: -100,
+      destination: 'Chantier X',
+      remarques: remarqueAnnulation(45990),
+    });
+    const r = controle({}, [existant(), annulation]);
+    expect(r.doublon).toBe(false);
+  });
+
+  it('ajustement en plus identique à un ajustement existant de masse négative : doublon', () => {
+    const ajust = mouvementV2(5, {
+      identifiant: 'EXA-250002',
+      date: 45990,
+      typeMouvement: "ajustement d'inventaire",
+      masseG: -92,
+      destination: null,
+    });
+    const r = controle(
+      { type: "ajustement d'inventaire", sens: 'en plus', masseTexte: '92', motif: 'recompte' },
+      [ajust],
+    );
+    expect(r.doublon).toBe(true);
   });
 });

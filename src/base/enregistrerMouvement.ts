@@ -114,7 +114,9 @@ export async function enregistrerMouvement(
       aujourdhui,
     });
     if (!controle.pret || controle.lot === null || controle.masseG === null) {
-      const premiere = controle.problemes.find((p) => p.gravite === 'erreur');
+      const premiere =
+        controle.problemes.find((p) => p.gravite === 'erreur') ??
+        controle.problemes.find((p) => p.code === 'mouvement_en_double');
       return refus('controle', premiere?.message ?? 'Le mouvement contient des erreurs.', {
         problemes: controle.problemes,
       });

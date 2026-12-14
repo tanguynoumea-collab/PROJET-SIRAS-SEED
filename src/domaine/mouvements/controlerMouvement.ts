@@ -7,6 +7,7 @@ import type { ListesV2 } from '../modele/typesV2';
 import { cleIdentifiant } from '../stock/identifiant';
 import { nettoyerTexte } from '../xlsx/cellules';
 import type { LotCalcule, VueBase } from '../stock/vueLots';
+import { estAnnulation, marquerAnnulationsMouvements } from './annulation';
 import { analyserPoids, arrondirCentieme } from './masse';
 
 /** Fusion sortie et fusion entrée ne sont jamais proposées ici (D-06). */
@@ -33,6 +34,8 @@ export interface SaisieMouvement {
   motif: string;
   brut: boolean;
   remarque: string;
+  /** Mouvement identique à un mouvement existant, confirmé explicitement. */
+  doublonConfirme?: boolean;
 }
 
 export interface ContexteMouvement {
@@ -57,7 +60,8 @@ export type CodeProblemeMouvement =
   | 'date_avant_reception'
   | 'destination_vide'
   | 'destination_hors_liste'
-  | 'destination_hors_liste_confirmee';
+  | 'destination_hors_liste_confirmee'
+  | 'mouvement_en_double';
 
 export interface ProblemeMouvement {
   code: CodeProblemeMouvement;
@@ -76,6 +80,8 @@ export interface ResultatControleMouvement {
   brutPossible: boolean;
   destinationRetenue: string | null;
   candidatsDestination: string[];
+  /** Un mouvement identique non annulé existe déjà (07.1 D-03). */
+  doublon: boolean;
   valeurs: Record<string, ValeurCellule>;
 }
 
@@ -106,6 +112,8 @@ export const MESSAGES_MOUVEMENT = {
     `Masse brute insuffisante : il reste ${nombreFr(restant)} g de brut.`,
   motifAjustement: "Indiquez le motif de l'ajustement.",
   motifElimination: "Choisissez le motif de l'élimination.",
+  enDouble:
+    'Un mouvement identique existe déjà pour ce lot à cette date. Cochez la case pour l’enregistrer une seconde fois.',
 } as const;
 
 const SERIE_2016 = 42370;
@@ -279,7 +287,27 @@ export function controlerMouvement(
     masseEcrite = estAjustement && saisie.sens === 'en plus' ? -masseSaisie : masseSaisie;
   }
 
-  const pret = !problemes.some((p) => p.gravite === 'erreur');
+  // 07.1 D-03 : un mouvement identique à un mouvement non annulé demande une confirmation.
+  let doublon = false;
+  if (lot !== null && date !== null && masseEcrite !== null) {
+    const etats = marquerAnnulationsMouvements(lot.mouvements);
+    const masseVoulue = arrondirCentieme(masseEcrite);
+    doublon = lot.mouvements.some(
+      (m) =>
+        !estAnnulation(m) &&
+        etats.get(m.ligne) !== 'annulee' &&
+        m.date === date &&
+        (m.typeMouvement ?? '').toLowerCase() === saisie.type &&
+        m.masseG !== null &&
+        Math.abs(m.masseG - masseVoulue) < 1e-9 &&
+        (m.destination ?? null) === destinationRetenue,
+    );
+    if (doublon)
+      ajouter('mouvement_en_double', 'type', 'avertissement', MESSAGES_MOUVEMENT.enDouble);
+  }
+
+  const pret =
+    !problemes.some((p) => p.gravite === 'erreur') && (!doublon || saisie.doublonConfirme === true);
   const valeurs: Record<string, ValeurCellule> = {};
   if (pret && lot !== null && date !== null && masseEcrite !== null) {
     valeurs['Identifiant'] = { type: 'texte', valeur: lot.lot.identifiant };
@@ -309,6 +337,7 @@ export function controlerMouvement(
     brutPossible,
     destinationRetenue,
     candidatsDestination,
+    doublon,
     valeurs,
   };
 }

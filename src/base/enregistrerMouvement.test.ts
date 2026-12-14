@@ -4,7 +4,7 @@ import { serieDuJourLocal } from '../domaine/dates/serie';
 import { formaterDate } from '../domaine/dates/formater';
 import type { ValeurCellule } from '../domaine/modele/types';
 import type { MouvementV2 } from '../domaine/modele/typesV2';
-import type { SaisieMouvement } from '../domaine/mouvements/controlerMouvement';
+import { MESSAGES_MOUVEMENT, type SaisieMouvement } from '../domaine/mouvements/controlerMouvement';
 import { calculerVue, type LotCalcule } from '../domaine/stock/vueLots';
 import { ajouterLignes } from '../domaine/xlsx/ajouterLignes';
 import type { CodeErreurEcriture } from '../domaine/xlsx/ecriture';
@@ -174,6 +174,20 @@ describe('enregistrerMouvement : mouvement typé', () => {
     expect(m.porteSur).toBe('trié');
     expect(m.masseG).toBe(12.5);
     expect(m.destination).toBe(v2(b.base).listes.destinations[0]);
+  });
+
+  it('mouvement identique : refusé sans confirmation, enregistré une seconde fois après confirmation (07.1 D-03)', async () => {
+    const b = await creerBanc();
+    const premiere = attendue(await lancer(b, sortie(b)));
+    const en = (extra: Partial<SaisieMouvement>) => sortie(b, extra, premiere.base);
+    const refus = refusee(await lancer(b, en({}), premiere.base));
+    expect(refus.code).toBe('controle');
+    expect(refus.message).toBe(MESSAGES_MOUVEMENT.enDouble);
+    const seconde = attendue(await lancer(b, en({ doublonConfirme: true }), premiere.base));
+    const lignes = v2(seconde.base).mouvements.filter(
+      (m) => m.identifiant === premiere.identifiant && m.masseG === 12.5,
+    );
+    expect(lignes.length).toBe(2);
   });
 
   it('stock insuffisant : refus de contrôle avec message et problèmes, pointeur inchangé', async () => {
