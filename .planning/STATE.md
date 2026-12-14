@@ -4,13 +4,13 @@ milestone: v1.1
 milestone_name: Amélioration du tableau
 status: completed
 stopped_at: Phase 6 context gathered
-last_updated: "2026-12-14T08:26:18.457Z"
-last_activity: 2026-12-14 — design plan cycle 2 (v0.3) submitted to Tanguy
+last_updated: "2026-12-14T11:31:28.624Z"
+last_activity: 2026-12-14
 progress:
   total_phases: 2
-  completed_phases: 1
-  total_plans: 8
-  completed_plans: 8
+  completed_phases: 2
+  total_plans: 23
+  completed_plans: 23
   percent: 33
 ---
 
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-12-08)
 Phase: 6 of 7 (l'app sur le format v2)
 Plan: Not started
 Status: Phase 5 complete — phase 6 waiting for design plan validation (checkpoint plan_design), then /gsd:plan-phase 6
-Last activity: 2026-12-14 — design plan cycle 2 (v0.3) submitted to Tanguy
+Last activity: 2026-12-14
 
 Progress: [███░░░░░░░] 33%
 

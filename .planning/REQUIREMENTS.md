@@ -26,14 +26,14 @@ Exigences du milestone v1.1. Chacune est rattachée à une seule phase.
 
 ### Mouvements (MVT)
 
-- [ ] **MVT-01**: Chaque mouvement a un type (sortie chantier, semis pépinière, vente, élimination, ajustement d'inventaire, fusion sortie, fusion entrée) et une colonne « porte sur » (trié par défaut) ; une sortie de brut n'est possible qu'en exception explicite, sur un lot À trier ; une erreur de masse triée se corrige par un ajustement.
+- [x] **MVT-01**: Chaque mouvement a un type (sortie chantier, semis pépinière, vente, élimination, ajustement d'inventaire, fusion sortie, fusion entrée) et une colonne « porte sur » (trié par défaut) ; une sortie de brut n'est possible qu'en exception explicite, sur un lot À trier ; une erreur de masse triée se corrige par un ajustement.
 - [x] **MVT-02**: Pour chaque lot dont la masse triée dépasse le restant connu, la migration inscrit un ajustement d'inventaire égal à la différence, de sorte que le restant affiché ne change pas.
-- [ ] **MVT-03**: Chaque mouvement référence l'identifiant unique du lot, plus jamais le seul numéro de lot.
+- [x] **MVT-03**: Chaque mouvement référence l'identifiant unique du lot, plus jamais le seul numéro de lot.
 
 ### Tests de germination et comptages (GERM)
 
 - [x] **GERM-01**: Un onglet garde l'historique des comptages et des tests de germination (lot, date, type, graines par gramme, taux) ; les tests antérieurs noyés dans les Remarques y sont repris.
-- [ ] **GERM-02**: Le Stock montre le dernier comptage et le dernier test de chaque lot par des colonnes calculées par Excel depuis l'onglet des tests (fonctions Excel 2010 et plus) ; l'app calcule et affiche les mêmes valeurs de son côté.
+- [x] **GERM-02**: Le Stock montre le dernier comptage et le dernier test de chaque lot par des colonnes calculées par Excel depuis l'onglet des tests (fonctions Excel 2010 et plus) ; l'app calcule et affiche les mêmes valeurs de son côté.
 
 ### Listes et référentiels (LIST)
 
@@ -46,14 +46,14 @@ Exigences du milestone v1.1. Chacune est rattachée à une seule phase.
 
 ### Application (APP)
 
-- [ ] **APP-01**: L'app lit et écrit le format v2 par nom d'en-tête, avec l'écriture chirurgicale et ses contrôles (aucune écriture dans une cellule non vide ou une colonne calculée).
-- [ ] **APP-02**: L'utilisatrice enregistre une réception avec masse brute, commune et site, nombre de sacs et lieu de stockage ; la lecture des fiches par photo remplit ces champs.
+- [x] **APP-01**: L'app lit et écrit le format v2 par nom d'en-tête, avec l'écriture chirurgicale et ses contrôles (aucune écriture dans une cellule non vide ou une colonne calculée).
+- [x] **APP-02**: L'utilisatrice enregistre une réception avec masse brute, commune et site, nombre de sacs et lieu de stockage ; la lecture des fiches par photo remplit ces champs.
 - [ ] **APP-03**: L'utilisatrice enregistre le tri d'un lot : la masse triée s'écrit sur la ligne existante et le lot passe de À trier à Disponible.
 - [ ] **APP-04**: L'utilisatrice clôture un lot (éliminé avec motif, fusionné avec le lot de destination et mouvements de fusion, introuvable) et peut annuler une clôture erronée.
 - [ ] **APP-05**: L'utilisatrice saisit un comptage ou un test de germination pour un lot.
-- [ ] **APP-06**: L'utilisatrice saisit un mouvement typé ; l'app refuse une sortie sur un lot non Disponible, sauf la sortie de brut en exception explicite.
-- [ ] **APP-07**: Le stock restant et le statut se calculent depuis la masse triée et tous les mouvements ; « stock inconnu » ne reste que pour les lots sans aucune masse.
-- [ ] **APP-08**: La fiche d'un lot montre son statut, ses masses brute et triée, ses mouvements typés et l'historique de ses tests.
+- [x] **APP-06**: L'utilisatrice saisit un mouvement typé ; l'app refuse une sortie sur un lot non Disponible, sauf la sortie de brut en exception explicite.
+- [x] **APP-07**: Le stock restant et le statut se calculent depuis la masse triée et tous les mouvements ; « stock inconnu » ne reste que pour les lots sans aucune masse.
+- [x] **APP-08**: La fiche d'un lot montre son statut, ses masses brute et triée, ses mouvements typés et l'historique de ses tests.
 - [ ] **APP-09**: L'export, la restauration de secours et l'installation fonctionnent avec la base v2 ; l'utilisatrice installe l'app directement avec la base v2.
 
 ### Socle
@@ -136,14 +136,14 @@ Rempli par la feuille de route (2026-12-08).
 | LIST-01 | Phase 5 | Complete |
 | LIST-02 | Phase 5 | Complete |
 | CLAS-01 | Phase 5 | Complete |
-| APP-01 | Phase 6 | Pending |
-| APP-02 | Phase 6 | Pending |
-| APP-06 | Phase 6 | Pending |
-| APP-07 | Phase 6 | Pending |
-| APP-08 | Phase 6 | Pending |
-| MVT-01 | Phase 6 | Pending |
-| MVT-03 | Phase 6 | Pending |
-| GERM-02 | Phase 6 | Pending |
+| APP-01 | Phase 6 | Complete |
+| APP-02 | Phase 6 | Complete |
+| APP-06 | Phase 6 | Complete |
+| APP-07 | Phase 6 | Complete |
+| APP-08 | Phase 6 | Complete |
+| MVT-01 | Phase 6 | Complete |
+| MVT-03 | Phase 6 | Complete |
+| GERM-02 | Phase 6 | Complete |
 | APP-03 | Phase 7 | Pending |
 | APP-04 | Phase 7 | Pending |
 | APP-05 | Phase 7 | Pending |
