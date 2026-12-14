@@ -2,16 +2,16 @@
 gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: Amélioration du tableau
-status: Phase 5 — not started
+status: completed
 stopped_at: Phase 5 context gathered
-last_updated: "2026-12-14T07:40:56.770Z"
-last_activity: 2026-12-14
+last_updated: "2026-12-14T08:23:38.777Z"
+last_activity: 2026-12-14 — design plan cycle 2 (v0.3) submitted to Tanguy
 progress:
   total_phases: 2
   completed_phases: 1
   total_plans: 8
   completed_plans: 8
-  percent: 0
+  percent: 33
 ---
 
 # État du projet
@@ -176,6 +176,7 @@ Recent decisions affecting current work:
 - [Phase ?]: Correction d'une erreur : masse triée par mouvement d'ajustement, clôture erronée par une colonne « clôture annulée » en ajout seul — council cycle 2, validé par Tanguy le 08/12
 - [Phase ?]: Fusion de lots = mouvement « fusion (sortie) » sur le lot d'origine et « fusion (entrée) » sur le lot de destination — council cycle 2, validé par Tanguy le 08/12
 - [Phase ?]: Architecture de migration : transformation TS pure, construction du classeur v2 par COM Excel (seul auteur du fichier livré), parité TS/Excel par oracle Excel, fichier de décisions hors dépôt — .arthemis/reports/llm-council-2.md
+- [Phase ?]: Plan de design cycle 2 (DESIGN_PLAN.md section 15, v0.3) validé ; graphiques de visualisation reportés au cycle de visualisation — validation de Tanguy du 14/12/2026
 
 ### Pending Todos
 
