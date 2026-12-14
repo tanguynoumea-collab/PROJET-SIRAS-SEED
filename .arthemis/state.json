@@ -18,7 +18,7 @@
   },
   "route": "full",
   "phase": "IMPLEMENTATION",
-  "phase_status": "attente_humaine",
+  "phase_status": "en_cours",
   "cycle": {
     "numero": 2,
     "demarre_le": "2026-12-08T15:00:32Z",
@@ -207,14 +207,14 @@
     {
       "id": "uat-05",
       "type": "uat",
-      "titre": "05-HUMAN-UAT partial : 05-D2 recette du classeur v2 dans Excel (blocks 6), 05-D1 doublons d identifiant (blocks 7)",
+      "titre": "05-HUMAN-UAT partial : reste 05-D1 doublons d identifiant (blocks 7) ; 05-D2 recette Excel passee le 14/12",
       "gravite": "majeur",
       "statut": "ouvert",
       "proprietaire": "humain",
       "ouvert_le": "2026-12-08T17:28:36Z",
       "source": ".planning/phases/05-format-v2-et-migration-de-la-base/05-HUMAN-UAT.md",
-      "ref": "05-D2",
-      "condition_levee": "05-D2 passe avant la phase 6 ; 05-D1 tranche avec l utilisatrice avant la phase 7"
+      "ref": "05-D1",
+      "condition_levee": "05-D1 tranche avec l utilisatrice et migration rejouee avant la phase 7"
     }
   ],
   "livraisons": [
@@ -304,7 +304,7 @@
     }
   },
   "maj": {
-    "le": "2026-12-08T17:28:36Z",
-    "commit": "a981b84"
+    "le": "2026-12-14T07:41:10Z",
+    "commit": "595129e"
   }
 }
