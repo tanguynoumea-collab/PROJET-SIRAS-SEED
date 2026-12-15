@@ -11,7 +11,7 @@
 // 04.3 : la fiche est relue hors cache avant son journal ; une fiche enregistrée ailleurs rend
 // deja_traitee (D-02) ; la remise à valider ne touche qu'un document portant son propre journal (D-03).
 // 07.2 D-02 : une fiche n'est conclue par son journal que si le lot relu porte son identifiant et ses valeurs (ligneRelueConforme).
-// 07.3 D-01, D-02 : une seule fonction de rapprochement (lotEcritParLeJournal) ; mode fiche pour une fiche non conclue, completion pour une fiche déjà enregistrée.
+// 07.3 D-01, 07.4 D-01 : une seule règle de rapprochement (lotEcritParLeJournal), sans mode : mode fiche de ligneRelueConforme pour toutes les fiches.
 // 04.5 D-02 : `reexaminerFiches` remet à valider une fiche enregistrée dont le lot a disparu après
 // un remplacement de version sans enregistrement.
 import { ENTETES_V2 } from '../domaine/modele/colonnesV2';
@@ -170,52 +170,43 @@ function lotDuJournal<L extends LotPourJournal>(
 type LotsV2 = BaseChargee['classeurV2']['lots'];
 
 /**
- * Seule règle de rapprochement de la réception (07.2 D-02, 07.3 D-01, D-02 amendée) : le lot porte
- * l'identifiant du journal et les valeurs TabStock que la fiche a écrites. Le mode dit ce qu'on
- * exige des colonnes de saisie que la fiche n'a pas écrites :
- * - 'fiche', pour une fiche pas encore conclue (reprise, revalidation, collision) : elles sont vides,
- *   sauf celles que les gestes complètent. Une fiche presque vide n'est donc jamais conclue sur le
- *   lot plus complet d'une autre (DS2-06), et un tri, un test ou une clôture ne gênent pas.
- * - 'completion', pour une fiche déjà « enregistree » (lotEnregistreAbsent) : elles sont ignorées.
- *   Une retouche faite hors app sur une colonne que la fiche n'a pas écrite ne la fait pas juger
- *   absente, ce qui éviterait une réécriture en doublon. Résidu accepté : une fiche enregistrée
- *   presque vide dont le lot disparaît (retour de version) et dont le numéro est repris par une
- *   fiche qui contient toutes ses valeurs n'est pas détectée.
- * Journal antérieur à 07.2 (sans valeursStock) : règle de l'identifiant seul, dans les deux modes.
+ * Seule règle de rapprochement de la réception, sans mode (07.2 D-02, 07.3 D-01, 07.4 D-01) :
+ * le lot porte l'identifiant du journal et les valeurs TabStock que la fiche a écrites, et toute
+ * autre colonne de saisie y est vide, sauf celles que les gestes complètent (ligneRelueConforme,
+ * mode 'fiche'). Elle vaut pour la reprise, la revalidation, la collision et lotEnregistreAbsent.
+ * Aucune retouche faite hors app n'existe : la base vit dans l'app, le secours refuse un export
+ * modifié (signature), un retour de version ne restaure qu'une version écrite par l'app, une mise
+ * à jour ne touche pas la base, et l'écriture ne complète que les colonnes complétables. Une
+ * colonne non écrite et non complétable remplie désigne donc le lot d'une autre fiche.
+ * Journal antérieur à 07.2 (sans valeursStock) : règle de l'identifiant seul.
  */
-function lotEcritParLeJournal(
-  lots: LotsV2,
-  journal: JournalFiche,
-  mode: 'fiche' | 'completion',
-): LotsV2[number] | undefined {
+function lotEcritParLeJournal(lots: LotsV2, journal: JournalFiche): LotsV2[number] | undefined {
   const lot = lotDuJournal(lots, journal);
   if (lot === undefined || journal.valeursStock === undefined) return lot;
-  return ligneRelueConforme('TabStock', lot, journal.valeursStock, mode) ? lot : undefined;
+  return ligneRelueConforme('TabStock', lot, journal.valeursStock, 'fiche') ? lot : undefined;
 }
 
 /** 07.2 D-03 : l'identifiant du journal est en base, mais sur un lot aux autres valeurs. */
 export function journalEnCollision(journal: JournalFiche, lots: LotsV2): boolean {
   return (
-    lotDuJournal(lots, journal) !== undefined &&
-    lotEcritParLeJournal(lots, journal, 'fiche') === undefined
+    lotDuJournal(lots, journal) !== undefined && lotEcritParLeJournal(lots, journal) === undefined
   );
 }
 
 function trouverLotDuJournal(base: BaseChargee, journal: JournalFiche) {
-  return lotEcritParLeJournal(base.classeurV2.lots, journal, 'fiche');
+  return lotEcritParLeJournal(base.classeurV2.lots, journal);
 }
 
 /**
- * Fiche « enregistree » à journal dont le lot n'est plus retrouvé : identifiant et valeurs écrites
- * (lotEcritParLeJournal, mode completion : une fiche déjà conclue tolère les retouches hors app sur
- * les colonnes qu'elle n'a pas écrites). 07.3 D-02 amendée : sert au réexamen après un retour de
- * version, aux « restées » et au compte des fiches à revalider.
+ * Fiche « enregistree » à journal dont le lot n'est plus retrouvé par la règle unique
+ * (lotEcritParLeJournal, 07.4 D-01). Sert au réexamen après un retour de version, aux « restées »
+ * et au compte des fiches à revalider. Reste synchrone : la photo n'y est pas lue (07.4 D-02).
  */
 export function lotEnregistreAbsent(fiche: FicheReception, lots: LotsV2): boolean {
   return (
     fiche.statut === 'enregistree' &&
     fiche.journal !== null &&
-    lotEcritParLeJournal(lots, fiche.journal, 'completion') === undefined
+    lotEcritParLeJournal(lots, fiche.journal) === undefined
   );
 }
 
