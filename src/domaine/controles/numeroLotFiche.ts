@@ -21,11 +21,16 @@ export interface ResultatNumeroLot {
 
 const deuxChiffres = (n: number): string => String(n).padStart(2, '0');
 
+/** Numéro de lot saisi, sans espaces, points ni tirets : forme comparée par le contrôle et par les numéros réservés (07.3 D-03). */
+export function nettoyerNumeroLot(texte: string | undefined): string {
+  return (texte ?? '').replace(/[\s.-]/g, '');
+}
+
 export function controlerNumeroLot(entree: EntreeNumeroLot): ResultatNumeroLot {
   const { dateReception, numerosBase, numerosFile } = entree;
   const problemes: Probleme[] = [];
   const brut = (entree.texte ?? '').trim();
-  const nettoye = brut.replace(/[\s.-]/g, '');
+  const nettoye = nettoyerNumeroLot(brut);
 
   // Proposition calculée sur la base et la file : deux fiches d'une même semaine ont des rangs consécutifs.
   let numeroPropose: string | null = null;
