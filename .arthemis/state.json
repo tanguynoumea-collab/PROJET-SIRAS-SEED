@@ -17,8 +17,8 @@
     "roadmap_projet": "docs/roadmap/ROADMAP_V2.md"
   },
   "route": "full",
-  "phase": "PUBLICATION",
-  "phase_status": "en_cours",
+  "phase": "RETOUR_ROADMAP",
+  "phase_status": "attente_humaine",
   "cycle": {
     "numero": 2,
     "demarre_le": "2026-12-08T15:00:32Z",
@@ -350,9 +350,9 @@
           "resultat": "ok",
           "preuve": "Tanguy dans le chat le 15/12 : « Installation faite chez elle, tout est ok »"
         },
-        "collecte_due": false
+        "collecte_due": true
       }
     }
   },
-  "maj": "2026-12-15T16:00:00Z"
+  "maj": "2026-12-15T16:30:00Z"
 }

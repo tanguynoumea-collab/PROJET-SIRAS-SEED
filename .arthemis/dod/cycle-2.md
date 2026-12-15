@@ -76,7 +76,7 @@
 - [x] **AUD-03** : dev-senior sans bloquant (preuve: .arthemis/reports/dev-senior-2-5.md : zéro bloquant, zéro majeur)
 - [x] **PUB-01** : version 0.2.0 et CHANGELOG depuis les SUMMARY (preuve: 7ca8bda `release(v0.2.0): bump + changelog`)
 - [x] **PUB-02** : go publication daté (preuve: b4050ac, `checkpoints.go_publication` du 15/12/2026)
-- [ ] **PUB-03** : tag v0.2.0 poussé, `livraisons[]`, ligne Version produit (preuve: sha)
+- [x] **PUB-03** : tag v0.2.0 poussé, `livraisons[]`, ligne Version produit (preuve: tag v0.2.0 sur 7ca8bda poussé ; `livraisons[]` df566c0 ; ligne Version produit dans `.planning/MILESTONES.md`, 248fe41)
 - [x] **PUB-04** : vérification 11a en production chez l'utilisatrice (preuve: `.arthemis/reports/publication-0.2.0.md`, 11a ok le 15/12/2026)
 - [x] **PUB-05** : plan de retour arrière écrit avant le go (preuve: `.arthemis/state.json` `exploitation.plan_retour_arriere`, version 0.2.0, 0f84f8f)
 
