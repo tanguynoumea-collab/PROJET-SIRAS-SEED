@@ -17,8 +17,8 @@
     "roadmap_projet": "docs/roadmap/ROADMAP_V2.md"
   },
   "route": "full",
-  "phase": "IMPLEMENTATION",
-  "phase_status": "retour_gsd",
+  "phase": "AUDIT_SENIOR",
+  "phase_status": "en_cours",
   "cycle": {
     "numero": 2,
     "demarre_le": "2026-12-08T15:00:32Z",
@@ -308,5 +308,5 @@
       }
     }
   },
-  "maj": "2026-12-15T09:14:03Z"
+  "maj": "2026-12-15T10:13:22Z"
 }
