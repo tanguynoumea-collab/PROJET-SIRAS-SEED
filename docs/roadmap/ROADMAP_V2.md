@@ -190,3 +190,17 @@ les indicateurs climatiques restent une graine (`/gsd:plant-seed`) déclenchée 
 - Ses règles de choix de lots pour un chantier, et l'importance de la provenance (section 3).
 - Qui repère les zones « vues depuis la route », et si les collecteurs ont un GPS ou un téléphone sur le terrain (section 4).
 - Les autorisations de récolte qu'elle gère, et leur durée (section 4).
+
+## Retour du cycle 2 (15/12/2026)
+
+- **Étape 0 livrée** : « Amélioration du tableau » est sortie en v0.2.0 et installée chez l'utilisatrice le 15/12/2026.
+- **Prochain milestone, décidé par Tanguy le 15/12/2026 : la visualisation du stock (section 2)**, à re-briefer avec lui
+  avant de lancer. Il emporte le backlog 999.5 : finitions de l'interface et affichage, sur la fiche du lot, des champs
+  enregistrés mais non montrés (nombre de sacs, motif de clôture, lot de fusion…).
+- **À préparer pour le brief :** les trois à cinq questions récurrentes de l'utilisatrice sur son stock ; la table
+  d'attributs des espèces (onglet prêt dans le format 2, à remplir) ; la question 9 est réglée par le format 2 (masses
+  reprises des Remarques).
+- **Graines plantées :** mesure de la lecture sur de vraies fiches (SEED-001, à faire avant la fiche v2) ; rejeu de la
+  migration sur un inventaire à jour (SEED-002).
+- **Restent en backlog :** 999.1 à 999.4 (finitions du cycle 1, mineurs des audits des cycles 1 et 2).
+- **Renoncements du cycle 2 :** porte E2E (tests de bout en bout) ; installation à blanc ; mesure de lecture (devenue SEED-001).

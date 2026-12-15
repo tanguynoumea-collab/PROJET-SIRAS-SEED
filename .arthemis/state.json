@@ -94,10 +94,10 @@
       "differe": false
     },
     "roadmap": {
-      "valide": false,
-      "le": null,
+      "valide": true,
+      "le": "2026-12-15T17:00:00Z",
       "commit": null,
-      "preuve": null,
+      "preuve": "Tanguy le 15/12 : prochain milestone Visualisation du stock, promotion de 999.5 ; ecrit dans docs/roadmap/ROADMAP_V2.md",
       "differe": false
     }
   },
