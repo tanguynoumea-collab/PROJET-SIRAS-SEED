@@ -17,8 +17,8 @@
     "roadmap_projet": "docs/roadmap/ROADMAP_V2.md"
   },
   "route": "full",
-  "phase": "AUDIT_SENIOR",
-  "phase_status": "en_cours",
+  "phase": "CLOTURE_MILESTONE",
+  "phase_status": "attente_humaine",
   "cycle": {
     "numero": 2,
     "demarre_le": "2026-12-08T15:00:32Z",
@@ -307,5 +307,5 @@
       }
     }
   },
-  "maj": "2026-12-15T08:32:40Z"
+  "maj": "2026-12-15T08:46:29Z"
 }
