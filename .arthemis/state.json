@@ -17,8 +17,8 @@
     "roadmap_projet": "docs/roadmap/ROADMAP_V2.md"
   },
   "route": "full",
-  "phase": "CLOTURE_MILESTONE",
-  "phase_status": "attente_humaine",
+  "phase": "IMPLEMENTATION",
+  "phase_status": "retour_gsd",
   "cycle": {
     "numero": 2,
     "demarre_le": "2026-12-08T15:00:32Z",
@@ -36,7 +36,8 @@
       "7",
       "07.1",
       "07.2",
-      "07.3"
+      "07.3",
+      "07.4"
     ],
     "quick_ids": [
       "261204-kkf",
@@ -59,7 +60,7 @@
   "iterations": {
     "cadrage_tours": 1,
     "design_review": 2,
-    "audit_council": 3,
+    "audit_council": 4,
     "max": 3
   },
   "checkpoints": {
@@ -307,5 +308,5 @@
       }
     }
   },
-  "maj": "2026-12-15T08:46:29Z"
+  "maj": "2026-12-15T09:14:03Z"
 }
