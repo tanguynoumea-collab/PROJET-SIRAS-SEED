@@ -2,32 +2,32 @@
 gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: Amélioration du tableau
-status: verifying
+status: Milestone v1.1 — phases terminées, clôture ARTHEMIS en cours
 stopped_at: Completed 07-11-PLAN.md
-last_updated: "2026-12-15T13:04:58.854Z"
+last_updated: "2026-12-15T13:50:06.686Z"
 last_activity: 2026-12-15
 progress:
-  total_phases: 12
+  total_phases: 13
   completed_phases: 8
   total_plans: 63
   completed_plans: 63
-  percent: 33
+  percent: 100
 ---
 
 # État du projet
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-12-08)
+See: .planning/PROJECT.md (updated 2026-12-15)
 
 **Core value:** Une fiche papier photographiée devient un lot juste dans la base Excel, sans ressaisie et sans quitter Claude.
-**Current focus:** Phase 07.5 — departage-par-la-ligne
+**Current focus:** entre deux milestones — v1.1 livré (v0.2.0), prochain milestone à définir en retour roadmap
 
 ## Current Position
 
-Phase: 07.5 (dernière phase du milestone v1.1)
-Plan: tous les plans exécutés
-Status: Milestone v1.1 — phases terminées, clôture ARTHEMIS en cours
+Phase: aucune (milestone v1.1 clos le 2026-12-15)
+Plan: —
+Status: v1.1 shipped (v0.2.0, tag v0.2.0) — prochain milestone par /gsd:new-milestone
 Last activity: 2026-12-15
 
 Progress: [██████████] 100%
