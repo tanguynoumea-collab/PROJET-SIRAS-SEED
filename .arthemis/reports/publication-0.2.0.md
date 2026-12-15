@@ -19,19 +19,20 @@ Sans palier avec la base réelle. Le build du code (commit 2913720, identique en
 
 ## Déploiement
 
-En attente : transmission de la base à l'utilisatrice, puis installation sur son compte Claude en suivant `INSTALLATION.md`.
+- Production : base transmise par Tanguy, installation sur le compte Claude de l'utilisatrice en suivant `INSTALLATION.md`, le 15/12/2026, depuis `main` = commit `7ca8bda`.
+- Artifact de test de Tanguy réinstallé à neuf (D-20) : nouvel artifact privé « SIRAS Seed 0.2.0 (test) », publié depuis `publication/app` du tag (empreintes des fichiers servis identiques), base chargée par Tanguy via Réglages › Secours avec `SIRAS_base_20261215.xlsx`. L'ancien artifact v0.1.0 (base v1) reste en l'état.
 
 ## Vérification 11a
 
-En attente (humaine, après l'installation) :
+Constatée par Tanguy chez l'utilisatrice le 15/12/2026 : « Installation faite chez elle, tout est ok ». Résultat : **ok**.
 
 | Vérification | Résultat |
 |---|---|
-| L'application répond | à constater |
-| Le parcours critique passe (base prête 2 801 lots, une fiche, un geste, un export) | à constater |
-| Les erreurs ne montent pas | à constater |
-| La base v2 est bien celle transmise (2 801 lots) | à constater |
-| Le retour arrière est encore possible (historique de l'artifact, base transmise conservée) | à constater |
+| L'application répond | ok (Tanguy) |
+| Le parcours critique passe | ok (Tanguy) |
+| Les erreurs ne montent pas | ok (Tanguy) |
+| La base v2 est bien celle transmise | ok (Tanguy) |
+| Le retour arrière est encore possible | oui : historique de versions de l'artifact, base transmise conservée par Tanguy, classeur v1 d'origine intact |
 
 ## Plan de retour arrière tel que validé
 
