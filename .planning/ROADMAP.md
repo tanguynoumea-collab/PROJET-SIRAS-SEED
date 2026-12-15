@@ -171,10 +171,11 @@ Plans:
   1. Après un retour de version qui fait disparaître le lot d'une fiche X « enregistrée », puis une fiche Y qui reprend son numéro, le réexamen remet X « à valider » (code du retour de version) au lieu de la laisser « enregistrée » ; la photo de Y n'est pas remplacée.
   2. Une fiche presque vide (espèce et date seules), en échec, n'est pas conclue « enregistrée » sur le lot d'une fiche plus complète qui a pris son numéro ; un tri, une clôture ou un test fait après l'écriture d'une fiche ne la fait pas passer pour absente.
   3. `lotEnregistreAbsent` et le rapprochement de la reprise utilisent la même règle ; `numerosReserves` nettoie le numéro saisi comme le contrôle et réserve aussi le numéro du journal ; les sondes DS2-05 et DS2-06 sont inversées en tests ; le gate complet reste vert.
-**Plans:** 0 plans
+**Plans:** 2 plans
 
 Plans:
-- [ ] TBD (run /gsd:plan-phase 07.3 to break down)
+- [ ] 07.3-01-PLAN.md — Mode fiche du comparateur et une seule règle « écrite ou pas » : sondes DS2-05 et DS2-06 inversées, non-régression des gestes (D-01, D-02, D-04)
+- [ ] 07.3-02-PLAN.md — Numéros réservés nettoyés comme le contrôle, saisi et journal (D-03), gate complet de la phase
 
 ## Progress
 
