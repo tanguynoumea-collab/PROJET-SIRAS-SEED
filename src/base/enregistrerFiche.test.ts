@@ -1537,3 +1537,162 @@ describe('07.4 D-01 : une seule règle de rapprochement, sans mode (DS2-10)', ()
     expect(photoDe(b, idX)).toBe(y.id);
   });
 });
+
+// Contre-sonde N2 de l'audit senior 2-3 (DS2-11), assertions inversées : la photo est la seconde
+// preuve avant de conclure une fiche par son journal (07.4 D-02).
+describe('07.4 D-02 : la photo, seconde preuve avant de conclure (DS2-11)', () => {
+  const photoDe = (b: Banc, id: string) =>
+    (b.claude.inspecter().docs[`photos/${id}`] as { ficheId: string }).ficheId;
+
+  /**
+   * X presque vide en échec certain (écriture refusée par la plateforme : remise « a_valider » avec
+   * son journal), puis Y, qui ne diffère de X que par la masse triée, prend le numéro de X.
+   */
+  async function xEnEchecPuisY(b: Banc) {
+    const x = await fichePrete(b, {}, { textes: { espece: 'GTA', dateReception: '03/12/26' } });
+    b.etat.regle = (op) => (op === 'assets.upload' ? { code: 'not_granted' } : null);
+    const iX1 = refusee(await lancer(b, x));
+    b.etat.regle = null;
+    // Prémisses : X est en échec certain, à valider, avec son journal.
+    expect(iX1.code).toBe('lecture_seule');
+    expect(iX1.fiche.statut).toBe('a_valider');
+    expect(docDe(b, x.id).statut).toBe('a_valider');
+    expect(iX1.fiche.journal).not.toBeNull();
+    const n = iX1.fiche.journal!.numeroRetenu;
+    const idX = iX1.fiche.journal!.identifiant!;
+
+    const y = await fichePrete(
+      b,
+      {},
+      {
+        textes: {
+          espece: 'GTA',
+          dateReception: '03/12/26',
+          masseTriee: '400',
+          masseTrieeUnite: 'g',
+        },
+      },
+    );
+    const iY = attendue(await lancer(b, y, []));
+    expect(iY.numeroLot).toBe(n);
+    b.base = iY.base;
+    // La ligne seule ne distingue pas X de Y ; la photo, si.
+    expect(journalEnCollision(iX1.fiche.journal!, iY.base.classeurV2.lots)).toBe(false);
+    expect(photoDe(b, idX)).toBe(y.id);
+    return { x, iX1, n, idX, y, iY };
+  }
+
+  it('N2, revalidation : X presque vide en échec, Y = X + masse triée prend son numéro : X est écrite sous un autre numéro, la photo de Y reste à Y', async () => {
+    const b = await creerBanc();
+    const { x, iX1, n, idX, y, iY } = await xEnEchecPuisY(b);
+    const lotsAvant = iY.base.classeurV2.lots.length;
+
+    const iX2 = attendue(await lancer(b, iX1.fiche));
+    expect(iX2.numeroLot).not.toBe(n);
+    expect(iX2.base.classeurV2.lots.length).toBe(lotsAvant + 1);
+    expect(photoDe(b, idX)).toBe(y.id);
+    expect(photoDe(b, `GTA-${iX2.numeroLot}`)).toBe(x.id);
+    expect(docDe(b, x.id).statut).toBe('enregistree');
+  });
+
+  it('N2, revalidation avec un numéro proposé affiché : numero_change vers un autre numéro, photo de Y intacte, puis X écrite sous ce numéro', async () => {
+    const b = await creerBanc();
+    const { x, iX1, n, idX, y, iY } = await xEnEchecPuisY(b);
+    const lotsAvant = iY.base.classeurV2.lots.length;
+    // L'écran affichait le numéro proposé (origine « propose ») : la fiche le porte.
+    const affichee: FicheReception = {
+      ...iX1.fiche,
+      saisie: {
+        ...iX1.fiche.saisie,
+        textes: { ...iX1.fiche.saisie.textes, numeroLot: n },
+      },
+    };
+    const iR = refusee(await lancer(b, affichee));
+    expect(iR.code).toBe('numero_change');
+    expect(iR.numeroPropose).toBeDefined();
+    expect(iR.numeroPropose).not.toBe(n);
+    expect(photoDe(b, idX)).toBe(y.id);
+    expect((await b.depot.charger()).classeurV2.lots.length).toBe(lotsAvant);
+
+    const iX2 = attendue(await lancer(b, iR.fiche));
+    expect(iX2.numeroLot).toBe(iR.numeroPropose);
+    expect(iX2.base.classeurV2.lots.length).toBe(lotsAvant + 1);
+    expect(photoDe(b, idX)).toBe(y.id);
+    expect(photoDe(b, `GTA-${iX2.numeroLot}`)).toBe(x.id);
+  });
+
+  it('N2, reprise : X revient à valider, la photo de Y reste à Y', async () => {
+    const b = await creerBanc();
+    const { x, iX1, idX, y, iY } = await xEnEchecPuisY(b);
+    const db = (await b.claude.use('db'))!;
+    const enCours = { ...iX1.fiche, statut: 'enregistrement' as const };
+    await db.doc(`reception/${x.id}`).set(enCours as unknown as Record<string, unknown>);
+
+    const [r] = await reprendreFiches([enCours], iY.base, b.reception);
+    expect(r!.statut).toBe('a_valider');
+    expect(r!.journal).toEqual(iX1.fiche.journal);
+    expect(docDe(b, x.id).statut).toBe('a_valider');
+    expect(photoDe(b, idX)).toBe(y.id);
+  });
+
+  describe('iso-fonctionnel', () => {
+    it.each([
+      ['document absent', 'absent'],
+      ['document sans ficheId', 'sans_fiche_id'],
+      ['document de la fiche elle-même', 'propre'],
+    ] as const)('iso-fonctionnel : une vraie reprise conclut, %s', async (_titre, cas) => {
+      const b = await creerBanc();
+      const db = (await b.claude.use('db'))!;
+      const ok = attendue(await lancer(b, await fichePrete(b)));
+      const idF = ok.fiche.journal!.identifiant!;
+      const enCours = { ...ok.fiche, statut: 'enregistrement' as const, resultat: null };
+      await db.doc(`reception/${ok.fiche.id}`).set(enCours as unknown as Record<string, unknown>);
+      if (cas === 'absent') await db.doc(`photos/${idF}`).delete();
+      if (cas === 'sans_fiche_id') {
+        await db
+          .doc(`photos/${idF}`)
+          .set({ assetId: ok.fiche.photo!.assetId, creeLe: '2026-01-01T00:00:00.000Z' });
+      }
+
+      const [r] = await reprendreFiches([enCours], ok.base, b.reception);
+      expect(r!.statut).toBe('enregistree');
+      expect((b.claude.inspecter().docs[`photos/${idF}`] as { ficheId: string }).ficheId).toBe(
+        ok.fiche.id,
+      );
+    });
+  });
+
+  it('panne de lecture du document photos/ : ni la reprise ni la revalidation ne concluent', async () => {
+    const b = await creerBanc();
+    const db = (await b.claude.use('db'))!;
+    const ok = attendue(await lancer(b, await fichePrete(b)));
+    const idF = ok.fiche.journal!.identifiant!;
+    const panne = (op: OperationFactice, _n: number, c?: string) =>
+      op === 'db.get' && c === `photos/${idF}` ? { code: 'unavailable' } : null;
+
+    // Reprise
+    const enCours = { ...ok.fiche, statut: 'enregistrement' as const, resultat: null };
+    await db.doc(`reception/${ok.fiche.id}`).set(enCours as unknown as Record<string, unknown>);
+    b.etat.regle = panne;
+    const [r] = await reprendreFiches([enCours], ok.base, b.reception);
+    b.etat.regle = null;
+    expect(r).toEqual(enCours);
+    expect(docDe(b, ok.fiche.id).statut).toBe('enregistrement');
+
+    // Revalidation
+    const aValider = { ...ok.fiche, statut: 'a_valider' as const, resultat: null };
+    await db.doc(`reception/${ok.fiche.id}`).set(aValider as unknown as Record<string, unknown>);
+    b.base = ok.base;
+    const enregistrer = vi.spyOn(b.depot, 'enregistrer');
+    b.etat.regle = panne;
+    const i = refusee(await lancer(b, aValider));
+    b.etat.regle = null;
+    expect(i.code).toBe('injoignable');
+    expect(i.message).toBe(MESSAGE_NON_ENREGISTREE);
+    expect(i.fiche.statut).toBe('a_valider');
+    expect(enregistrer).not.toHaveBeenCalled();
+    expect((b.claude.inspecter().docs[`photos/${idF}`] as { ficheId: string }).ficheId).toBe(
+      ok.fiche.id,
+    );
+  });
+});

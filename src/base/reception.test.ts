@@ -666,3 +666,49 @@ describe('schéma de fiche stockée : compatibilité cycle 1 et format 2', () =>
     expect(schemaFicheReception.safeParse(doc).success).toBe(false);
   });
 });
+
+describe('lireRattachementPhoto (07.4 D-02)', () => {
+  it('absent : null', async () => {
+    const { depot } = await monter();
+    expect(await depot.lireRattachementPhoto('GTA-264901')).toBeNull();
+  });
+
+  it('après rattacherPhoto : { ficheId }', async () => {
+    const { depot } = await monter();
+    await depot.rattacherPhoto('GTA-264901', 'a1', 'f1');
+    expect(await depot.lireRattachementPhoto('GTA-264901')).toEqual({ ficheId: 'f1' });
+  });
+
+  it('clé à encoder : même segment que l’écriture', async () => {
+    const { depot } = await monter();
+    await depot.rattacherPhoto('GTA 264901', 'a1', 'f2');
+    expect(await depot.lireRattachementPhoto('GTA 264901')).toEqual({ ficheId: 'f2' });
+  });
+
+  it('document antérieur sans ficheId : {}', async () => {
+    const { depot, db } = await monter();
+    await db.doc('photos/264903').set({ assetId: 'a1', creeLe: '2026-01-01T00:00:00.000Z' });
+    expect(await depot.lireRattachementPhoto('264903')).toEqual({});
+  });
+
+  it('fromCache : injoignable', async () => {
+    const { depot } = await monter({ fromCache: (c) => c.startsWith('photos/') });
+    await expect(depot.lireRattachementPhoto('GTA-264901')).rejects.toMatchObject({
+      code: 'injoignable',
+    });
+  });
+
+  it('hasPendingWrites : injoignable', async () => {
+    const { depot } = await monter({ hasPendingWrites: (c) => c.startsWith('photos/') });
+    await expect(depot.lireRattachementPhoto('GTA-264901')).rejects.toMatchObject({
+      code: 'injoignable',
+    });
+  });
+
+  it('panne de db : rejet', async () => {
+    const { depot } = await monter({
+      pannes: { sur: (op) => (op === 'db.get' ? { code: 'unavailable' } : null) },
+    });
+    await expect(depot.lireRattachementPhoto('GTA-264901')).rejects.toBeDefined();
+  });
+});
