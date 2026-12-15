@@ -1161,7 +1161,7 @@ describe('receptionStore : réexamen après un retour de version (04.5 C2)', () 
     expect(b.store.getState().compterARevalider(lotsV1)).toBe(0);
   });
 
-  it('compterARevalider : valeurs écrites exigées, retouche hors app tolérée, gestes tolérés (07.3 D-02)', async () => {
+  it('compterARevalider : une seule règle, sans tolérance des colonnes non écrites (07.4 D-01)', async () => {
     const { b, f1, fiche } = await bancDeuxLots();
     const e = baseStore.getState().etat;
     if (e.statut !== 'pret') throw new Error('base attendue prête');
@@ -1172,7 +1172,8 @@ describe('receptionStore : réexamen après un retour de version (04.5 C2)', () 
     const compte = (l: typeof lots) => b.store.getState().compterARevalider(l);
     expect(compte(lots)).toBe(0);
     expect(compte(avec({ remarques: 'Fiche Y' }))).toBe(1);
-    expect(compte(avec({ lieuStockage: 'Armoire Test' }))).toBe(0);
+    // N1 (DS2-10) : le lot porte toutes les valeurs de F1 et une colonne de saisie non complétable de plus.
+    expect(compte(avec({ lieuStockage: 'Armoire Test' }))).toBe(1);
     expect(compte(avec({ dateTri: 46400, cloture: 'Introuvable', dateCloture: 46401 }))).toBe(0);
   });
 

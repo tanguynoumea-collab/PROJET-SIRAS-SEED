@@ -2,6 +2,7 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { miniV2AvecLot, miniV2Signee } from '../../tests/fixtures/baseV2';
 import type { ValeurCellule } from '../domaine/modele/types';
 import { ErreurEcriture, type CodeErreurEcriture } from '../domaine/xlsx/cellules';
+import { ligneRelueConforme } from '../domaine/xlsx/ecritureRetrouvee';
 import { lireClasseurV2 } from '../domaine/xlsx/lectureV2';
 import {
   creerClaudeFactice,
@@ -1431,7 +1432,7 @@ describe('07.3 : une seule règle de rapprochement de la réception (DS2-05, DS2
     expect(photoDe(b, `GTA-${iX2.numeroLot}`)).toBe(x.id);
   });
 
-  it('retouche hors app d’une colonne non écrite : fiche non conclue pas reprise, fiche enregistrée pas absente (D-02 amendée)', async () => {
+  it('colonne non écrite et non complétable remplie : fiche non conclue pas reprise, fiche enregistrée absente (07.4 D-01)', async () => {
     const b = await creerBanc();
     const ok = attendue(await lancer(b, await fichePrete(b)));
     const idF = ok.fiche.journal!.identifiant!;
@@ -1452,7 +1453,8 @@ describe('07.3 : une seule règle de rapprochement de la réception (DS2-05, DS2
     const [r] = await reprendreFiches([enCours], retouchee, b.reception);
     expect(r!.statut).toBe('a_valider');
     expect(r!.journal).toEqual(ok.fiche.journal);
-    expect(lotEnregistreAbsent(ok.fiche, retouchee.classeurV2.lots)).toBe(false);
+    // 07.4 D-01 : aucune retouche hors app n'existe ; une colonne non écrite et non complétable remplie désigne le lot d'une autre fiche, conclue ou non.
+    expect(lotEnregistreAbsent(ok.fiche, retouchee.classeurV2.lots)).toBe(true);
   });
 
   it('non-régression : fiche écrite puis triée, testée et close par les gestes réels : retrouvée, jamais absente', async () => {
@@ -1499,5 +1501,39 @@ describe('07.3 : une seule règle de rapprochement de la réception (DS2-05, DS2
     await db.doc(`reception/${ok.fiche.id}`).set(ok.fiche as unknown as Record<string, unknown>);
     const [r2] = await reexaminerFiches([ok.fiche], base, b.reception);
     expect(r2!.statut).toBe('enregistree');
+  });
+});
+
+// Contre-sonde N1 de l'audit senior 2-3 (DS2-10), assertions inversées : une seule règle,
+// sans mode, pour les fiches conclues ou non (07.4 D-01).
+describe('07.4 D-01 : une seule règle de rapprochement, sans mode (DS2-10)', () => {
+  const photoDe = (b: Banc, id: string) =>
+    (b.claude.inspecter().docs[`photos/${id}`] as { ficheId: string }).ficheId;
+
+  it('N1 : X enregistrée presque vide, retour de version, Y complète reprend son numéro : le réexamen remet X à valider', async () => {
+    const b = await creerBanc();
+    const x = await fichePrete(b, {}, { textes: { espece: 'GTA', dateReception: '03/12/26' } });
+    const iX = attendue(await lancer(b, x));
+    const n = iX.numeroLot;
+    const idX = iX.fiche.journal!.identifiant!;
+    await b.depot.restaurer(mini, { seqAttendu: iX.base.seq });
+    b.base = await b.depot.charger();
+    expect(b.base.classeurV2.lots.some((l) => l.identifiant === idX)).toBe(false);
+
+    const y = await fichePrete(b, { remarques: 'Fiche Y' });
+    const iY = attendue(await lancer(b, y, []));
+    expect(iY.numeroLot).toBe(n);
+    const lotY = iY.base.classeurV2.lots.find((l) => l.identifiant === idX)!;
+    expect(
+      ligneRelueConforme('TabStock', lotY, iX.fiche.journal!.valeursStock!, 'completion'),
+    ).toBe(true);
+    expect(journalEnCollision(iX.fiche.journal!, iY.base.classeurV2.lots)).toBe(true);
+
+    expect(lotEnregistreAbsent(iX.fiche, iY.base.classeurV2.lots)).toBe(true);
+    const [r] = await reexaminerFiches([iX.fiche], iY.base, b.reception);
+    expect(r!.statut).toBe('a_valider');
+    expect(r!.erreurLecture).toBe(CODE_LOT_ABSENT_APRES_RETOUR);
+    expect(docDe(b, x.id).statut).toBe('a_valider');
+    expect(photoDe(b, idX)).toBe(y.id);
   });
 });
