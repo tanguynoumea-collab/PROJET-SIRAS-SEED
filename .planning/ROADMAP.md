@@ -303,3 +303,12 @@ Toujours en attente de décision : TEN-101, règle `db` admin dans le manifeste.
 
 Plans:
 - [ ] TBD (promote with /gsd:review-backlog when ready)
+
+### Phase 999.5: Finitions de l'interface relevées en design review 2 (BACKLOG)
+
+**Goal:** [Captured for future planning] Mineurs DR2-M1 à DR2-M14 et règles 6 et 7 (`.arthemis/reports/design-review-2-1.md`, `design-review-2-2.md`), puis DR2-M15 à DR2-M21 (`.arthemis/reports/design-review-2-3.md`) : une passe de libellés (« afficher davantage » unifié, paires de confirmation d'annulation, « Enregistrer le test » contre « Saisir un test », « Choisir… », compléter §15.9 du plan de design) et trois tests d'états manquants (aucun résultat de la recherche du Stock, chargement et erreur de l'écran Sorties, chargement et absence de db de PhotoLot).
+**Requirements:** TBD
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (promote with /gsd:review-backlog when ready)
