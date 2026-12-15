@@ -11,6 +11,7 @@
 // 04.3 : la fiche est relue hors cache avant son journal ; une fiche enregistrée ailleurs rend
 // deja_traitee (D-02) ; la remise à valider ne touche qu'un document portant son propre journal (D-03).
 // 07.2 D-02 : une fiche n'est conclue par son journal que si le lot relu porte son identifiant et ses valeurs (ligneRelueConforme).
+// 07.4 D-02 : avant de conclure une fiche par son journal, le document photos/<clé> ne doit pas désigner une autre fiche (lireRattachementPhoto).
 // 07.3 D-01, 07.4 D-01 : une seule règle de rapprochement (lotEcritParLeJournal), sans mode : mode fiche de ligneRelueConforme pour toutes les fiches.
 // 04.5 D-02 : `reexaminerFiches` remet à valider une fiche enregistrée dont le lot a disparu après
 // un remplacement de version sans enregistrement.
@@ -201,6 +202,8 @@ function trouverLotDuJournal(base: BaseChargee, journal: JournalFiche) {
  * Fiche « enregistree » à journal dont le lot n'est plus retrouvé par la règle unique
  * (lotEcritParLeJournal, 07.4 D-01). Sert au réexamen après un retour de version, aux « restées »
  * et au compte des fiches à revalider. Reste synchrone : la photo n'y est pas lue (07.4 D-02).
+ * Limite connue : une fiche « enregistree » presque vide dont le lot est repris par une Y qui ne
+ * diffère d'elle que par des colonnes complétables n'est pas détectée ici (décision du CONTEXT).
  */
 export function lotEnregistreAbsent(fiche: FicheReception, lots: LotsV2): boolean {
   return (
@@ -208,6 +211,39 @@ export function lotEnregistreAbsent(fiche: FicheReception, lots: LotsV2): boolea
     fiche.journal !== null &&
     lotEcritParLeJournal(lots, fiche.journal) === undefined
   );
+}
+
+/** Clé du document photos/ d'une fiche : celle de rattacherPhoto (identifiant, sinon numéro). */
+function clePhoto(journal: JournalFiche): string {
+  return journal.identifiant ?? journal.numeroRetenu;
+}
+
+/**
+ * 07.4 D-02 : seconde preuve avant de conclure une fiche par son journal. La ligne seule ne
+ * distingue pas une masse triée écrite par un tri de celle écrite par une autre fiche (DS2-11) ;
+ * le document photos/<clé> dit à quelle fiche le lot appartient.
+ * - 'autre_fiche' : il désigne une autre fiche, c'est une collision (ni conclusion ni photo) ;
+ * - 'libre' : absent, sans ficheId (document antérieur) ou de cette fiche : on conclut ;
+ * - 'panne' : lecture impossible, on ne conclut pas (une panne ne produit jamais de conclusion).
+ * Limite connue : (a) une fiche Y saisie à la main (« Saisir à la main », sans photo) ne pose
+ * aucun document photos/ : une fiche presque vide peut encore être conclue sur son lot quand il
+ * ne diffère d'elle que par des colonnes complétables ; (b) une fiche X déjà « enregistree »,
+ * presque vide, dont le lot est repris par une Y qui ne diffère que par des colonnes
+ * complétables n'est pas détectée par lotEnregistreAbsent, qui reste synchrone sans lecture de
+ * la photo.
+ */
+async function preuveParLaPhoto(
+  fiche: FicheReception,
+  journal: JournalFiche,
+  reception: DepotReception,
+): Promise<'libre' | 'autre_fiche' | 'panne'> {
+  let document: { ficheId?: string } | null;
+  try {
+    document = await reception.lireRattachementPhoto(clePhoto(journal));
+  } catch {
+    return 'panne';
+  }
+  return document?.ficheId !== undefined && document.ficheId !== fiche.id ? 'autre_fiche' : 'libre';
 }
 
 /**
@@ -224,11 +260,7 @@ async function conclureEnregistree(
   let photoAttachee = fiche.photo === null;
   if (fiche.photo !== null) {
     try {
-      await reception.rattacherPhoto(
-        journal.identifiant ?? journal.numeroRetenu,
-        fiche.photo.assetId,
-        fiche.id,
-      );
+      await reception.rattacherPhoto(clePhoto(journal), fiche.photo.assetId, fiche.id);
       photoAttachee = true;
     } catch {
       return fiche;
@@ -305,15 +337,21 @@ export async function enregistrerFiche(
     if (dejaLa !== undefined) {
       const dejaTraite = await documentDejaTraite();
       if (dejaTraite !== null) return dejaTraite;
-      const finale = await conclureEnregistree(fiche, fiche.journal, dejaLa, base, reception);
-      return {
-        type: 'enregistree',
-        fiche: finale,
-        base,
-        numeroLot: fiche.journal.numeroRetenu,
-        ligne: dejaLa.ligne,
-        photoAttachee: finale.resultat?.photoAttachee ?? false,
-      };
+      // 07.4 D-02 : le document photos/ ne doit pas désigner une autre fiche.
+      const preuve = await preuveParLaPhoto(fiche, fiche.journal, reception);
+      if (preuve === 'panne') return refus('injoignable', MESSAGE_NON_ENREGISTREE, fiche);
+      if (preuve === 'libre') {
+        const finale = await conclureEnregistree(fiche, fiche.journal, dejaLa, base, reception);
+        return {
+          type: 'enregistree',
+          fiche: finale,
+          base,
+          numeroLot: fiche.journal.numeroRetenu,
+          ligne: dejaLa.ligne,
+          photoAttachee: finale.resultat?.photoAttachee ?? false,
+        };
+      }
+      // 'autre_fiche' : collision, la fiche retourne au contrôle, qui lui donne un autre numéro.
     }
   }
 
@@ -531,7 +569,17 @@ export async function reprendreFiches(
       continue;
     }
     const journal = fiche.journal;
-    const lot = journal === null ? undefined : trouverLotDuJournal(base, journal);
+    let lot = journal === null ? undefined : trouverLotDuJournal(base, journal);
+    if (journal !== null && lot !== undefined) {
+      // 07.4 D-02 : une panne ne conclut pas, la fiche sera reprise plus tard ; un document d'une
+      // autre fiche est une collision : la fiche revient « a_valider » (garde de fraîcheur incluse).
+      const preuve = await preuveParLaPhoto(fiche, journal, reception);
+      if (preuve === 'panne') {
+        resultat.push(fiche);
+        continue;
+      }
+      if (preuve === 'autre_fiche') lot = undefined;
+    }
     if (journal === null || lot === undefined) {
       // seq > seqAvant, ou seq === seqAvant lu hors cache : seule une base confirmée et assez
       // récente permet de conclure « absent » (D-02).

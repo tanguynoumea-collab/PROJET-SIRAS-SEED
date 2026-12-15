@@ -191,6 +191,12 @@ export interface DepotReception {
   menage(maintenant: Date): Promise<number>;
   /** `cle` = identifiant du lot pour le format 2. */
   rattacherPhoto(cle: string, assetId: string, ficheId: string): Promise<void>;
+  /**
+   * 07.4 D-02 : document photos/<segmentLot(cle)>, même clé que rattacherPhoto, lu hors cache.
+   * null : aucun document ; {} : document sans ficheId (antérieur) ; { ficheId } sinon.
+   * Cache, écriture en attente ou panne : rejet (ErreurDepot « injoignable » ou erreur de db).
+   */
+  lireRattachementPhoto(cle: string): Promise<{ ficheId?: string } | null>;
   lireNiveau(): Promise<'default' | 'complex'>;
   ecrireNiveau(n: 'default' | 'complex'): Promise<void>;
 }
@@ -345,6 +351,16 @@ export function creerDepotReception(deps: {
         }
       }
       return supprimees;
+    },
+
+    async lireRattachementPhoto(cle) {
+      const snap = await db.doc('photos/' + segmentLot(cle)).get();
+      if (snap.metadata.fromCache || snap.metadata.hasPendingWrites) {
+        throw new ErreurDepot('injoignable');
+      }
+      if (!snap.exists) return null;
+      const ficheId = (snap.data() as { ficheId?: unknown } | undefined)?.ficheId;
+      return typeof ficheId === 'string' && ficheId.length > 0 ? { ficheId } : {};
     },
 
     async rattacherPhoto(cle, assetId, ficheId) {
