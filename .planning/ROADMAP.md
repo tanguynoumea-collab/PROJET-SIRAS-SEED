@@ -3,7 +3,7 @@
 ## Milestones
 
 - ✅ **v1.0 SIRAS Seed v1 : saisie par photo, sorties, consultation** — Phases 1 à 4 et 04.1 à 04.5 (shipped 2026-12-08, version produit 0.1.0)
-- 🚧 **v1.1 Amélioration du tableau** — Phases 5 à 7 (in progress, version produit visée 0.2.0)
+- ✅ **v1.1 Amélioration du tableau** — Phases 5 à 7 et 07.1 à 07.5 (shipped 2026-12-15, version produit 0.2.0)
 
 ## Phases
 
@@ -24,200 +24,21 @@ Détail complet : [milestones/v1.0-ROADMAP.md](milestones/v1.0-ROADMAP.md).
 
 </details>
 
-### 🚧 v1.1 Amélioration du tableau (In Progress)
+<details>
+<summary>✅ v1.1 Amélioration du tableau (Phases 5 à 7, 07.1 à 07.5) — SHIPPED 2026-12-15</summary>
 
-- [x] **Phase 5: Format v2 et migration de la base** - Le classeur v2 et le script de migration rejouable, avec rapports de contrôle et d'anomalies (completed 2026-12-08)
-- [x] **Phase 6: L'app sur le format v2** - Lecture et écriture du format v2, stock et statuts calculés depuis les mouvements, réception enrichie, fiche du lot (completed 2026-12-14)
-- [x] **Phase 7: Nouveaux gestes et publication de la version 0.2.0** - Tri, clôture, tests de germination, export et installation sur base v2, puis gate, audits et publication (completed 2026-12-15)
-- [x] **Phase 07.1: Corrections de l'audit du cycle 2** (INSERTED) - ARCH-101 et les 26 mineurs retenus au triage du 14/12 (completed 2026-12-14)
-- [x] **Phase 07.2: Corrections de l'audit senior du cycle 2** (INSERTED) - DS2-01 (fiche annoncée ajoutée sans être écrite) et DS2-02 (build publié relié au code) (completed 2026-12-14)
-- [x] **Phase 07.3: Règle unique de rapprochement de la réception** (INSERTED) - DS2-05, DS2-06, reste de DS2-04 et DS2-07 : une seule règle stricte « fiche écrite ou pas » (completed 2026-12-15)
-- [x] **Phase 07.4: Rapprochement sans mode et preuve par la photo** (INSERTED) - DS2-10 et DS2-11 : une seule règle sans mode, et la photo comme seconde preuve (completed 2026-12-15)
-- [x] **Phase 07.5: Départage par la ligne quand la photo désigne une autre fiche** (INSERTED) - DS2-13 : pas de doublon quand la photo a été posée à tort (completed 2026-12-15)
+- [x] Phase 5: Format v2 et migration de la base (8/8 plans) — completed 2026-12-08
+- [x] Phase 6: L'app sur le format v2 (15/15 plans) — completed 2026-12-14
+- [x] Phase 7: Nouveaux gestes et publication de la version 0.2.0 (11/11 plans) — completed 2026-12-15
+- [x] Phase 07.1: Corrections de l'audit du cycle 2 (21/21 plans) — completed 2026-12-14
+- [x] Phase 07.2: Corrections de l'audit senior du cycle 2 (3/3 plans) — completed 2026-12-14
+- [x] Phase 07.3: Règle unique de rapprochement de la réception (2/2 plans) — completed 2026-12-15
+- [x] Phase 07.4: Rapprochement sans mode et preuve par la photo (2/2 plans) — completed 2026-12-15
+- [x] Phase 07.5: Départage par la ligne (1/1 plan) — completed 2026-12-15
 
-## Phase Details
+Détail complet : [milestones/v1.1-ROADMAP.md](milestones/v1.1-ROADMAP.md).
 
-### Phase 5: Format v2 et migration de la base
-**Goal**: Une base au format v2 existe et s'ouvre dans Excel : masses brute et triée distinctes, statuts calculés, mouvements typés, historique des tests, listes nommées, obtenue par un script de migration rejouable depuis la base v1.
-**Depends on**: Nothing (première phase du milestone ; s'appuie sur la base v1 du 15 octobre 2026)
-**Requirements:** MIGR-01, MIGR-02, MIGR-03, MIGR-04, LOT-01, LOT-02, LOT-03, LOT-04, LOT-05, LOT-06, MVT-02, GERM-01, LIST-01, LIST-02, CLAS-01
-**Success Criteria** (what must be TRUE):
-  1. Le script de migration produit un classeur v2 sans toucher au fichier v1, et se rejoue à l'identique sur un autre inventaire v1.
-  2. Le rapport de contrôle avant/après montre le même nombre de lots, la même masse triée totale et le même restant par espèce et par lot, sauf écarts listés et justifiés.
-  3. Le rapport d'anomalies v2 liste les lots sans masse, identifiants en double, numéros hors format et alertes de remarque, sans aucune correction silencieuse.
-  4. Ouvert dans Excel, le classeur v2 ne demande aucune réparation, n'affiche aucun `#VALEUR!`, et montre pour chaque lot sa masse brute, sa masse triée, sa commune et son site, son statut calculé, ses derniers comptage et test, avec des listes déroulantes qui suivent les listes nommées (recette humaine).
-  5. L'onglet Instructions décrit le format v2, l'onglet Assistant N° de lot a disparu, et la base offre au moins 5 000 lignes de lots et 10 000 lignes de mouvements préformatées.
-**Plans:** 8/8 plans complete
-
-Plans:
-- [x] 05-01-PLAN.md — Spike COM à l'échelle (Excel français) et donnees/migration/ ignoré par git
-- [x] 05-02-PLAN.md — Règles partagées : restant, statut, derniers tests, identifiant, table de vérité
-- [x] 05-03-PLAN.md — Spécification unique du classeur v2, Instructions, contrat du plan, lecteur générique de tableaux
-- [x] 05-04-PLAN.md — Lecture des Remarques v1 par motifs nommés et fichier de décisions
-- [x] 05-05-PLAN.md — Transformation pure v1 vers plan v2 (lots, mouvements, reprise, tests, listes)
-- [x] 05-06-PLAN.md — Constructeur COM, fixture v2, contrat de structure et parité TS / Excel
-- [x] 05-07-PLAN.md — Commande de migration rejouable, contrôle, rapports, gardes du dépôt public
-- [x] 05-08-PLAN.md — Migration de la vraie base, rejeu à l'identique, recette Excel en file (MIGR-04)
-
-### Phase 6: L'app sur le format v2
-**Goal**: L'utilisatrice enregistre réceptions et mouvements typés dans une base v2 depuis l'app, et voit un stock et des statuts justes, calculés depuis la masse triée et les mouvements.
-**Depends on**: Phase 5
-**Requirements:** APP-01, APP-02, APP-06, APP-07, APP-08, MVT-01, MVT-03, GERM-02
-**Success Criteria** (what must be TRUE):
-  1. L'utilisatrice charge une base v2 et l'app écrit une réception ou un mouvement par nom d'en-tête, sans jamais toucher une cellule non vide ni une colonne calculée.
-  2. Elle enregistre une réception avec masse brute, commune et site, nombre de sacs et lieu de stockage ; la lecture d'une fiche par photo remplit ces champs.
-  3. Elle saisit un mouvement typé (sortie chantier, semis pépinière, vente, élimination, ajustement) rattaché à l'identifiant unique du lot ; l'app refuse une sortie sur un lot non Disponible, sauf sortie de brut explicite sur un lot À trier.
-  4. Le stock restant et le statut de chaque lot se calculent depuis la masse triée et tous les mouvements ; « stock inconnu » ne reste que pour les lots sans aucune masse.
-  5. La fiche d'un lot montre son statut, ses masses brute et triée, ses mouvements typés, l'historique de ses tests ainsi que son dernier comptage et son dernier test dans le Stock.
-**Plans:** 15/15 plans complete
-**UI hint**: yes
-
-Plans:
-- [x] 06-01-PLAN.md — Lecture du format v2 : modèle zod, detecterFormat, lireClasseurV2, option saisieSeulement
-- [x] 06-02-PLAN.md — Vue calculée par lot (parité Excel), recherche filtrée, contrôles de lot, modèle de la fiche
-- [x] 06-03-PLAN.md — Écriture v2 : contrat SPEC_V2, ajouterLignes multi-tables atomique
-- [x] 06-04-PLAN.md — Domaine : mouvement typé, annulation d'une sortie, contrôle de la réception v2
-- [x] 06-05-PLAN.md — Dépôt et signature bilingues, annexe de dev v2, tests du dépôt sur v2
-- [x] 06-06-PLAN.md — État de base (vue, bandeau format 2), état d'interface, pastille de statut et tampon
-- [x] 06-07-PLAN.md — Écran Stock et fiche du lot v2 (liste, filtre, blocs, menu Autres actions)
-- [x] 06-08-PLAN.md — Enregistrement d'un mouvement typé et de son annulation
-- [x] 06-09-PLAN.md — Réception v2 : enregistrement d'une fiche (lot + tests) et store
-- [x] 06-10-PLAN.md — Écran de validation enrichi (Collecte, Masses, tampon) et comptes des réglages
-- [x] 06-11-PLAN.md — Nouveau mouvement : store et écran Sorties, Derniers mouvements
-- [x] 06-12-PLAN.md — Refus du format 1 (dépôt, signature), donnees/recette ignoré, outillage de recette
-- [x] 06-13-PLAN.md — État de base à modèle unique, bandeau de première ouverture, compteurs
-- [x] 06-14-PLAN.md — Types de la base chargée à modèle unique, chemins d'écriture sans branche v1
-- [x] 06-15-PLAN.md — Retrait des modules v1 inutilisés et garde d'isolation
-
-### Phase 7: Nouveaux gestes et publication de la version 0.2.0
-**Goal**: L'utilisatrice dispose de tous les gestes de vie d'un lot (tri, clôture, test) sur une base v2 exportable, restaurable et installable directement, et la version 0.2.0 est publiée après gate, revue de design et audits.
-**Depends on**: Phase 6
-**Requirements:** APP-03, APP-04, APP-05, APP-09, SOC-01, SOC-02, SOC-03, SOC-04, UX-01, UX-02, UX-03, AUD-01, AUD-02, AUD-03, PUB-01, PUB-02, PUB-03, PUB-04, PUB-05
-**Success Criteria** (what must be TRUE):
-  1. L'utilisatrice enregistre le tri d'un lot : la masse triée s'écrit sur la ligne existante et le lot passe de À trier à Disponible.
-  2. Elle clôture un lot (éliminé avec motif, fusionné avec lot de destination, introuvable) et saisit un comptage ou un test de germination qui apparaît dans la fiche du lot.
-  3. L'export, la restauration de secours et l'installation fonctionnent avec la base v2 : elle installe l'app directement avec cette base.
-  4. Le gate est vert, les tests sont 100 % verts, la revue de design et les audits (council, dev-senior) ne laissent aucun écart bloquant ni critique ouvert, et les migrations se rejouent sur base vide et sur base au schéma du tag précédent.
-  5. La version 0.2.0 est bumpée, taguée et poussée, avec CHANGELOG, go daté, vérification 11a en production et plan de retour arrière écrit.
-**Plans:** 11/11 plans complete
-**UI hint**: yes
-
-Plans:
-- [x] 07-01-PLAN.md — Noyau d'écriture : completerLigne et opération atomique (complétion + ajouts), test réel
-- [x] 07-02-PLAN.md — Domaine pur des gestes : tri, clôture avec fusion, annulation de clôture, test
-- [x] 07-03-PLAN.md — Livraison v2 : ResumeExport.mouvements, Secours et retour de version en mouvements
-- [x] 07-04-PLAN.md — Orchestrateur idempotent du rejeu de la migration sur l'inventaire à jour
-- [x] 07-05-PLAN.md — Queue d'écriture commune et enregistrerGeste (accusé perdu, export après geste)
-- [x] 07-06-PLAN.md — Outillage de livraison et de recette v2, preuve COM, retrait des outils v1
-- [x] 07-07-PLAN.md — gesteStore, verrou 'geste', sortie de brut préremplie
-- [x] 07-08-PLAN.md — Panneau de geste (tri, clôture, test, annulation) et tampon qui tombe
-- [x] 07-09-PLAN.md — Fiche du lot : actions par statut, menu Autres actions complet, Saisir un test
-- [x] 07-10-PLAN.md — Aide, GUIDE.md, INSTALLATION.md au format 2, publication/ régénéré
-- [x] 07-11-PLAN.md — Inventaire à jour (B1) : migration rejouée, base v2 signée à transmettre
-
-### Phase 07.1: Corrections de l'audit du cycle 2 (INSERTED)
-**Goal**: Les findings retenus au triage du 14/12 sont corrigés et re-vérifiés avant la publication de la v0.2.0 : une sortie n'est jamais écrite deux fois après une coupure (ARCH-101), et les 26 mineurs de l'audit (fiabilité des écrans, garde-fous, tests manquants, dette de lisibilité) sont soldés. Source : `audits/saas-council-2026-12-14.md`, triage consigné dans `.arthemis/events.jsonl`.
-**Depends on**: Phase 7 (plans 07-01 à 07-10 ; 07-11 reste au checkpoint de l'inventaire et n'est pas touché)
-**Requirements**: aucun nouveau (findings d'audit : ARCH-101, MAINT-101 à 107 et 110, ARCH-106, IA-101, IA-102, SEC-101, SEC-102, TEST-101 à 107, FIAB-101 à 104, DATA-103, DATA-104, et TEN-102 en Info)
-**Success Criteria** (what must be TRUE):
-  1. Après un accusé perdu, une sortie dont la remarque contient un caractère retiré à l'écriture est reconnue comme enregistrée ; une sortie identique à une sortie existante déclenche un avertissement de doublon.
-  2. Une relecture ne remet jamais en mémoire une base plus ancienne que celle affichée, et un échec de préparation d'un geste ou d'une sortie s'affiche en clair ; une exception au rendu affiche une page d'erreur en français.
-  3. Les gardes d'anonymat contrôlent les classeurs suivis et échouent si git est indisponible ; les CSV des scripts neutralisent les formules ; le guide dit de ne jamais partager l'app.
-  4. Le parcours photo, lecture, validation, lot est testé de bout en bout ; l'annulation d'une fusion et la falsification d'une valeur signée sont testées.
-  5. Les en-têtes de colonnes dérivent de la spécification v2, le format 1 est rangé à part, et l'invariant d'écriture des stores n'existe qu'en un exemplaire ; le gate complet reste vert.
-**Plans:** 11/11 plans complete
-
-Plans:
-- [x] 07.1-01-PLAN.md — ARCH-101 : un seul comparateur de relecture, écriture retrouvée pure, valeurs nettoyées avant contrôle
-- [x] 07.1-02-PLAN.md — FIAB-101/102 : relecture jamais plus ancienne, échec de préparation affiché, boutons Relire grisés
-- [x] 07.1-03-PLAN.md — FIAB-103/104 : photo à réessayer, frontière d'erreur en français
-- [x] 07.1-04-PLAN.md — DATA-104, ARCH-106, TEN-102 : clôture annulée sans impasse, cloturesPossibles, consigne de confidentialité
-- [x] 07.1-05-PLAN.md — SEC-101, TEST-106, SEC-102 : gardes d'anonymat sur les xlsx suivis, échec volontaire, CSV neutralisés
-- [x] 07.1-06-PLAN.md — DATA-103, TEST-102 : références protégées par chemin résolu, décision du rejeu testée
-- [x] 07.1-07-PLAN.md — IA-101, IA-102 : champs toujours à vérifier, outil et protocole de mesure de la lecture (item 07.1-D1)
-- [x] 07.1-08-PLAN.md — TEST-101/103/104 : parcours cœur chaîné, annulations exactes, falsification signée
-- [x] 07.1-09-PLAN.md — TEST-105/107 : sauts visibles, date fixe, horloges simulées et injectées
-- [x] 07.1-10-PLAN.md — ARCH-101 (D-03) : avertissement de mouvement en double avec confirmation
-- [x] 07.1-11-PLAN.md — MAINT-101 : ENTETES_V2 et colonnes complétables dérivées de la spécification
-- [x] 07.1-12-PLAN.md — MAINT-102 : code mort supprimé
-- [x] 07.1-13-PLAN.md — MAINT-107/110 : duplications internes de l'écriture, du type ValeurAttendue et du pointeur
-- [x] 07.1-14-PLAN.md — MAINT-102 : module neutre communFiche, ErreurEcriture depuis cellules
-- [x] 07.1-15-PLAN.md — MAINT-102 : fabrique baseDeTestV2 rangée sous tests/
-- [x] 07.1-16-PLAN.md — MAINT-102 : format 1 rangé sous src/domaine/v1, première moitié (xlsx/, modele/)
-- [x] 07.1-17-PLAN.md — MAINT-102 : format 1 rangé sous src/domaine/v1, seconde moitié (stock/, anomalies/) et garde finale
-- [x] 07.1-18-PLAN.md — MAINT-103/110 : controlerDemande partagé, un seul état de confirmation
-- [x] 07.1-19-PLAN.md — MAINT-105 : EcranValidation découpé, règle complexity
-- [x] 07.1-20-PLAN.md — MAINT-106 : MESSAGE_VERROU unique, traducteur d'erreurs exhaustif
-- [x] 07.1-21-PLAN.md — MAINT-104 : exécuteur d'écriture commun, messages des stores, disponibilites.ts, gate final
-
-### Phase 07.2: Corrections de l'audit senior du cycle 2 (INSERTED)
-**Goal**: Une fiche validée n'est jamais annoncée « ajoutée » sans avoir été écrite, même après l'échec d'enregistrement d'une autre fiche sans numéro. Le build publié est relié au code livré. Source : `.arthemis/reports/dev-senior-2-1.md` (DS2-01 bloquant, DS2-02 majeur).
-**Depends on**: Phase 07.1
-**Requirements**: aucun nouveau (findings d'audit : DS2-01, DS2-02)
-**Success Criteria** (what must be TRUE):
-  1. Une fiche X sans numéro dont l'enregistrement a échoué, puis une fiche Y de la même espèce validée ensuite, reçoivent deux numéros différents ; à la revalidation de X ou sur « Vérifier dans la base », X n'est jamais conclue enregistrée sur le lot de Y, et la photo de Y n'est pas remplacée.
-  2. Une fiche n'est conclue « enregistrée » par son journal que si le lot relu porte son identifiant et ses valeurs ; sinon elle reste à valider ou part en vérification.
-  3. `npm run verifier-publication` échoue si `publication/` n'a pas été construit depuis les sources actuelles (empreinte dans `A_PUBLIER.json`) ; le calcul de l'empreinte est testé ; le gate complet reste vert.
-**Plans:** 3/3 plans complete
-
-Plans:
-- [x] 07.2-01-PLAN.md — Journal avec ses valeurs et rapprochement strict : une fiche n'est plus conclue sur le lot d'une autre (DS2-01, D-02 à D-04)
-- [x] 07.2-02-PLAN.md — Empreinte des entrées du build dans A_PUBLIER.json et npm run verifier-publication (DS2-02, D-05)
-- [x] 07.2-03-PLAN.md — Numéros réservés par le journal, message de « Vérifier dans la base », gate complet (DS2-01, D-01, D-03)
-
-### Phase 07.3: Règle unique de rapprochement de la réception (INSERTED)
-**Goal**: Toute la réception juge « cette fiche est-elle écrite ? » par une seule règle stricte : identifiant, valeurs écrites par la fiche, et colonnes de saisie qu'aucun geste n'écrit restées vides. Une fiche n'est plus conclue « enregistrée » sur le lot d'une autre, ni après un retour de version (DS2-05), ni pour une fiche presque vide prise dans un autre onglet (DS2-06). Source : `.arthemis/reports/dev-senior-2-2.md` (DS2-05, DS2-06, reste de DS2-04, DS2-07).
-**Depends on**: Phase 07.2
-**Requirements**: aucun nouveau (findings d'audit : DS2-04 reste, DS2-05, DS2-06, DS2-07)
-**Success Criteria** (what must be TRUE):
-  1. Après un retour de version qui fait disparaître le lot d'une fiche X « enregistrée », puis une fiche Y qui reprend son numéro, le réexamen remet X « à valider » (code du retour de version) au lieu de la laisser « enregistrée » ; la photo de Y n'est pas remplacée.
-  2. Une fiche presque vide (espèce et date seules), en échec, n'est pas conclue « enregistrée » sur le lot d'une fiche plus complète qui a pris son numéro ; un tri, une clôture ou un test fait après l'écriture d'une fiche ne la fait pas passer pour absente.
-  3. `lotEnregistreAbsent` et le rapprochement de la reprise utilisent la même règle ; `numerosReserves` nettoie le numéro saisi comme le contrôle et réserve aussi le numéro du journal ; les sondes DS2-05 et DS2-06 sont inversées en tests ; le gate complet reste vert.
-**Plans:** 2/2 plans complete
-
-Plans:
-- [x] 07.3-01-PLAN.md — Mode fiche du comparateur et une seule règle « écrite ou pas » : sondes DS2-05 et DS2-06 inversées, non-régression des gestes (D-01, D-02, D-04)
-- [x] 07.3-02-PLAN.md — Numéros réservés nettoyés comme le contrôle, saisi et journal (D-03), gate complet de la phase
-
-### Phase 07.4: Rapprochement sans mode et preuve par la photo (INSERTED)
-**Goal**: La réception n'a plus qu'une règle « fiche écrite ou pas », sans mode, et une fiche n'est jamais conclue « enregistrée » sur un lot dont la photo appartient à une autre fiche. Source : `.arthemis/reports/dev-senior-2-3.md` (DS2-10, DS2-11).
-**Depends on**: Phase 07.3
-**Requirements**: aucun nouveau (findings d'audit : DS2-10, DS2-11)
-**Success Criteria** (what must be TRUE):
-  1. Une fiche « enregistrée » presque vide dont le lot disparaît après un retour de version, et dont le numéro est repris par une fiche Y qui contient toutes ses valeurs, repasse « à valider » au réexamen et compte dans `compterARevalider` ; la photo de Y n'est pas remplacée.
-  2. Une fiche presque vide en échec n'est pas conclue « enregistrée » sur le lot d'une fiche Y qui ne diffère d'elle que par la masse triée ou la date de tri : si `photos/<identifiant>` désigne une autre fiche, la fiche n'est pas conclue et la photo n'est pas rattachée ; une vraie reprise (document absent ou pointant déjà vers la fiche) conclut comme avant.
-  3. `lotEcritParLeJournal` n'a plus de paramètre de mode ; les sondes N1 et N2 du dev senior sont inversées en tests ; la non-régression par les gestes réels reste verte ; le gate complet reste vert.
-**Plans:** 2/2 plans complete
-
-Plans:
-- [x] 07.4-01-PLAN.md — Règle unique sans mode : N1 inversée, lotEcritParLeJournal sans paramètre de mode (DS2-10)
-- [x] 07.4-02-PLAN.md — La photo, seconde preuve : lireRattachementPhoto, N2 inversée (revalidation, reprise), iso-fonctionnel, panne, gate complet (DS2-11)
-
-### Phase 07.5: Départage par la ligne quand la photo désigne une autre fiche (INSERTED)
-**Goal**: Une fiche dont le lot est en base et porte exactement ses valeurs n'est jamais réécrite en doublon, même quand le document `photos/` du lot a été posé à tort par une autre fiche. Source : `.arthemis/reports/dev-senior-2-4.md` (DS2-13, régression de 07.4).
-**Depends on**: Phase 07.4
-**Requirements**: aucun nouveau (finding d'audit : DS2-13)
-**Success Criteria** (what must be TRUE):
-  1. Scénario M1 du dev senior (deux onglets, X presque vide en échec, Y qui prend son numéro et dont le rattachement de photo échoue, X conclue à tort sur le lot de Y) : à la reprise, Y est conclue « enregistrée », il n'y a qu'un lot, et la photo du lot redevient celle de Y.
-  2. Le scénario N2 de 07.4 reste fermé : une fiche presque vide dont le lot porte des colonnes `completable` qu'elle n'a pas écrites, et dont la photo désigne une autre fiche, n'est pas conclue.
-  3. Le départage n'ajoute aucune lecture ni écriture dans `db` ; les tests de 07.3 et 07.4 restent verts ; le gate complet reste vert.
-**Plans:** 1/1 plans complete
-
-Plans:
-- [x] 07.5-01-PLAN.md — Départage par la ligne dans preuveParLaPhoto (mode ajout) : M1 inversée par la reprise et la revalidation, limite D-02 documentée, gate complet
-
-## Progress
-
-| Phase | Plans Complete | Status | Completed |
-|-------|----------------|--------|-----------|
-| 5. Format v2 et migration de la base | 8/8 | Complete    | 2026-12-14 |
-| 6. L'app sur le format v2 | 15/15 | Complete    | 2026-12-14 |
-| 7. Nouveaux gestes et publication de la version 0.2.0 | 10/11 | Complete    | 2026-12-15 |
-| 07.1. Corrections de l'audit du cycle 2 | 21/21 | Complete    | 2026-12-14 |
-| 07.2. Corrections de l'audit senior du cycle 2 | 3/3 | Complete    | 2026-12-14 |
-| 07.3. Règle unique de rapprochement de la réception | 2/2 | Complete    | 2026-12-15 |
-| 07.4. Rapprochement sans mode et preuve par la photo | 2/2 | Complete    | 2026-12-15 |
-| 07.5. Départage par la ligne quand la photo désigne une autre fiche | 1/1 | Complete    | 2026-12-15 |
+</details>
 
 ## Backlog
 

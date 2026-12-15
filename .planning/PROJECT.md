@@ -13,24 +13,19 @@ Les équipes de collecteurs remplissent une fiche papier par lot. L'utilisatrice
 ## Current State
 
 - **v1.0 livrée le 08/12/2026** (version produit 0.1.0) : saisie des fiches par photo, sorties, consultation, export, installation en un lien. Recettée par Tanguy sur son compte.
-- **Cycle 2 (v1.1) en cours, 14/12/2026 :** phases 5 à 7 livrées, puis la phase 07.1 qui solde l'audit du cycle 2 (ARCH-101 et les 26 mineurs retenus). Il reste la mesure de lecture sur de vraies fiches (IA-102) et la publication de la v0.2.0.
-- **Pas encore en production :** l'utilisatrice installera directement la version suivante, avec la nouvelle base (décision de Tanguy du 08/12/2026).
+- **v1.1 livrée le 15/12/2026** (version produit 0.2.0) : base au format 2 migrée depuis le classeur du 15 octobre, statuts, mouvements typés, tri, clôture, tests de germination, réception enrichie. **Première installation chez l'utilisatrice**, vérifiée par Tanguy le 15/12.
+- **Dette suivie :** backlog 999.1 à 999.5 ; mesure de lecture sur de vraies fiches (IA-102) non faite ; fiche du lot qui n'affiche pas encore certains champs enregistrés (sacs, motif de clôture…).
 
-## Current Milestone: v1.1 Amélioration du tableau
+## Next Milestone Goals
 
-**Goal:** une base Excel restructurée qui rend le stock fiable (masse brute et triée séparées, statuts, mouvements typés, informations normalisées hors des Remarques), et l'app qui la gère.
+À définir en RETOUR_ROADMAP, chacun re-briefé avant lancement : fiche papier v2, visualisation du stock et alertes, sortie par besoin de chantier, questions en français sur les données, module SIG (`docs/roadmap/ROADMAP_V2.md`), plus la revue des backlogs 999.x.
 
-**Target features:**
-- Script de migration v1 vers v2, rejouable sur l'inventaire à jour, avec rapports de contrôle et d'anomalies.
-- Lots : masses brute et triée, statut et clôture, commune et site, sacs, lieu de stockage, identifiant unique, formules corrigées.
-- Mouvements typés, sortie sur masse triée (brut en exception), reprise d'inventaire historique.
-- Historique des tests de germination, listes en tableaux nommés, tableau des espèces avec attributs.
-- App sur le format v2 : enregistrer le tri, clôturer un lot, saisir un test, sorties typées, stock depuis les mouvements.
-- Publication v0.2.0 et installation chez l'utilisatrice avec la base v2.
+<details>
+<summary>Milestone v1.1 Amélioration du tableau (livré le 15/12/2026)</summary>
 
-**Cadrage :** `docs/roadmap/AMELIORATION_TABLEAU.md` (validé par Tanguy le 08/12/2026).
+**Goal :** une base Excel restructurée qui rend le stock fiable, et l'app qui la gère. Cadrage : `docs/roadmap/AMELIORATION_TABLEAU.md`. Archive : `milestones/v1.1-ROADMAP.md`, `milestones/v1.1-REQUIREMENTS.md`.
 
-**Ensuite**, chacune re-briefée avant lancement : fiche papier v2, visualisation du stock, sortie par besoin, module SIG (`docs/roadmap/ROADMAP_V2.md`).
+</details>
 
 ## Requirements
 
@@ -46,10 +41,17 @@ Les équipes de collecteurs remplissent une fiche papier par lot. L'utilisatrice
 - ✓ Elle télécharge le classeur Excel à jour à tout moment — v1.0
 - ✓ Base Excel préparée à partir du classeur du 15 octobre 2026, avec tout l'historique — v1.0
 - ✓ Installation telle quelle depuis le dépôt GitHub public (sans données), base transmise à part — v1.0 (recette sur le compte de Tanguy)
+- ✓ Base au format 2 migrée par un script rejouable, avec rapports de contrôle et d'anomalies, ouverte dans Excel sans réparation — v1.1
+- ✓ Lots avec masses brute et triée, statut et clôture, commune et site, sacs, lieu de stockage, identifiant unique — v1.1
+- ✓ Mouvements typés (sortie de brut en exception), stock et statut calculés depuis les mouvements — v1.1
+- ✓ Historique des comptages et tests de germination, dernier test visible au Stock — v1.1
+- ✓ Gestes dans l'app : enregistrer le tri, clôturer un lot et annuler la clôture, saisir un test — v1.1
+- ✓ Export, Secours et installation sur base v2 ; installation réelle chez l'utilisatrice — v1.1 (15/12/2026)
 
 ### Active
 
-- [ ] Amélioration du tableau (voir Next Milestone Goals).
+- [ ] Mesure de la lecture sur de vraies fiches (IA-102), outil prêt (IA-106 corrigé).
+- [ ] Afficher sur la fiche du lot les champs enregistrés mais non montrés (backlog 999.5).
 - [ ] Questions en français sur ses données, Claude répondant à partir du classeur (v2, EXPL-01).
 - [ ] Visualisation du stock et alertes (v2, EXPL-02, EXPL-03), à re-briefer.
 - [ ] Sortie par besoin de chantier (v2, EXPL-04), à re-briefer.
@@ -98,7 +100,9 @@ Sortis du hors-périmètre le 08/12/2026 : la refonte de la fiche papier (roadma
 | Nous préparons la base, l'utilisatrice n'importe rien | Elle reste en lien avec nous, nous faisons la reprise | ✓ Good |
 | Livraison par un dépôt GitHub public, sans données (base transmise à part) | Elle installe en un lien, sans compte GitHub, et devient propriétaire de l'app | ✓ Good (Tanguy, 04/12, confirmé 07/12) |
 | Une seule utilisatrice | Pas de besoin de travail à plusieurs pour l'instant | — Pending |
-| Installation directement en v0.2.0 avec la nouvelle base | Éviter de migrer une base déjà vivante | Retenu (Tanguy, 08/12) |
+| Installation directement en v0.2.0 avec la nouvelle base | Éviter de migrer une base déjà vivante | ✓ Good : installée chez l'utilisatrice le 15/12 |
+| La structure du classeur évolue en format 2 (migration rejouable) | Stock fiable : masses, statuts, mouvements typés | ✓ Good : v1.1, contrôle avant/après positif |
+| Base v0.2.0 tirée du 15 octobre, sans inventaire à jour | Décision de Tanguy du 15/12 | — À revoir si un inventaire arrive (rejeu prêt) |
 | Module SIG sans géolocalisation | Exploitation de données SIG uniquement | Retenu (Tanguy, 08/12) |
 
 ## Evolution
@@ -119,4 +123,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-12-14 after phase 07.1*
+*Last updated: 2026-12-15 after v1.1 milestone*
