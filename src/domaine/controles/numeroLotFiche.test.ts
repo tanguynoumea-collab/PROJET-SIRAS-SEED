@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { dateUtcVersSerie } from '../dates/serie';
-import { controlerNumeroLot } from './numeroLotFiche';
+import { controlerNumeroLot, nettoyerNumeroLot } from './numeroLotFiche';
 
 const s = (a: number, m: number, j: number) => dateUtcVersSerie(new Date(Date.UTC(a, m - 1, j)));
 const REC = s(2026, 12, 2); // semaine ISO 49 de 2026
@@ -82,5 +82,17 @@ describe('controlerNumeroLot', () => {
     const r = base({ texte: '', dateReception: null });
     expect(r.numero).toBeNull();
     expect(r.numeroPropose).toBeNull();
+  });
+});
+
+describe('nettoyerNumeroLot (07.3 D-03)', () => {
+  it('retire espaces, points et tirets', () => {
+    expect(nettoyerNumeroLot(' 26 49 05 ')).toBe('264905');
+    expect(nettoyerNumeroLot('26.49-05')).toBe('264905');
+  });
+
+  it('rend une chaîne vide pour un texte absent ou blanc', () => {
+    expect(nettoyerNumeroLot(undefined)).toBe('');
+    expect(nettoyerNumeroLot('   ')).toBe('');
   });
 });

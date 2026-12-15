@@ -37,9 +37,28 @@ describe('numerosReserves (07.2 D-01)', () => {
     expect(numerosReserves(fiches, 'x')).toEqual([]);
   });
 
-  it('le numéro saisi, nettoyé, passe avant le journal', () => {
+  it('le numéro saisi, nettoyé, et le numéro du journal sont réservés tous les deux', () => {
     expect(numerosReserves([fiche('a', 'a_valider', ' 265002 ', '265001')], 'x')).toEqual([
       '265002',
+      '265001',
+    ]);
+  });
+
+  it('un numéro saisi avec espaces, points ou tirets est réservé nettoyé, comme le contrôle (07.3 D-03)', () => {
+    expect(numerosReserves([fiche('a', 'a_valider', '26 49 05', null)], 'x')).toEqual(['264905']);
+    expect(numerosReserves([fiche('a', 'a_valider', '26.49-05', null)], 'x')).toEqual(['264905']);
+  });
+
+  it('journal N et numéro saisi M : N et M réservés (07.3 D-03)', () => {
+    expect(numerosReserves([fiche('a', 'enregistrement', '265007', '265003')], 'x')).toEqual([
+      '265007',
+      '265003',
+    ]);
+  });
+
+  it('numéro saisi égal au journal une fois nettoyé : réservé une seule fois (07.3 D-03)', () => {
+    expect(numerosReserves([fiche('a', 'a_valider', '26 50 01', '265001')], 'x')).toEqual([
+      '265001',
     ]);
   });
 
