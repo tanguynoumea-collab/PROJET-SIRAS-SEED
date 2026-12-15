@@ -247,6 +247,12 @@ Ajoutés après l'audit senior du cycle 2 (`.arthemis/reports/dev-senior-2-1.md`
 - **DS2-06 :** Mineur, démontré. En mode `completion`, une fiche presque vide (espèce et date) peut être conclue sur le lot d'une autre fiche qui a pris son numéro dans un autre onglet. Piste : exiger vides les colonnes que la fiche pouvait écrire et qu'aucun geste n'écrit.
 - **DS2-07 :** Mineur. `numerosReserves` ne nettoie pas le numéro saisi comme `numeroLotFiche.ts:28`, et ne réserve plus le numéro du journal quand un numéro est saisi.
 - **DS2-08, DS2-09 :** Info. Une collision vue au démarrage ou au réexamen remet la fiche à valider sans message ; la garde de publication ne relie pas le bundle au manifeste (`--sans-build` sur un `dist/` périmé, spike v1 hors empreinte).
+
+Ajoutés après la re-vérification senior de la phase 07.3 (`.arthemis/reports/dev-senior-2-3.md`, zéro bloquant) :
+- **DS2-05, DS2-07 :** fermés par la phase 07.3. **DS2-04 (deux règles) et DS2-06 :** partiels, voir DS2-10 et DS2-11.
+- **DS2-10 :** Mineur, XS. `lotEnregistreAbsent` reste en mode `completion` (D-02 amendée) pour tolérer une retouche hors app qu'aucune voie ne permet ; le résidu de DS2-05 (fiche enregistrée presque vide, numéro repris) reste démontré. Piste : passer `lotEnregistreAbsent` en mode `'fiche'` et retirer le paramètre de mode.
+- **DS2-11 :** Mineur, S. Le mode `'fiche'` ignore les colonnes `completable` même quand c'est une autre fiche (pas un geste) qui les a remplies : une fiche presque vide est encore conclue sur le lot d'une fiche qui ne diffère que par la masse triée. Piste : avant de conclure, lire `photos/<identifiant>` et traiter une autre fiche comme une collision.
+- **DS2-12 :** Info, XS. Le numéro du journal reste réservé après correction du numéro saisi : une fiche dont le papier porte ce numéro est refusée comme « déjà pris ».
 - **À décider par Tanguy :** la proposition 3 de DS2-01, qui revoit D-06 et D-03 du cycle 1 : après un échec certain, le journal passe en trace.
 
 Toujours en attente de décision : TEN-101, règle `db` admin dans le manifeste.
