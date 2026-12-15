@@ -202,7 +202,7 @@ Plans:
 | 07.1. Corrections de l'audit du cycle 2 | 21/21 | Complete    | 2026-12-14 |
 | 07.2. Corrections de l'audit senior du cycle 2 | 3/3 | Complete    | 2026-12-14 |
 | 07.3. Règle unique de rapprochement de la réception | 2/2 | Complete    | 2026-12-15 |
-| 07.4. Rapprochement sans mode et preuve par la photo | 2/2 | Complete   | 2026-12-15 |
+| 07.4. Rapprochement sans mode et preuve par la photo | 2/2 | Complete    | 2026-12-15 |
 
 ## Backlog
 
