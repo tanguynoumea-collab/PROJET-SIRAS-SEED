@@ -21,13 +21,13 @@ progress:
 See: .planning/PROJECT.md (updated 2026-12-08)
 
 **Core value:** Une fiche papier photographiée devient un lot juste dans la base Excel, sans ressaisie et sans quitter Claude.
-**Current focus:** Phase 07.4 — rapprochement-sans-mode-et-preuve-par-la-photo
+**Current focus:** Phase 07.5 — departage-par-la-ligne
 
 ## Current Position
 
-Phase: 999.1
-Plan: Not started
-Status: Phase complete — ready for verification
+Phase: 07.5 (departage-par-la-ligne) — EXECUTING
+Plan: 1 of 1
+Status: Executing Phase 07.5
 Last activity: 2026-12-15
 
 Progress: [███░░░░░░░] 33%
@@ -134,6 +134,7 @@ Progress: [███░░░░░░░] 33%
 - Phase 07.2 inserted after Phase 7: Corrections de l'audit senior du cycle 2 (URGENT) : DS2-01 bloquant et DS2-02 (.arthemis/reports/dev-senior-2-1.md)
 - Phase 07.3 inserted after Phase 7: Règle unique de rapprochement de la réception (URGENT, décision de Tanguy du 15/12) : DS2-05, DS2-06, reste de DS2-04, DS2-07 (.arthemis/reports/dev-senior-2-2.md)
 - Phase 07.4 inserted after Phase 7: Rapprochement sans mode et preuve par la photo (URGENT, décision de Tanguy du 15/12) : DS2-10, DS2-11 (.arthemis/reports/dev-senior-2-3.md)
+- Phase 07.5 inserted after Phase 7: Départage par la ligne quand la photo désigne une autre fiche (URGENT, décision de Tanguy du 15/12) : DS2-13 (.arthemis/reports/dev-senior-2-4.md)
 
 ### Decisions
 

@@ -33,6 +33,7 @@ Détail complet : [milestones/v1.0-ROADMAP.md](milestones/v1.0-ROADMAP.md).
 - [x] **Phase 07.2: Corrections de l'audit senior du cycle 2** (INSERTED) - DS2-01 (fiche annoncée ajoutée sans être écrite) et DS2-02 (build publié relié au code) (completed 2026-12-14)
 - [x] **Phase 07.3: Règle unique de rapprochement de la réception** (INSERTED) - DS2-05, DS2-06, reste de DS2-04 et DS2-07 : une seule règle stricte « fiche écrite ou pas » (completed 2026-12-15)
 - [x] **Phase 07.4: Rapprochement sans mode et preuve par la photo** (INSERTED) - DS2-10 et DS2-11 : une seule règle sans mode, et la photo comme seconde preuve (completed 2026-12-15)
+- [ ] **Phase 07.5: Départage par la ligne quand la photo désigne une autre fiche** (INSERTED) - DS2-13 : pas de doublon quand la photo a été posée à tort
 
 ## Phase Details
 
@@ -192,6 +193,19 @@ Plans:
 - [x] 07.4-01-PLAN.md — Règle unique sans mode : N1 inversée, lotEcritParLeJournal sans paramètre de mode (DS2-10)
 - [x] 07.4-02-PLAN.md — La photo, seconde preuve : lireRattachementPhoto, N2 inversée (revalidation, reprise), iso-fonctionnel, panne, gate complet (DS2-11)
 
+### Phase 07.5: Départage par la ligne quand la photo désigne une autre fiche (INSERTED)
+**Goal**: Une fiche dont le lot est en base et porte exactement ses valeurs n'est jamais réécrite en doublon, même quand le document `photos/` du lot a été posé à tort par une autre fiche. Source : `.arthemis/reports/dev-senior-2-4.md` (DS2-13, régression de 07.4).
+**Depends on**: Phase 07.4
+**Requirements**: aucun nouveau (finding d'audit : DS2-13)
+**Success Criteria** (what must be TRUE):
+  1. Scénario M1 du dev senior (deux onglets, X presque vide en échec, Y qui prend son numéro et dont le rattachement de photo échoue, X conclue à tort sur le lot de Y) : à la reprise, Y est conclue « enregistrée », il n'y a qu'un lot, et la photo du lot redevient celle de Y.
+  2. Le scénario N2 de 07.4 reste fermé : une fiche presque vide dont le lot porte des colonnes `completable` qu'elle n'a pas écrites, et dont la photo désigne une autre fiche, n'est pas conclue.
+  3. Le départage n'ajoute aucune lecture ni écriture dans `db` ; les tests de 07.3 et 07.4 restent verts ; le gate complet reste vert.
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (run /gsd:plan-phase 07.5 to break down)
+
 ## Progress
 
 | Phase | Plans Complete | Status | Completed |
@@ -203,6 +217,7 @@ Plans:
 | 07.2. Corrections de l'audit senior du cycle 2 | 3/3 | Complete    | 2026-12-14 |
 | 07.3. Règle unique de rapprochement de la réception | 2/2 | Complete    | 2026-12-15 |
 | 07.4. Rapprochement sans mode et preuve par la photo | 2/2 | Complete    | 2026-12-15 |
+| 07.5. Départage par la ligne quand la photo désigne une autre fiche | 0/0 | Not started |  |
 
 ## Backlog
 
@@ -273,6 +288,7 @@ Ajoutés après la re-vérification senior de la phase 07.3 (`.arthemis/reports/
 
 Ajoutés après la re-vérification senior de la phase 07.4 (`.arthemis/reports/dev-senior-2-4.md`, zéro bloquant) :
 - **DS2-10 :** fermé par 07.4. **DS2-04 (deux règles) :** fermé pour le rapprochement de ligne. **DS2-11 et DS2-06 :** partiels (Y saisie à la main ; Y dont la photo n'est pas encore rattachée).
+- **Repris par la phase 07.5 (décision de Tanguy du 15/12/2026) :** DS2-13.
 - **DS2-13 :** Mineur, régression de 07.4, XS. Deux onglets, X presque vide en échec, Y (même valeurs plus des colonnes completable) prend son numéro mais le rattachement de sa photo échoue : X est conclue sur le lot de Y et y pose sa photo ; à la reprise Y voit « autre_fiche », revient « à valider » et sa revalidation l'écrit une seconde fois (doublon, contraire à 04.2 D-03). Piste : sur « autre_fiche », conclure quand même si la ligne porte exactement les valeurs de la fiche (`ligneRelueConforme` mode `'ajout'`).
 - **DS2-14 :** Info. `journalEnCollision` et `lotEnregistreAbsent` restent sur la ligne seule (limite (b) de 07.4, pas de `MESSAGE_NUMERO_PRIS` pour une collision vue par la photo). Piste : un prédicat asynchrone unique écrit / absent / collision / panne, avec DS2-13 et DS2-08 ; la limite (a) se ferme en lisant le journal des autres fiches.
 - **À décider par Tanguy :** la proposition 3 de DS2-01, qui revoit D-06 et D-03 du cycle 1 : après un échec certain, le journal passe en trace.
