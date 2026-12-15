@@ -32,6 +32,7 @@ Détail complet : [milestones/v1.0-ROADMAP.md](milestones/v1.0-ROADMAP.md).
 - [x] **Phase 07.1: Corrections de l'audit du cycle 2** (INSERTED) - ARCH-101 et les 26 mineurs retenus au triage du 14/12 (completed 2026-12-14)
 - [x] **Phase 07.2: Corrections de l'audit senior du cycle 2** (INSERTED) - DS2-01 (fiche annoncée ajoutée sans être écrite) et DS2-02 (build publié relié au code) (completed 2026-12-14)
 - [x] **Phase 07.3: Règle unique de rapprochement de la réception** (INSERTED) - DS2-05, DS2-06, reste de DS2-04 et DS2-07 : une seule règle stricte « fiche écrite ou pas » (completed 2026-12-15)
+- [ ] **Phase 07.4: Rapprochement sans mode et preuve par la photo** (INSERTED) - DS2-10 et DS2-11 : une seule règle sans mode, et la photo comme seconde preuve
 
 ## Phase Details
 
@@ -177,6 +178,19 @@ Plans:
 - [x] 07.3-01-PLAN.md — Mode fiche du comparateur et une seule règle « écrite ou pas » : sondes DS2-05 et DS2-06 inversées, non-régression des gestes (D-01, D-02, D-04)
 - [x] 07.3-02-PLAN.md — Numéros réservés nettoyés comme le contrôle, saisi et journal (D-03), gate complet de la phase
 
+### Phase 07.4: Rapprochement sans mode et preuve par la photo (INSERTED)
+**Goal**: La réception n'a plus qu'une règle « fiche écrite ou pas », sans mode, et une fiche n'est jamais conclue « enregistrée » sur un lot dont la photo appartient à une autre fiche. Source : `.arthemis/reports/dev-senior-2-3.md` (DS2-10, DS2-11).
+**Depends on**: Phase 07.3
+**Requirements**: aucun nouveau (findings d'audit : DS2-10, DS2-11)
+**Success Criteria** (what must be TRUE):
+  1. Une fiche « enregistrée » presque vide dont le lot disparaît après un retour de version, et dont le numéro est repris par une fiche Y qui contient toutes ses valeurs, repasse « à valider » au réexamen et compte dans `compterARevalider` ; la photo de Y n'est pas remplacée.
+  2. Une fiche presque vide en échec n'est pas conclue « enregistrée » sur le lot d'une fiche Y qui ne diffère d'elle que par la masse triée ou la date de tri : si `photos/<identifiant>` désigne une autre fiche, la fiche n'est pas conclue et la photo n'est pas rattachée ; une vraie reprise (document absent ou pointant déjà vers la fiche) conclut comme avant.
+  3. `lotEcritParLeJournal` n'a plus de paramètre de mode ; les sondes N1 et N2 du dev senior sont inversées en tests ; la non-régression par les gestes réels reste verte ; le gate complet reste vert.
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (run /gsd:plan-phase 07.4 to break down)
+
 ## Progress
 
 | Phase | Plans Complete | Status | Completed |
@@ -187,6 +201,7 @@ Plans:
 | 07.1. Corrections de l'audit du cycle 2 | 21/21 | Complete    | 2026-12-14 |
 | 07.2. Corrections de l'audit senior du cycle 2 | 3/3 | Complete    | 2026-12-14 |
 | 07.3. Règle unique de rapprochement de la réception | 2/2 | Complete    | 2026-12-15 |
+| 07.4. Rapprochement sans mode et preuve par la photo | 0/0 | Not started |  |
 
 ## Backlog
 
@@ -250,6 +265,7 @@ Ajoutés après l'audit senior du cycle 2 (`.arthemis/reports/dev-senior-2-1.md`
 
 Ajoutés après la re-vérification senior de la phase 07.3 (`.arthemis/reports/dev-senior-2-3.md`, zéro bloquant) :
 - **DS2-05, DS2-07 :** fermés par la phase 07.3. **DS2-04 (deux règles) et DS2-06 :** partiels, voir DS2-10 et DS2-11.
+- **Repris par la phase 07.4 (décision de Tanguy du 15/12/2026) :** DS2-10, DS2-11.
 - **DS2-10 :** Mineur, XS. `lotEnregistreAbsent` reste en mode `completion` (D-02 amendée) pour tolérer une retouche hors app qu'aucune voie ne permet ; le résidu de DS2-05 (fiche enregistrée presque vide, numéro repris) reste démontré. Piste : passer `lotEnregistreAbsent` en mode `'fiche'` et retirer le paramètre de mode.
 - **DS2-11 :** Mineur, S. Le mode `'fiche'` ignore les colonnes `completable` même quand c'est une autre fiche (pas un geste) qui les a remplies : une fiche presque vide est encore conclue sur le lot d'une fiche qui ne diffère que par la masse triée. Piste : avant de conclure, lire `photos/<identifiant>` et traiter une autre fiche comme une collision.
 - **DS2-12 :** Info, XS. Le numéro du journal reste réservé après correction du numéro saisi : une fiche dont le papier porte ce numéro est refusée comme « déjà pris ».

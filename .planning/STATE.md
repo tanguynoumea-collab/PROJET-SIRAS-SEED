@@ -131,6 +131,7 @@ Progress: [███░░░░░░░] 33%
 - Phase 07.1 inserted after Phase 7: Corrections de l'audit du cycle 2 (URGENT) : ARCH-101 et les 26 mineurs retenus au triage du 14/12 (audits/saas-council-2026-12-14.md)
 - Phase 07.2 inserted after Phase 7: Corrections de l'audit senior du cycle 2 (URGENT) : DS2-01 bloquant et DS2-02 (.arthemis/reports/dev-senior-2-1.md)
 - Phase 07.3 inserted after Phase 7: Règle unique de rapprochement de la réception (URGENT, décision de Tanguy du 15/12) : DS2-05, DS2-06, reste de DS2-04, DS2-07 (.arthemis/reports/dev-senior-2-2.md)
+- Phase 07.4 inserted after Phase 7: Rapprochement sans mode et preuve par la photo (URGENT, décision de Tanguy du 15/12) : DS2-10, DS2-11 (.arthemis/reports/dev-senior-2-3.md)
 
 ### Decisions
 
