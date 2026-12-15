@@ -18,7 +18,7 @@
   },
   "route": "full",
   "phase": "CLOTURE_MILESTONE",
-  "phase_status": "attente_humaine",
+  "phase_status": "en_cours",
   "cycle": {
     "numero": 2,
     "demarre_le": "2026-12-08T15:00:32Z",
@@ -87,10 +87,10 @@
       "differe": false
     },
     "go_publication": {
-      "valide": false,
-      "le": null,
-      "commit": null,
-      "preuve": null,
+      "valide": true,
+      "le": "2026-12-15T15:30:00Z",
+      "commit": "22d4cc0",
+      "preuve": "Tanguy dans le chat le 15/12/2026 : « Go publication » (version 0.2.0 MINOR, publication/ regenere, tag v0.2.0, push GitHub)",
       "differe": false
     },
     "roadmap": {
@@ -233,12 +233,13 @@
       "type": "porte_non_couverte",
       "titre": "porte 6 tests E2E non couverte (cycle 2) : aucun outillage E2E, parcours couverts par tests de composant et recettes a l ecran",
       "gravite": "majeur",
-      "statut": "ouvert",
+      "statut": "renonce",
       "proprietaire": "humain",
       "ouvert_le": "2026-12-15T14:30:00Z",
       "source": "gate cycle 2",
-      "ref": ".arthemis/reports/gate-2-cloture.md",
-      "condition_levee": "outillage ajoute ou renoncement date au go"
+      "ref": "go publication du 15/12 : porte 6 presentee non couverte avant le go",
+      "condition_levee": "outillage ajoute ou renoncement date au go",
+      "ferme_le": "2026-12-15"
     }
   ],
   "livraisons": [
@@ -330,5 +331,5 @@
       }
     }
   },
-  "maj": "2026-12-15T14:30:00Z"
+  "maj": "2026-12-15T15:30:00Z"
 }
