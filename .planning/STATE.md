@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: Amélioration du tableau
 status: verifying
-stopped_at: Completed 07.4-02-PLAN.md
-last_updated: "2026-12-15T10:06:16.177Z"
+stopped_at: Completed 07.5-01-PLAN.md
+last_updated: "2026-12-15T11:01:36.649Z"
 last_activity: 2026-12-15
 progress:
-  total_phases: 11
-  completed_phases: 6
-  total_plans: 62
-  completed_plans: 61
+  total_phases: 12
+  completed_phases: 7
+  total_plans: 63
+  completed_plans: 62
   percent: 33
 ---
 
@@ -27,7 +27,7 @@ See: .planning/PROJECT.md (updated 2026-12-08)
 
 Phase: 07.5 (departage-par-la-ligne) — EXECUTING
 Plan: 1 of 1
-Status: Executing Phase 07.5
+Status: Phase complete — ready for verification
 Last activity: 2026-12-15
 
 Progress: [███░░░░░░░] 33%
@@ -125,6 +125,7 @@ Progress: [███░░░░░░░] 33%
 | Phase 07.3 P02 | 20min | 2 tasks | 4 files |
 | Phase 07.4 P01 | 25min | 2 tasks | 4 files |
 | Phase 07.4 P02 | 60min | 3 tasks | 4 files |
+| Phase 07.5 P01 | 40min | 3 tasks | 2 files |
 
 ### Roadmap Evolution
 
@@ -212,6 +213,7 @@ Recent decisions affecting current work:
 - [Phase 07.3]: 07.3 D-02 amendée : une seule fonction de rapprochement ; mode fiche pour les fiches non conclues, completion pour lotEnregistreAbsent ; résidu accepté documenté
 - [Phase 07.4]: 07.4 D-01 : une seule règle de rapprochement sans mode ; remplace 07.3 D-02 amendée
 - [Phase 07.4]: D-02 : photos/<clé> seconde preuve avant de conclure une fiche par son journal (revalidation et reprise)
+- [Phase 07.5]: 07.5 D-01 : photo d'une autre fiche départagée par la ligne (ligneRelueConforme, mode 'ajout') dans preuveParLaPhoto
 
 ### Pending Todos
 
@@ -243,6 +245,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-12-15T09:54:58.571Z
-Stopped at: Completed 07.4-02-PLAN.md
+Last session: 2026-12-15T11:01:36.641Z
+Stopped at: Completed 07.5-01-PLAN.md
 Resume file: None

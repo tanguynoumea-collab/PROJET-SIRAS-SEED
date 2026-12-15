@@ -33,7 +33,7 @@ Détail complet : [milestones/v1.0-ROADMAP.md](milestones/v1.0-ROADMAP.md).
 - [x] **Phase 07.2: Corrections de l'audit senior du cycle 2** (INSERTED) - DS2-01 (fiche annoncée ajoutée sans être écrite) et DS2-02 (build publié relié au code) (completed 2026-12-14)
 - [x] **Phase 07.3: Règle unique de rapprochement de la réception** (INSERTED) - DS2-05, DS2-06, reste de DS2-04 et DS2-07 : une seule règle stricte « fiche écrite ou pas » (completed 2026-12-15)
 - [x] **Phase 07.4: Rapprochement sans mode et preuve par la photo** (INSERTED) - DS2-10 et DS2-11 : une seule règle sans mode, et la photo comme seconde preuve (completed 2026-12-15)
-- [ ] **Phase 07.5: Départage par la ligne quand la photo désigne une autre fiche** (INSERTED) - DS2-13 : pas de doublon quand la photo a été posée à tort
+- [x] **Phase 07.5: Départage par la ligne quand la photo désigne une autre fiche** (INSERTED) - DS2-13 : pas de doublon quand la photo a été posée à tort (completed 2026-12-15)
 
 ## Phase Details
 
@@ -201,10 +201,10 @@ Plans:
   1. Scénario M1 du dev senior (deux onglets, X presque vide en échec, Y qui prend son numéro et dont le rattachement de photo échoue, X conclue à tort sur le lot de Y) : à la reprise, Y est conclue « enregistrée », il n'y a qu'un lot, et la photo du lot redevient celle de Y.
   2. Le scénario N2 de 07.4 reste fermé : une fiche presque vide dont le lot porte des colonnes `completable` qu'elle n'a pas écrites, et dont la photo désigne une autre fiche, n'est pas conclue.
   3. Le départage n'ajoute aucune lecture ni écriture dans `db` ; les tests de 07.3 et 07.4 restent verts ; le gate complet reste vert.
-**Plans:** 1 plan
+**Plans:** 1/1 plans complete
 
 Plans:
-- [ ] 07.5-01-PLAN.md — Départage par la ligne dans preuveParLaPhoto (mode ajout) : M1 inversée par la reprise et la revalidation, limite D-02 documentée, gate complet
+- [x] 07.5-01-PLAN.md — Départage par la ligne dans preuveParLaPhoto (mode ajout) : M1 inversée par la reprise et la revalidation, limite D-02 documentée, gate complet
 
 ## Progress
 
@@ -217,7 +217,7 @@ Plans:
 | 07.2. Corrections de l'audit senior du cycle 2 | 3/3 | Complete    | 2026-12-14 |
 | 07.3. Règle unique de rapprochement de la réception | 2/2 | Complete    | 2026-12-15 |
 | 07.4. Rapprochement sans mode et preuve par la photo | 2/2 | Complete    | 2026-12-15 |
-| 07.5. Départage par la ligne quand la photo désigne une autre fiche | 0/0 | Not started |  |
+| 07.5. Départage par la ligne quand la photo désigne une autre fiche | 1/1 | Complete   | 2026-12-15 |
 
 ## Backlog
 
