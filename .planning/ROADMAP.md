@@ -253,7 +253,7 @@ Plans:
 **Goal:** [Captured for future planning] Points restés ouverts après la re-vérification de la phase 07.1 (`audits/saas-council-reverification-2026-12-14.md`).
 
 À faire avant la mesure 07.1-D1 :
-- **IA-106 :** noter `""` pour une case vide dans le protocole de mesure.
+- **IA-106 :** noter `""` pour une case vide dans le protocole de mesure. Fait le 15/12/2026 (gsd:fast) : `""` imposé au protocole, cases vides et valeurs inventées comptées par la commande.
 
 Mineurs nouveaux :
 - **SEC-108 (+IA-105, TEST-110) :** ignorer `donnees/` en entier ; passer `livraison.test.ts` à `git ls-files -z` ; corriger la phrase « `donnees/` est ignoré » du protocole.

@@ -233,6 +233,7 @@ None yet.
 | # | Description | Date | Commit | Status | Directory |
 |---|-------------|------|--------|--------|-----------|
 | 261214-mcv | Corriger les bloquants DR2-B1 à DR2-B5 de la design review du cycle 2 (tampon, focus, menu au clavier, liste sur téléphone, aperçu v1) | 2026-12-14 | 6f6d9f1 | Verified | [261214-mcv-corriger-les-bloquants-de-la-design-revi](./quick/261214-mcv-corriger-les-bloquants-de-la-design-revi/) |
+| 261215-fast | IA-106 : case vide notée "" dans le protocole de mesure, valeurs inventées comptées | 2026-12-15 | (ce commit) | Done | fast |
 | fast | Bandeau du format 2 replié sur téléphone (DR2-B6) | 2026-12-14 | 3bd9756 | Verified | — |
 | 261208-l19 | Logo officiel SIRAS en SVG dans le rail (remplace la feuille CSS) | 2026-12-08 | 37c1280 | Verified | [261208-l19-remplacer-le-logo-feuille-du-rail-par-le](./quick/261208-l19-remplacer-le-logo-feuille-du-rail-par-le/) |
 | 261207-gv9 | Préfixe d'année du numéro de lot tiré de la date de réception (plus de « 26 » en dur) et anonymisation du résumé gka | 2026-12-07 | aef2e36 | Verified | [261207-gv9-prefixe-annee-du-numero-de-lot-tire-de-l](./quick/261207-gv9-prefixe-annee-du-numero-de-lot-tire-de-l/) |

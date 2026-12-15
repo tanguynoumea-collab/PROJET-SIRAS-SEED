@@ -20,11 +20,13 @@ Tanguy saisit à la main chaque fiche dans un fichier `paires.json` rangé sous 
 { "paires": [ { "lue": { "espece": "…" }, "reference": { "espece": "…" } } ] }
 ```
 
-Les clés sont les noms de `CHAMPS_SAISIE` : numeroLot, espece, dateReception, commune, site, client, collecteur, masseBrute, masseBruteUnite, masseTriee, masseTrieeUnite, nombreSacs, remarques, dateComptage, grainesParGramme, dateGermination, tauxGermination, lieuStockage. Un champ absent de `reference` n'est pas compté ; un champ présent dans `reference` et absent de `lue` compte faux.
+Les clés sont les noms de `CHAMPS_SAISIE` : numeroLot, espece, dateReception, commune, site, client, collecteur, masseBrute, masseBruteUnite, masseTriee, masseTrieeUnite, nombreSacs, remarques, dateComptage, grainesParGramme, dateGermination, tauxGermination, lieuStockage.
+
+**Chaque référence porte les 18 clés.** Une case vide sur le papier se note `""`, jamais en omettant la clé : c'est ainsi qu'une valeur inventée par Claude dans une case vide est comptée fausse (IA-106). Un champ absent de `reference` n'est pas compté, et la commande le signale.
 
 ## 4. Lecture
 
-Pour chaque fiche, copier dans `lue` les valeurs affichées par l'écran de validation, avant toute correction.
+Pour chaque fiche, copier dans `lue` les valeurs affichées par l'écran de validation, avant toute correction. Un champ vide à l'écran se note `""` (une clé absente de `lue` vaut aussi vide).
 
 ## 5. Calcul
 
@@ -32,7 +34,7 @@ Pour chaque fiche, copier dans `lue` les valeurs affichées par l'écran de vali
 npx tsx scripts/recette/comparer-lectures.ts "donnees/recette/paires.json"
 ```
 
-La commande affiche, pour chaque champ compté, les justes sur le total et le taux, puis le taux global et la liste des champs sous le seuil. La comparaison ignore la casse et les espaces multiples, et traite `1,5` comme `1.5` et `0120` comme `120`. Code de sortie : 0 si aucun champ n'est sous le seuil, 1 sinon, 2 si le fichier est introuvable ou invalide.
+La commande affiche, pour chaque champ compté, les justes sur le total et le taux, puis le taux global, le nombre de cases vides et de valeurs inventées dedans, la liste des champs sous le seuil, et un avertissement si une référence n'a pas toutes ses clés. La comparaison ignore la casse et les espaces multiples, et traite `1,5` comme `1.5` et `0120` comme `120`. Code de sortie : 0 si aucun champ n'est sous le seuil et aucune valeur n'est inventée, 1 sinon, 2 si le fichier est introuvable ou invalide.
 
 ## 6. Seuil d'alerte
 
