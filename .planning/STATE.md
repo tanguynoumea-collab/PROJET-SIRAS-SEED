@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: Amélioration du tableau
 status: verifying
-stopped_at: Completed-07.2-03-PLAN.md
-last_updated: "2026-12-14T19:06:49.898Z"
+stopped_at: Completed 07.3-01-PLAN.md
+last_updated: "2026-12-15T08:05:28.396Z"
 last_activity: 2026-12-14
 progress:
-  total_phases: 9
+  total_phases: 10
   completed_phases: 4
-  total_plans: 58
-  completed_plans: 57
+  total_plans: 60
+  completed_plans: 58
   percent: 33
 ---
 
@@ -121,6 +121,7 @@ Progress: [███░░░░░░░] 33%
 | Phase 07.2 P02 | 15min | 2 tasks | 8 files |
 | Phase 07.2 P01 | 40min | 2 tasks | 4 files |
 | Phase 07.2 P03 | 35min | 3 tasks | 6 files |
+| Phase 07.3 P01 | 30min | 2 tasks | 6 files |
 
 ### Roadmap Evolution
 
@@ -203,6 +204,7 @@ Recent decisions affecting current work:
 - [Phase ?]: La v0.2.0 s'installe avec la base migrée depuis l'inventaire à jour transmis par Tanguy, migration rejouée juste avant le go de publication — Tanguy, 14/12/2026
 - [Phase 07.1]: Mouvement en double : avertissement bloquant jusqu'à confirmation (doublonConfirme), retiré par tout changement du mouvement
 - [Phase 07.1]: 11 : en-têtes v2 en un seul exemplaire (ENTETES_V2), colonnes complétables dérivées de SPEC_V2
+- [Phase 07.3]: 07.3 D-02 amendée : une seule fonction de rapprochement ; mode fiche pour les fiches non conclues, completion pour lotEnregistreAbsent ; résidu accepté documenté
 
 ### Pending Todos
 
@@ -234,6 +236,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-12-14T18:58:35.748Z
-Stopped at: Completed-07.2-03-PLAN.md
+Last session: 2026-12-15T08:05:28.391Z
+Stopped at: Completed 07.3-01-PLAN.md
 Resume file: None
