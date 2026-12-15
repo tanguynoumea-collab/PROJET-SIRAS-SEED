@@ -1696,3 +1696,134 @@ describe('07.4 D-02 : la photo, seconde preuve avant de conclure (DS2-11)', () =
     );
   });
 });
+
+// Contre-sonde M1 de l'audit senior 2-4 (DS2-13), assertions inversées : quand la photo du lot
+// désigne une autre fiche, la ligne départage (07.5 D-01, mode 'ajout').
+describe('07.5 D-01 : départage par la ligne quand la photo désigne une autre fiche (DS2-13)', () => {
+  const photoDe = (b: Banc, id: string): string | null =>
+    (b.claude.inspecter().docs[`photos/${id}`] as { ficheId?: string } | undefined)?.ficheId ??
+    null;
+
+  /**
+   * Scénario M1, étapes 1 à 3 : X presque vide en échec, Y = X + masse triée prend son numéro mais
+   * son rattachement de photo échoue, puis X revalidée est conclue à tort sur le lot de Y et pose
+   * sa photo. Ce dernier point est le résidu DS2-11/DS2-06 du backlog 999.4, non corrigé ici.
+   */
+  async function m1JusquaXConclue(b: Banc) {
+    const x = await fichePrete(b, {}, { textes: { espece: 'GTA', dateReception: '03/12/26' } });
+    b.etat.regle = (op) => (op === 'assets.upload' ? { code: 'not_granted' } : null);
+    const iX1 = refusee(await lancer(b, x));
+    b.etat.regle = null;
+    expect(iX1.code).toBe('lecture_seule');
+    expect(iX1.fiche.statut).toBe('a_valider');
+    expect(iX1.fiche.journal).not.toBeNull();
+    const n = iX1.fiche.journal!.numeroRetenu;
+    const idX = iX1.fiche.journal!.identifiant!;
+
+    const y = await fichePrete(
+      b,
+      {},
+      {
+        textes: {
+          espece: 'GTA',
+          dateReception: '03/12/26',
+          masseTriee: '400',
+          masseTrieeUnite: 'g',
+        },
+      },
+    );
+    b.etat.regle = (op, _n, c) =>
+      op === 'db.set' && c?.startsWith('photos/') ? { code: 'unavailable' } : null;
+    const iY = attendue(await lancer(b, y, []));
+    b.etat.regle = null;
+    expect(iY.numeroLot).toBe(n);
+    expect(iY.photoAttachee).toBe(false);
+    expect(photoDe(b, idX)).toBeNull();
+    b.base = iY.base;
+    const yStockee = (await b.reception.lireHorsCache(y.id))!;
+    expect(yStockee.statut).toBe('enregistrement');
+    const lotsApresY = iY.base.classeurV2.lots.length;
+    const lotY = iY.base.classeurV2.lots.find((l) => l.identifiant === idX)!;
+
+    // Prémisses du départage : Y explique toute la ligne, X non.
+    expect(ligneRelueConforme('TabStock', lotY, yStockee.journal!.valeursStock!, 'ajout')).toBe(
+      true,
+    );
+    expect(ligneRelueConforme('TabStock', lotY, iX1.fiche.journal!.valeursStock!, 'ajout')).toBe(
+      false,
+    );
+
+    // X revalidée : conclue à tort sur le lot de Y (résidu DS2-11/DS2-06, backlog 999.4).
+    const iX2 = attendue(await lancer(b, iX1.fiche));
+    expect(iX2.numeroLot).toBe(n);
+    expect(photoDe(b, idX)).toBe(x.id);
+    return { x, iX1, n, idX, y, iY, yStockee, lotsApresY };
+  }
+
+  it('M1, reprise : Y écrite sans sa photo, X conclue à tort sur son lot : Y est conclue, un seul lot, la photo redevient celle de Y', async () => {
+    const b = await creerBanc();
+    const { y, n, idX, yStockee, lotsApresY } = await m1JusquaXConclue(b);
+    const avant = b.claude.journal().length;
+    const [yr] = await reprendreFiches([yStockee], b.base, b.reception);
+    const ops = b.claude.journal().slice(avant);
+
+    expect(yr!.statut).toBe('enregistree');
+    expect(yr!.resultat?.numeroLot).toBe(n);
+    expect(yr!.resultat?.photoAttachee).toBe(true);
+    expect(docDe(b, y.id).statut).toBe('enregistree');
+    expect(photoDe(b, idX)).toBe(y.id);
+    const apres = await b.depot.charger();
+    expect(apres.classeurV2.lots.length).toBe(lotsApresY);
+    expect(apres.classeurV2.lots.filter((l) => l.masseTrieeG === 400).length).toBe(1);
+    // Aucune lecture nouvelle : une seule lecture de photos/, aucune écriture de la base.
+    expect(ops.filter((l) => l.startsWith('db.get photos/')).length).toBe(1);
+    expect(ops.some((l) => l.startsWith('assets.upload'))).toBe(false);
+    expect(ops.some((l) => l.startsWith('db.set base/'))).toBe(false);
+    expect(refusee(await lancer(b, yr!)).code).toBe('deja_traitee');
+  });
+
+  it('M1, revalidation : une fiche à valider dont le lot porte exactement ses valeurs est conclue sans seconde écriture', async () => {
+    const b = await creerBanc();
+    const { y, n, idX, yStockee, lotsApresY } = await m1JusquaXConclue(b);
+    // État atteint par la reprise de 07.4, ou après deux retours de version (lot retiré puis
+    // restauré) ; testé au niveau de la fonction, faute de chemin court dans le banc.
+    const yAValider: FicheReception = { ...yStockee, statut: 'a_valider' };
+    const db = (await b.claude.use('db'))!;
+    await db.doc(`reception/${y.id}`).set(yAValider as unknown as Record<string, unknown>);
+    const enregistrer = vi.spyOn(b.depot, 'enregistrer');
+    const iY2 = attendue(await lancer(b, yAValider));
+
+    expect(iY2.numeroLot).toBe(n);
+    expect(enregistrer).not.toHaveBeenCalled();
+    expect(iY2.fiche.statut).toBe('enregistree');
+    expect(docDe(b, y.id).statut).toBe('enregistree');
+    expect(photoDe(b, idX)).toBe(y.id);
+    const apres = await b.depot.charger();
+    expect(apres.classeurV2.lots.length).toBe(lotsApresY);
+    expect(apres.classeurV2.lots.filter((l) => l.masseTrieeG === 400).length).toBe(1);
+  });
+
+  it('journal sans valeursStock (antérieur à 07.2) : pas de départage, la reprise remet à valider', async () => {
+    const b = await creerBanc();
+    const ok = attendue(await lancer(b, await fichePrete(b)));
+    const idF = ok.fiche.journal!.identifiant!;
+    const db = (await b.claude.use('db'))!;
+    await db.doc(`photos/${idF}`).set({
+      assetId: ok.fiche.photo!.assetId,
+      ficheId: 'fiche-autre',
+      creeLe: '2026-01-01T00:00:00.000Z',
+    });
+    const sansValeurs = { ...ok.fiche.journal! };
+    delete sansValeurs.valeursStock;
+    const fiche: FicheReception = {
+      ...ok.fiche,
+      statut: 'enregistrement',
+      resultat: null,
+      journal: sansValeurs,
+    };
+    await db.doc(`reception/${fiche.id}`).set(fiche as unknown as Record<string, unknown>);
+    const [r] = await reprendreFiches([fiche], ok.base, b.reception);
+    expect(r!.statut).toBe('a_valider');
+    expect(photoDe(b, idF)).toBe('fiche-autre');
+  });
+});
