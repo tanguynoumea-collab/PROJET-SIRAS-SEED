@@ -119,36 +119,39 @@
       "type": "finding",
       "titre": "Colonne Q Nb graines disponibles affiche #VALEUR! sur les lignes vides (formule sans garde IF)",
       "gravite": "mineur",
-      "statut": "ouvert",
+      "statut": "ferme",
       "proprietaire": "ia",
       "ouvert_le": "2026-12-04T13:12:53Z",
       "source": ".arthemis/reports/recette-excel-1.md",
-      "ref": null,
-      "condition_levee": "corrige dans la preparation de la base, recette Excel refaite"
+      "ref": "format v2 (LOT-06, LIST-01) et recette Excel 05-D2 pass : 0 cellule en erreur, 8 menus alimentes, 0 entree vide",
+      "condition_levee": "corrige dans la preparation de la base, recette Excel refaite",
+      "ferme_le": "2026-12-15"
     },
     {
       "id": "F2-colonne-R",
       "type": "finding",
       "titre": "Colonne R Pepiniere/Ventes #VALEUR! en Excel francais (TEXT dependant de la locale)",
       "gravite": "mineur",
-      "statut": "ouvert",
+      "statut": "ferme",
       "proprietaire": "ia",
       "ouvert_le": "2026-12-04T13:12:53Z",
       "source": ".arthemis/reports/recette-excel-1.md",
-      "ref": null,
-      "condition_levee": "corrige dans la preparation de la base, recette Excel refaite"
+      "ref": "format v2 (LOT-06, LIST-01) et recette Excel 05-D2 pass : 0 cellule en erreur, 8 menus alimentes, 0 entree vide",
+      "condition_levee": "corrige dans la preparation de la base, recette Excel refaite",
+      "ferme_le": "2026-12-15"
     },
     {
       "id": "F3-liste-especes",
       "type": "finding",
       "titre": "Entrees vides en fin de liste deroulante Espece (plage Listes A2:A1000)",
       "gravite": "mineur",
-      "statut": "ouvert",
+      "statut": "ferme",
       "proprietaire": "ia",
       "ouvert_le": "2026-12-04T13:12:53Z",
       "source": ".arthemis/reports/recette-excel-1.md",
-      "ref": null,
-      "condition_levee": "corrige dans la preparation de la base, recette Excel refaite"
+      "ref": "format v2 (LOT-06, LIST-01) et recette Excel 05-D2 pass : 0 cellule en erreur, 8 menus alimentes, 0 entree vide",
+      "condition_levee": "corrige dans la preparation de la base, recette Excel refaite",
+      "ferme_le": "2026-12-15"
     },
     {
       "id": "action-source-ecrasee",
@@ -160,7 +163,8 @@
       "ouvert_le": "2026-12-07T08:20:00Z",
       "source": ".arthemis/reports/recette-base-2.md",
       "ref": null,
-      "condition_levee": "fichier original remis et tests reels verts"
+      "condition_levee": "fichier original remis et tests reels verts",
+      "note_2026_12_15": "original non remis ; le fichier en place est l export du 07/12 de la base amorcee sans aucun geste (684 350 o) ; le rejeu 07-11 donne la meme empreinte de contenu que la migration de phase 5 (daaaa8ef...) : base livree fidele au 15 octobre"
     },
     {
       "id": "quota-lecture-fiche",
@@ -203,24 +207,38 @@
       "type": "uat",
       "titre": "05-HUMAN-UAT partial : reste 05-D1 doublons d identifiant (blocks 7) ; 05-D2 recette Excel passee le 14/12",
       "gravite": "majeur",
-      "statut": "ouvert",
+      "statut": "ferme",
       "proprietaire": "humain",
       "ouvert_le": "2026-12-08T17:28:36Z",
       "source": ".planning/phases/05-format-v2-et-migration-de-la-base/05-HUMAN-UAT.md",
-      "ref": "05-D1",
-      "condition_levee": "05-D1 tranche avec l utilisatrice et migration rejouee avant la phase 7"
+      "ref": "05-HUMAN-UAT.md complete (05-D1 confirme par Tanguy le 14/12, 05-D2 pass)",
+      "condition_levee": "05-D1 tranche avec l utilisatrice et migration rejouee avant la phase 7",
+      "ferme_le": "2026-12-15"
     },
     {
       "id": "inventaire-a-jour",
       "type": "action_humaine",
       "titre": "Transmettre l inventaire a jour : la migration est rejouee dessus avant le go de la v0.2.0",
       "gravite": "majeur",
-      "statut": "ouvert",
+      "statut": "renonce",
       "proprietaire": "humain",
       "ouvert_le": "2026-12-14T12:09:09Z",
       "source": "07-CONTEXT.md D-14",
-      "ref": "v0.2.0",
-      "condition_levee": "fichier d inventaire depose sous donnees/source et chemin donne a Claude"
+      "ref": "decision Tanguy 15/12 (non fait sans) ; 07-11 rejoue sur la base du 15 octobre, f4dc4d8",
+      "condition_levee": "fichier d inventaire depose sous donnees/source et chemin donne a Claude",
+      "ferme_le": "2026-12-15"
+    },
+    {
+      "id": "GATE-2-P6",
+      "type": "porte_non_couverte",
+      "titre": "porte 6 tests E2E non couverte (cycle 2) : aucun outillage E2E, parcours couverts par tests de composant et recettes a l ecran",
+      "gravite": "majeur",
+      "statut": "ouvert",
+      "proprietaire": "humain",
+      "ouvert_le": "2026-12-15T14:30:00Z",
+      "source": "gate cycle 2",
+      "ref": ".arthemis/reports/gate-2-cloture.md",
+      "condition_levee": "outillage ajoute ou renoncement date au go"
     }
   ],
   "livraisons": [
@@ -295,10 +313,13 @@
           "resultat": "ok"
         },
         "plan_retour_arriere": {
-          "annulation_code": "Republier sur la meme URL le publication/ du tag precedent, ou restaurer la version precedente depuis l historique de versions de l artifact",
-          "code_avant_compatible_base_apres": true,
-          "sort_des_donnees_ecrites": "Lots et sorties restent dans le classeur range dans l app et ses versions gardees ; exporter l Excel avant d annuler ; restauration par Excel exporte (PLAT-05)",
-          "signal_de_declenchement": "Classeur exporte qui demande reparation dans Excel, lot perdu ou en double, app qui ne demarre plus ou capacite indisponible"
+          "version": "0.2.0",
+          "ecrit_le": "2026-12-15",
+          "annulation_code": "Aucune version anterieure n est installee chez l utilisatrice : la v0.2.0 est la premiere. Retour arriere = restaurer la version precedente de l artifact depuis son historique de versions (mise a jour 0.2.x ratee), ou republier sur la meme adresse le publication/ du dernier tag 0.2.x sain. Jamais de retour a la v0.1.0 : elle ne lit pas la base v2 (cadrage-2).",
+          "code_avant_compatible_base_apres": false,
+          "compatibilite_detail": "v0.1.0 incompatible avec la base v2 ; entre versions 0.2.x compatible tant que le format reste 2 (signature 2).",
+          "sort_des_donnees_ecrites": "Le classeur v2 reste range dans l app avec ses versions gardees (pointeur et precedentes). Exporter l Excel avant tout retour arriere ; restauration par le Secours depuis un export signe 2 (APP-09). Base transmise SIRAS_base_20261215.xlsx (sha256 a4537c22...) conservee hors depot par Tanguy ; classeur v1 d origine de l utilisatrice intact, utilisable dans Excel en dernier recours.",
+          "signal_de_declenchement": "Base v2 refusee a l installation, classeur exporte qui demande reparation dans Excel, lot perdu ou en double, geste (tri, cloture, test, mouvement) qui echoue, app qui ne demarre plus ou capacite indisponible"
         },
         "migrations_appliquees": [],
         "verification_11a": {
@@ -309,5 +330,5 @@
       }
     }
   },
-  "maj": "2026-12-15T11:25:14Z"
+  "maj": "2026-12-15T14:30:00Z"
 }
