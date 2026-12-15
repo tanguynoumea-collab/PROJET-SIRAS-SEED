@@ -3,8 +3,8 @@
   "app": {
     "file_path": "publication/app/index.html",
     "files": [
-      "publication/app/assets/index-BBeeiERf.css",
-      "publication/app/assets/index-DZWaXlWN.js",
+      "publication/app/assets/index-Bu6fQuzt.css",
+      "publication/app/assets/index-D7IHwHQJ.js",
       "publication/app/assets/xlsx-BN1j4uYL.js"
     ],
     "capabilities": {
@@ -32,5 +32,10 @@
       "downloads": {}
     },
     "consigne": "Test de publication S9 (données factices). Nouvel artifact PRIVÉ, puis cliquer « Lancer S1 à S4 »."
+  },
+  "empreinte": {
+    "algorithme": "sha256",
+    "valeur": "77d13eb6d2540b88aa2064315823bb701b73ceab8f1135cec4bd6670eac35f36",
+    "fichiers": 190
   }
 }

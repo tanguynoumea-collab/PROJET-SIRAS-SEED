@@ -2,6 +2,40 @@
 
 Toutes les évolutions notables de SIRAS Seed. Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), numérotation [SemVer](https://semver.org/lang/fr/).
 
+## [0.2.0] - 2026-12-15
+
+Nouvelle base au format 2 et nouveaux gestes sur les lots. Première installation chez l'utilisatrice.
+
+### Ajouté
+
+- **Base au format 2**, préparée à partir du classeur du 15 octobre 2026 : masse brute et masse triée séparées, commune et site séparés avec un tableau des sites, nombre de sacs, lieu de stockage, ancien numéro et second client dans leurs propres colonnes. Les Remarques ne gardent que le texte libre.
+- **Statut de chaque lot**, dans Excel comme dans l'app : À trier, Disponible, Épuisé, Masse inconnue, ou une clôture (Éliminé avec son motif, Fusionné dans un autre lot, Introuvable).
+- **Identifiant unique** pour chaque lot, utilisé par tous les mouvements. Les numéros en double sont signalés dans le rapport d'anomalies.
+- **Mouvements typés** : sortie chantier, semis pépinière, vente, élimination, ajustement d'inventaire, fusion. Une sortie porte sur le trié ; une sortie de brut reste possible en exception explicite sur un lot À trier.
+- **Enregistrer le tri** d'un lot : la masse triée s'écrit sur la ligne du lot, qui passe de À trier à Disponible.
+- **Clôturer un lot** (éliminé, fusionné, introuvable) et annuler une clôture faite par erreur.
+- **Saisir un comptage ou un test de germination** ; l'historique des tests est repris des Remarques, et le Stock montre le dernier comptage et le dernier test de chaque lot.
+- **Réception enrichie** : masse brute, commune et site, nombre de sacs et lieu de stockage, remplis aussi par la lecture de la photo.
+- **Fiche du lot complète** : statut en couleur, masses brute et triée, mouvements typés, historique des tests.
+- **Classeur plus solide** : plus de `#VALEUR!`, listes en tableaux nommés dont les menus suivent la liste, onglet des espèces prêt à recevoir des attributs, 5 000 lignes de lots et 10 000 lignes de mouvements prêtes.
+
+### Changé
+
+- L'export, la restauration de secours et l'installation travaillent avec la base au format 2. Un classeur au format 1 est refusé avec une explication.
+- Le stock restant et le statut se calculent depuis la masse triée et tous les mouvements ; « stock inconnu » ne reste que pour les lots sans aucune masse.
+
+### Sécurité des données
+
+- Une fiche n'est jamais annoncée « ajoutée » sans avoir été écrite, même après l'échec d'une autre fiche, et une fiche lue deux fois ne crée pas de lot en double.
+- Un mouvement identique à un mouvement existant demande une confirmation explicite.
+- Une panne de lecture de la photo d'un lot s'affiche comme telle, avec un bouton pour réessayer.
+- Le build publié est relié au code livré par une empreinte vérifiée avant publication.
+
+### Connu, à venir
+
+- La fiche du lot n'affiche pas encore le nombre de sacs, le motif de clôture ni quelques autres champs pourtant enregistrés.
+- Calage de la lecture sur de vraies fiches de collecteurs et relevé du quota consommé par lecture : pas encore mesurés.
+
 ## [0.1.0] - 2026-12-08
 
 Première version de l'app de gestion du stock de graines, à installer dans Claude.
@@ -32,4 +66,5 @@ Première version de l'app de gestion du stock de graines, à installer dans Cla
 - Calage de la lecture sur de vraies fiches de collecteurs, photos HEIC depuis un iPhone, relevé du quota consommé par lecture : à faire à l'installation.
 - Deux colonnes calculées du Stock affichées en #VALEUR! sur les lignes vides dans Excel en français : corrigé dans une prochaine préparation de la base.
 
+[0.2.0]: https://github.com/tanguynoumea-collab/PROJET-SIRAS-SEED/releases/tag/v0.2.0
 [0.1.0]: https://github.com/tanguynoumea-collab/PROJET-SIRAS-SEED/releases/tag/v0.1.0
