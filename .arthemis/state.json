@@ -17,8 +17,8 @@
     "roadmap_projet": "docs/roadmap/ROADMAP_V2.md"
   },
   "route": "full",
-  "phase": "IDLE",
-  "phase_status": "terminee",
+  "phase": "ROADMAP",
+  "phase_status": "en_cours",
   "cycle": null,
   "gsd": {
     "planning_dir": ".planning",
@@ -334,9 +334,9 @@
           "resultat": "ok",
           "preuve": "Tanguy dans le chat le 15/12 : « Installation faite chez elle, tout est ok »"
         },
-        "collecte_due": true
+        "collecte_due": false
       }
     }
   },
-  "maj": "2026-12-15T17:15:00Z"
+  "maj": "2026-12-15T17:30:00Z"
 }
