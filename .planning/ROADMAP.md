@@ -28,7 +28,7 @@ Détail complet : [milestones/v1.0-ROADMAP.md](milestones/v1.0-ROADMAP.md).
 
 - [x] **Phase 5: Format v2 et migration de la base** - Le classeur v2 et le script de migration rejouable, avec rapports de contrôle et d'anomalies (completed 2026-12-08)
 - [x] **Phase 6: L'app sur le format v2** - Lecture et écriture du format v2, stock et statuts calculés depuis les mouvements, réception enrichie, fiche du lot (completed 2026-12-14)
-- [ ] **Phase 7: Nouveaux gestes et publication de la version 0.2.0** - Tri, clôture, tests de germination, export et installation sur base v2, puis gate, audits et publication
+- [x] **Phase 7: Nouveaux gestes et publication de la version 0.2.0** - Tri, clôture, tests de germination, export et installation sur base v2, puis gate, audits et publication (completed 2026-12-15)
 - [x] **Phase 07.1: Corrections de l'audit du cycle 2** (INSERTED) - ARCH-101 et les 26 mineurs retenus au triage du 14/12 (completed 2026-12-14)
 - [x] **Phase 07.2: Corrections de l'audit senior du cycle 2** (INSERTED) - DS2-01 (fiche annoncée ajoutée sans être écrite) et DS2-02 (build publié relié au code) (completed 2026-12-14)
 - [x] **Phase 07.3: Règle unique de rapprochement de la réception** (INSERTED) - DS2-05, DS2-06, reste de DS2-04 et DS2-07 : une seule règle stricte « fiche écrite ou pas » (completed 2026-12-15)
@@ -99,7 +99,7 @@ Plans:
   3. L'export, la restauration de secours et l'installation fonctionnent avec la base v2 : elle installe l'app directement avec cette base.
   4. Le gate est vert, les tests sont 100 % verts, la revue de design et les audits (council, dev-senior) ne laissent aucun écart bloquant ni critique ouvert, et les migrations se rejouent sur base vide et sur base au schéma du tag précédent.
   5. La version 0.2.0 est bumpée, taguée et poussée, avec CHANGELOG, go daté, vérification 11a en production et plan de retour arrière écrit.
-**Plans:** 10/11 plans executed
+**Plans:** 11/11 plans complete
 **UI hint**: yes
 
 Plans:
@@ -212,7 +212,7 @@ Plans:
 |-------|----------------|--------|-----------|
 | 5. Format v2 et migration de la base | 8/8 | Complete    | 2026-12-14 |
 | 6. L'app sur le format v2 | 15/15 | Complete    | 2026-12-14 |
-| 7. Nouveaux gestes et publication de la version 0.2.0 | 10/11 | In Progress|  |
+| 7. Nouveaux gestes et publication de la version 0.2.0 | 10/11 | Complete    | 2026-12-15 |
 | 07.1. Corrections de l'audit du cycle 2 | 21/21 | Complete    | 2026-12-14 |
 | 07.2. Corrections de l'audit senior du cycle 2 | 3/3 | Complete    | 2026-12-14 |
 | 07.3. Règle unique de rapprochement de la réception | 2/2 | Complete    | 2026-12-15 |

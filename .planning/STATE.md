@@ -4,7 +4,7 @@ milestone: v1.1
 milestone_name: Amélioration du tableau
 status: verifying
 stopped_at: Completed 07-11-PLAN.md
-last_updated: "2026-12-15T12:57:41.841Z"
+last_updated: "2026-12-15T13:04:58.854Z"
 last_activity: 2026-12-15
 progress:
   total_phases: 12
@@ -25,12 +25,12 @@ See: .planning/PROJECT.md (updated 2026-12-08)
 
 ## Current Position
 
-Phase: 999.1
-Plan: Not started
-Status: Phase complete — ready for verification
+Phase: 07.5 (dernière phase du milestone v1.1)
+Plan: tous les plans exécutés
+Status: Milestone v1.1 — phases terminées, clôture ARTHEMIS en cours
 Last activity: 2026-12-15
 
-Progress: [███░░░░░░░] 33%
+Progress: [██████████] 100%
 
 ## Performance Metrics
 

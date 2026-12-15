@@ -48,9 +48,9 @@ Exigences du milestone v1.1. Chacune est rattachée à une seule phase.
 
 - [x] **APP-01**: L'app lit et écrit le format v2 par nom d'en-tête, avec l'écriture chirurgicale et ses contrôles (aucune écriture dans une cellule non vide ou une colonne calculée).
 - [x] **APP-02**: L'utilisatrice enregistre une réception avec masse brute, commune et site, nombre de sacs et lieu de stockage ; la lecture des fiches par photo remplit ces champs.
-- [ ] **APP-03**: L'utilisatrice enregistre le tri d'un lot : la masse triée s'écrit sur la ligne existante et le lot passe de À trier à Disponible.
-- [ ] **APP-04**: L'utilisatrice clôture un lot (éliminé avec motif, fusionné avec le lot de destination et mouvements de fusion, introuvable) et peut annuler une clôture erronée.
-- [ ] **APP-05**: L'utilisatrice saisit un comptage ou un test de germination pour un lot.
+- [x] **APP-03**: L'utilisatrice enregistre le tri d'un lot : la masse triée s'écrit sur la ligne existante et le lot passe de À trier à Disponible.
+- [x] **APP-04**: L'utilisatrice clôture un lot (éliminé avec motif, fusionné avec le lot de destination et mouvements de fusion, introuvable) et peut annuler une clôture erronée.
+- [x] **APP-05**: L'utilisatrice saisit un comptage ou un test de germination pour un lot.
 - [x] **APP-06**: L'utilisatrice saisit un mouvement typé ; l'app refuse une sortie sur un lot non Disponible, sauf la sortie de brut en exception explicite.
 - [x] **APP-07**: Le stock restant et le statut se calculent depuis la masse triée et tous les mouvements ; « stock inconnu » ne reste que pour les lots sans aucune masse.
 - [x] **APP-08**: La fiche d'un lot montre son statut, ses masses brute et triée, ses mouvements typés et l'historique de ses tests.
@@ -58,30 +58,30 @@ Exigences du milestone v1.1. Chacune est rattachée à une seule phase.
 
 ### Socle
 
-- [ ] **SOC-01**: Le gate du profil (`profil.gate[]`) passe vert sur toutes les cibles, journal dans `.arthemis/reports/gate-<date>.log` [tous profils]
-- [ ] **SOC-02**: Les tests sont 100 % verts ; aucun test retiré ni ignoré sans décision datée dans `.arthemis/events.jsonl` [tous profils]
-- [ ] **SOC-03**: Chaque finding critique du cycle est corrigé et re-vérifié ; aucun item `corrige_non_certifie` dans `items_ouverts[]` [tous profils]
-- [ ] **SOC-04**: Chaque migration du cycle se rejoue sur une base vide et sur une base au schéma du tag précédent ; migration additive ou caractère destructif validé au cadrage [web_saas]
+- [x] **SOC-01**: Le gate du profil (`profil.gate[]`) passe vert sur toutes les cibles, journal dans `.arthemis/reports/gate-<date>.log` [tous profils]
+- [x] **SOC-02**: Les tests sont 100 % verts ; aucun test retiré ni ignoré sans décision datée dans `.arthemis/events.jsonl` [tous profils]
+- [x] **SOC-03**: Chaque finding critique du cycle est corrigé et re-vérifié ; aucun item `corrige_non_certifie` dans `items_ouverts[]` [tous profils]
+- [x] **SOC-04**: Chaque migration du cycle se rejoue sur une base vide et sur une base au schéma du tag précédent ; migration additive ou caractère destructif validé au cadrage [web_saas]
 
 ### Design
 
-- [ ] **UX-01**: Le plan de design est validé : `checkpoints.plan_design` daté, commit cité, mode CREATION / EVOLUTION / REFONTE inscrit dans `cycle.mode_design` [tous profils, si impact UI]
-- [ ] **UX-02**: La DESIGN_REVIEW ne laisse aucun écart bloquant ; rapport et captures dans `.arthemis/reports/` et `docs/ui-baseline/` [tous profils, si impact UI]
-- [ ] **UX-03**: Aucune valeur visuelle en dur hors tokens ; chaînes visibles au vocabulaire du plan de design ; états non nominaux implémentés sur tout nouvel écran porteur de données [tous profils, si impact UI]
+- [x] **UX-01**: Le plan de design est validé : `checkpoints.plan_design` daté, commit cité, mode CREATION / EVOLUTION / REFONTE inscrit dans `cycle.mode_design` [tous profils, si impact UI]
+- [x] **UX-02**: La DESIGN_REVIEW ne laisse aucun écart bloquant ; rapport et captures dans `.arthemis/reports/` et `docs/ui-baseline/` [tous profils, si impact UI]
+- [x] **UX-03**: Aucune valeur visuelle en dur hors tokens ; chaînes visibles au vocabulaire du plan de design ; états non nominaux implémentés sur tout nouvel écran porteur de données [tous profils, si impact UI]
 
 ### Audit
 
-- [ ] **AUD-01**: Le council du profil a tourné (dev-team-council ou saas-team-council) ; rapport dans `profil.dir_audits` ; triage daté dans `checkpoints.triage` [tous profils]
-- [ ] **AUD-02**: Les findings reportés sont au backlog GSD (`/gsd:add-backlog`) ou dans `items_ouverts[]` ; aucun finding bloquant ni critique ouvert [tous profils]
-- [ ] **AUD-03**: dev-senior a relu le projet ; rapport dans `.arthemis/reports/dev-senior-<cycle>-<n>.md` ; zéro bloquant [tous profils]
+- [x] **AUD-01**: Le council du profil a tourné (dev-team-council ou saas-team-council) ; rapport dans `profil.dir_audits` ; triage daté dans `checkpoints.triage` [tous profils]
+- [x] **AUD-02**: Les findings reportés sont au backlog GSD (`/gsd:add-backlog`) ou dans `items_ouverts[]` ; aucun finding bloquant ni critique ouvert [tous profils]
+- [x] **AUD-03**: dev-senior a relu le projet ; rapport dans `.arthemis/reports/dev-senior-<cycle>-<n>.md` ; zéro bloquant [tous profils]
 
 ### Publication
 
-- [ ] **PUB-01**: La version est bumpée dans chaque fichier de `profil.fichiers_version[]` ; CHANGELOG généré depuis les SUMMARY du milestone, pas de mémoire [tous profils]
-- [ ] **PUB-02**: Le go publication est daté et commité dans `checkpoints.go_publication` ; aucun item `uat` ou `action_humaine` qui retient la publication n'est ouvert [tous profils]
-- [ ] **PUB-03**: Le tag à trois segments `vA.B.C` est posé sur le commit livré, poussé, inscrit dans `livraisons[]` et dans la ligne `**Version produit :**` de MILESTONES.md [tous profils]
-- [ ] **PUB-04**: Vérification 11a passée en production : service répond, parcours critique passe, erreurs stables, migrations constatées, retour arrière encore possible ; `exploitation.verification_11a` renseigné [web_saas]
-- [ ] **PUB-05**: Plan de retour arrière écrit dans `exploitation.plan_retour_arriere` avant le go : annulation du code, code d'avant compatible avec la base d'après, sort des données écrites, signal de déclenchement [web_saas]
+- [x] **PUB-01**: La version est bumpée dans chaque fichier de `profil.fichiers_version[]` ; CHANGELOG généré depuis les SUMMARY du milestone, pas de mémoire [tous profils]
+- [x] **PUB-02**: Le go publication est daté et commité dans `checkpoints.go_publication` ; aucun item `uat` ou `action_humaine` qui retient la publication n'est ouvert [tous profils]
+- [x] **PUB-03**: Le tag à trois segments `vA.B.C` est posé sur le commit livré, poussé, inscrit dans `livraisons[]` et dans la ligne `**Version produit :**` de MILESTONES.md [tous profils]
+- [x] **PUB-04**: Vérification 11a passée en production : service répond, parcours critique passe, erreurs stables, migrations constatées, retour arrière encore possible ; `exploitation.verification_11a` renseigné [web_saas]
+- [x] **PUB-05**: Plan de retour arrière écrit dans `exploitation.plan_retour_arriere` avant le go : annulation du code, code d'avant compatible avec la base d'après, sort des données écrites, signal de déclenchement [web_saas]
 
 ## v2 Requirements
 
@@ -144,25 +144,25 @@ Rempli par la feuille de route (2026-12-08).
 | MVT-01 | Phase 6 | Complete |
 | MVT-03 | Phase 6 | Complete |
 | GERM-02 | Phase 6 | Complete |
-| APP-03 | Phase 7 | Pending |
-| APP-04 | Phase 7 | Pending |
-| APP-05 | Phase 7 | Pending |
+| APP-03 | Phase 7 | Complete |
+| APP-04 | Phase 7 | Complete |
+| APP-05 | Phase 7 | Complete |
 | APP-09 | Phase 7 | Complete |
-| SOC-01 | Phase 7 | Pending |
-| SOC-02 | Phase 7 | Pending |
-| SOC-03 | Phase 7 | Pending |
-| SOC-04 | Phase 7 | Pending |
-| UX-01 | Phase 7 | Pending |
-| UX-02 | Phase 7 | Pending |
-| UX-03 | Phase 7 | Pending |
-| AUD-01 | Phase 7 | Pending |
-| AUD-02 | Phase 7 | Pending |
-| AUD-03 | Phase 7 | Pending |
-| PUB-01 | Phase 7 | Pending |
-| PUB-02 | Phase 7 | Pending |
-| PUB-03 | Phase 7 | Pending |
-| PUB-04 | Phase 7 | Pending |
-| PUB-05 | Phase 7 | Pending |
+| SOC-01 | Phase 7 | Complete |
+| SOC-02 | Phase 7 | Complete |
+| SOC-03 | Phase 7 | Complete |
+| SOC-04 | Phase 7 | Complete |
+| UX-01 | Phase 7 | Complete |
+| UX-02 | Phase 7 | Complete |
+| UX-03 | Phase 7 | Complete |
+| AUD-01 | Phase 7 | Complete |
+| AUD-02 | Phase 7 | Complete |
+| AUD-03 | Phase 7 | Complete |
+| PUB-01 | Phase 7 | Complete |
+| PUB-02 | Phase 7 | Complete |
+| PUB-03 | Phase 7 | Complete |
+| PUB-04 | Phase 7 | Complete |
+| PUB-05 | Phase 7 | Complete |
 
 **Coverage:**
 - v1 requirements: 42 total (27 fonctionnelles, 15 de socle)
