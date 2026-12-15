@@ -21,14 +21,14 @@ progress:
 See: .planning/PROJECT.md (updated 2026-12-08)
 
 **Core value:** Une fiche papier photographiée devient un lot juste dans la base Excel, sans ressaisie et sans quitter Claude.
-**Current focus:** Phase 07.1 — corrections-de-l-audit-du-cycle-2
+**Current focus:** Phase 07.3 — regle-unique-de-rapprochement-de-la-reception
 
 ## Current Position
 
-Phase: 999.1
-Plan: Not started
-Status: Phase complete — ready for verification
-Last activity: 2026-12-14
+Phase: 07.3 (regle-unique-de-rapprochement-de-la-reception) — EXECUTING
+Plan: 2 of 2
+Status: Executing Phase 07.3
+Last activity: 2026-12-15
 
 Progress: [███░░░░░░░] 33%
 
