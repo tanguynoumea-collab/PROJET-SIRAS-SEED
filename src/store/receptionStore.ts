@@ -19,7 +19,6 @@ import {
   reprendreFiches,
   reexaminerFiches,
   lotEnregistreAbsent,
-  type LotPourJournal,
   enregistrerFiche,
   journalEnCollision,
   MESSAGE_NUMERO_PRIS,
@@ -107,7 +106,7 @@ export interface ReceptionEtat {
   verifierDansLaBase(id: string): Promise<IssueVerification>;
   changerNiveau(n: NiveauLecture): Promise<void>;
   /** 04.5 D-03 : nombre de fiches enregistrées dont le lot n'est pas dans ces lots. */
-  compterARevalider(lots: readonly LotPourJournal[]): number;
+  compterARevalider(lots: BaseChargee['classeurV2']['lots']): number;
 }
 
 const ORDRE: readonly StatutFiche[] = [

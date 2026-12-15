@@ -24,11 +24,18 @@ const valeurLue = (enregistrement: object, champ: string): ValeurLue | undefined
   return v === null || v === undefined ? undefined : (v as ValeurLue);
 };
 
+/**
+ * Une ligne relue porte-t-elle ces valeurs ?
+ * - completion : seules les colonnes écrites sont comparées ;
+ * - ajout : en plus, toute autre colonne de saisie est vide ;
+ * - fiche (07.3 D-01) : comme ajout, sauf les colonnes `completable` de la spécification, que
+ *   les gestes (tri, clôture, annulation) remplissent après l'écriture de la fiche.
+ */
 export function ligneRelueConforme(
   table: NomTableV2,
   enregistrement: object | undefined,
   valeurs: Readonly<Record<string, ValeurCellule>>,
-  mode: 'completion' | 'ajout',
+  mode: 'completion' | 'fiche' | 'ajout',
 ): boolean {
   if (enregistrement === undefined) return false;
   const colonnes = tableV2(table).colonnes;
@@ -39,9 +46,11 @@ export function ligneRelueConforme(
     if (champ === undefined) return false;
     if (!valeurRelueConforme(valeurLue(enregistrement, champ), v)) return false;
   }
-  if (mode === 'ajout') {
+  if (mode !== 'completion') {
     for (const col of colonnes) {
       if (col.role !== 'saisie' || col.entete in valeurs) continue;
+      // 07.3 D-01 : en mode fiche, les colonnes que les gestes complètent (spécification) sont ignorées.
+      if (mode === 'fiche' && col.completable === true) continue;
       const champ = champs[col.cle];
       if (champ === undefined) continue;
       const lue = valeurLue(enregistrement, champ);

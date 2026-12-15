@@ -11,6 +11,7 @@
 // 04.3 : la fiche est relue hors cache avant son journal ; une fiche enregistrée ailleurs rend
 // deja_traitee (D-02) ; la remise à valider ne touche qu'un document portant son propre journal (D-03).
 // 07.2 D-02 : une fiche n'est conclue par son journal que si le lot relu porte son identifiant et ses valeurs (ligneRelueConforme).
+// 07.3 D-01, D-02 : une seule fonction de rapprochement (lotEcritParLeJournal) ; mode fiche pour une fiche non conclue, completion pour une fiche déjà enregistrée.
 // 04.5 D-02 : `reexaminerFiches` remet à valider une fiche enregistrée dont le lot a disparu après
 // un remplacement de version sans enregistrement.
 import { ENTETES_V2 } from '../domaine/modele/colonnesV2';
@@ -169,41 +170,52 @@ function lotDuJournal<L extends LotPourJournal>(
 type LotsV2 = BaseChargee['classeurV2']['lots'];
 
 /**
- * 07.2 D-02 : le lot d'un journal n'est retenu pour conclure la fiche que s'il porte son
- * identifiant ET les valeurs TabStock que la fiche devait écrire (comparateur unique du domaine).
- * Mode completion : seules les colonnes écrites par la fiche sont comparées, pour qu'un geste fait
- * après l'écriture (tri, clôture) ne fasse pas conclure à tort que le lot est absent.
- * Journal antérieur à 07.2 (sans valeursStock) : règle de l'identifiant seul.
+ * Seule règle de rapprochement de la réception (07.2 D-02, 07.3 D-01, D-02 amendée) : le lot porte
+ * l'identifiant du journal et les valeurs TabStock que la fiche a écrites. Le mode dit ce qu'on
+ * exige des colonnes de saisie que la fiche n'a pas écrites :
+ * - 'fiche', pour une fiche pas encore conclue (reprise, revalidation, collision) : elles sont vides,
+ *   sauf celles que les gestes complètent. Une fiche presque vide n'est donc jamais conclue sur le
+ *   lot plus complet d'une autre (DS2-06), et un tri, un test ou une clôture ne gênent pas.
+ * - 'completion', pour une fiche déjà « enregistree » (lotEnregistreAbsent) : elles sont ignorées.
+ *   Une retouche faite hors app sur une colonne que la fiche n'a pas écrite ne la fait pas juger
+ *   absente, ce qui éviterait une réécriture en doublon. Résidu accepté : une fiche enregistrée
+ *   presque vide dont le lot disparaît (retour de version) et dont le numéro est repris par une
+ *   fiche qui contient toutes ses valeurs n'est pas détectée.
+ * Journal antérieur à 07.2 (sans valeursStock) : règle de l'identifiant seul, dans les deux modes.
  */
-function lotEcritParLeJournal(lots: LotsV2, journal: JournalFiche): LotsV2[number] | undefined {
+function lotEcritParLeJournal(
+  lots: LotsV2,
+  journal: JournalFiche,
+  mode: 'fiche' | 'completion',
+): LotsV2[number] | undefined {
   const lot = lotDuJournal(lots, journal);
   if (lot === undefined || journal.valeursStock === undefined) return lot;
-  return ligneRelueConforme('TabStock', lot, journal.valeursStock, 'completion') ? lot : undefined;
+  return ligneRelueConforme('TabStock', lot, journal.valeursStock, mode) ? lot : undefined;
 }
 
 /** 07.2 D-03 : l'identifiant du journal est en base, mais sur un lot aux autres valeurs. */
 export function journalEnCollision(journal: JournalFiche, lots: LotsV2): boolean {
   return (
-    lotDuJournal(lots, journal) !== undefined && lotEcritParLeJournal(lots, journal) === undefined
+    lotDuJournal(lots, journal) !== undefined &&
+    lotEcritParLeJournal(lots, journal, 'fiche') === undefined
   );
 }
 
 function trouverLotDuJournal(base: BaseChargee, journal: JournalFiche) {
-  return lotEcritParLeJournal(base.classeurV2.lots, journal);
+  return lotEcritParLeJournal(base.classeurV2.lots, journal, 'fiche');
 }
 
 /**
- * Fiche « enregistree » à journal dont aucun lot ne correspond (numéro, espèce, date).
- * 07.2 : règle de l'identifiant seule ici : un lot complété depuis par un geste reste présent.
+ * Fiche « enregistree » à journal dont le lot n'est plus retrouvé : identifiant et valeurs écrites
+ * (lotEcritParLeJournal, mode completion : une fiche déjà conclue tolère les retouches hors app sur
+ * les colonnes qu'elle n'a pas écrites). 07.3 D-02 amendée : sert au réexamen après un retour de
+ * version, aux « restées » et au compte des fiches à revalider.
  */
-export function lotEnregistreAbsent(
-  fiche: FicheReception,
-  lots: readonly LotPourJournal[],
-): boolean {
+export function lotEnregistreAbsent(fiche: FicheReception, lots: LotsV2): boolean {
   return (
     fiche.statut === 'enregistree' &&
     fiche.journal !== null &&
-    lotDuJournal(lots, fiche.journal) === undefined
+    lotEcritParLeJournal(lots, fiche.journal, 'completion') === undefined
   );
 }
 
