@@ -17,8 +17,8 @@
     "roadmap_projet": "docs/roadmap/ROADMAP_V2.md"
   },
   "route": "full",
-  "phase": "CLOTURE_MILESTONE",
-  "phase_status": "en_cours",
+  "phase": "PUBLICATION",
+  "phase_status": "attente_humaine",
   "cycle": {
     "numero": 2,
     "demarre_le": "2026-12-08T15:00:32Z",
@@ -331,5 +331,5 @@
       }
     }
   },
-  "maj": "2026-12-15T15:30:00Z"
+  "maj": "2026-12-15T15:50:00Z"
 }

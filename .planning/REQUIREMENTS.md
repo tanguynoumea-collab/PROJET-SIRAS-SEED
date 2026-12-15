@@ -77,8 +77,8 @@ Exigences du milestone v1.1. Chacune est rattachée à une seule phase.
 
 ### Publication
 
-- [ ] **PUB-01**: La version est bumpée dans chaque fichier de `profil.fichiers_version[]` ; CHANGELOG généré depuis les SUMMARY du milestone, pas de mémoire [tous profils]
-- [ ] **PUB-02**: Le go publication est daté et commité dans `checkpoints.go_publication` ; aucun item `uat` ou `action_humaine` qui retient la publication n'est ouvert [tous profils]
+- [x] **PUB-01**: La version est bumpée dans chaque fichier de `profil.fichiers_version[]` ; CHANGELOG généré depuis les SUMMARY du milestone, pas de mémoire [tous profils]
+- [x] **PUB-02**: Le go publication est daté et commité dans `checkpoints.go_publication` ; aucun item `uat` ou `action_humaine` qui retient la publication n'est ouvert [tous profils]
 - [ ] **PUB-03**: Le tag à trois segments `vA.B.C` est posé sur le commit livré, poussé, inscrit dans `livraisons[]` et dans la ligne `**Version produit :**` de MILESTONES.md [tous profils]
 - [ ] **PUB-04**: Vérification 11a passée en production : service répond, parcours critique passe, erreurs stables, migrations constatées, retour arrière encore possible ; `exploitation.verification_11a` renseigné [web_saas]
 - [x] **PUB-05**: Plan de retour arrière écrit dans `exploitation.plan_retour_arriere` avant le go : annulation du code, code d'avant compatible avec la base d'après, sort des données écrites, signal de déclenchement [web_saas]
@@ -158,9 +158,9 @@ Rempli par la feuille de route (2026-12-08).
 | AUD-01 | Phase 7 | Complete |
 | AUD-02 | Phase 7 | Complete |
 | AUD-03 | Phase 7 | Complete |
-| PUB-01 | Phase 7 | Pending (publication, après le go) |
-| PUB-02 | Phase 7 | Pending (publication, après le go) |
-| PUB-03 | Phase 7 | Pending (publication, après le go) |
+| PUB-01 | Phase 7 | Complete |
+| PUB-02 | Phase 7 | Complete |
+| PUB-03 | Phase 7 | Pending (tag posé et poussé ; livraisons[] et Version produit après 11a) |
 | PUB-04 | Phase 7 | Pending (publication, après le go) |
 | PUB-05 | Phase 7 | Complete |
 
