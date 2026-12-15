@@ -186,10 +186,11 @@ Plans:
   1. Une fiche « enregistrée » presque vide dont le lot disparaît après un retour de version, et dont le numéro est repris par une fiche Y qui contient toutes ses valeurs, repasse « à valider » au réexamen et compte dans `compterARevalider` ; la photo de Y n'est pas remplacée.
   2. Une fiche presque vide en échec n'est pas conclue « enregistrée » sur le lot d'une fiche Y qui ne diffère d'elle que par la masse triée ou la date de tri : si `photos/<identifiant>` désigne une autre fiche, la fiche n'est pas conclue et la photo n'est pas rattachée ; une vraie reprise (document absent ou pointant déjà vers la fiche) conclut comme avant.
   3. `lotEcritParLeJournal` n'a plus de paramètre de mode ; les sondes N1 et N2 du dev senior sont inversées en tests ; la non-régression par les gestes réels reste verte ; le gate complet reste vert.
-**Plans:** 0 plans
+**Plans:** 2 plans
 
 Plans:
-- [ ] TBD (run /gsd:plan-phase 07.4 to break down)
+- [ ] 07.4-01-PLAN.md — Règle unique sans mode : N1 inversée, lotEcritParLeJournal sans paramètre de mode (DS2-10)
+- [ ] 07.4-02-PLAN.md — La photo, seconde preuve : lireRattachementPhoto, N2 inversée (revalidation, reprise), iso-fonctionnel, panne, gate complet (DS2-11)
 
 ## Progress
 
