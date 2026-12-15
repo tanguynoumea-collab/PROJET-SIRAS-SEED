@@ -4,7 +4,7 @@ milestone: v1.1
 milestone_name: Amélioration du tableau
 status: verifying
 stopped_at: Completed 07.5-01-PLAN.md
-last_updated: "2026-12-15T11:01:36.649Z"
+last_updated: "2026-12-15T11:07:36.954Z"
 last_activity: 2026-12-15
 progress:
   total_phases: 12
@@ -25,8 +25,8 @@ See: .planning/PROJECT.md (updated 2026-12-08)
 
 ## Current Position
 
-Phase: 07.5 (departage-par-la-ligne) — EXECUTING
-Plan: 1 of 1
+Phase: 999.1
+Plan: Not started
 Status: Phase complete — ready for verification
 Last activity: 2026-12-15
 
