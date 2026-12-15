@@ -291,6 +291,10 @@ Ajoutés après la re-vérification senior de la phase 07.4 (`.arthemis/reports/
 - **Repris par la phase 07.5 (décision de Tanguy du 15/12/2026) :** DS2-13.
 - **DS2-13 :** Mineur, régression de 07.4, XS. Deux onglets, X presque vide en échec, Y (même valeurs plus des colonnes completable) prend son numéro mais le rattachement de sa photo échoue : X est conclue sur le lot de Y et y pose sa photo ; à la reprise Y voit « autre_fiche », revient « à valider » et sa revalidation l'écrit une seconde fois (doublon, contraire à 04.2 D-03). Piste : sur « autre_fiche », conclure quand même si la ligne porte exactement les valeurs de la fiche (`ligneRelueConforme` mode `'ajout'`).
 - **DS2-14 :** Info. `journalEnCollision` et `lotEnregistreAbsent` restent sur la ligne seule (limite (b) de 07.4, pas de `MESSAGE_NUMERO_PRIS` pour une collision vue par la photo). Piste : un prédicat asynchrone unique écrit / absent / collision / panne, avec DS2-13 et DS2-08 ; la limite (a) se ferme en lisant le journal des autres fiches.
+
+Ajoutés après la re-vérification senior de la phase 07.5 (`.arthemis/reports/dev-senior-2-5.md`, zéro bloquant, aucune régression) :
+- **DS2-13 :** fermé par 07.5 (départage par la ligne).
+- **DS2-15 :** Info, XS. La limite D-02 de 07.5 est décrite trop étroitement : un geste sur le lot de Y à n'importe quel moment entre l'écriture de ce lot et sa reprise (pas seulement après la pose à tort de la photo par X) fait retomber sur le doublon de DS2-13, sous le même déclencheur étroit. Corriger la docstring de `preuveParLaPhoto` ; la fermeture sur le fond passe par la preuve par le journal des autres fiches (voir DS2-14).
 - **À décider par Tanguy :** la proposition 3 de DS2-01, qui revoit D-06 et D-03 du cycle 1 : après un échec certain, le journal passe en trace.
 
 Toujours en attente de décision : TEN-101, règle `db` admin dans le manifeste.
