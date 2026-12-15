@@ -201,10 +201,10 @@ Plans:
   1. Scénario M1 du dev senior (deux onglets, X presque vide en échec, Y qui prend son numéro et dont le rattachement de photo échoue, X conclue à tort sur le lot de Y) : à la reprise, Y est conclue « enregistrée », il n'y a qu'un lot, et la photo du lot redevient celle de Y.
   2. Le scénario N2 de 07.4 reste fermé : une fiche presque vide dont le lot porte des colonnes `completable` qu'elle n'a pas écrites, et dont la photo désigne une autre fiche, n'est pas conclue.
   3. Le départage n'ajoute aucune lecture ni écriture dans `db` ; les tests de 07.3 et 07.4 restent verts ; le gate complet reste vert.
-**Plans:** 0 plans
+**Plans:** 1 plan
 
 Plans:
-- [ ] TBD (run /gsd:plan-phase 07.5 to break down)
+- [ ] 07.5-01-PLAN.md — Départage par la ligne dans preuveParLaPhoto (mode ajout) : M1 inversée par la reprise et la revalidation, limite D-02 documentée, gate complet
 
 ## Progress
 
