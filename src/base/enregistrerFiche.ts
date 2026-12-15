@@ -13,6 +13,7 @@
 // 07.2 D-02 : une fiche n'est conclue par son journal que si le lot relu porte son identifiant et ses valeurs (ligneRelueConforme).
 // 07.4 D-02 : avant de conclure une fiche par son journal, le document photos/<clé> ne doit pas désigner une autre fiche (lireRattachementPhoto).
 // 07.3 D-01, 07.4 D-01 : une seule règle de rapprochement (lotEcritParLeJournal), sans mode : mode fiche de ligneRelueConforme pour toutes les fiches.
+// 07.5 D-01 : si photos/<clé> désigne une autre fiche, la fiche est conclue quand la ligne porte exactement ses valeurs (mode 'ajout') : la photo avait été posée à tort.
 // 04.5 D-02 : `reexaminerFiches` remet à valider une fiche enregistrée dont le lot a disparu après
 // un remplacement de version sans enregistrement.
 import { ENTETES_V2 } from '../domaine/modele/colonnesV2';
@@ -219,11 +220,15 @@ function clePhoto(journal: JournalFiche): string {
 }
 
 /**
- * 07.4 D-02 : seconde preuve avant de conclure une fiche par son journal. La ligne seule ne
+ * 07.4 D-02, 07.5 D-01 : seconde preuve avant de conclure une fiche par son journal. La ligne seule ne
  * distingue pas une masse triée écrite par un tri de celle écrite par une autre fiche (DS2-11) ;
  * le document photos/<clé> dit à quelle fiche le lot appartient.
- * - 'autre_fiche' : il désigne une autre fiche, c'est une collision (ni conclusion ni photo) ;
- * - 'libre' : absent, sans ficheId (document antérieur) ou de cette fiche : on conclut ;
+ * - 'autre_fiche' : il désigne une autre fiche et la ligne du lot ne porte pas exactement les
+ *   valeurs de cette fiche : c'est une collision (ni conclusion ni photo) ;
+ * - 'libre' : absent, sans ficheId (document antérieur) ou de cette fiche ; ou d'une autre fiche
+ *   alors que la ligne porte exactement les valeurs écrites par cette fiche (07.5 D-01,
+ *   ligneRelueConforme en mode 'ajout', colonnes complétables comprises) : elle explique toute
+ *   la ligne, la photo a été posée à tort, conclureEnregistree la re-rattache ;
  * - 'panne' : lecture impossible, on ne conclut pas (une panne ne produit jamais de conclusion).
  * Limite connue : (a) une fiche Y saisie à la main (« Saisir à la main », sans photo) ne pose
  * aucun document photos/ : une fiche presque vide peut encore être conclue sur son lot quand il
@@ -231,10 +236,18 @@ function clePhoto(journal: JournalFiche): string {
  * presque vide, dont le lot est repris par une Y qui ne diffère que par des colonnes
  * complétables n'est pas détectée par lotEnregistreAbsent, qui reste synchrone sans lecture de
  * la photo.
+ * Journal sans valeursStock (antérieur à 07.2) : pas de départage. Le départage ne lit ni
+ * n'écrit rien de plus dans db.
+ * 07.5 D-02, limite connue : si le lot a reçu un geste (tri, clôture) après qu'une autre fiche
+ * y a posé sa photo à tort, et avant la reprise, la ligne n'est plus conforme en mode 'ajout' :
+ * la fiche revient « à valider » comme en 07.4. La ligne seule ne distingue plus les deux
+ * fiches dans ce cas. Deux fiches aux valeurs strictement identiques sont indiscernables par la
+ * ligne et traitées comme un seul lot (déjà le cas avant 07.4).
  */
 async function preuveParLaPhoto(
   fiche: FicheReception,
   journal: JournalFiche,
+  lot: LotsV2[number],
   reception: DepotReception,
 ): Promise<'libre' | 'autre_fiche' | 'panne'> {
   let document: { ficheId?: string } | null;
@@ -243,7 +256,13 @@ async function preuveParLaPhoto(
   } catch {
     return 'panne';
   }
-  return document?.ficheId !== undefined && document.ficheId !== fiche.id ? 'autre_fiche' : 'libre';
+  if (document?.ficheId === undefined || document.ficheId === fiche.id) return 'libre';
+  // 07.5 D-01 : départage par la ligne, sur le lot déjà en mémoire. Deux fiches ne sont toutes
+  // deux conformes en mode 'ajout' que si elles portent exactement les mêmes valeurs, donc le même lot.
+  return journal.valeursStock !== undefined &&
+    ligneRelueConforme('TabStock', lot, journal.valeursStock, 'ajout')
+    ? 'libre'
+    : 'autre_fiche';
 }
 
 /**
@@ -338,7 +357,7 @@ export async function enregistrerFiche(
       const dejaTraite = await documentDejaTraite();
       if (dejaTraite !== null) return dejaTraite;
       // 07.4 D-02 : le document photos/ ne doit pas désigner une autre fiche.
-      const preuve = await preuveParLaPhoto(fiche, fiche.journal, reception);
+      const preuve = await preuveParLaPhoto(fiche, fiche.journal, dejaLa, reception);
       if (preuve === 'panne') return refus('injoignable', MESSAGE_NON_ENREGISTREE, fiche);
       if (preuve === 'libre') {
         const finale = await conclureEnregistree(fiche, fiche.journal, dejaLa, base, reception);
@@ -351,7 +370,7 @@ export async function enregistrerFiche(
           photoAttachee: finale.resultat?.photoAttachee ?? false,
         };
       }
-      // 'autre_fiche' : collision, la fiche retourne au contrôle, qui lui donne un autre numéro.
+      // 'autre_fiche' : collision (photo d'une autre fiche, ligne non expliquée par celle-ci), la fiche retourne au contrôle, qui lui donne un autre numéro.
     }
   }
 
@@ -572,8 +591,8 @@ export async function reprendreFiches(
     let lot = journal === null ? undefined : trouverLotDuJournal(base, journal);
     if (journal !== null && lot !== undefined) {
       // 07.4 D-02 : une panne ne conclut pas, la fiche sera reprise plus tard ; un document d'une
-      // autre fiche est une collision : la fiche revient « a_valider » (garde de fraîcheur incluse).
-      const preuve = await preuveParLaPhoto(fiche, journal, reception);
+      // autre fiche, sur une ligne que la fiche n'explique pas entièrement (07.5 D-01), est une collision : la fiche revient « a_valider » (garde de fraîcheur incluse).
+      const preuve = await preuveParLaPhoto(fiche, journal, lot, reception);
       if (preuve === 'panne') {
         resultat.push(fiche);
         continue;
