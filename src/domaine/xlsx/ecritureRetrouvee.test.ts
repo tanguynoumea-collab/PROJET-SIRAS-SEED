@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { classeurV2, lotV2, mouvementV2, testV2 } from '../../../tests/fabriques/classeurV2';
 import type { ValeurCellule } from '../modele/types';
-import { ecritureRetrouvee, type EcritureAttendue } from './ecritureRetrouvee';
+import { ecritureRetrouvee, ligneRelueConforme, type EcritureAttendue } from './ecritureRetrouvee';
 
 const texte = (valeur: string): ValeurCellule => ({ type: 'texte', valeur });
 const nombre = (valeur: number): ValeurCellule => ({ type: 'nombre', valeur });
@@ -131,5 +131,62 @@ describe('ecritureRetrouvee : test ajouté', () => {
   it('ligne indéfinie ou absente : false', () => {
     expect(ecritureRetrouvee(relu, attendu(undefined))).toBe(false);
     expect(ecritureRetrouvee(relu, attendu(4))).toBe(false);
+  });
+});
+
+describe('ligneRelueConforme : mode fiche (07.3 D-01)', () => {
+  const minimales: Record<string, ValeurCellule> = {
+    Identifiant: texte('EXA-250002'),
+    'Numéro de lot': texte('250002'),
+    Espèce: texte('Exemplum montanum'),
+    'Date de réception': date(45902),
+  };
+  const completes: Record<string, ValeurCellule> = {
+    ...minimales,
+    Commune: texte('Commune Nord'),
+    Site: texte('Site A'),
+    'Masse brute (g)': nombre(1000),
+  };
+  const nettoye = { commune: null, site: null, masseBruteG: null } as const;
+
+  it('colonnes non écrites remplies : fiche refuse, completion accepte', () => {
+    const lot = lotV2(2);
+    expect(ligneRelueConforme('TabStock', lot, minimales, 'fiche')).toBe(false);
+    expect(ligneRelueConforme('TabStock', lot, minimales, 'completion')).toBe(true);
+  });
+
+  it('colonnes completable remplies et non écrites : conforme', () => {
+    expect(ligneRelueConforme('TabStock', lotV2(2, nettoye), minimales, 'fiche')).toBe(true);
+    const gestes = lotV2(2, {
+      ...nettoye,
+      dateTri: 46010,
+      cloture: 'Introuvable',
+      dateCloture: 46011,
+      clotureAnnulee: 46012,
+    });
+    expect(ligneRelueConforme('TabStock', gestes, minimales, 'fiche')).toBe(true);
+  });
+
+  it.each([
+    ['lieuStockage', { lieuStockage: 'Armoire' }],
+    ['remarques', { remarques: 'autre fiche' }],
+    ['secondClient', { secondClient: 'Programme Y' }],
+  ] as const)(
+    'colonne de saisie non écrite et non completable remplie (%s) : refusée',
+    (_n, extra) => {
+      expect(
+        ligneRelueConforme('TabStock', lotV2(2, { ...nettoye, ...extra }), minimales, 'fiche'),
+      ).toBe(false);
+    },
+  );
+
+  it('valeurs complètes sur le même lot : conforme', () => {
+    expect(ligneRelueConforme('TabStock', lotV2(2), completes, 'fiche')).toBe(true);
+  });
+
+  it('le mode ajout reste strict sur les colonnes completable', () => {
+    const lot = lotV2(2, { ...nettoye, dateTri: 46010 });
+    expect(ligneRelueConforme('TabStock', lot, minimales, 'ajout')).toBe(false);
+    expect(ligneRelueConforme('TabStock', lot, minimales, 'fiche')).toBe(true);
   });
 });

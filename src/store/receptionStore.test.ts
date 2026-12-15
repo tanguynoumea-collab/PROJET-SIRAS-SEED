@@ -1161,6 +1161,21 @@ describe('receptionStore : réexamen après un retour de version (04.5 C2)', () 
     expect(b.store.getState().compterARevalider(lotsV1)).toBe(0);
   });
 
+  it('compterARevalider : valeurs écrites exigées, retouche hors app tolérée, gestes tolérés (07.3 D-02)', async () => {
+    const { b, f1, fiche } = await bancDeuxLots();
+    const e = baseStore.getState().etat;
+    if (e.statut !== 'pret') throw new Error('base attendue prête');
+    const lots = e.base.classeurV2!.lots;
+    const idF1 = fiche(f1)!.journal!.identifiant!;
+    const avec = (champs: Partial<(typeof lots)[number]>) =>
+      lots.map((l) => (l.identifiant === idF1 ? { ...l, ...champs } : l));
+    const compte = (l: typeof lots) => b.store.getState().compterARevalider(l);
+    expect(compte(lots)).toBe(0);
+    expect(compte(avec({ remarques: 'Fiche Y' }))).toBe(1);
+    expect(compte(avec({ lieuStockage: 'Armoire Test' }))).toBe(0);
+    expect(compte(avec({ dateTri: 46400, cloture: 'Introuvable', dateCloture: 46401 }))).toBe(0);
+  });
+
   it('retour sans base relue : rien ne change, puis la relecture déclenche le réexamen', async () => {
     const { f1, v1, fiche, doc, depot } = await bancDeuxLots();
     const reel = depot.revenirA.bind(depot);

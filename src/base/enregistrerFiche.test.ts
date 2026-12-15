@@ -9,6 +9,7 @@ import {
   type OperationFactice,
   type PanneFactice,
 } from '../plateforme/factice/creerClaudeFactice';
+import { serieDuJourLocal } from '../domaine/dates/serie';
 import { creerDepot } from './depot';
 import { MESSAGE_BASE_EN_REPLI } from './erreurs';
 import {
@@ -27,6 +28,7 @@ import {
   MESSAGE_DEJA_TRAITEE,
   type IssueEnregistrement,
 } from './enregistrerFiche';
+import { enregistrerGeste, type DemandeGeste } from './enregistrerGeste';
 import { creerDepotReception, type DepotReception, type FicheReception } from './reception';
 import type { AnnexeLue, BaseChargee, Depot } from './types';
 
@@ -1359,5 +1361,143 @@ describe('DS2-01 : numéro du journal repris par une autre fiche (07.2 D-02, D-0
     const issue = attendue(await lancer(b, { ...ok.fiche, statut: 'a_valider', resultat: null }));
     expect(enregistrer).not.toHaveBeenCalled();
     expect(issue.numeroLot).toBe(ok.numeroLot);
+  });
+});
+
+// Contre-sondes 2 et 3 de l'audit senior 2-2 (DS2-05, DS2-06), assertions inversées, et
+// non-régression par les gestes réels : une seule règle « écrite ou pas » (07.3 D-01, D-02).
+describe('07.3 : une seule règle de rapprochement de la réception (DS2-05, DS2-06)', () => {
+  const geste = async (b: Banc, demande: DemandeGeste, base: BaseChargee) => {
+    const i = await enregistrerGeste(demande, { depot: b.depot, base, horloge: () => b.horloge.t });
+    if (i.type !== 'enregistree' || i.base === null)
+      throw new Error('geste refusé : ' + JSON.stringify(i));
+    return i.base;
+  };
+  const photoDe = (b: Banc, id: string) =>
+    (b.claude.inspecter().docs[`photos/${id}`] as { ficheId: string }).ficheId;
+
+  it('DS2-05 : X enregistrée, retour de version, Y reprend son numéro : le réexamen remet X à valider', async () => {
+    const b = await creerBanc();
+    const x = await fichePrete(b, { remarques: 'Fiche X' });
+    const iX = attendue(await lancer(b, x));
+    const n = iX.numeroLot;
+    const idX = iX.fiche.journal!.identifiant!;
+    await b.depot.restaurer(mini, { seqAttendu: iX.base.seq });
+    b.base = await b.depot.charger();
+    expect(b.base.classeurV2.lots.some((l) => l.identifiant === idX)).toBe(false);
+
+    const y = await fichePrete(b, { masseTriee: '400', remarques: 'Fiche Y' });
+    const iY = attendue(await lancer(b, y, []));
+    expect(iY.numeroLot).toBe(n);
+    const lotY = iY.base.classeurV2.lots.find((l) => l.identifiant === idX)!;
+    expect(lotY.masseTrieeG).toBe(400);
+    expect(lotY.remarques).toBe('Fiche Y');
+    expect(Object.values(iX.fiche.journal!.valeursStock!)).toContainEqual({
+      type: 'nombre',
+      valeur: 900,
+    });
+
+    expect(lotEnregistreAbsent(iX.fiche, iY.base.classeurV2.lots)).toBe(true);
+    const [r] = await reexaminerFiches([iX.fiche], iY.base, b.reception);
+    expect(r!.statut).toBe('a_valider');
+    expect(r!.erreurLecture).toBe(CODE_LOT_ABSENT_APRES_RETOUR);
+    expect(docDe(b, x.id).statut).toBe('a_valider');
+    expect(photoDe(b, idX)).toBe(y.id);
+  });
+
+  it('DS2-06 : X minimale en échec, Y complète prend son numéro : X revalidée est écrite sous un autre numéro', async () => {
+    const b = await creerBanc();
+    const x = await fichePrete(b, {}, { textes: { espece: 'GTA', dateReception: '03/12/26' } });
+    b.etat.regle = (op, _n, c) =>
+      op === 'db.acquire' && c === 'base/verrou' ? { code: 'unavailable' } : null;
+    const iX1 = refusee(await lancer(b, x));
+    b.etat.regle = null;
+    expect(iX1.code).toBe('injoignable');
+    expect(iX1.fiche.journal).not.toBeNull();
+    const n = iX1.fiche.journal!.numeroRetenu;
+    const idX = iX1.fiche.journal!.identifiant!;
+
+    const y = await fichePrete(b, { masseTriee: '400', remarques: 'Fiche Y' });
+    const iY = attendue(await lancer(b, y, []));
+    expect(iY.numeroLot).toBe(n);
+    b.base = iY.base;
+    const lotsAvant = iY.base.classeurV2.lots.length;
+    expect(journalEnCollision(iX1.fiche.journal!, iY.base.classeurV2.lots)).toBe(true);
+
+    const iX2 = attendue(await lancer(b, iX1.fiche));
+    expect(iX2.numeroLot).not.toBe(n);
+    expect(iX2.base.classeurV2.lots.length).toBe(lotsAvant + 1);
+    expect(photoDe(b, idX)).toBe(y.id);
+    expect(photoDe(b, `GTA-${iX2.numeroLot}`)).toBe(x.id);
+  });
+
+  it('retouche hors app d’une colonne non écrite : fiche non conclue pas reprise, fiche enregistrée pas absente (D-02 amendée)', async () => {
+    const b = await creerBanc();
+    const ok = attendue(await lancer(b, await fichePrete(b)));
+    const idF = ok.fiche.journal!.identifiant!;
+    expect(ok.fiche.journal!.valeursStock).not.toHaveProperty('Second client ou programme');
+    const retouchee: BaseChargee = {
+      ...ok.base,
+      classeurV2: {
+        ...ok.base.classeurV2,
+        lots: ok.base.classeurV2.lots.map((l) =>
+          l.identifiant === idF ? { ...l, secondClient: 'Programme Y' } : l,
+        ),
+      },
+    };
+    expect(journalEnCollision(ok.fiche.journal!, retouchee.classeurV2.lots)).toBe(true);
+    const db = (await b.claude.use('db'))!;
+    const enCours: FicheReception = { ...ok.fiche, statut: 'enregistrement', resultat: null };
+    await db.doc(`reception/${enCours.id}`).set(enCours as unknown as Record<string, unknown>);
+    const [r] = await reprendreFiches([enCours], retouchee, b.reception);
+    expect(r!.statut).toBe('a_valider');
+    expect(r!.journal).toEqual(ok.fiche.journal);
+    expect(lotEnregistreAbsent(ok.fiche, retouchee.classeurV2.lots)).toBe(false);
+  });
+
+  it('non-régression : fiche écrite puis triée, testée et close par les gestes réels : retrouvée, jamais absente', async () => {
+    const b = await creerBanc();
+    const sansTri = Object.fromEntries(
+      Object.entries(SAISIE_OK).filter(([k]) => k !== 'masseTriee' && k !== 'masseTrieeUnite'),
+    ) as FicheReception['saisie']['textes'];
+    const f = await fichePrete(b, {}, { textes: sansTri });
+    const ok = attendue(await lancer(b, f));
+    const idF = ok.fiche.journal!.identifiant!;
+    expect(ok.fiche.journal!.valeursStock).not.toHaveProperty('Masse triée (g)');
+    const dateSerie = serieDuJourLocal(b.horloge.t);
+    let base = ok.base;
+    base = await geste(
+      b,
+      { type: 'tri', saisie: { lot: idF, masseTexte: '150', dateSerie } },
+      base,
+    );
+    base = await geste(
+      b,
+      { type: 'test', saisie: { lot: idF, type: 'germination', dateSerie, valeurTexte: '72' } },
+      base,
+    );
+    base = await geste(
+      b,
+      {
+        type: 'cloture',
+        saisie: { lot: idF, cloture: 'Introuvable', motif: '', destination: '', dateSerie },
+      },
+      base,
+    );
+    const lot = base.classeurV2.lots.find((l) => l.identifiant === idF)!;
+    expect(lot.masseTrieeG).toBe(150);
+    expect(lot.dateTri).not.toBeNull();
+    expect(lot.cloture).not.toBeNull();
+
+    expect(lotEnregistreAbsent(ok.fiche, base.classeurV2.lots)).toBe(false);
+    expect(journalEnCollision(ok.fiche.journal!, base.classeurV2.lots)).toBe(false);
+    const db = (await b.claude.use('db'))!;
+    const enCours: FicheReception = { ...ok.fiche, statut: 'enregistrement', resultat: null };
+    await db.doc(`reception/${enCours.id}`).set(enCours as unknown as Record<string, unknown>);
+    const [r] = await reprendreFiches([enCours], base, b.reception);
+    expect(r!.statut).toBe('enregistree');
+    await db.doc(`reception/${ok.fiche.id}`).set(ok.fiche as unknown as Record<string, unknown>);
+    const [r2] = await reexaminerFiches([ok.fiche], base, b.reception);
+    expect(r2!.statut).toBe('enregistree');
   });
 });
