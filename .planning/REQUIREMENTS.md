@@ -54,7 +54,7 @@ Exigences du milestone v1.1. Chacune est rattachée à une seule phase.
 - [x] **APP-06**: L'utilisatrice saisit un mouvement typé ; l'app refuse une sortie sur un lot non Disponible, sauf la sortie de brut en exception explicite.
 - [x] **APP-07**: Le stock restant et le statut se calculent depuis la masse triée et tous les mouvements ; « stock inconnu » ne reste que pour les lots sans aucune masse.
 - [x] **APP-08**: La fiche d'un lot montre son statut, ses masses brute et triée, ses mouvements typés et l'historique de ses tests.
-- [ ] **APP-09**: L'export, la restauration de secours et l'installation fonctionnent avec la base v2 ; l'utilisatrice installe l'app directement avec la base v2.
+- [x] **APP-09**: L'export, la restauration de secours et l'installation fonctionnent avec la base v2 ; l'utilisatrice installe l'app directement avec la base v2.
 
 ### Socle
 
@@ -147,7 +147,7 @@ Rempli par la feuille de route (2026-12-08).
 | APP-03 | Phase 7 | Pending |
 | APP-04 | Phase 7 | Pending |
 | APP-05 | Phase 7 | Pending |
-| APP-09 | Phase 7 | Pending |
+| APP-09 | Phase 7 | Complete |
 | SOC-01 | Phase 7 | Pending |
 | SOC-02 | Phase 7 | Pending |
 | SOC-03 | Phase 7 | Pending |

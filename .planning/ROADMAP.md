@@ -113,7 +113,7 @@ Plans:
 - [x] 07-08-PLAN.md — Panneau de geste (tri, clôture, test, annulation) et tampon qui tombe
 - [x] 07-09-PLAN.md — Fiche du lot : actions par statut, menu Autres actions complet, Saisir un test
 - [x] 07-10-PLAN.md — Aide, GUIDE.md, INSTALLATION.md au format 2, publication/ régénéré
-- [ ] 07-11-PLAN.md — Inventaire à jour (B1) : migration rejouée, base v2 signée à transmettre
+- [x] 07-11-PLAN.md — Inventaire à jour (B1) : migration rejouée, base v2 signée à transmettre
 
 ### Phase 07.1: Corrections de l'audit du cycle 2 (INSERTED)
 **Goal**: Les findings retenus au triage du 14/12 sont corrigés et re-vérifiés avant la publication de la v0.2.0 : une sortie n'est jamais écrite deux fois après une coupure (ARCH-101), et les 26 mineurs de l'audit (fiabilité des écrans, garde-fous, tests manquants, dette de lisibilité) sont soldés. Source : `audits/saas-council-2026-12-14.md`, triage consigné dans `.arthemis/events.jsonl`.
@@ -125,7 +125,7 @@ Plans:
   3. Les gardes d'anonymat contrôlent les classeurs suivis et échouent si git est indisponible ; les CSV des scripts neutralisent les formules ; le guide dit de ne jamais partager l'app.
   4. Le parcours photo, lecture, validation, lot est testé de bout en bout ; l'annulation d'une fusion et la falsification d'une valeur signée sont testées.
   5. Les en-têtes de colonnes dérivent de la spécification v2, le format 1 est rangé à part, et l'invariant d'écriture des stores n'existe qu'en un exemplaire ; le gate complet reste vert.
-**Plans:** 21/21 plans complete
+**Plans:** 11/11 plans complete
 
 Plans:
 - [x] 07.1-01-PLAN.md — ARCH-101 : un seul comparateur de relecture, écriture retrouvée pure, valeurs nettoyées avant contrôle

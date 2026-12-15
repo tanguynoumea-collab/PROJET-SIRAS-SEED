@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: Amélioration du tableau
 status: verifying
-stopped_at: Completed 07.5-01-PLAN.md
-last_updated: "2026-12-15T11:07:36.954Z"
+stopped_at: Completed 07-11-PLAN.md
+last_updated: "2026-12-15T12:57:41.841Z"
 last_activity: 2026-12-15
 progress:
   total_phases: 12
-  completed_phases: 7
+  completed_phases: 8
   total_plans: 63
-  completed_plans: 62
+  completed_plans: 63
   percent: 33
 ---
 
@@ -126,6 +126,7 @@ Progress: [███░░░░░░░] 33%
 | Phase 07.4 P01 | 25min | 2 tasks | 4 files |
 | Phase 07.4 P02 | 60min | 3 tasks | 4 files |
 | Phase 07.5 P01 | 40min | 3 tasks | 2 files |
+| Phase 07 P11 | 10min | 3 tasks | 0 files |
 
 ### Roadmap Evolution
 
@@ -214,6 +215,7 @@ Recent decisions affecting current work:
 - [Phase 07.4]: 07.4 D-01 : une seule règle de rapprochement sans mode ; remplace 07.3 D-02 amendée
 - [Phase 07.4]: D-02 : photos/<clé> seconde preuve avant de conclure une fiche par son journal (revalidation et reprise)
 - [Phase 07.5]: 07.5 D-01 : photo d'une autre fiche départagée par la ligne (ligneRelueConforme, mode 'ajout') dans preuveParLaPhoto
+- [Phase 07]: B1 résolu sans inventaire à jour (Tanguy 15/12) : base livrée = base du 15 octobre rejouée
 
 ### Pending Todos
 
@@ -246,6 +248,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-12-15T11:01:36.641Z
-Stopped at: Completed 07.5-01-PLAN.md
+Last session: 2026-12-15T12:57:41.834Z
+Stopped at: Completed 07-11-PLAN.md
 Resume file: None
