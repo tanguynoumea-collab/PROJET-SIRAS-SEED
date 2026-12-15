@@ -127,6 +127,8 @@ Plans:
 
 ### Phase 999.5: Finitions de l'interface relevées en design review 2 (BACKLOG)
 
+> **À promouvoir dans le milestone « Visualisation du stock »** (décision de Tanguy du 15/12/2026, retour roadmap du cycle 2).
+
 **Goal:** [Captured for future planning] Mineurs DR2-M1 à DR2-M14 et règles 6 et 7 (`.arthemis/reports/design-review-2-1.md`, `design-review-2-2.md`), puis DR2-M15 à DR2-M21 (`.arthemis/reports/design-review-2-3.md`) : une passe de libellés (« afficher davantage » unifié, paires de confirmation d'annulation, « Enregistrer le test » contre « Saisir un test », « Choisir… », compléter §15.9 du plan de design) et trois tests d'états manquants (aucun résultat de la recherche du Stock, chargement et erreur de l'écran Sorties, chargement et absence de db de PhotoLot). Audit du milestone v1.1 : afficher sur la fiche du lot les champs lus mais jamais montrés (nombre de sacs, second client, ancien numéro, motif et date de clôture, lot de fusion, remarques).
 **Requirements:** TBD
 **Plans:** 0 plans
