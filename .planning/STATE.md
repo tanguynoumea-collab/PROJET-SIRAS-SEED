@@ -2,15 +2,15 @@
 gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: Amélioration du tableau
-status: verifying
-stopped_at: Completed 07.3-02-PLAN.md
-last_updated: "2026-12-15T08:23:59.184Z"
+status: executing
+stopped_at: Completed 07.4-01-PLAN.md
+last_updated: "2026-12-15T09:36:43.692Z"
 last_activity: 2026-12-15
 progress:
-  total_phases: 10
+  total_phases: 11
   completed_phases: 5
-  total_plans: 60
-  completed_plans: 59
+  total_plans: 62
+  completed_plans: 60
   percent: 33
 ---
 
@@ -26,8 +26,8 @@ See: .planning/PROJECT.md (updated 2026-12-08)
 ## Current Position
 
 Phase: 07.4 (rapprochement-sans-mode-et-preuve-par-la-photo) — EXECUTING
-Plan: 1 of 2
-Status: Executing Phase 07.4
+Plan: 2 of 2
+Status: Ready to execute
 Last activity: 2026-12-15
 
 Progress: [███░░░░░░░] 33%
@@ -123,6 +123,7 @@ Progress: [███░░░░░░░] 33%
 | Phase 07.2 P03 | 35min | 3 tasks | 6 files |
 | Phase 07.3 P01 | 30min | 2 tasks | 6 files |
 | Phase 07.3 P02 | 20min | 2 tasks | 4 files |
+| Phase 07.4 P01 | 25min | 2 tasks | 4 files |
 
 ### Roadmap Evolution
 
@@ -207,6 +208,7 @@ Recent decisions affecting current work:
 - [Phase 07.1]: Mouvement en double : avertissement bloquant jusqu'à confirmation (doublonConfirme), retiré par tout changement du mouvement
 - [Phase 07.1]: 11 : en-têtes v2 en un seul exemplaire (ENTETES_V2), colonnes complétables dérivées de SPEC_V2
 - [Phase 07.3]: 07.3 D-02 amendée : une seule fonction de rapprochement ; mode fiche pour les fiches non conclues, completion pour lotEnregistreAbsent ; résidu accepté documenté
+- [Phase 07.4]: 07.4 D-01 : une seule règle de rapprochement sans mode ; remplace 07.3 D-02 amendée
 
 ### Pending Todos
 
@@ -238,6 +240,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-12-15T08:16:45.401Z
-Stopped at: Completed 07.3-02-PLAN.md
+Last session: 2026-12-15T09:36:43.686Z
+Stopped at: Completed 07.4-01-PLAN.md
 Resume file: None
