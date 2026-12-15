@@ -270,6 +270,11 @@ Ajoutés après la re-vérification senior de la phase 07.3 (`.arthemis/reports/
 - **DS2-10 :** Mineur, XS. `lotEnregistreAbsent` reste en mode `completion` (D-02 amendée) pour tolérer une retouche hors app qu'aucune voie ne permet ; le résidu de DS2-05 (fiche enregistrée presque vide, numéro repris) reste démontré. Piste : passer `lotEnregistreAbsent` en mode `'fiche'` et retirer le paramètre de mode.
 - **DS2-11 :** Mineur, S. Le mode `'fiche'` ignore les colonnes `completable` même quand c'est une autre fiche (pas un geste) qui les a remplies : une fiche presque vide est encore conclue sur le lot d'une fiche qui ne diffère que par la masse triée. Piste : avant de conclure, lire `photos/<identifiant>` et traiter une autre fiche comme une collision.
 - **DS2-12 :** Info, XS. Le numéro du journal reste réservé après correction du numéro saisi : une fiche dont le papier porte ce numéro est refusée comme « déjà pris ».
+
+Ajoutés après la re-vérification senior de la phase 07.4 (`.arthemis/reports/dev-senior-2-4.md`, zéro bloquant) :
+- **DS2-10 :** fermé par 07.4. **DS2-04 (deux règles) :** fermé pour le rapprochement de ligne. **DS2-11 et DS2-06 :** partiels (Y saisie à la main ; Y dont la photo n'est pas encore rattachée).
+- **DS2-13 :** Mineur, régression de 07.4, XS. Deux onglets, X presque vide en échec, Y (même valeurs plus des colonnes completable) prend son numéro mais le rattachement de sa photo échoue : X est conclue sur le lot de Y et y pose sa photo ; à la reprise Y voit « autre_fiche », revient « à valider » et sa revalidation l'écrit une seconde fois (doublon, contraire à 04.2 D-03). Piste : sur « autre_fiche », conclure quand même si la ligne porte exactement les valeurs de la fiche (`ligneRelueConforme` mode `'ajout'`).
+- **DS2-14 :** Info. `journalEnCollision` et `lotEnregistreAbsent` restent sur la ligne seule (limite (b) de 07.4, pas de `MESSAGE_NUMERO_PRIS` pour une collision vue par la photo). Piste : un prédicat asynchrone unique écrit / absent / collision / panne, avec DS2-13 et DS2-08 ; la limite (a) se ferme en lisant le journal des autres fiches.
 - **À décider par Tanguy :** la proposition 3 de DS2-01, qui revoit D-06 et D-03 du cycle 1 : après un échec certain, le journal passe en trace.
 
 Toujours en attente de décision : TEN-101, règle `db` admin dans le manifeste.
