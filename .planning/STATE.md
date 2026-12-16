@@ -21,14 +21,14 @@ progress:
 See: .planning/PROJECT.md (updated 2026-12-15)
 
 **Core value:** Une fiche papier photographiée devient un lot juste dans la base Excel, sans ressaisie et sans quitter Claude.
-**Current focus:** entre deux milestones — v1.1 livré (v0.2.0), prochain milestone à définir en retour roadmap
+**Current focus:** milestone v1.2 Visualisation du stock — définition des exigences
 
 ## Current Position
 
-Phase: aucune (milestone v1.1 clos le 2026-12-15)
+Phase: Not started (defining requirements)
 Plan: —
-Status: v1.1 shipped (v0.2.0, tag v0.2.0) — prochain milestone par /gsd:new-milestone
-Last activity: 2026-12-15
+Status: Defining requirements
+Last activity: 2026-12-16 — Milestone v1.2 started
 
 Progress: [██████████] 100%
 

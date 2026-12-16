@@ -16,9 +16,17 @@ Les équipes de collecteurs remplissent une fiche papier par lot. L'utilisatrice
 - **v1.1 livrée le 15/12/2026** (version produit 0.2.0) : base au format 2 migrée depuis le classeur du 15 octobre, statuts, mouvements typés, tri, clôture, tests de germination, réception enrichie. **Première installation chez l'utilisatrice**, vérifiée par Tanguy le 15/12.
 - **Dette suivie :** backlog 999.1 à 999.5 ; mesure de lecture sur de vraies fiches (IA-102) non faite ; fiche du lot qui n'affiche pas encore certains champs enregistrés (sacs, motif de clôture…).
 
-## Next Milestone Goals
+## Current Milestone: v1.2 Visualisation du stock
 
-À définir en RETOUR_ROADMAP, chacun re-briefé avant lancement : fiche papier v2, visualisation du stock et alertes, sortie par besoin de chantier, questions en français sur les données, module SIG (`docs/roadmap/ROADMAP_V2.md`), plus la revue des backlogs 999.x.
+**Goal:** que l'utilisatrice voie d'un coup d'œil ce qu'elle a, ce qui vieillit et ce qui manque, et renseigne elle-même les attributs de ses espèces.
+
+**Target features:**
+- Écran Tableau de bord répondant à quatre questions : stock par espèce, ce qui vieillit, espèces sous le seuil, lots jamais comptés ou testés ; chaque visuel ouvre le Stock filtré.
+- Alertes tirées du même calcul (EXPL-03).
+- Fiche espèce éditable : renseigner et corriger les attributs (exception bornée à TabEspeces à la règle « jamais d'écriture dans une cellule remplie »).
+- Backlog 999.5 : finitions de la design review 2 et champs de la fiche du lot enfin affichés.
+
+**Cadrage :** `.arthemis/reports/cadrage-3.md` (validé par Tanguy le 16/12/2026).
 
 <details>
 <summary>Milestone v1.1 Amélioration du tableau (livré le 15/12/2026)</summary>
@@ -51,9 +59,10 @@ Les équipes de collecteurs remplissent une fiche papier par lot. L'utilisatrice
 ### Active
 
 - [ ] Mesure de la lecture sur de vraies fiches (IA-102), outil prêt (IA-106 corrigé).
-- [ ] Afficher sur la fiche du lot les champs enregistrés mais non montrés (backlog 999.5).
+- [ ] Afficher sur la fiche du lot les champs enregistrés mais non montrés (backlog 999.5, promu en v1.2).
 - [ ] Questions en français sur ses données, Claude répondant à partir du classeur (v2, EXPL-01).
-- [ ] Visualisation du stock et alertes (v2, EXPL-02, EXPL-03), à re-briefer.
+- [ ] Visualisation du stock et alertes (EXPL-02, EXPL-03) — milestone v1.2 en cours.
+- [ ] Fiche espèce éditable — milestone v1.2 en cours.
 - [ ] Sortie par besoin de chantier (v2, EXPL-04), à re-briefer.
 - [ ] Fiche papier v2 optimisée pour la photo, à re-briefer.
 - [ ] Module SIG d'exploitation de données (topographie, géologie, météo), sans géolocalisation, à re-briefer.
@@ -123,4 +132,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-12-15 after v1.1 milestone*
+*Last updated: 2026-12-16 after starting v1.2 milestone*
