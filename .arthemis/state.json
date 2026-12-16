@@ -17,9 +17,16 @@
     "roadmap_projet": "docs/roadmap/ROADMAP_V2.md"
   },
   "route": "full",
-  "phase": "CADRAGE",
-  "phase_status": "attente_humaine",
-  "cycle": null,
+  "phase": "COUNCIL_APPROCHE",
+  "phase_status": "en_cours",
+  "cycle": {
+    "numero": 3,
+    "demarre_le": "2026-12-16T08:15:00Z",
+    "version_cible": "0.3.0",
+    "impact_ui": true,
+    "mode_design": "EVOLUTION",
+    "branche": "cycle/visualisation-stock"
+  },
   "gsd": {
     "planning_dir": ".planning",
     "milestone": null,
@@ -50,10 +57,10 @@
   },
   "checkpoints": {
     "cadrage": {
-      "valide": false,
-      "le": null,
-      "commit": null,
-      "preuve": null,
+      "valide": true,
+      "le": "2026-12-16T08:15:00Z",
+      "commit": "4600b35",
+      "preuve": ".arthemis/reports/cadrage-3.md",
       "differe": false
     },
     "plan_design": {
@@ -265,7 +272,7 @@
     }
   },
   "maj": {
-    "le": "2026-12-16T08:00:00Z",
-    "commit": "4600b35"
+    "le": "2026-12-16T08:15:00Z",
+    "commit": "dc00dcb"
   }
 }
