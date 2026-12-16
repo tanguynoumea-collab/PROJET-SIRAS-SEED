@@ -17,8 +17,8 @@
     "roadmap_projet": "docs/roadmap/ROADMAP_V2.md"
   },
   "route": "full",
-  "phase": "ROADMAP",
-  "phase_status": "en_cours",
+  "phase": "CADRAGE",
+  "phase_status": "attente_humaine",
   "cycle": null,
   "gsd": {
     "planning_dir": ".planning",
@@ -43,7 +43,7 @@
     }
   },
   "iterations": {
-    "cadrage_tours": 0,
+    "cadrage_tours": 3,
     "design_review": 0,
     "audit_council": 0,
     "max": 3
@@ -207,15 +207,15 @@
         "authentification": "identite claude.ai de la proprietaire, aucun role ni auth maison",
         "donnees_personnelles": "quasi nulles : prenoms de collecteurs sur les photos de fiches ; base confidentielle",
         "facturation": "aucune ; quota Claude Pro de l utilisatrice limite les lectures, saisie manuelle de secours",
-        "stade": "v0.1.0 recettee par Tanguy, jamais en production ; la v0.2.0 sera la premiere installation reelle",
-        "source": ".arthemis/reports/cadrage-2.md"
+        "stade": "v0.2.0 en production chez l utilisatrice depuis le 15/12/2026, base reelle vivante",
+        "source": ".arthemis/reports/cadrage-3.md"
       },
       "impact_donnees": {
-        "migration": true,
+        "migration": false,
         "destructive": false,
         "reversible_structure": true,
         "reversible_donnees": true,
-        "utilisateurs_reels_concernes": false
+        "utilisateurs_reels_concernes": true
       },
       "environnements": [
         {
@@ -265,7 +265,7 @@
     }
   },
   "maj": {
-    "le": "2026-12-15T17:35:00Z",
-    "commit": "67e8913"
+    "le": "2026-12-16T08:00:00Z",
+    "commit": "4600b35"
   }
 }
