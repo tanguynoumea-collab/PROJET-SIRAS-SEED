@@ -29,8 +29,12 @@
   },
   "gsd": {
     "planning_dir": ".planning",
-    "milestone": null,
-    "phases": [],
+    "milestone": "v1.2",
+    "phases": [
+      "8",
+      "9",
+      "10"
+    ],
     "quick_ids": [
       "261204-kkf",
       "261204-ku6",
@@ -196,7 +200,7 @@
       }
     }
   ],
-  "dod": ".arthemis/dod/cycle-2.md",
+  "dod": ".arthemis/dod/cycle-3.md",
   "phases_sautees": [
     {
       "phase": "COUNCIL_APPROCHE",
@@ -272,7 +276,7 @@
     }
   },
   "maj": {
-    "le": "2026-12-16T08:15:00Z",
-    "commit": "dc00dcb"
+    "le": "2026-12-27T09:00:00Z",
+    "commit": "79a24f1"
   }
 }
