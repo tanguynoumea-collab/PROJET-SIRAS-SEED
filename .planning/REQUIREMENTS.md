@@ -86,12 +86,40 @@ Reportés, suivis mais hors de cette feuille de route.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
+| TDB-01 | Phase 8 | Pending |
+| TDB-02 | Phase 8 | Pending |
+| TDB-03 | Phase 8 | Pending |
+| TDB-04 | Phase 8 | Pending |
+| ALR-01 | Phase 8 | Pending |
+| ALR-02 | Phase 8 | Pending |
+| ALR-03 | Phase 8 | Pending |
+| CALC-01 | Phase 8 | Pending |
+| ESP-01 | Phase 9 | Pending |
+| ESP-02 | Phase 9 | Pending |
+| ESP-03 | Phase 9 | Pending |
+| FIN-01 | Phase 10 | Pending |
+| FIN-02 | Phase 10 | Pending |
+| FIN-03 | Phase 10 | Pending |
+| SOC-01 | Phase 10 | Pending |
+| SOC-02 | Phase 10 | Pending |
+| SOC-03 | Phase 10 | Pending |
+| UX-01 | Phase 10 | Pending |
+| UX-02 | Phase 10 | Pending |
+| UX-03 | Phase 10 | Pending |
+| AUD-01 | Phase 10 | Pending |
+| AUD-02 | Phase 10 | Pending |
+| AUD-03 | Phase 10 | Pending |
+| PUB-01 | Phase 10 | Pending |
+| PUB-02 | Phase 10 | Pending |
+| PUB-03 | Phase 10 | Pending |
+| PUB-04 | Phase 10 | Pending |
+| PUB-05 | Phase 10 | Pending |
 
 **Coverage:**
 - v1 requirements: 28 total
-- Mapped to phases: 0
-- Unmapped: 28
+- Mapped to phases: 28
+- Unmapped: 0
 
 ---
 *Requirements defined: 2026-12-16*
-*Last updated: 2026-12-16 after initial definition*
+*Last updated: 2026-12-16 after roadmap creation (traceability)*

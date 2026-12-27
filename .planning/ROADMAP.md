@@ -4,6 +4,7 @@
 
 - ✅ **v1.0 SIRAS Seed v1 : saisie par photo, sorties, consultation** — Phases 1 à 4 et 04.1 à 04.5 (shipped 2026-12-08, version produit 0.1.0)
 - ✅ **v1.1 Amélioration du tableau** — Phases 5 à 7 et 07.1 à 07.5 (shipped 2026-12-15, version produit 0.2.0)
+- 🚧 **v1.2 Visualisation du stock** — Phases 8 à 10 (en cours)
 
 ## Phases
 
@@ -39,6 +40,62 @@ Détail complet : [milestones/v1.0-ROADMAP.md](milestones/v1.0-ROADMAP.md).
 Détail complet : [milestones/v1.1-ROADMAP.md](milestones/v1.1-ROADMAP.md).
 
 </details>
+
+### 🚧 v1.2 Visualisation du stock (en cours)
+
+- [ ] **Phase 8: Calculs, tableau de bord et alertes** - Un écran Tableau de bord répond aux quatre questions de l'utilisatrice sur son stock, avec ses alertes, à partir d'un calcul pur testé
+- [ ] **Phase 9: Fiche espèce éditable** - L'utilisatrice ouvre une espèce, renseigne ou corrige ses attributs dans TabEspeces, avec relecture
+- [ ] **Phase 10: Finitions, design, audits et publication de la version 0.3.0** - Fiche du lot complète, libellés et états unifiés, puis gate, revue de design, audits et publication
+
+## Phase Details
+
+### Phase 8: Calculs, tableau de bord et alertes
+**Goal**: L'utilisatrice ouvre un Tableau de bord qui répond aux quatre questions (stock par espèce, ce qui vieillit, espèces sous le seuil, lots jamais comptés ou testés) et lui montre ses alertes, chaque visuel menant au Stock filtré.
+**Depends on**: Phase 7 (format v2, v0.2.0 en production)
+**Requirements:** CALC-01, TDB-01, TDB-02, TDB-03, TDB-04, ALR-01, ALR-02, ALR-03
+**Success Criteria** (what must be TRUE):
+  1. L'utilisatrice ouvre « Tableau de bord » depuis le menu ; chaque visuel, au clic, ouvre le Stock filtré sur les lots concernés.
+  2. Pour chaque espèce, elle lit le stock trié et brut restant, le nombre de lots et le nombre de plants possibles, ou « non calculable » quand graines par gramme ou taux de germination manquent.
+  3. Elle voit les lots qui vieillissent, du plus urgent au moins urgent, rapportés à la durée de conservation de l'espèce ; sans durée renseignée, l'espèce affiche « non renseigné » et n'est pas classée.
+  4. Elle voit trois listes d'alertes : espèces sous leur seuil minimal, lots disponibles jamais comptés ou jamais testés, lots dont le dernier test a plus de 12 mois.
+  5. Un stock inconnu et un attribut non renseigné ont chacun leur rendu, jamais un zéro ni un trou ; les chiffres affichés sont ceux du calcul de référence sur la base de recette.
+**Plans**: TBD
+**UI hint**: yes
+
+### Phase 9: Fiche espèce éditable
+**Goal**: L'utilisatrice ouvre la fiche d'une espèce et renseigne ou corrige ses attributs, sans qu'aucune autre table ne soit jamais réécrite.
+**Depends on**: Phase 8
+**Requirements:** ESP-01, ESP-02, ESP-03
+**Success Criteria** (what must be TRUE):
+  1. Depuis le tableau de bord, une alerte ou la fiche d'un lot, elle ouvre la fiche de l'espèce : attributs, stock et lots de l'espèce.
+  2. Elle renseigne un attribut vide (famille, port, endémisme, milieu, type de graine, durée de conservation, seuil minimal) et le retrouve après relecture de la base.
+  3. Elle corrige un attribut déjà renseigné : l'ancienne valeur est affichée avant validation, et la nouvelle est relue après écriture.
+  4. Renseigner une durée de conservation ou un seuil fait apparaître l'espèce dans le tableau de bord et les alertes avec ces nouvelles valeurs.
+  5. Les lots, mouvements et tests restent intacts après toute modification d'espèce (un test le prouve).
+**Plans**: TBD
+**UI hint**: yes
+
+### Phase 10: Finitions, design, audits et publication de la version 0.3.0
+**Goal**: La fiche du lot montre tout ce qui est enregistré, les libellés et états non nominaux sont unifiés, et le cycle passe gate, revue de design, audits et publication.
+**Depends on**: Phase 9
+**Requirements:** FIN-01, FIN-02, FIN-03, SOC-01, SOC-02, SOC-03, UX-01, UX-02, UX-03, AUD-01, AUD-02, AUD-03, PUB-01, PUB-02, PUB-03, PUB-04, PUB-05
+**Note**: promeut le backlog 999.5 (finitions de la design review 2), laissé au backlog marqué « promu en phase 10 ». Cette phase porte le gate, la revue de design, les audits et la publication du milestone.
+**Success Criteria** (what must be TRUE):
+  1. La fiche d'un lot montre nombre de sacs, second client, ancien numéro, motif et date de clôture, lot de fusion et remarques quand ils existent.
+  2. Les libellés sont les mêmes partout (« afficher davantage », paires de confirmation, « Saisir un test ») et suivent le vocabulaire du plan de design.
+  3. Une recherche du Stock sans résultat, le chargement et l'erreur de l'écran Sorties, le chargement et l'absence de base de la photo d'un lot affichent chacun un état propre.
+  4. Le gate passe vert, tous les tests sont verts, la revue de design et les audits ne laissent aucun bloquant ni critique ouvert.
+  5. La version 0.3.0 est publiée chez l'utilisatrice : tag posé, vérification en production passée, plan de retour arrière écrit avant le go.
+**Plans**: TBD
+**UI hint**: yes
+
+## Progress
+
+| Phase | Plans Complete | Status | Completed |
+|-------|----------------|--------|-----------|
+| 8. Calculs, tableau de bord et alertes | 0/? | Not started | - |
+| 9. Fiche espèce éditable | 0/? | Not started | - |
+| 10. Finitions, design, audits et publication | 0/? | Not started | - |
 
 ## Backlog
 
@@ -127,7 +184,7 @@ Plans:
 
 ### Phase 999.5: Finitions de l'interface relevées en design review 2 (BACKLOG)
 
-> **À promouvoir dans le milestone « Visualisation du stock »** (décision de Tanguy du 15/12/2026, retour roadmap du cycle 2).
+> **Promu en phase 10** (milestone v1.2 « Visualisation du stock », décision de Tanguy du 15/12/2026, retour roadmap du cycle 2). Entrée conservée ici jusqu'à la clôture de la phase.
 
 **Goal:** [Captured for future planning] Mineurs DR2-M1 à DR2-M14 et règles 6 et 7 (`.arthemis/reports/design-review-2-1.md`, `design-review-2-2.md`), puis DR2-M15 à DR2-M21 (`.arthemis/reports/design-review-2-3.md`) : une passe de libellés (« afficher davantage » unifié, paires de confirmation d'annulation, « Enregistrer le test » contre « Saisir un test », « Choisir… », compléter §15.9 du plan de design) et trois tests d'états manquants (aucun résultat de la recherche du Stock, chargement et erreur de l'écran Sorties, chargement et absence de db de PhotoLot). Audit du milestone v1.1 : afficher sur la fiche du lot les champs lus mais jamais montrés (nombre de sacs, second client, ancien numéro, motif et date de clôture, lot de fusion, remarques).
 **Requirements:** TBD

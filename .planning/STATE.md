@@ -1,17 +1,17 @@
 ---
 gsd_state_version: 1.0
-milestone: v1.1
-milestone_name: Amélioration du tableau
-status: Milestone v1.1 — phases terminées, clôture ARTHEMIS en cours
-stopped_at: Completed 07-11-PLAN.md
-last_updated: "2026-12-15T13:50:06.686Z"
-last_activity: 2026-12-15
+milestone: v1.2
+milestone_name: Visualisation du stock
+status: Roadmap approuvée le 2026-12-27, phase 8 à planifier
+stopped_at: Milestone v1.2 started, roadmap created
+last_updated: "2026-12-16T09:00:00.000Z"
+last_activity: 2026-12-27
 progress:
-  total_phases: 13
-  completed_phases: 8
-  total_plans: 63
-  completed_plans: 63
-  percent: 100
+  total_phases: 3
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
 ---
 
 # État du projet
@@ -21,16 +21,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-12-15)
 
 **Core value:** Une fiche papier photographiée devient un lot juste dans la base Excel, sans ressaisie et sans quitter Claude.
-**Current focus:** milestone v1.2 Visualisation du stock — définition des exigences
+**Current focus:** Phase 8 — Calculs, tableau de bord et alertes
 
 ## Current Position
 
-Phase: Not started (defining requirements)
+Phase: 8 of 10 (Calculs, tableau de bord et alertes)
 Plan: —
-Status: Defining requirements
-Last activity: 2026-12-16 — Milestone v1.2 started
+Status: Not started
+Last activity: 2026-12-27 — Roadmap v1.2 approuvée par Tanguy (phases 8 à 10)
 
-Progress: [██████████] 100%
+Progress: [░░░░░░░░░░] 0%
 
 ## Performance Metrics
 
@@ -130,6 +130,8 @@ Progress: [██████████] 100%
 
 ### Roadmap Evolution
 
+- Milestone v1.2 : phases 8 (calculs, tableau de bord, alertes), 9 (fiche espèce éditable), 10 (finitions 999.5 promu, gate, audits, publication 0.3.0)
+
 - Phase 04.1 inserted after Phase 4: Corrections audit council 1 (URGENT)
 - Phase 04.2 inserted after Phase 4: Corrections audit council 2 (URGENT)
 - Phase 07.1 inserted after Phase 7: Corrections de l'audit du cycle 2 (URGENT) : ARCH-101 et les 26 mineurs retenus au triage du 14/12 (audits/saas-council-2026-12-14.md)
@@ -139,6 +141,8 @@ Progress: [██████████] 100%
 - Phase 07.5 inserted after Phase 7: Départage par la ligne quand la photo désigne une autre fiche (URGENT, décision de Tanguy du 15/12) : DS2-13 (.arthemis/reports/dev-senior-2-4.md)
 
 ### Decisions
+
+- [v1.2] Exception bornée à « jamais d'écriture dans une cellule remplie » : réécriture autorisée seulement pour les colonnes d'attributs de `TabEspeces`, avec relecture et ancienne valeur affichée ; aucune autre table n'est réécrite — Tanguy, 16/12/2026 (cadrage-3, décision 6)
 
 Decisions are logged in PROJECT.md Key Decisions table.
 Recent decisions affecting current work:
