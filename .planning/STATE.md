@@ -2,10 +2,10 @@
 gsd_state_version: 1.0
 milestone: v1.2
 milestone_name: Visualisation du stock
-status: Roadmap approuvée le 2026-12-27, phase 8 à planifier
-stopped_at: Milestone v1.2 started, roadmap created
-last_updated: "2026-12-16T09:00:00.000Z"
-last_activity: 2026-12-27
+status: Roadmap approuvée le 2026-12-27, plan de design avant la phase 8
+stopped_at: Conseil d'approche du cycle 3 rendu, plan de design en cours
+last_updated: "2026-12-28T22:35:39.646Z"
+last_activity: 2026-12-27 — Roadmap v1.2 approuvée par Tanguy (phases 8 à 10)
 progress:
   total_phases: 3
   completed_phases: 0
@@ -27,7 +27,7 @@ See: .planning/PROJECT.md (updated 2026-12-15)
 
 Phase: 8 of 10 (Calculs, tableau de bord et alertes)
 Plan: —
-Status: Not started
+Status: Roadmap approuvée le 2026-12-27, plan de design avant la phase 8
 Last activity: 2026-12-27 — Roadmap v1.2 approuvée par Tanguy (phases 8 à 10)
 
 Progress: [░░░░░░░░░░] 0%
@@ -220,6 +220,7 @@ Recent decisions affecting current work:
 - [Phase 07.4]: D-02 : photos/<clé> seconde preuve avant de conclure une fiche par son journal (revalidation et reprise)
 - [Phase 07.5]: 07.5 D-01 : photo d'une autre fiche départagée par la ligne (ligneRelueConforme, mode 'ajout') dans preuveParLaPhoto
 - [Phase 07]: B1 résolu sans inventaire à jour (Tanguy 15/12) : base livrée = base du 15 octobre rejouée
+- [Phase 9]: Fiche espèce : vider un attribut déjà renseigné est permis, par un bouton explicite qui montre l'ancienne valeur (Tanguy, 28/12/2026, extension de la décision 6 du cadrage 3)
 
 ### Pending Todos
 
@@ -252,6 +253,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-12-15T12:57:41.834Z
-Stopped at: Completed 07-11-PLAN.md
+Last session: 2026-12-28T22:35:39.646Z
+Stopped at: Conseil d'approche du cycle 3 rendu, plan de design en cours
 Resume file: None
