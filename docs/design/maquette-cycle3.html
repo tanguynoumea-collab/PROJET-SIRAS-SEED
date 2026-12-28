@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SIRAS Seed : maquette du cycle 3 (v0.4)</title>
+<style>
+[data-theme="clair"]{--surface:#F2F5EF;--carte:#FCFDFB;--kraft:#E9DCC3;--texte:#1B2A20;--texte-doux:#55625A;--accent:#12622F;--accent-vif:#7AB51D;--sur-accent:#FFFFFF;--bordure:#D6DED3;--ok:#2A6B5B;--a-verifier:#8A5300;--erreur:#A8382C;--fond-verif:#FBF0DA;--fond-erreur:#F8E1DD;--rail:#0F4F27;--sur-rail:#E6F0E2;--ombre:0 6px 22px rgba(18,60,30,.10)}
+[data-theme="sombre"]{--surface:#111813;--carte:#1A231C;--kraft:#3A3327;--texte:#E6EDE6;--texte-doux:#A3B0A6;--accent:#8BC34A;--accent-vif:#8BC34A;--sur-accent:#111813;--bordure:#2E3A31;--ok:#6FC3A0;--a-verifier:#E3B04B;--erreur:#F2837A;--fond-verif:#2E2A1C;--fond-erreur:#3A2321;--rail:#0C130E;--sur-rail:#C9D6CC;--ombre:none}
+:root{--serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;--sans:system-ui,"Segoe UI",Roboto,sans-serif;--mono:ui-monospace,"Cascadia Mono",Consolas,monospace}
+*{box-sizing:border-box;margin:0}
+body{font-family:var(--sans);background:#7d867c;padding:32px;color:#111}
+h1.page{font-family:var(--serif);font-size:26px;margin-bottom:6px}
+p.page{margin-bottom:24px;max-width:90ch}
+.legende{font:600 14px var(--sans);margin:28px 0 8px 4px;color:#101510}
+.ecran{background:var(--surface);color:var(--texte);font-family:var(--sans);font-size:15px;line-height:1.5;border-radius:12px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.25);display:flex;flex-shrink:0}
+.pc{width:1280px;height:760px}
+.tel{width:375px;height:760px;flex-direction:column;border-radius:20px}
+/* rail */
+.rail{width:220px;background:var(--rail);color:var(--sur-rail);display:flex;flex-direction:column;padding:18px 12px;gap:4px;flex-shrink:0}
+.marque{display:flex;align-items:center;gap:10px;padding:4px 10px 18px}
+.feuille{width:18px;height:26px;background:var(--accent-vif);border-radius:100% 0 100% 0;transform:rotate(-20deg)}
+.marque b{font:700 20px var(--sans);letter-spacing:.02em;color:#fff}
+[data-theme="sombre"] .marque b{color:var(--texte)}
+.marque span{font:italic 14px var(--serif);display:block;color:var(--accent-vif);margin-top:-4px}
+.nav{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:6px;font-size:15px;min-height:44px}
+.nav.actif{background:rgba(255,255,255,.12);color:#fff;font-weight:600;box-shadow:inset 3px 0 0 var(--accent-vif)}
+.nav .ic{width:20px;text-align:center}
+.nav .badge{margin-left:auto;font:600 12px var(--mono);background:var(--a-verifier);color:#111;border-radius:10px;padding:0 7px}
+.etat-base{margin-top:auto;font:13px var(--mono);padding:10px 12px;border-top:1px solid rgba(255,255,255,.14);display:flex;flex-direction:column;gap:4px}
+.etat-base i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--accent-vif);margin-right:6px}
+/* contenu */
+.contenu{flex:1;display:flex;flex-direction:column;min-width:0}
+.barre{display:flex;align-items:center;justify-content:space-between;padding:18px 28px;border-bottom:1px solid var(--bordure);background:var(--carte)}
+h2{font-family:var(--serif);font-weight:600;font-size:26px;line-height:1.2}
+.doux{color:var(--texte-doux);font-size:14px}
+.zone-travail{flex:1;padding:24px 28px;display:flex;gap:24px;overflow:hidden;min-height:0}
+.col{display:flex;flex-direction:column;gap:14px;min-width:0}
+.btn{font:600 15px var(--sans);border-radius:6px;padding:10px 16px;min-height:44px;border:1px solid var(--bordure);background:var(--carte);color:var(--texte);display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+.btn.primaire{background:var(--accent);color:var(--sur-accent);border-color:var(--accent)}
+.btn.lien{border:0;background:none;color:var(--accent);text-decoration:underline;text-underline-offset:3px;padding:6px}
+.depot{border:2px dashed var(--accent);border-radius:10px;background:var(--carte);padding:36px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
+.depot .gros{font:600 20px var(--sans)}
+.etiquette{position:relative;background:var(--kraft);border-radius:2px;padding:14px 18px 14px 32px;color:var(--texte)}
+.etiquette::before{content:"";position:absolute;left:11px;top:50%;width:10px;height:10px;margin-top:-5px;border-radius:50%;background:var(--surface);box-shadow:inset 0 0 0 1px var(--bordure)}
+.etiquette .num{font:500 26px var(--mono);font-variant-numeric:tabular-nums;letter-spacing:.04em}
+.etiquette .latin{font:italic 600 17px var(--serif)}
+.etiquette .meta{font:500 14px var(--mono);color:var(--texte-doux);margin-top:4px}
+.etiquette.fantome{background:transparent;border:1.5px dashed var(--texte-doux)}
+.etiquette.fantome .num,.etiquette.fantome .latin{color:var(--texte-doux)}
+.tampon{position:absolute;right:16px;top:14px;transform:rotate(-8deg);font:700 13px var(--mono);letter-spacing:.12em;color:var(--accent);border:2px solid var(--accent);padding:2px 6px;border-radius:3px}
+.groupe{font:600 12px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--texte-doux)}
+table{width:100%;border-collapse:collapse;background:var(--carte);border:1px solid var(--bordure);border-radius:8px;overflow:hidden}
+th{font:600 12px var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--texte-doux);text-align:left;padding:10px 12px;border-bottom:1px solid var(--bordure)}
+td{padding:10px 12px;border-bottom:1px solid var(--bordure);vertical-align:middle}
+td.m{font:500 15px var(--mono);font-variant-numeric:tabular-nums}
+td.r{text-align:right}
+td i.l{font:italic 600 15px var(--serif)}
+tr.sel td{background:var(--fond-verif)}
+.vign{width:34px;height:44px;border-radius:3px;background:#cfd6c9;display:inline-block}
+.statut{font:600 13px var(--sans);white-space:nowrap}
+.alerte{border:1px solid var(--bordure);border-left:4px solid var(--a-verifier);border-radius:8px;background:var(--carte);padding:12px 16px;display:flex;align-items:center;gap:16px}
+.alerte b{font-size:15px}
+.photo{background:repeating-linear-gradient(0deg,#dde2d6 0 22px,#d2d8ca 22px 23px);border-radius:8px;position:relative;color:#2c3328;font:italic 16px/22.5px "Segoe Print","Bradley Hand",cursive;padding:12px 16px;overflow:hidden}
+[data-theme="sombre"] .photo{filter:brightness(.8)}
+.photo .zone{position:absolute;border:2px solid var(--accent);border-radius:4px;box-shadow:0 0 0 999px rgba(0,0,0,.16)}
+.outils-photo{display:flex;gap:8px}
+.champs{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}
+.champ{background:var(--carte);border:1px solid var(--bordure);border-radius:6px;padding:8px 12px;display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:center}
+.champ.large{grid-column:1/3}
+.champ label{font-size:13px;color:var(--texte-doux)}
+.champ .val{font:500 17px var(--mono);font-variant-numeric:tabular-nums}
+.champ .val.latin{font:italic 600 16px var(--serif)}
+.champ .etat{grid-row:1/3;grid-column:2;font:600 13px var(--sans);display:flex;gap:4px;align-items:center}
+.champ.sur .etat{color:var(--ok)}
+.champ.verif{border-left:4px solid var(--a-verifier);background:var(--fond-verif)}
+.champ.verif .etat{color:var(--a-verifier)}
+.champ.illis{border-left:4px solid var(--erreur);background:var(--fond-erreur)}
+.champ.illis .etat{color:var(--erreur)}
+.champ .lu{grid-column:1/3;font:13px var(--mono);color:var(--texte-doux)}
+.actions{display:flex;gap:10px;justify-content:flex-end;padding:14px 28px;border-top:1px solid var(--bordure);background:var(--carte)}
+.recherche{display:flex;gap:10px}
+.recherche .champ-r{flex:1;border:1px solid var(--bordure);background:var(--carte);border-radius:6px;padding:10px 14px;color:var(--texte-doux);min-height:44px}
+.puce{border:1px solid var(--bordure);border-radius:999px;padding:6px 12px;font-size:13px;background:var(--carte)}
+.panneau{width:380px;flex-shrink:0;background:var(--carte);border:1px solid var(--bordure);border-radius:10px;padding:18px;display:flex;flex-direction:column;gap:14px}
+.gros-chiffre{font:500 32px var(--mono);font-variant-numeric:tabular-nums}
+/* téléphone */
+.tel .entete{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid var(--bordure);background:var(--carte)}
+.tel .corps{flex:1;overflow:hidden;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.tel .corps>*{flex-shrink:0}
+.tel .champs{grid-template-columns:1fr}
+.tel .champ.large{grid-column:auto}
+.onglets{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--bordure);background:var(--carte)}
+.onglets span{min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px;color:var(--texte-doux)}
+.onglets span.actif{color:var(--accent);font-weight:600;box-shadow:inset 0 3px 0 var(--accent)}
+</style>
+<style>
+/* Ajouts du cycle 2 : aucun nouveau token, seulement des composants */
+.pastille{display:inline-flex;align-items:center;gap:5px;font:600 13px var(--sans);border:1px solid currentColor;border-radius:999px;padding:1px 9px;white-space:nowrap}
+.p-ok{color:var(--ok)}.p-trier{color:var(--a-verifier)}.p-inconnue{color:var(--erreur)}.p-clos{color:var(--texte-doux)}
+.tampon.trier{color:var(--a-verifier);border-color:var(--a-verifier)}
+.tampon.clos{color:var(--texte-doux);border-color:var(--texte-doux)}
+.panneau.large{width:440px;overflow:hidden}
+.ligne-m{display:grid;grid-template-columns:22px 1fr auto auto;gap:4px 10px;align-items:baseline;padding:6px 0;border-bottom:1px solid var(--bordure);font-size:14px}
+.ligne-m .m{font:500 14px var(--mono);font-variant-numeric:tabular-nums;text-align:right}
+.ligne-m .d{font:13px var(--mono);color:var(--texte-doux)}
+.ligne-m .tag{font:600 11px var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--a-verifier);border:1px solid currentColor;border-radius:3px;padding:0 4px;margin-left:6px}
+.geste{border:1px solid var(--accent);border-radius:10px;background:var(--carte);padding:14px;display:flex;flex-direction:column;gap:10px;box-shadow:var(--ombre)}
+.geste h3{font:600 16px var(--sans)}
+.geste .ligne{display:flex;gap:10px;align-items:flex-end}
+.saisie{display:flex;flex-direction:column;gap:4px;flex:1}
+.saisie label{font-size:13px;color:var(--texte-doux)}
+.saisie .boite{border:1px solid var(--bordure);background:var(--surface);border-radius:6px;padding:9px 12px;min-height:42px;font:500 16px var(--mono);font-variant-numeric:tabular-nums}
+.saisie .boite.focus{outline:2px solid var(--accent);outline-offset:2px}
+.saisie .boite.choix{font:15px var(--sans)}
+.aide{font-size:13px;color:var(--texte-doux)}
+.refus{border-left:4px solid var(--a-verifier);background:var(--fond-verif);border-radius:6px;padding:8px 12px;font-size:14px}
+.menu{position:absolute;right:18px;top:262px;width:240px;background:var(--carte);border:1px solid var(--bordure);border-radius:8px;box-shadow:var(--ombre);padding:6px;display:flex;flex-direction:column;z-index:2}
+.menu span{padding:9px 12px;border-radius:6px;font-size:15px}
+.menu span.sel{background:var(--fond-verif)}
+.bloc-titre{display:flex;justify-content:space-between;align-items:baseline}
+.case{display:flex;gap:10px;align-items:flex-start;border:1px dashed var(--a-verifier);border-radius:6px;padding:10px 12px;font-size:14px}
+.case i{width:18px;height:18px;border:2px solid var(--a-verifier);border-radius:3px;flex-shrink:0;margin-top:2px}
+td.m{white-space:nowrap}
+td i.l{white-space:nowrap}
+td.r{white-space:nowrap}
+.carte-f{background:var(--carte);border:1px solid var(--bordure);border-radius:10px;padding:20px;display:flex;flex-direction:column;gap:14px;max-width:820px}
+</style>
+<style>
+/* Ajouts du cycle 3 : aucun nouveau token, seulement des composants */
+.pc{height:auto;min-height:760px}.tel{height:auto;min-height:760px}
+.zone-travail{overflow:visible;flex-direction:column}
+.bloc{background:var(--carte);border:1px solid var(--bordure);border-radius:10px;padding:18px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.bloc h3{font:600 20px/1.2 var(--serif)}
+.tete{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.lien{color:var(--accent);text-decoration:underline;text-underline-offset:3px;font:inherit;font-size:14px}
+.bandeau{display:flex;align-items:center;gap:24px;background:var(--carte);border:1px solid var(--bordure);border-left:4px solid var(--a-verifier);border-radius:10px;padding:14px 18px}
+.bandeau.neutre{border-left-color:var(--bordure)}
+.bandeau .grand{font:600 24px var(--sans)}
+.bandeau .cible{display:flex;align-items:baseline;gap:8px;color:var(--a-verifier);font-weight:600}
+.bandeau .cible .lien{color:var(--texte);font-size:15px}
+.grille{display:grid;grid-template-columns:minmax(0,1fr) 372px;gap:24px;align-items:start}
+.pile{display:flex;flex-direction:column;gap:24px;min-width:0}
+.legende-s{display:flex;gap:18px;font-size:13px;color:var(--texte-doux);align-items:center;flex-wrap:wrap}
+.legende-s span{display:inline-flex;gap:6px;align-items:center}
+.esp{display:grid;grid-template-columns:164px minmax(0,1fr) 106px;gap:4px 14px;padding:10px 0;border-top:1px solid var(--bordure);align-items:center}
+.esp .nom{font:italic 600 16px/1.25 var(--serif);color:var(--accent);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+.esp .gr{font:500 15px var(--mono);font-variant-numeric:tabular-nums;text-align:right}
+.esp .gr small{display:block;font-size:12px;color:var(--texte-doux)}
+.esp .det{grid-column:1/4;font-size:13px;color:var(--texte-doux)}
+.esp .gr small{white-space:nowrap}.sach svg{flex-shrink:0}
+.sach{display:flex;align-items:center;gap:10px}
+.sach b{font:600 13px var(--sans);white-space:nowrap}
+svg{display:block}
+.plein{fill:var(--ok)}.contour{fill:none;stroke:var(--ok);stroke-width:1.2}
+.jauge{height:10px;border-radius:2px 4px 4px 2px;background:var(--bordure);position:relative}
+.jauge i{position:absolute;inset:0 auto 0 0;background:var(--ok);border-radius:2px 4px 4px 2px}
+.jauge i.av{background:var(--a-verifier)}
+.jl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:8px 0;border-top:1px solid var(--bordure);font-size:14px;align-items:baseline}
+.jl .jauge{grid-column:1/3}
+.jl em{font:italic 600 15px var(--serif)}
+.jl .m{font:500 14px var(--mono)}
+.invite{border:1px dashed var(--texte-doux);border-radius:6px;padding:12px;font-size:14px;color:var(--texte-doux)}
+.histo{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:2px;align-items:end;height:132px;border-bottom:1px solid var(--bordure)}
+.histo div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font:12px var(--sans);color:var(--texte-doux)}
+.histo div i{display:block;width:20px;background:var(--ok);border-radius:4px 4px 0 0;margin-top:2px}
+.annees{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:2px;font:12px var(--sans);color:var(--texte-doux);text-align:center}
+.attr{display:grid;grid-template-columns:180px 1fr;padding:9px 0;border-top:1px solid var(--bordure);font-size:15px}
+.attr span:first-child{color:var(--texte-doux);font-size:14px}
+.nr{color:var(--texte-doux);font-style:italic}
+.cs{display:grid;grid-template-columns:1fr auto;gap:4px 8px;align-items:center}
+.cs label{grid-column:1/3;font-size:13px;color:var(--texte-doux)}
+.cs .boite{border:1px solid var(--bordure);background:var(--surface);border-radius:6px;padding:9px 12px;min-height:44px;font:15px var(--sans)}
+.cs .boite.num{font:500 16px var(--mono)}
+.cs .boite.focus{outline:2px solid var(--accent);outline-offset:2px}
+.cs .avant{grid-column:1/3;font-size:13px;color:var(--a-verifier);font-weight:600}
+.recap{border-left:4px solid var(--accent);padding:6px 12px;font-size:14px}
+.puce-x{display:inline-flex;gap:8px;align-items:center;border:1px solid var(--accent);border-radius:999px;padding:6px 12px;font-size:14px;background:var(--carte);min-height:36px}
+.tel .esp{grid-template-columns:minmax(0,1fr) auto}.tel .esp .sach{grid-column:1/3;grid-row:2}.tel .esp .det{grid-column:1/3}
+.tel .corps{overflow:visible}.tel .onglets{grid-template-columns:repeat(5,1fr)}
+.tel .bandeau{flex-direction:column;align-items:flex-start;gap:6px}
+.cote{display:flex;gap:32px;flex-wrap:wrap;align-items:flex-start}
+</style>
+</head>
+<body>
+<h1 class="page">Maquette du cycle 3 : tableau de bord et fiche espèce</h1>
+<p class="page">Données fictives : espèces, sites, numéros et quantités sont inventés. Tokens identiques à ceux de l'app. Le plan de design (section 16) fait foi.</p>
+<div id="ecrans"></div>
+<script>
+// Maquette statique : ce script ne sert qu'à répéter les motifs dessinés.
+const rail=(a)=>`<nav class="rail"><div class="marque"><i class="feuille"></i><div><b>SIRAS</b><span>Seed</span></div></div>${[['▣','Réception'],['↗','Sorties'],['▤','Stock'],['▥','Tableau de bord'],['↓',"Exporter l'Excel"],['?','Aide'],['⚙','Réglages']].map(([i,t])=>`<div class="nav ${t===a?'actif':''}"><span class="ic">${i}</span>${t}</div>`).join('')}<div class="etat-base">Base : 2 801 lots · format 2</div></nav>`;
+const barre=(t,x='')=>`<div class="barre"><h2>${t}</h2><span class="doux">${x||'2 801 lots'}</span></div>`;
+function sachets(d,t,i,par=30){const n=d+t+i,w=6,h=10,g=2,L=[];let s='';for(let k=0;k<n;k++){const c=k%par,l=Math.floor(k/par),x=1+c*(w+g)+Math.floor(c/10)*4,y=1+l*(h+4);
+ s+=k<d?`<rect class="plein" x="${x}" y="${y}" width="${w}" height="${h}" rx="1"/>`:k<d+t?`<rect class="contour" x="${x+.6}" y="${y+.6}" width="${w-1.2}" height="${h-1.2}" rx="1"/><rect class="plein" x="${x}" y="${y+h/2}" width="${w}" height="${h/2}"/>`:`<rect class="contour" x="${x+.6}" y="${y+.6}" width="${w-1.2}" height="${h-1.2}" rx="1"/>`}
+ const cols=Math.min(n,par);const W=2+cols*(w+g)+Math.floor((cols-1)/10)*4,H=Math.ceil(n/par)*(h+4)-2;return `<svg width="${W}" height="${H}" aria-hidden="true">${s}</svg>`}
+const E=[['Exemplum montanum',96,3,18,'18 420 g','+ 2 100 g brut','≈ 212 000 plants, estimation haute, calculée sur 41 lots sur 96'],['Genus alternifolium',34,0,9,'6 150 g','','≈ 38 500 plants, estimation haute, calculée sur 12 lots sur 34'],['Silva specimen',21,2,0,'940 g','+ 380 g brut','≈ 9 700 plants, estimation haute, calculée sur 21 lots sur 21'],['Planta minuscula',9,0,3,'62 g','','Plants non calculables : aucun lot à la fois compté et testé'],['Arbor littoralis subsp. longifolia',4,1,0,'2 300 g','+ 750 g brut','≈ 1 900 plants, estimation haute, calculée sur 2 lots sur 4'],['Folium rubrum',2,0,0,'118 g','','Plants non calculables : aucun lot à la fois compté et testé']];
+const ligne=(e,p)=>`<div class="esp"><span class="nom">${e[0]}</span><span class="sach">${sachets(e[1],e[2],e[3],p)}</span><span class="gr">${e[4]}${e[5]?`<small>${e[5]}</small>`:''}</span><span class="det"><b>${e[1]+e[2]+e[3]} lots</b> · ${e[6]}</span></div>`;
+const leg=`<div class="legende-s"><span>${sachets(1,0,0)} Disponible</span><span>${sachets(0,1,0)} À trier</span><span>${sachets(0,0,1)} Masse inconnue</span><span>1 sachet = 1 lot</span></div>`;
+const stock=(p,n=6)=>`<section class="bloc"><div class="tete"><h3>Stock par espèce</h3><span class="doux">97 espèces en stock</span></div><div class="recherche"><span class="champ-r">Trouver une espèce…</span></div>${leg}<div>${E.slice(0,n).map(e=>ligne(e,p)).join('')}</div><span class="btn">Afficher plus</span><div class="jl"><span>60 espèces sans lot disponible (à trier ou masse inconnue)</span><span class="lien">Voir</span></div><div class="jl" style="padding-top:8px"><span>25 lots dont l'espèce n'est pas dans la liste</span><span class="lien">Voir les lots</span></div></section>`;
+const A=[[2016,1],[2017,2],[2018,4],[2019,25],[2020,45],[2021,50],[2022,70],[2023,125],[2024,112],[2025,160],[2026,99],['?',6]];
+const histo=`<div class="histo">${A.map(([a,n])=>`<div>${n}<i style="height:${Math.max(2,n*.68)}px"></i></div>`).join('')}</div><div class="annees">${A.map(([a])=>`<span>${a==='?'?'sans<br>date':"'"+String(a).slice(2)}</span>`).join('')}</div>`;
+const jl=(n,v,p,av)=>`<div class="jl"><span>${n}</span><span class="m">${v}</span><div class="jauge"><i class="${av?'av':''}" style="width:${p}%"></i></div></div>`;
+const seuil0=`<section class="bloc"><h3>Sous le seuil</h3><p class="invite">Aucune espèce n'a encore de seuil minimal. Dès que vous en saisissez un, l'app compare le stock trié à ce seuil.</p></section>`;
+const seuil1=`<section class="bloc"><div class="tete"><h3>Sous le seuil</h3><span class="doux">3 sur 14 espèces suivies</span></div><div>${jl('<em>Folium rubrum</em>','⚠ 118 / 500 g',24,1)}${jl('<em>Herba absens</em>','⚠ 0 / 200 g',0,1)}${jl('<em>Silva specimen</em>','⚠ 940 / 1 000 g',94,1)}</div><p class="doux">Silva specimen : 2 lots à trier, seuil à vérifier après le tri.</p><span class="lien">Voir les 11 espèces au-dessus de leur seuil</span></section>`;
+const vieux0=`<section class="bloc"><div><h3>Ce qui vieillit</h3><p class="doux">Lots disponibles, par année de réception</p></div>${histo}<p class="invite">Pour savoir lesquels sont trop vieux, renseignez la durée de conservation des espèces.</p></section>`;
+const vieux1=`<section class="bloc"><div class="tete"><h3>Ce qui vieillit</h3><span class="lien">Voir les 9 lots</span></div><div>${jl('<span class="m">FOR · 19 32 02</span> <em>Folium rubrum</em>','⚠ 88 / 24 mois',100,1)}${jl('<span class="m">SIL · 23 41 07</span> <em>Silva specimen</em>','⚠ 38 / 36 mois',100,1)}${jl('<span class="m">SIL · 24 05 01</span> <em>Silva specimen</em>','35 / 36 mois',97,0)}</div><p class="doux">Âge des lots, par année de réception</p>${histo}</section>`;
+const suivi=(f)=>`<section class="bloc"><h3>À compléter</h3><div>${jl('Lots comptés','317 sur 699',45)}<div class="jl"><span class="lien">382 lots jamais comptés</span></div>${jl('Lots testés','232 sur 699',33)}<div class="jl"><span class="lien">467 lots jamais testés</span></div><div class="jl" style="border:0;padding-top:0"><span class="lien">213 lots testés il y a plus de 12 mois</span></div><div class="jl" style="border:0;padding-top:0"><span class="lien">3 lots au test sans date</span></div>${jl('Fiches espèce renseignées',f+' sur 97',f/97*100)}</div></section>`;
+const b0=`<div class="bandeau neutre"><div style="flex:1"><b>Pas encore d'alerte possible</b><p class="doux">Les alertes ont besoin du seuil minimal et de la durée de conservation de chaque espèce. Commencez par celles qui ont le plus de lots.</p></div><span class="btn primaire">Renseigner Exemplum montanum</span></div>`;
+const b1=`<div class="bandeau"><b>Alertes</b><span class="cible">⚠ <span class="grand">3</span><span class="lien">espèces sous leur seuil</span></span><span class="cible">⚠ <span class="grand">2</span><span class="lien">lots à la durée de conservation dépassée</span></span></div>`;
+const tdb=(th,b,s,v,f)=>`<div class="ecran pc" data-theme="${th}">${rail('Tableau de bord')}<div class="contenu">${barre('Tableau de bord')}<div class="zone-travail">${b}<div class="grille">${stock(30)}<div class="pile">${s}${v}${suivi(f)}</div></div></div></div></div>`;
+const at=(l,v)=>`<div class="attr"><span>${l}</span>${v?`<span>${v}</span>`:'<span class="nr">non renseigné</span>'}</div>`;
+const cs=(l,v,o={})=>`<div class="cs"><label>${l}</label><span class="boite ${o.num?'num':''} ${o.focus?'focus':''}" ${o.act?'':'style="grid-column:1/3"'}>${v||'&nbsp;'}</span>${o.act?`<span class="btn">${o.act}</span>`:''}${o.av?`<span class="avant">${o.av}</span>`:''}</div>`;
+const lots=[['SIL · 23 41 07','Site A','120 g','p-ok','Disponible'],['SIL · 24 05 01','Site B','310 g','p-ok','Disponible'],['SIL · 26 48 03','Site A','—','p-trier','À trier']];
+const tab=(l)=>`<table>${l.map(x=>`<tr><td class="m">${x[0]}</td><td>${x[1]}</td><td class="m r">${x[2]}</td><td class="r"><span class="pastille ${x[3]}">${x[4]}</span></td></tr>`).join('')}</table>`;
+const fiche=`<div class="ecran pc" data-theme="clair">${rail('Tableau de bord')}<div class="contenu">${barre('Fiche espèce')}<div class="zone-travail"><span class="lien">← Retour au tableau de bord</span><div class="tete" style="justify-content:flex-start"><h2 style="font-style:italic">Silva specimen</h2><span style="font:500 22px var(--mono)">SIL</span></div>
+<div class="grille" style="grid-template-columns:440px minmax(0,1fr)"><section class="geste"><h3>Modifier les attributs</h3>
+${cs('Seuil minimal (g)','1 000',{num:1,focus:1,act:'Vider',av:'Avant : 500 g'})}${cs('Durée de conservation (mois)','',{num:1,act:'Rétablir',av:'Sera vidé. Avant : 24 mois'})}${cs('Famille','Exemplaceae',{act:'Vider'})}${cs('Port','')}${cs('Endémisme','')}${cs('Milieu','')}${cs('Type de graine','')}
+<p class="recap"><b>2 changements</b><br>Seuil minimal : 500 g → 1 000 g<br>Durée de conservation : 24 mois → non renseigné</p>
+<div class="ligne" style="justify-content:flex-end"><span class="btn">Annuler</span><span class="btn primaire">Enregistrer les attributs</span></div></section>
+<div class="pile"><section class="bloc"><h3>Stock</h3><div class="gros-chiffre">940 g</div><p class="doux">trié disponible, plus 380 g brut à trier</p><div class="sach">${sachets(21,2,0)}<b>23 lots</b></div>${leg}<p>≈ 9 700 plants <span class="doux">estimation haute, calculée sur 21 lots sur 21</span></p>${jl('Seuil minimal enregistré','940 / 500 g',100)}</section><section class="bloc"><div class="tete"><h3>Lots</h3><span class="lien">Voir les 23 lots dans le Stock</span></div>${tab(lots)}</section></div></div></div></div></div>`;
+const stockF=`<div class="ecran pc" data-theme="clair" style="min-height:420px">${rail('Stock')}<div class="contenu">${barre('Stock')}<div class="zone-travail"><div class="recherche"><span class="champ-r">Lot, espèce, site, client, année…</span><span class="puce">Statut : Disponible ▾</span></div><div class="recherche"><span class="puce-x">Espèce : Silva specimen <b>✕</b></span><span class="puce-x">Jamais testés <b>✕</b></span><span class="btn lien">Effacer les filtres</span></div><p class="doux">2 lots sur 2 801</p>${tab(lots.slice(0,2))}</div></div></div>`;
+const ong=`<div class="onglets">${['Réception','Sorties','Stock','Tableau','Plus'].map(t=>`<span class="${t==='Tableau'?'actif':''}">${t}</span>`).join('')}</div>`;
+const tel=(c,t)=>`<div class="ecran tel" data-theme="${t}"><div class="entete"><h2 style="font-size:22px">Tableau de bord</h2><span class="doux">2 801 lots</span></div><div class="corps">${c}</div>${ong}</div>`;
+document.getElementById('ecrans').innerHTML=[['1. Tableau de bord, premier jour : aucune espèce renseignée (PC, clair)',tdb('clair',b0,seuil0,vieux0,0)],['2. Tableau de bord, quand des seuils et des durées existent (PC, sombre)',tdb('sombre',b1,seuil1,vieux1,14)],['3. Fiche espèce, modification ouverte : une valeur corrigée, une valeur vidée (PC, clair)',fiche],['4. Stock ouvert depuis un visuel : filtres visibles et effaçables (PC, clair)',stockF],['5. Téléphone',`<div class="cote">${tel(b1+stock(30,3),'clair')}${tel(seuil1+vieux1,'clair')}</div>`]].map(([l,h])=>`<p class="legende">${l}</p>${h}`).join('');
+</script>
+</body>
+</html>

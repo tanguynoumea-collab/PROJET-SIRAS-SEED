@@ -2,6 +2,7 @@
 
 > Contrat de design. Validé le : 04/12/2026 par Tanguy · Mode : CRÉATION · Version : 0.2 (charte verte SIRAS, PC d'abord : retours de Tanguy du 04/12/2026)
 > Cycle 2 : delta v0.3 en mode ÉVOLUTION, section 15, **validé le 14/12/2026 par Tanguy** (graphiques gardés pour le cycle de visualisation). Les sections 1 à 14 restent le contrat ; la section 15 les complète sans les contredire.
+> Cycle 3 : delta v0.4 en mode ÉVOLUTION, section 16, **soumis à Tanguy le 28/12/2026, en attente de validation**.
 > Toute valeur visuelle du code dérive de ce document. Un écart entre le code et ce plan est un écart, pas une évolution : s'il est volontaire, mettre ce plan à jour.
 
 ---
@@ -312,6 +313,7 @@ Il n'y a pas de surface publique : l'app est privée, avec une utilisatrice. Le 
 | | 0.1 | — (corrigé) | Plan complet |
 | 04/12/2026 | 0.2 | Tanguy | Plan complet + maquette |
 | 14/12/2026 | 0.3 | Tanguy | Delta cycle 2 (section 15) + maquette `maquette-cycle2.html` ; graphiques reportés au cycle de visualisation |
+| | 0.4 | — (soumis le 28/12/2026) | Delta cycle 3 (section 16) + maquette `maquette-cycle3.html` |
 
 ---
 
@@ -559,3 +561,201 @@ Les statuts, types de mouvement, clôtures et motifs reprennent **exactement** l
 | 14/12/2026 | Modales pour le tri, le test et la clôture | Coupent le lot de son contexte ; panneau de geste dans la fiche | Hermès |
 | 14/12/2026 | Renommer « Sorties » en « Mouvements » dans le rail | Le mot de l'utilisatrice est « sorties » ; seul le formulaire parle de mouvement | Hermès |
 | 14/12/2026 | Fusion proposée dans le formulaire de mouvement | Une fusion est une clôture, pas une sortie : elle naît de la fiche du lot | Hermès |
+
+---
+
+## 16. Delta cycle 3 : voir le stock (v0.4, mode ÉVOLUTION)
+
+> Portée : phases 8 à 10 du milestone v1.2 (TDB-01 à 04, ALR-01 à 03, ESP-01 à 03, FIN-01 à 03, UX-01 à 03).
+> Architecture : `.arthemis/reports/llm-council-3.md`. Aucun nouveau token, aucune nouvelle police, aucune dépendance,
+> aucun nouvel élément signature.
+
+### 16.1 Ancrage : ce qui change dans le métier
+
+Jusqu'ici l'app répond à « où en est **ce lot** ? ». Ce cycle répond à « où en est **mon stock** ? », en quatre questions :
+qu'est-ce que j'ai, qu'est-ce qui va manquer, qu'est-ce qui vieillit, qu'est-ce que je ne sais pas encore.
+
+- **Job de l'écran :** décider du prochain geste (récolter, tester, trier, sortir). Tout ce qui s'y lit s'ouvre.
+- **La Réception reste l'écran d'arrivée.** La section 1 tient toujours : le travail principal est la fiche papier.
+
+### 16.2 Le motif : un sachet par lot
+
+Le stock d'une espèce se dessine en **petits sachets, un par lot**, rangés par dizaines comme sur une étagère :
+
+| Dessin | Sens | Pourquoi |
+|---|---|---|
+| Sachet plein | Disponible | trié, utilisable |
+| Sachet à moitié plein | À trier | là, mais pas encore compté dans les grammes |
+| Sachet vide (contour) | Masse inconnue | on sait qu'il existe, pas ce qu'il contient |
+
+- **Une seule teinte, `--ok`.** L'état passe par la forme. Mesuré : l'ocre « À trier » et le rouge « Masse inconnue » ne
+  sont séparés que de 2,2 en vision deutéranope (8 requis) ; côte à côte dans une barre, ils seraient confondus.
+- **Un nombre de lots, jamais des grammes.** Les graines n'ont pas la même taille ; les grammes s'écrivent en chiffres.
+- **Mesures :** sachet de 6 × 10 px, rayon 1 px, contour de 1,2 px, écart de 2 px, 4 px de plus toutes les dizaines,
+  30 par ligne au plus, puis à la ligne. Les espèces vont de 1 à 157 lots, avec 2 en médiane : le motif tient partout sans tronquer.
+- **Ordre fixe :** disponibles, à trier, masse inconnue. Lots épuisés et clôturés absents.
+- Ce n'est pas une seconde signature : le sachet est l'objet qui porte l'étiquette (section 9), et le kraft reste réservé à l'étiquette.
+
+### 16.3 Parcours : le premier jour
+
+À la livraison, aucune espèce n'a de seuil ni de durée. Deux questions sur quatre n'ont donc pas de réponse, et l'écran le dit.
+
+| Étape | Ce que voit l'utilisatrice | Ce qu'on lui demande |
+|---|---|---|
+| 0 | Le stock par espèce, l'âge des lots et ce qui reste à compter ou tester : tout de suite utiles | Rien |
+| 1 | « Pas encore d'alerte possible », la raison, et un bouton : « Renseigner *espèce qui a le plus de lots* » | Ouvrir la fiche |
+| 2 | La fiche espèce, modification ouverte, le curseur dans « Seuil minimal » | Saisir ce qu'elle sait, laisser le reste vide |
+| 3 | « Attributs enregistrés » et « Espèce suivante à renseigner » | Continuer ou s'arrêter |
+
+- **Le « aha » du cycle 3 :** saisir un seuil et voir l'espèce passer aussitôt dans « Sous le seuil ».
+
+### 16.4 Emplacement de chaque nouveauté
+
+| Nouveauté | Exigence | Emplacement |
+|---|---|---|
+| Tableau de bord | TDB-01 | Rail, après Stock (icône `chart-column`) ; cinquième onglet « Tableau » sur téléphone ; adresse `#tableau` |
+| Stock par espèce | TDB-02 | Grande carte de gauche |
+| Sous le seuil | ALR-01 | Carte de droite, première |
+| Ce qui vieillit | TDB-03 | Carte de droite, deuxième |
+| À compléter | ALR-02, ALR-03 | Carte de droite, troisième, ton neutre |
+| Alertes | ALR-01, TDB-03 | Bandeau en tête : deux nombres, chacun mène à sa carte |
+| Fiche espèce | ESP-01 | Page à part, adresse `#espece/l<ligne>`, « Tableau de bord » reste actif dans le rail |
+| Modifier les attributs | ESP-02, ESP-03 | Panneau de geste (15.5) à la place de la liste des attributs |
+| Filtres venus d'un visuel | TDB-01 | Stock : puces effaçables sous la recherche |
+| Lien vers l'espèce | ESP-01 | Fiche du lot, sous l'étiquette : « Voir l'espèce » |
+| Champs enregistrés | FIN-01 | Fiche du lot : bloc « Renseignements » après Tests, champs remplis seulement |
+
+### 16.5 Tableau de bord
+
+```
+[bureau 1280]
+┌────┬───────────────────────────────────────────────────────────────┐
+│rail│ ▌Alertes  ⚠ 3 espèces sous leur seuil  ⚠ 2 lots à la durée…  │ ①
+│    │ ┌ Stock par espèce ──────────────────┐ ┌ Sous le seuil ─────┐ │
+│    │ │ [Trouver une espèce…]              │ │ Folium  118/500 g  │ │ ③
+│    │ │ ▮ Disponible ◧ À trier ▯ Inconnue  │ │ ▓▓▓░░░░░░░░░░░░░   │ │
+│    │ │ Exemplum   ▮▮▮▮▮▮▮▮▮▮ ▮▮▮▯  18 420 g│ │                    │ │
+│    │ │ 14 lots · ≈ 212 000 plants…        │ ├ Ce qui vieillit ───┤ │
+│    │ │ Genus      ▮▮▮◧▯             6 150 g│ │ ▁▁▂▃▅▇▅  par année │ │
+│    │ │ [Afficher plus]                    │ ├ À compléter ───────┤ │
+│    │ │ 60 espèces sans lot disponible     │ │ 382 jamais comptés │ │
+│    │ │ 25 lots hors liste                 │ │ 467 jamais testés  │ │
+└────┴─┴────────────────────────────────────┴─┴────────────────────┴─┘
+                    ②
+```
+
+Hiérarchie : ① le bandeau, seul élément à porter `--a-verifier` en liseré ; ② la planche de sachets ; ③ les trois cartes.
+
+- **Bandeau.** Avec des seuils ou des durées : les nombres, ou « Aucune alerte » si tout va bien. Sans aucun des deux :
+  l'invitation de 16.3, en liseré neutre. S'il ne manque que l'un des deux, l'alerte absente dit pourquoi.
+- **Stock par espèce.** Tri par nombre de lots décroissant, dix lignes puis « Afficher plus ».
+  - Le **nom** ouvre la fiche espèce ; la **planche** ouvre le Stock filtré sur l'espèce, lots encore en stock. Deux cibles de 44 px, jamais superposées.
+  - Grammes triés à droite ; « + 2 100 g brut » dessous, jamais additionné.
+  - Sous la ligne : « 23 lots · ≈ 9 700 plants, estimation haute, calculée sur 21 lots sur 21 », ou « Plants non calculables :
+    aucun lot à la fois compté et testé ».
+  - « Trouver une espèce » cherche dans les 591 espèces, même sans lot.
+  - En pied : les espèces sans lot disponible, repliées, et les lots dont l'espèce n'est pas dans la liste (sans fiche).
+- **Sous le seuil.** Barre pleine = seuil atteint. Les espèces dessous, de la plus loin du seuil à la plus proche, y compris
+  à 0 g ; la ligne ouvre la fiche espèce. « Seuil à vérifier après le tri » si l'espèce a des lots à trier ou de masse inconnue.
+- **Ce qui vieillit.** Toujours l'histogramme par année de réception ; une colonne ouvre le Stock sur cette année. Quand des
+  durées existent, au-dessus : les lots du plus dépassé au moins dépassé, « 38 / 36 mois », dix lignes puis « Afficher plus ».
+- **À compléter.** Comptés, testés et fiches espèce renseignées, en barres « 317 sur 699 ». Dessous, les liens vers le Stock :
+  jamais comptés, jamais testés, testés il y a plus de 12 mois, test sans date. **Pas d'icône d'alerte** : presque tous les lots y sont.
+
+### 16.6 Fiche espèce
+
+- **Tête :** nom en italique serif, code en chasse fixe. Pas d'étiquette kraft : elle appartient au lot.
+- **Colonne gauche (440 px) :** les sept attributs, seuil et durée d'abord car ils débloquent les alertes, puis famille, port,
+  endémisme, milieu, type de graine. Bouton « Modifier les attributs ».
+- **Colonne droite :** stock (grand chiffre, planche, plants, barre du seuil), puis dix lots et « Voir les n lots dans le Stock ».
+- **Modification, un seul enregistrement pour toute la fiche :**
+  - un champ changé affiche « Avant : 500 g » ;
+  - un champ déjà rempli a un bouton **« Vider »** ; ensuite « Sera vidé. Avant : 24 mois » et le bouton devient « Rétablir » ;
+  - effacer le texte à la main ne vide pas : « Pour effacer cette valeur, utilisez Vider » ;
+  - les champs texte proposent les valeurs déjà saisies ailleurs, pour éviter deux orthographes ;
+  - un récapitulatif liste chaque changement, avant et après, au-dessus de « Enregistrer les attributs » ;
+  - sans changement, le bouton répond « Aucun changement à enregistrer » et n'écrit rien.
+- **Focus :** premier champ à l'ouverture, message de succès après l'enregistrement, bouton d'origine à l'annulation.
+
+### 16.7 Stock filtré
+
+- Puces « Espèce : *Silva specimen* ✕ », « Jamais testés ✕ », à côté du choix de statut ; « Effacer les filtres » dès deux filtres.
+- **« Encore en stock »** est une puce à part entière : la planche et la fiche espèce l'ajoutent à l'espèce, sinon le Stock
+  montrerait aussi les lots épuisés et clôturés, et le nombre ne serait plus celui du visuel.
+- Le compte dit « 2 lots sur 2 801 ». C'est le même nombre que sur le visuel cliqué.
+- Arriver par un visuel efface la recherche tapée avant. Le bouton Précédent du navigateur ramène au tableau de bord.
+
+### 16.8 États non-nominaux
+
+| Élément | Vide ou premier usage | Chargement | Erreur | Aucun résultat | Partiel |
+|---|---|---|---|---|---|
+| Tableau de bord | Invitation de 16.3 | Squelette des quatre cartes | Même message et « Réessayer » que le Stock ; base au format 1 : message de 15.7 | — | Une carte en échec n'emporte pas les autres |
+| Stock par espèce | « Aucun lot en stock » | — | — | « Aucune espèce pour "agathis" » + « Effacer la recherche » | Masse inconnue : sachet vide, « — » à la place des grammes si rien n'est connu |
+| Sous le seuil | « Aucune espèce n'a encore de seuil minimal » | — | — | « Toutes les espèces suivies sont au-dessus de leur seuil » | « Seuil à vérifier après le tri » |
+| Ce qui vieillit | Histogramme et invitation à renseigner les durées | — | — | « Aucun lot n'a dépassé sa durée » | Colonne « sans date » |
+| À compléter | — | — | — | « Tous les lots sont comptés et testés » | « Test sans date » |
+| Fiche espèce | Attribut « non renseigné » en `--texte-doux`, jamais 0 ni un blanc | Squelette | Espèce disparue après relecture : « Relisez la base » | « Aucun lot de cette espèce » | « Valeur illisible dans le classeur : … », corrigeable |
+| Enregistrement | — | « Enregistrement… », rien d'optimiste | Valeur changée ailleurs : « Cette valeur a changé depuis l'ouverture. Relisez la base » ; lecture seule : bouton désactivé avec sa raison | — | — |
+
+### 16.9 Points de rupture et accessibilité
+
+- **≥ 1100 px :** carte du stock et colonne de 372 px. **< 1100 px :** une colonne, dans l'ordre bandeau, stock, seuil, âge, à
+  compléter. **< 640 px :** la planche passe sous le nom ; cinq onglets de 75 px.
+- **Planche :** un bouton nommé « Voir les 23 lots de Silva specimen : 21 disponibles, 2 à trier ». Le SVG est décoratif.
+- **Histogramme :** chaque colonne est un bouton de toute la hauteur, nommé « 2023 : 125 lots », avec son nombre écrit
+  au-dessus. Largeur d'environ 28 px : sous les 44 px visés, au-dessus des 24 px du minimum AA. Assumé.
+- Aucune information au survol seul. Aucune animation.
+
+### 16.10 Finitions tranchées (FIN-02, mineurs DR2)
+
+| Sujet | Décision |
+|---|---|
+| Afficher davantage (M15) | « Afficher plus » partout ; « Voir tout (n) » et « Voir moins » pour les replis de la fiche du lot |
+| Confirmations (M2, M16) | « Confirmer l'annulation » et « Revenir » partout |
+| Test (M3, M17) | « Saisir un test » ouvre, « Enregistrer le test » enregistre ; le bouton du bloc Tests se cache quand le panneau est ouvert |
+| Listes (M18) | « Choisir une clôture », « Choisir un motif » |
+| Fiche du lot (M1, M4, M5, M6) | « Masse triée » avec majuscule ; pas de graines sur un lot épuisé ; le geste s'ouvre juste sous l'étiquette, dont la masse suit la saisie |
+| Nombres (M7) | Séparateur de milliers partout |
+| Entrée (M8) | Valide les panneaux de geste et la fiche espèce ; jamais la validation d'une fiche papier |
+| Focus, doublons (M9, M10) | Après « Compris », le focus va au titre de l'écran ; un seul « Voir la fiche du lot » |
+| Base au format 1 (M13, M14) | Le message n'apparaît qu'une fois ; l'en-tête dit « Base à l'ancien format » |
+| Hors design (M11, M12) | M11 est une donnée, pas un affichage. M12 est une règle métier : à trancher à la planification de la phase 10 |
+
+### 16.11 Vocabulaire (complète 15.9)
+
+Tableau de bord · Stock par espèce · Sous le seuil · Ce qui vieillit · À compléter · Alertes · Fiche espèce · Voir l'espèce ·
+Modifier les attributs · Enregistrer les attributs · Vider · Rétablir · Espèce suivante à renseigner · non renseigné ·
+masse inconnue · Encore en stock · estimation haute · Afficher plus · Voir tout (n) · Confirmer l'annulation · Revenir · Enregistrer le test ·
+Clôturer et fusionner.
+
+### 16.12 Passe B : auto-critique du delta
+
+| Section | Générique ? | Ce que j'ai changé, et pourquoi |
+|---|---|---|
+| Composition | ☑ en partie | Première idée : une rangée de quatre gros chiffres, puis des graphiques. Rejetée : c'est le tableau de bord de n'importe quel SaaS, et « 699 lots » n'appelle aucun geste. Reste une grille de cartes : assumé, une carte par question |
+| Stock par espèce | ☐ oui ☑ non | Première idée : barres empilées en trois couleurs. Rejetée par la mesure de contraste. Un sachet par lot vient du sujet et montre l'inconnu comme un sachet vide |
+| Alertes | ☐ oui ☑ non | Le bandeau ne répète pas les listes : il compte et renvoie. Ce qui touche presque tous les lots n'est pas une alerte |
+
+**Points faibles assumés :**
+- **Densité :** quatre cartes sur un écran. Seul le bandeau porte une couleur d'attention tant qu'aucun seuil n'est franchi.
+- **Hauteur inégale :** la planche de 157 sachets prend six lignes. C'est l'information.
+- **97 espèces à renseigner** une par une : « Espèce suivante à renseigner » enchaîne, la saisie en masse reste hors périmètre.
+- **Seuil en grammes :** peut-être moins parlant qu'un nombre de plants (ESP-04, reporté).
+
+**Principe de Chanel, retiré avant de sortir :** la courbe des entrées et sorties dans le temps (aucune des quatre questions) ;
+un choix de tri du stock par espèce ; une couleur par état ; les alertes en pastille dans le rail.
+
+### 16.13 Maquette
+
+`docs/design/maquette-cycle3.html`, données fictives : tableau de bord du premier jour (PC, clair) et avec alertes (PC,
+sombre) ; fiche espèce en modification ; Stock filtré ; tableau de bord sur téléphone. Vérifiée par capture : aucun débordement.
+
+### 16.14 Journal des choix rejetés (cycle 3)
+
+| Date | Ce qui a été tenté | Pourquoi rejeté | Par qui |
+|---|---|---|---|
+| 28/12/2026 | Barres empilées aux couleurs de statut | Ocre et rouge confondus en vision deutéranope (2,2 pour 8 requis) | Validateur de palette |
+| 28/12/2026 | Barres segmentées comptés/testés du conseil | Quatre segments à décoder ; deux barres et des liens disent la même chose | Hermès |
+| 28/12/2026 | Listes « À compléter » regroupées par espèce (conseil) | Le Stock filtré donne déjà la liste ; la carte aurait doublé de hauteur | Hermès |
+| 28/12/2026 | Fiche espèce en panneau du tableau de bord | Ouverte aussi depuis un lot ou une alerte : il lui faut une adresse | Hermès |
+| 28/12/2026 | Tableau de bord en écran d'arrivée | Détourne du travail principal (section 1) | Hermès |

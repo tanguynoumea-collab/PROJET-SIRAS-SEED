@@ -18,7 +18,7 @@
   },
   "route": "full",
   "phase": "UX_DESIGN",
-  "phase_status": "en_cours",
+  "phase_status": "attente_humaine",
   "cycle": {
     "numero": 3,
     "demarre_le": "2026-12-16T08:15:00Z",
@@ -276,7 +276,7 @@
     }
   },
   "maj": {
-    "le": "2026-12-28T08:00:00Z",
-    "commit": "ecf0031"
+    "le": "2026-12-28T09:00:00Z",
+    "commit": "f19cb97"
   }
 }

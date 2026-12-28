@@ -174,3 +174,4 @@
 {"ts":"2026-12-27T12:00:00Z","type":"rapport","ref":".arthemis/reports/llm-council-3.md","commit":"4508742","note":"conseil cycle 3 : 5 avis, 5 relectures ; pieges signature v0.2.0, deux versions gardees, restauration totale ; ordre 8 puis 9 garde"}
 {"ts":"2026-12-27T12:00:01Z","type":"transition","ref":"UX_DESIGN","commit":"4508742","note":"COUNCIL_APPROCHE -> UX_DESIGN ; decision en attente : vider un attribut d espece"}
 {"ts":"2026-12-28T08:00:00Z","type":"fermeture","ref":"C3-vider-attribut","commit":null,"note":"decision de Tanguy (« Oui ») : vider un attribut d espece est permis depuis sa fiche, par un bouton explicite qui montre l ancienne valeur"}
+{"ts":"2026-12-28T09:00:00Z","type":"rapport","ref":"docs/design/DESIGN_PLAN.md","commit":null,"note":"plan de design cycle 3 (section 16, v0.4) et maquette-cycle3.html soumis a Tanguy ; checkpoint plan_design en attente"}
