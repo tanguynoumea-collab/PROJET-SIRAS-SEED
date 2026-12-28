@@ -173,3 +173,4 @@
 {"ts":"2026-12-27T09:00:00Z","type":"transition","ref":"COUNCIL_APPROCHE","commit":null,"note":"roadmap v1.2 approuvee par Tanguy (« J approuve ») : phases 8, 9, 10 ; DoD cycle 3 instanciee ; conseil d approche lance"}
 {"ts":"2026-12-27T12:00:00Z","type":"rapport","ref":".arthemis/reports/llm-council-3.md","commit":"4508742","note":"conseil cycle 3 : 5 avis, 5 relectures ; pieges signature v0.2.0, deux versions gardees, restauration totale ; ordre 8 puis 9 garde"}
 {"ts":"2026-12-27T12:00:01Z","type":"transition","ref":"UX_DESIGN","commit":"4508742","note":"COUNCIL_APPROCHE -> UX_DESIGN ; decision en attente : vider un attribut d espece"}
+{"ts":"2026-12-28T08:00:00Z","type":"fermeture","ref":"C3-vider-attribut","commit":null,"note":"decision de Tanguy (« Oui ») : vider un attribut d espece est permis depuis sa fiche, par un bouton explicite qui montre l ancienne valeur"}

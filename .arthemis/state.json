@@ -18,7 +18,7 @@
   },
   "route": "full",
   "phase": "UX_DESIGN",
-  "phase_status": "attente_humaine",
+  "phase_status": "en_cours",
   "cycle": {
     "numero": 3,
     "demarre_le": "2026-12-16T08:15:00Z",
@@ -168,18 +168,6 @@
       "source": "gate cycle 2",
       "ref": "go publication du 15/12 : porte 6 presentee non couverte avant le go",
       "condition_levee": "outillage ajoute ou renoncement date au go"
-    },
-    {
-      "id": "C3-vider-attribut",
-      "type": "decision",
-      "titre": "Fiche espece : autoriser a vider un attribut deja renseigne (extension de la decision 6 du cadrage)",
-      "gravite": "mineur",
-      "statut": "en_attente_decision",
-      "proprietaire": "humain",
-      "ouvert_le": "2026-12-27T12:00:00Z",
-      "source": ".arthemis/reports/llm-council-3.md",
-      "ref": null,
-      "condition_levee": "reponse de Tanguy"
     }
   ],
   "livraisons": [
@@ -288,7 +276,7 @@
     }
   },
   "maj": {
-    "le": "2026-12-27T12:00:00Z",
-    "commit": "4508742"
+    "le": "2026-12-28T08:00:00Z",
+    "commit": "ecf0031"
   }
 }
