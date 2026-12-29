@@ -39,6 +39,8 @@ export interface LotCalcule {
   lot: LotV2;
   cle: string;
   code: string | null;
+  /** Nom normalisé de l'espèce, '' si absent : seule clé de rapprochement avec TabEspeces (D-13). */
+  cleEspece: string;
   numeroGroupe: string;
   restantG: number | null;
   statut: string;
@@ -131,7 +133,8 @@ export function calculerVue(c: ClasseurV2): VueBase {
     for (const m of mvtsClasseur) {
       if (m.masseG !== null && m.porteSur?.toLowerCase() === 'brut') sortiBrut += m.masseG;
     }
-    const code = lot.espece === null ? null : (codes.get(normaliserTexte(lot.espece)) ?? null);
+    const cleEspece = lot.espece === null ? '' : normaliserTexte(lot.espece);
+    const code = cleEspece === '' ? null : (codes.get(cleEspece) ?? null);
     const annees = new Set<number>();
     if (lot.dateReception !== null)
       annees.add(serieVersDateUtc(lot.dateReception).getUTCFullYear());
@@ -143,6 +146,7 @@ export function calculerVue(c: ClasseurV2): VueBase {
       lot,
       cle,
       code,
+      cleEspece,
       numeroGroupe:
         numero !== null && /^[0-9]{6}$/.test(numero)
           ? `${numero.slice(0, 2)} ${numero.slice(2, 4)} ${numero.slice(4, 6)}`

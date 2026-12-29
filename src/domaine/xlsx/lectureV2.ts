@@ -1,5 +1,6 @@
 // Lecteur du format 2 : un seul appel à `lireTables`, colonnes de saisie seulement, projection par `cle` de SPEC_V2.
 import type { ZodType } from 'zod';
+import { projeterAttributs } from '../especes/attributs';
 import { tableV2 } from '../modele/colonnesV2';
 import { schemaLotV2, schemaMouvementV2, schemaTestV2 } from '../modele/schemasV2';
 import {
@@ -127,7 +128,7 @@ export async function lireClasseurV2(bytes: Uint8Array): Promise<ClasseurV2> {
   if (format === 'v1') throw new ErreurLecture('format_ancien', MESSAGE_FORMAT_ANCIEN);
   if (format === 'inconnu') throw new ErreurLecture('format_inconnu', MESSAGE_FORMAT_INCONNU);
 
-  const { tables } = await lireTables(bytes, {
+  const { tables, erreurs } = await lireTables(bytes, {
     tables: [...TABLES_DONNEES, ...TABLES_LISTES],
     saisieSeulement: true,
   });
@@ -193,5 +194,8 @@ export async function lireClasseurV2(bytes: Uint8Array): Promise<ClasseurV2> {
     premiereLigneLibre[nom] = libre > schema.derniereLigne ? null : libre;
   }
 
-  return { lots, mouvements, tests, listes, schemas, premiereLigneLibre };
+  // Hors de `listes` et sans `verifierListe` : un attribut absent ou abîmé ne bloque jamais (D-01, D-02).
+  const attributsEspeces = projeterAttributs(table('TabEspeces').lignes, erreurs);
+
+  return { lots, mouvements, tests, listes, attributsEspeces, schemas, premiereLigneLibre };
 }

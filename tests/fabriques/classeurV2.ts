@@ -1,6 +1,7 @@
 // Fabriques de lots, mouvements, tests et classeurs v2 pour les tests (données 100 % fictives).
 // Jamais importé par src/.
 import type {
+  AttributsEspece,
   ClasseurV2,
   ListesV2,
   LotV2,
@@ -92,6 +93,28 @@ export function listesV2(extra: Partial<ListesV2> = {}): ListesV2 {
   };
 }
 
+/** Une espèce fictive, tous attributs non renseignés sauf ceux de `extra`. */
+export function attributsV2(
+  ligne: number,
+  espece: string,
+  extra: Partial<AttributsEspece> = {},
+): AttributsEspece {
+  const vide = { etat: 'non_renseigne' } as const;
+  return {
+    ligne,
+    code: null,
+    espece,
+    famille: vide,
+    port: vide,
+    endemisme: vide,
+    milieu: vide,
+    typeGraine: vide,
+    dureeConservation: vide,
+    seuilMinimal: vide,
+    ...extra,
+  };
+}
+
 function schemaMinimal(nom: string): SchemaTableGenerique {
   return {
     nom,
@@ -110,6 +133,7 @@ export function classeurV2(
   mouvements: MouvementV2[] = [],
   tests: TestV2[] = [],
   listes: ListesV2 = listesV2(),
+  attributs?: AttributsEspece[],
 ): ClasseurV2 {
   const libre = (l: readonly { ligne: number }[]): number =>
     l.reduce((m, x) => Math.max(m, x.ligne), 1) + 1;
@@ -123,6 +147,8 @@ export function classeurV2(
     mouvements,
     tests,
     listes,
+    attributsEspeces:
+      attributs ?? listes.especes.map((e, i) => attributsV2(i + 2, e.espece, { code: e.code })),
     schemas,
     premiereLigneLibre: {
       TabStock: libre(lots),
