@@ -59,7 +59,20 @@ Détail complet : [milestones/v1.1-ROADMAP.md](milestones/v1.1-ROADMAP.md).
   3. Elle voit les lots qui vieillissent, du plus urgent au moins urgent, rapportés à la durée de conservation de l'espèce ; sans durée renseignée, l'espèce affiche « non renseigné » et n'est pas classée.
   4. Elle voit trois listes d'alertes : espèces sous leur seuil minimal, lots disponibles jamais comptés ou jamais testés, lots dont le dernier test a plus de 12 mois.
   5. Un stock inconnu et un attribut non renseigné ont chacun leur rendu, jamais un zéro ni un trou ; les chiffres affichés sont ceux du calcul de référence sur la base de recette.
-**Plans**: TBD
+**Plans:** 11 plans
+
+Plans:
+- [ ] 08-01-PLAN.md — Export signé par la v0.2.0 figé en fixture, empreinte principale gelée (vague 1)
+- [ ] 08-02-PLAN.md — Lecture des sept attributs d'espèce, trois états (vague 1)
+- [ ] 08-03-PLAN.md — Empreinte séparée des espèces, perte annoncée au Secours et aux versions (vague 2)
+- [ ] 08-04-PLAN.md — Prédicat unique du Stock filtré, mois calendaires, briques partagées (vague 2)
+- [ ] 08-05-PLAN.md — Synthèse pure du stock, nombre du visuel égal à la liste (vague 3)
+- [ ] 08-06-PLAN.md — Stock filtré : conditions cumulées et puces effaçables (vague 3)
+- [ ] 08-07-PLAN.md — Calcul de référence indépendant et recette sur la base réelle (vague 4)
+- [ ] 08-08-PLAN.md — Carte « Stock par espèce » et planche de sachets (vague 4)
+- [ ] 08-09-PLAN.md — Cartes « Sous le seuil », « Ce qui vieillit », « À compléter » (vague 4)
+- [ ] 08-10-PLAN.md — Synthèse mémoïsée et bandeau d'alertes (vague 4)
+- [ ] 08-11-PLAN.md — Écran Tableau de bord, navigation, parcours vers le Stock et gate (vague 5)
 **UI hint**: yes
 
 ### Phase 9: Fiche espèce éditable
@@ -93,7 +106,7 @@ Détail complet : [milestones/v1.1-ROADMAP.md](milestones/v1.1-ROADMAP.md).
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 8. Calculs, tableau de bord et alertes | 0/? | Not started | - |
+| 8. Calculs, tableau de bord et alertes | 0/11 | Planned | - |
 | 9. Fiche espèce éditable | 0/? | Not started | - |
 | 10. Finitions, design, audits et publication | 0/? | Not started | - |
 
