@@ -175,3 +175,5 @@
 {"ts":"2026-12-27T12:00:01Z","type":"transition","ref":"UX_DESIGN","commit":"4508742","note":"COUNCIL_APPROCHE -> UX_DESIGN ; decision en attente : vider un attribut d espece"}
 {"ts":"2026-12-28T08:00:00Z","type":"fermeture","ref":"C3-vider-attribut","commit":null,"note":"decision de Tanguy (« Oui ») : vider un attribut d espece est permis depuis sa fiche, par un bouton explicite qui montre l ancienne valeur"}
 {"ts":"2026-12-28T09:00:00Z","type":"rapport","ref":"docs/design/DESIGN_PLAN.md","commit":null,"note":"plan de design cycle 3 (section 16, v0.4) et maquette-cycle3.html soumis a Tanguy ; checkpoint plan_design en attente"}
+{"ts":"2026-12-30T08:00:00Z","type":"checkpoint","ref":"plan_design","commit":"60706de","note":"Tanguy : « Je valide » (30/12) ; plan de design section 16 et maquette-cycle3.html"}
+{"ts":"2026-12-30T08:00:01Z","type":"transition","ref":"IMPLEMENTATION","commit":"60706de","note":"UX_DESIGN -> IMPLEMENTATION ; phase 8 a planifier"}

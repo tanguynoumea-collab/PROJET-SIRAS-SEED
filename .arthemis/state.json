@@ -17,8 +17,8 @@
     "roadmap_projet": "docs/roadmap/ROADMAP_V2.md"
   },
   "route": "full",
-  "phase": "UX_DESIGN",
-  "phase_status": "attente_humaine",
+  "phase": "IMPLEMENTATION",
+  "phase_status": "en_cours",
   "cycle": {
     "numero": 3,
     "demarre_le": "2026-12-16T08:15:00Z",
@@ -68,10 +68,10 @@
       "differe": false
     },
     "plan_design": {
-      "valide": false,
-      "le": null,
-      "commit": null,
-      "preuve": null,
+      "valide": true,
+      "le": "2026-12-30T08:00:00Z",
+      "commit": "60706de",
+      "preuve": "docs/design/DESIGN_PLAN.md",
       "differe": false
     },
     "triage": {
@@ -276,7 +276,7 @@
     }
   },
   "maj": {
-    "le": "2026-12-28T09:00:00Z",
-    "commit": "f19cb97"
+    "le": "2026-12-30T08:00:00Z",
+    "commit": "60706de"
   }
 }
