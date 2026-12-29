@@ -651,7 +651,8 @@ Hiérarchie : ① le bandeau, seul élément à porter `--a-verifier` en liseré
 - **Stock par espèce.** Tri par nombre de lots décroissant, dix lignes puis « Afficher plus ».
   - Le **nom** ouvre la fiche espèce ; la **planche** ouvre le Stock filtré sur l'espèce, lots encore en stock. Deux cibles de 44 px, jamais superposées.
   - Grammes triés à droite ; « + 2 100 g brut » dessous, jamais additionné.
-  - Sous la ligne : « 23 lots · ≈ 9 700 plants, estimation haute, calculée sur 21 lots sur 21 », ou « Plants non calculables :
+  - Sous la ligne : « 23 lots · ≈ 9 700 plants, estimation haute, calculée sur 21 lots sur 21, test le plus ancien : mars 2023 »
+    (l'ancienneté vient du conseil d'approche, ajoutée le 30/12 à la planification de la phase 8), ou « Plants non calculables :
     aucun lot à la fois compté et testé ».
   - « Trouver une espèce » cherche dans les 591 espèces, même sans lot.
   - En pied : les espèces sans lot disponible, repliées, et les lots dont l'espèce n'est pas dans la liste (sans fiche).
