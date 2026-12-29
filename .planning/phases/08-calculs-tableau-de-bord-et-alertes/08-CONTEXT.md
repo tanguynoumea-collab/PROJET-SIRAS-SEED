@@ -38,8 +38,8 @@ du lot (phase 9) ; les finitions DR2 et les champs FIN-01 (phase 10). Aucune éc
 - **D-07:** « Encore en stock » = Disponible, À trier ou Masse inconnue. Trié : lots Disponible seulement. Brut : lots À
   trier, masse brute moins le brut sorti. Jamais additionnés. Masse inconnue : un nombre de lots, jamais des grammes.
   `arrondir3` partout, statuts de `statut.ts`.
-- **D-08:** Plants d'une espèce = somme sur ses lots Disponible comptés et testés de restant trié × graines par gramme × taux /
-  100, arrondie **une seule fois** sur la somme, avec sa couverture (n lots calculés sur m disponibles) et la date du plus
+- **D-08:** Plants d'une espèce = somme sur ses lots Disponible comptés et testés de restant trié × graines par gramme × taux
+  (fraction de 0 à 1 dans `typesV2.ts`, donc **sans** diviser par 100), arrondie **une seule fois** sur la somme, avec sa couverture (n lots calculés sur m disponibles) et la date du plus
   ancien test utilisé. Aucun lot calculable : « non calculable », jamais 0. Un taux de 0 % est connu : il donne 0 plant.
 - **D-09:** Sous le seuil : trié strictement inférieur au seuil, espèces à 0 g ou sans lot comprises. Tri : du plus petit
   rapport stock/seuil au plus grand. Drapeau « à vérifier » si l'espèce a aussi des lots À trier ou de Masse inconnue.
@@ -59,9 +59,9 @@ du lot (phase 9) ; les finitions DR2 et les champs FIN-01 (phase 10). Aucune éc
 - **D-15:** Une carte dont le calcul échoue n'emporte pas les autres (16.8).
 
 ### Filtre du Stock
-- **D-16:** `filtreStatut` devient `FiltreStock { statut?, espece?, critere? }`, conditions cumulées. Critères : `en_stock`,
+- **D-16:** `filtreStatut` devient `FiltreStock { statut?, espece?, enStock?, critere? }`, conditions cumulées. Critères :
   `jamais_compte`, `jamais_teste`, `test_ancien`, `test_sans_date`, `duree_depassee`, `annee` (avec sa valeur, « sans date »
-  comprise), `hors_liste`. `en_stock` se cumule avec les autres : c'est une puce à part. On stocke le critère, jamais des lignes.
+  comprise), `hors_liste`. `enStock` est un champ à part, qui se cumule avec un critère : c'est une puce à part. On stocke le critère, jamais des lignes.
 - **D-17:** Un **seul prédicat** du domaine sert au compte du visuel et à la liste. Test : pour chaque visuel cliquable, son
   nombre est égal à la longueur de la liste ouverte.
 - **D-18:** Puces effaçables, « Effacer les filtres » dès deux filtres, compte « 2 lots sur 2 801 ». Arriver par un visuel efface
