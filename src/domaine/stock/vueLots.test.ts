@@ -91,6 +91,22 @@ describe('calculerVue', () => {
     expect(lc.tests[0]!.ligne).toBe(3);
   });
 
+  it('porte la clé normalisée de l’espèce, vide si absente (D-13)', () => {
+    const vue = calculerVue(
+      classeurV2([
+        lotV2(2, { identifiant: 'A-1', espece: 'Exemplum  Montanum' }),
+        lotV2(3, { identifiant: 'A-2', espece: null }),
+        lotV2(4, { identifiant: 'A-3', espece: '' }),
+      ]),
+    );
+    const de = (ligne: number) => vue.parLigne.get(ligne)!;
+    expect(de(2).cleEspece).toBe('exemplum montanum');
+    expect(de(2).code).toBe('EXA');
+    expect(de(3).cleEspece).toBe('');
+    expect(de(4).cleEspece).toBe('');
+    expect(de(3).code).toBeNull();
+  });
+
   it('familleStatut', () => {
     expect(familleStatut('Disponible')).toBe('disponible');
     expect(familleStatut('Épuisé (historique)')).toBe('cloture');
