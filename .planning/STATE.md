@@ -2,14 +2,14 @@
 gsd_state_version: 1.0
 milestone: v1.2
 milestone_name: Visualisation du stock
-status: Roadmap approuvée le 2026-12-27, plan de design avant la phase 8
-stopped_at: Conseil d'approche du cycle 3 rendu, plan de design en cours
-last_updated: "2026-12-28T22:35:39.646Z"
-last_activity: 2026-12-27 — Roadmap v1.2 approuvée par Tanguy (phases 8 à 10)
+status: executing
+stopped_at: Phase 8 planifiée (11 plans), exécution commencée
+last_updated: "2026-12-29T23:57:02.073Z"
+last_activity: 2026-12-29 -- Phase 8 execution started
 progress:
   total_phases: 3
   completed_phases: 0
-  total_plans: 0
+  total_plans: 11
   completed_plans: 0
   percent: 0
 ---
@@ -25,10 +25,10 @@ See: .planning/PROJECT.md (updated 2026-12-15)
 
 ## Current Position
 
-Phase: 8 of 10 (Calculs, tableau de bord et alertes)
-Plan: —
-Status: Roadmap approuvée le 2026-12-27, plan de design avant la phase 8
-Last activity: 2026-12-27 — Roadmap v1.2 approuvée par Tanguy (phases 8 à 10)
+Phase: 8 of 10 (Calculs, tableau de bord et alertes) — EXECUTING
+Plan: 1 of 11
+Status: Executing Phase 8
+Last activity: 2026-12-29 -- Phase 8 execution started
 
 Progress: [░░░░░░░░░░] 0%
 
