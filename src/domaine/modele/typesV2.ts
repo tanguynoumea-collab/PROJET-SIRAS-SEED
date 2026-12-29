@@ -78,11 +78,34 @@ export interface ListesV2 {
   typesTest: string[];
 }
 
+/** Trois états (D-02) : un attribut illisible garde le texte lu, il ne bloque jamais l'ouverture. */
+export type Attribut<T> =
+  | { etat: 'renseigne'; valeur: T }
+  | { etat: 'non_renseigne' }
+  | { etat: 'illisible'; texte: string };
+
+/** Une ligne de TabEspeces. Séparé de ListesV2 : l'empreinte v0.2.0 sérialise les listes en bloc (D-01, D-03). */
+export interface AttributsEspece {
+  ligne: number;
+  code: string | null;
+  espece: string;
+  famille: Attribut<string>;
+  port: Attribut<string>;
+  endemisme: Attribut<string>;
+  milieu: Attribut<string>;
+  typeGraine: Attribut<string>;
+  /** Mois entiers, strictement positifs. */
+  dureeConservation: Attribut<number>;
+  /** Grammes, strictement positifs. */
+  seuilMinimal: Attribut<number>;
+}
+
 export interface ClasseurV2 {
   lots: LotV2[];
   mouvements: MouvementV2[];
   tests: TestV2[];
   listes: ListesV2;
+  attributsEspeces: AttributsEspece[];
   schemas: Record<NomTableV2, SchemaTableGenerique>;
   premiereLigneLibre: Record<NomTableV2, number | null>;
 }
