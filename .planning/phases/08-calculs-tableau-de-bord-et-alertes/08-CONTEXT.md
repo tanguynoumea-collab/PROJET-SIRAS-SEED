@@ -40,7 +40,7 @@ du lot (phase 9) ; les finitions DR2 et les champs FIN-01 (phase 10). Aucune éc
   `arrondir3` partout, statuts de `statut.ts`.
 - **D-08:** Plants d'une espèce = somme sur ses lots Disponible comptés et testés de restant trié × graines par gramme × taux
   (fraction de 0 à 1 dans `typesV2.ts`, donc **sans** diviser par 100), arrondie **une seule fois** sur la somme, avec sa couverture (n lots calculés sur m disponibles) et la date du plus
-  ancien test utilisé. Aucun lot calculable : « non calculable », jamais 0. Un taux de 0 % est connu : il donne 0 plant.
+  ancien test utilisé, affichée. Aucun lot calculable : « non calculable », jamais 0. Un taux de 0 % est connu : il donne 0 plant.
 - **D-09:** Sous le seuil : trié strictement inférieur au seuil, espèces à 0 g ou sans lot comprises. Tri : du plus petit
   rapport stock/seuil au plus grand. Drapeau « à vérifier » si l'espèce a aussi des lots À trier ou de Masse inconnue.
 - **D-10:** Ce qui vieillit : lots encore en stock, date de réception connue, espèce avec durée. Âge et durée en mois ; un lot
