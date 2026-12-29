@@ -313,7 +313,7 @@ Il n'y a pas de surface publique : l'app est privée, avec une utilisatrice. Le 
 | | 0.1 | — (corrigé) | Plan complet |
 | 04/12/2026 | 0.2 | Tanguy | Plan complet + maquette |
 | 14/12/2026 | 0.3 | Tanguy | Delta cycle 2 (section 15) + maquette `maquette-cycle2.html` ; graphiques reportés au cycle de visualisation |
-| | 0.4 | 30/12/2026 (Tanguy) | Delta cycle 3 (section 16) + maquette `maquette-cycle3.html` |
+| 30/12/2026 | 0.4 | Tanguy | Delta cycle 3 (section 16) + maquette `maquette-cycle3.html` |
 
 ---
 
