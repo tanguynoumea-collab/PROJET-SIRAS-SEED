@@ -39,7 +39,7 @@ export function GesteCloture(props: PropsCorpsGeste & { famille: FamilleStatut |
           {...ariaChamp(cloture, 'cloture')}
           onChange={(e) => modifier({ cloture: e.target.value as ClotureSaisie | '' })}
         >
-          <option value="">Choisir…</option>
+          <option value="">Choisir une clôture</option>
           {clotures.map((c) => (
             <option key={c} value={c}>
               {c}
@@ -61,7 +61,7 @@ export function GesteCloture(props: PropsCorpsGeste & { famille: FamilleStatut |
             {...ariaChamp(motif, 'motif')}
             onChange={(e) => modifier({ motif: e.target.value })}
           >
-            <option value="">Choisir…</option>
+            <option value="">Choisir un motif</option>
             {motifs.map((m) => (
               <option key={m} value={m}>
                 {m}
@@ -75,6 +75,7 @@ export function GesteCloture(props: PropsCorpsGeste & { famille: FamilleStatut |
         <div className="geste-champ">
           <ChampLot
             id="geste-destination"
+            entreeChoisit
             libelle="Fusionné dans"
             valeur={formulaire.destination}
             desactive={desactive}
