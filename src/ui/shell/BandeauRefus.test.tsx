@@ -290,6 +290,8 @@ describe('BandeauRefus : une espèce à l’issue incertaine', () => {
     act(() => ui().ouvrirEspece(2));
     expect(bandeaux()).toHaveLength(0);
     expect(lu('La modification était bien enregistrée.')).toBe(1);
+    // Déjà là en arrivant : le message ne prend pas le focus.
+    expect(document.activeElement?.textContent).not.toBe('La modification était bien enregistrée.');
     aller('tableau');
     expect(bandeaux()).toHaveLength(0);
   });
@@ -371,6 +373,15 @@ describe('BandeauRefus : une espèce à l’issue incertaine', () => {
       screen.getByRole('heading', { level: 2, name: 'Fiche espèce' }),
     );
     expect(seuil().value).toBe('75');
+  });
+
+  it('relue, code changé sur place : à vérifier, dans le bandeau même sur sa fiche', async () => {
+    await douterAilleurs();
+    await relire(base(2, [{ ...alpha(), code: 'ZZZ' }, beta()]));
+    act(() => ui().ouvrirEspece(2));
+    expect(textes()).toEqual([`${DOUTE_ESPECE} ${MESSAGE_A_VERIFIER}`]);
+    expect(bouton('Compris')).toBeTruthy();
+    expect(lu("n'a pas été enregistrée")).toBe(0);
   });
 
   it('relue, espèce déplacée : à vérifier, sur tous les écrans, jamais « pas enregistrée »', async () => {
