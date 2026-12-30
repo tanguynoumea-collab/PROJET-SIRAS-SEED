@@ -55,7 +55,7 @@ const attributs: AttributsEspece[] = [
     dureeConservation: renseigne(12),
   }),
   attributsV2(3, 'Exemplum fictum', { code: 'FIC', dureeConservation: renseigne(36) }),
-  // Sous son seuil sans aucun lot : la ligne n'est pas cliquable.
+  // Sous son seuil sans aucun lot : la ligne ouvre tout de même sa fiche.
   attributsV2(4, 'Silva specimen', { code: 'SIL', seuilMinimal: renseigne(200) }),
 ];
 
@@ -162,7 +162,6 @@ const bouton = (nom: string | RegExp) => screen.getByRole('button', { name: nom 
 /** Le nombre attendu est celui qu'on lit sur le visuel. */
 const PARCOURS: [string, RegExp, number][] = [
   ['la planche d’une espèce', /^Voir les 4 lots de Exemplum montanum : 3 disponibles/, 4],
-  ['une ligne sous le seuil', /^Voir les 4 lots de Exemplum montanum : .* pour un seuil/, 4],
   ['une colonne d’année', /^2025 : 1 lot$/, 1],
   ['« Voir les n lots »', /^Voir les 4 lots$/, 4],
   ['jamais comptés', /^2 lots jamais comptés$/, 2],
@@ -171,6 +170,34 @@ const PARCOURS: [string, RegExp, number][] = [
   ['test sans date', /^1 lot au test sans date$/, 1],
   ['lots hors liste', /^2 lots dont l’espèce n’est pas dans la liste$/, 2],
 ];
+
+describe('vers la fiche espèce, et retour', () => {
+  afterEach(() => {
+    Reflect.deleteProperty(document.documentElement, 'scrollTop');
+  });
+
+  it.each([
+    ['le nom d’une espèce', /^Ouvrir la fiche de Exemplum montanum$/],
+    ['une ligne sous le seuil', /^Ouvrir la fiche de Exemplum montanum : .* pour un seuil/],
+  ])('%s : la fiche s’ouvre en tête, Précédent rend le tableau', async (_nom, libelle) => {
+    ouvrirTableau();
+    // Le lien a été cliqué en bas du tableau.
+    Object.defineProperty(document.documentElement, 'scrollTop', {
+      configurable: true,
+      writable: true,
+      value: 900,
+    });
+    fireEvent.click(bouton(libelle));
+    expect(location.hash).toBe('#espece/l2');
+    expect(screen.getByRole('heading', { level: 3, name: montanum })).toBeTruthy();
+    expect(document.documentElement.scrollTop).toBe(0);
+
+    history.back();
+    await waitFor(() => expect(useUiStore.getState().ecran).toBe('tableau'));
+    fireEvent.click(bouton(/^2 lots jamais comptés$/));
+    expect(lignes()).toHaveLength(2);
+  });
+});
 
 describe('parcours par clic dans le Shell', () => {
   it.each(PARCOURS)('%s', async (_nom, libelle, nombre) => {
@@ -206,10 +233,11 @@ describe('parcours par clic dans le Shell', () => {
     expect(lignes()[0]!.textContent).toContain(premier);
   });
 
-  it('une espèce sous son seuil sans aucun lot n’est pas cliquable', () => {
+  it('une espèce sous son seuil sans aucun lot ouvre sa fiche', () => {
     ouvrirTableau();
     const carte = screen.getByRole('heading', { name: 'Sous le seuil' }).closest('section')!;
-    expect(carte.textContent).toContain('Silva specimen');
-    expect(within(carte).queryByRole('button', { name: /Silva specimen/ })).toBeNull();
+    fireEvent.click(within(carte).getByRole('button', { name: /Silva specimen/ }));
+    expect(location.hash).toBe('#espece/l4');
+    expect(screen.getByRole('heading', { level: 3, name: 'Silva specimen' })).toBeTruthy();
   });
 });

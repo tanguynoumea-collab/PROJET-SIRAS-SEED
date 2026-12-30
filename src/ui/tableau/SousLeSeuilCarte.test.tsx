@@ -28,14 +28,14 @@ const herba: LigneSeuil = {
 };
 
 function afficher(extra: Partial<SousLeSeuil> = {}) {
-  const onOuvrirStock = vi.fn();
+  const onOuvrirEspece = vi.fn();
   const rendu = render(
     <SousLeSeuilCarte
       valeur={{ suivies: 14, sous: [], illisibles: [], ...extra }}
-      onOuvrirStock={onOuvrirStock}
+      onOuvrirEspece={onOuvrirEspece}
     />,
   );
-  return { ...rendu, onOuvrirStock };
+  return { ...rendu, onOuvrirEspece };
 }
 
 describe('SousLeSeuilCarte', () => {
@@ -55,25 +55,29 @@ describe('SousLeSeuilCarte', () => {
     expect(screen.getByText('0 sur 14 espèces suivies')).toBeTruthy();
   });
 
-  it('une ligne ouvre le Stock sur les lots en stock', () => {
-    const { onOuvrirStock, container } = afficher({ sous: [folium] });
+  it('une ligne ouvre la fiche de l’espèce', () => {
+    const { onOuvrirEspece, container } = afficher({ sous: [folium] });
     expect(screen.getByText('118 / 500 g')).toBeTruthy();
     expect(screen.getByText('1 sur 14 espèces suivies')).toBeTruthy();
     fireEvent.click(
       screen.getByRole('button', {
-        name: 'Voir les 2 lots de Folium rubrum : 118 g pour un seuil de 500 g',
+        name: 'Ouvrir la fiche de Folium rubrum : 118 g pour un seuil de 500 g',
       }),
     );
-    expect(onOuvrirStock).toHaveBeenCalledWith(folium.visuel!.filtre);
+    expect(onOuvrirEspece).toHaveBeenCalledExactlyOnceWith(folium.ligne);
     const largeur = container.querySelector('.jauge-attention')!.getAttribute('width')!;
     expect(parseFloat(largeur)).toBeCloseTo(23.6);
   });
 
-  it("sans lot en stock : la ligne n'est pas un bouton", () => {
-    afficher({ sous: [herba] });
+  it('à 0 g et sans lot en stock : toute la ligne ouvre la fiche', () => {
+    const { onOuvrirEspece } = afficher({ sous: [herba] });
     expect(screen.getByText('0 / 200 g')).toBeTruthy();
-    expect(screen.getByText('Aucun lot en stock')).toBeTruthy();
-    expect(screen.queryByRole('button')).toBeNull();
+    const ligne = screen.getByRole('button', {
+      name: 'Ouvrir la fiche de Herba absens : 0 g pour un seuil de 200 g',
+    });
+    expect(ligne.textContent).toContain('Aucun lot en stock');
+    fireEvent.click(ligne);
+    expect(onOuvrirEspece).toHaveBeenCalledExactlyOnceWith(herba.ligne);
   });
 
   it("garde l'ordre reçu et signale un seuil à vérifier", () => {

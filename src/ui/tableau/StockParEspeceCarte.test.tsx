@@ -61,8 +61,15 @@ function stock(options: Partial<StockParEspece> = {}): StockParEspece {
 
 function afficher(s: StockParEspece = stock()) {
   const onOuvrirStock = vi.fn();
-  const rendu = render(<StockParEspeceCarte stock={s} onOuvrirStock={onOuvrirStock} />);
-  return { ...rendu, onOuvrirStock };
+  const onOuvrirEspece = vi.fn();
+  const rendu = render(
+    <StockParEspeceCarte
+      stock={s}
+      onOuvrirStock={onOuvrirStock}
+      onOuvrirEspece={onOuvrirEspece}
+    />,
+  );
+  return { ...rendu, onOuvrirStock, onOuvrirEspece };
 }
 
 /** Les milliers sont séparés par une espace fine insécable. */
@@ -177,17 +184,27 @@ describe('StockParEspeceCarte', () => {
     expect(details(container)[0]).toContain('≈ 0 plant, estimation haute, ');
   });
 
-  it('le nom de l’espèce n’est ni un bouton ni un lien', () => {
-    const { container } = afficher();
-    const nom = container.querySelector('.espece-nom');
-    expect(nom?.textContent).toBe('Silva specimen');
-    expect(nom?.closest('button, a')).toBeNull();
+  it('le nom est un bouton vers la fiche, distinct de la planche', () => {
+    const { container, onOuvrirEspece, onOuvrirStock } = afficher(
+      stock({ avecDisponible: [{ ...silva, ligne: 7 }] }),
+    );
+    const nom = screen.getByRole('button', { name: 'Ouvrir la fiche de Silva specimen' });
+    expect(nom.textContent).toBe('Silva specimen');
+    expect(nom.className).toBe('espece-nom');
+    expect(nom.contains(container.querySelector('.espece-planche'))).toBe(false);
+    fireEvent.click(nom);
+    expect(onOuvrirEspece).toHaveBeenCalledExactlyOnceWith(7);
+    expect(onOuvrirStock).not.toHaveBeenCalled();
   });
 
   it('trouve une espèce sans lot : « Aucun lot en stock », sans planche', () => {
     const vide = ligne('Herba absens', { disponibles: 0, trieG: null });
-    const { container } = afficher(stock({ toutes: [silva, vide] }));
+    const { container, onOuvrirEspece } = afficher(
+      stock({ toutes: [silva, { ...vide, ligne: 9 }] }),
+    );
     chercher('herba');
+    fireEvent.click(screen.getByRole('button', { name: 'Ouvrir la fiche de Herba absens' }));
+    expect(onOuvrirEspece).toHaveBeenCalledExactlyOnceWith(9);
     expect(screen.getAllByRole('listitem')).toHaveLength(1);
     expect(screen.getByText('Aucun lot en stock')).toBeTruthy();
     expect(container.querySelector('.espece-planche')).toBeNull();
