@@ -76,7 +76,7 @@ describe('FicheLotVue (format 2)', () => {
     const texte = sansEspaces(container.textContent);
     expect(texte).toContain('1128g');
     expect(texte).toContain('Massebrute3900g');
-    expect(texte).toContain('massetriée1470g');
+    expect(texte).toContain('Massetriée1470g');
     expect(texte).toContain('≈77832graines');
     const sortie = screen.getByRole('button', { name: 'Enregistrer une sortie' });
     fireEvent.click(sortie);
@@ -319,6 +319,29 @@ describe('FicheLotVue (format 2)', () => {
     baseStore.setState({ etat: base({ repli: true }), baseARelire: false });
     render(<FicheLotVue ligne={999} />);
     expect(screen.getByRole('button', { name: 'Relire la base' })).toBeTruthy();
+  });
+
+  it('« Renseignements » après Tests et avant Contrôles, « Fusionné dans » ouvre le lot', () => {
+    const l2 = lotV2(2, { cloture: 'Fusionné', fusionneDans: 'EXA-250003', nombreSacs: 2 });
+    const l3 = lotV2(3);
+    baseStore.setState({ etat: etatPretV2(classeurV2([l2, l3], [], [])) });
+    const { container } = render(<FicheLotVue ligne={2} />);
+    const titre = screen.getByRole('heading', { level: 3, name: 'Renseignements' });
+    const tests = screen.getByRole('heading', { name: 'Tests (0)' });
+    const controles = container.querySelector('details')!;
+    const suit = Node.DOCUMENT_POSITION_FOLLOWING;
+    expect(tests.compareDocumentPosition(titre) & suit).toBeTruthy();
+    expect(titre.compareDocumentPosition(controles) & suit).toBeTruthy();
+    expect(container.querySelectorAll('details')).toHaveLength(2);
+    fireEvent.click(screen.getByRole('button', { name: 'Ouvrir le lot EXA-250003' }));
+    expect(location.hash).toBe('#stock/l3');
+  });
+
+  it('lot sans renseignement : pas de bloc ; lot épuisé : aucun nombre de graines', () => {
+    baseStore.setState({ etat: base() });
+    const { container } = render(<FicheLotVue ligne={4} />);
+    expect(screen.queryByRole('heading', { name: 'Renseignements' })).toBeNull();
+    expect(container.textContent).not.toMatch(/≈/);
   });
 
   it("l'écran Stock affiche la fiche de la ligne ouverte", () => {

@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import type { LigneMouvementFiche, LigneTestFiche } from '../../domaine/fiche/ficheLot';
-import { BlocMouvements, BlocTests } from './BlocsFicheLot';
+import { BlocMouvements, BlocRenseignements, BlocTests } from './BlocsFicheLot';
 
 afterEach(cleanup);
 
@@ -86,5 +86,59 @@ describe('BlocTests', () => {
     expect(screen.getByText('Aucun test')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Saisir un test' }));
     expect(saisir).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('BlocRenseignements (D-01, D-03)', () => {
+  it('titre de niveau 3, termes et valeurs dans l’ordre du modèle', () => {
+    const { container } = render(
+      <BlocRenseignements
+        lignes={[
+          { libelle: 'Client', valeur: 'Client fictif' },
+          { libelle: 'Nombre de sacs', valeur: '0' },
+          { libelle: 'Remarques', valeur: 'ligne une\nligne deux' },
+        ]}
+        onOuvrirLot={vi.fn()}
+      />,
+    );
+    expect(screen.getByRole('heading', { level: 3, name: 'Renseignements' })).toBeTruthy();
+    expect(screen.getAllByRole('term').map((e) => e.textContent)).toEqual([
+      'Client',
+      'Nombre de sacs',
+      'Remarques',
+    ]);
+    expect([...container.querySelectorAll('dd')].map((e) => e.textContent)).toEqual([
+      'Client fictif',
+      '0',
+      'ligne une\nligne deux',
+    ]);
+  });
+
+  it('aucune ligne : ni titre ni bloc', () => {
+    const { container } = render(<BlocRenseignements lignes={[]} onOuvrirLot={vi.fn()} />);
+    expect(container.firstChild).toBeNull();
+  });
+
+  it('avec une ligne de lot : un bouton qui l’ouvre ; sans : texte simple', () => {
+    const ouvrir = vi.fn();
+    const { unmount } = render(
+      <BlocRenseignements
+        lignes={[{ libelle: 'Fusionné dans', valeur: 'EXA-250003', ligneLot: 3 }]}
+        onOuvrirLot={ouvrir}
+      />,
+    );
+    const bouton = screen.getByRole('button', { name: 'Ouvrir le lot EXA-250003' });
+    expect(bouton.textContent).toBe('EXA-250003');
+    fireEvent.click(bouton);
+    expect(ouvrir).toHaveBeenCalledWith(3);
+    unmount();
+    render(
+      <BlocRenseignements
+        lignes={[{ libelle: 'Fusionné dans', valeur: 'EXA-250003' }]}
+        onOuvrirLot={ouvrir}
+      />,
+    );
+    expect(screen.getByText('EXA-250003')).toBeTruthy();
+    expect(screen.queryByRole('button')).toBeNull();
   });
 });
