@@ -17,7 +17,7 @@
     "roadmap_projet": "docs/roadmap/ROADMAP_V2.md"
   },
   "route": "full",
-  "phase": "IMPLEMENTATION",
+  "phase": "AUDIT_COUNCIL",
   "phase_status": "en_cours",
   "cycle": {
     "numero": 3,
@@ -168,6 +168,18 @@
       "source": "gate cycle 2",
       "ref": "go publication du 15/12 : porte 6 presentee non couverte avant le go",
       "condition_levee": "outillage ajoute ou renoncement date au go"
+    },
+    {
+      "id": "GATE-3-P6",
+      "type": "porte_non_couverte",
+      "titre": "porte 6 tests E2E non couverte (cycle 3) : parcours couverts par tests de composant et revue a l ecran",
+      "gravite": "majeur",
+      "statut": "ouvert",
+      "proprietaire": "humain",
+      "ouvert_le": "2026-12-30T04:00:01Z",
+      "source": "gate cycle 3",
+      "ref": ".arthemis/reports/gate-3-10.log",
+      "condition_levee": "outillage ajoute ou renoncement date au go"
     }
   ],
   "livraisons": [
@@ -276,7 +288,7 @@
     }
   },
   "maj": {
-    "le": "2026-12-30T02:42:12Z",
-    "commit": "a398456"
+    "le": "2026-12-30T04:00:01Z",
+    "commit": "6b00c8c"
   }
 }
