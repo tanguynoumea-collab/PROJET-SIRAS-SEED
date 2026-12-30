@@ -54,4 +54,4 @@ Mineurs corrigés au passage : champs de Sorties et filtre du Stock portés à 4
 
 ## Verdict
 
-**CONFORME après correction : zéro bloquant restant, sept mineurs.** Non vérifiable ici : le doigt sur un vrai téléphone et le rendu dans claude.ai (contrôle de publication).
+**Rectifié le 30/12 : NON CONFORME, DR3-B2 rouvert.** L'audit a montré (FIAB-202) que le focus n'atteint pas le message après le refus d'un geste ; seule l'annulation d'un mouvement avait été vue à l'écran. Correction en phase 10.1, puis itération 2. Verdict initial, erroné : conforme, zéro bloquant restant, sept mineurs. Non vérifiable ici : le doigt sur un vrai téléphone et le rendu dans claude.ai (contrôle de publication).
