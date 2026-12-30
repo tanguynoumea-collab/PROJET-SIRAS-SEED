@@ -37,12 +37,12 @@ export function compterEspeces(n: number): string {
   return `${formaterNombre(n)} espèce${s} renseignée${s}`;
 }
 
-/** Ce que perdrait la restauration d'une base ayant `version` espèces renseignées (D-05). */
-export function phrasePerteEspeces(version: number, actuelle: number): string | null {
-  const perdues = actuelle - version;
-  if (perdues <= 0) return null;
-  const suite = perdues > 1 ? 'seront perdues' : 'sera perdue';
-  return `Attention : ${compterEspeces(perdues)} ${suite}.`;
+/** Ce que déferait un retour en arrière : `fiches` vient de `compterFichesDefaites` (D-05). */
+export function phrasePerteEspeces(fiches: number): string | null {
+  if (fiches === 0) return null;
+  return fiches > 1
+    ? `Attention : ${formaterNombre(fiches)} fiches espèce reviendront à leur ancien contenu.`
+    : 'Attention : 1 fiche espèce reviendra à son ancien contenu.';
 }
 
 /** Ce que changerait un retour à `version` par rapport à la base `actuelle`. */

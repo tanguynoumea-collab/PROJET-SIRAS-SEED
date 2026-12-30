@@ -32,11 +32,14 @@ describe('formaterVersion', () => {
     expect(compterEspeces(14)).toBe('14 espèces renseignées');
   });
 
-  it('phrasePerteEspeces : seulement quand des espèces seraient perdues', () => {
-    expect(phrasePerteEspeces(14, 20)).toBe('Attention : 6 espèces renseignées seront perdues.');
-    expect(phrasePerteEspeces(0, 1)).toBe('Attention : 1 espèce renseignée sera perdue.');
-    expect(phrasePerteEspeces(20, 20)).toBeNull();
-    expect(phrasePerteEspeces(21, 20)).toBeNull();
+  it('phrasePerteEspeces : seulement quand des fiches changeraient', () => {
+    expect(phrasePerteEspeces(6)).toBe(
+      'Attention : 6 fiches espèce reviendront à leur ancien contenu.',
+    );
+    expect(phrasePerteEspeces(1)).toBe(
+      'Attention : 1 fiche espèce reviendra à son ancien contenu.',
+    );
+    expect(phrasePerteEspeces(0)).toBeNull();
   });
 
   it('phraseEcart : retrait, ajout, mixte, égalité', () => {

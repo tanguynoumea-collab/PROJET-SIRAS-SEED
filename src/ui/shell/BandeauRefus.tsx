@@ -50,7 +50,8 @@ function premierePhrase({ genre, nom, incertaine }: RefusEnAttente): string {
     return `${sujet} ${incertaine ? "n'est peut-être pas enregistrée" : "n'a pas été enregistrée"}.`;
   }
   const acte = genre === 'geste' ? 'Le geste' : 'Le mouvement';
-  const sujet = nom === null ? `${acte} sur le lot` : `${acte} sur le lot ${nom}`;
+  const sansNom = genre === 'geste' ? `${acte} sur le lot` : 'Votre mouvement';
+  const sujet = nom === null ? sansNom : `${acte} sur le lot ${nom}`;
   return `${sujet} ${incertaine ? "n'est peut-être pas enregistré" : "n'a pas été enregistré"}.`;
 }
 

@@ -112,3 +112,19 @@ export function estRenseignee(a: AttributsEspece): boolean {
 export function compterEspecesRenseignees(l: readonly AttributsEspece[]): number {
   return l.filter(estRenseignee).length;
 }
+
+/**
+ * Fiches de la base `actuelle` dont une valeur changerait en revenant à `version` : corrigée,
+ * ajoutée ou vidée depuis. Compter les espèces renseignées ne verrait pas une correction.
+ */
+export function compterFichesDefaites(
+  version: readonly AttributsEspece[],
+  actuelle: readonly AttributsEspece[],
+): number {
+  // L'app ne déplace jamais une ligne de TabEspeces : ligne et nom désignent la même espèce.
+  const cle = (a: AttributsEspece): string => `${a.ligne}|${a.espece}`;
+  const contenu = (a: AttributsEspece | undefined): string =>
+    CLES_ATTRIBUTS.map((c) => JSON.stringify(a?.[c] ?? nonRenseigne)).join('|');
+  const parCle = new Map(version.map((a) => [cle(a), a]));
+  return actuelle.filter((a) => contenu(a) !== contenu(parCle.get(cle(a)))).length;
+}

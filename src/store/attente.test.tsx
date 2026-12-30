@@ -198,7 +198,10 @@ describe('une sortie refusée (10.1.1)', () => {
       sorties: useRaisonSortie(),
     }));
   const refuserSortie = (message = VERROU) =>
-    sortiesStore.setState({ dernierResultat: { type: 'refus', message, lot: LOT } });
+    sortiesStore.setState((s) => ({
+      dernierResultat: { type: 'refus', message, lot: LOT },
+      formulaire: { ...s.formulaire, lot: LOT },
+    }));
 
   it('attend avec son lot, et ne bloque que les sorties', () => {
     const { result } = lireSortie();
@@ -236,6 +239,9 @@ describe('une sortie refusée (10.1.1)', () => {
       sortiesStore.setState(doute);
     });
     expect(result.current.refus).toMatchObject([{ genre: 'sortie', incertaine: true }]);
+    // Le doute porte sur le mouvement tenté : son lot reste nommé.
+    act(() => sortiesStore.setState((s) => ({ formulaire: { ...s.formulaire, lot: 'AUTRE' } })));
+    expect(result.current.refus).toMatchObject([{ nom: LOT, incertaine: true }]);
     expect(result.current.sorties).toBe(MESSAGE_BASE_A_RELIRE);
     act(() => refuserSortie(MESSAGE_BASE_A_RELIRE));
     expect(result.current.refus).toMatchObject([{ genre: 'sortie', incertaine: false }]);

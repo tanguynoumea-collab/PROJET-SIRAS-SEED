@@ -33,11 +33,13 @@ function plateforme(assets: boolean): Plateforme {
 }
 
 // Espèces fictives : seules comptent celles qui ont un attribut renseigné.
-const especes = (n: number) =>
-  Array.from({ length: n }, () => {
+const especes = (n: number, famille = 'Fictaceae') =>
+  Array.from({ length: n }, (_, i) => {
     const vide = { etat: 'non_renseigne' };
     return {
-      famille: { etat: 'renseigne', valeur: 'Fictaceae' },
+      ligne: i + 2,
+      espece: `Fictiva ${i}`,
+      famille: { etat: 'renseigne', valeur: famille },
       port: vide,
       endemisme: vide,
       milieu: vide,
@@ -96,7 +98,11 @@ async function choisir() {
 const resumeOk = {
   ok: true as const,
   octets: new Uint8Array([9]),
-  classeurV2: { lots: new Array(2801), mouvements: new Array(181) } as never,
+  classeurV2: {
+    lots: new Array(2801),
+    mouvements: new Array(181),
+    attributsEspeces: [],
+  } as never,
   resume: {
     lots: 2801,
     mouvements: 181,
@@ -189,7 +195,7 @@ describe('Secours', () => {
     expect(await screen.findByText('Base restaurée : 5 lots.')).toBeTruthy();
   });
 
-  async function choisirAvecEspeces(duFichier: number, deLaBase: number) {
+  async function choisirAvecEspeces(duFichier: number, deLaBase: number, famille?: string) {
     poser();
     const e = pret();
     if (e.statut !== 'pret') throw new Error('état attendu : prêt');
@@ -204,6 +210,7 @@ describe('Secours', () => {
     });
     valider.mockResolvedValue({
       ...resumeOk,
+      classeurV2: { attributsEspeces: especes(duFichier, famille) } as never,
       resume: { ...resumeOk.resume, especesRenseignees: duFichier },
     });
     render(<Secours lire={lire} />);
@@ -218,18 +225,23 @@ describe('Secours', () => {
         /14 espèces renseignées\. Votre base actuelle : 2 801 lots, 181 mouvements, 20 espèces renseignées\./,
       ),
     ).toBeTruthy();
-    const perte = 'Attention : 6 espèces renseignées seront perdues.';
+    const perte = 'Attention : 6 fiches espèce reviendront à leur ancien contenu.';
     expect(screen.getByText(perte)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Restaurer ce fichier…' }));
     expect(screen.getByText(perte)).toBeTruthy();
     expect(restaurer).not.toHaveBeenCalled();
   });
 
-  it('autant d’espèces renseignées : aucune phrase de perte', async () => {
+  it('autant d’espèces, une valeur corrigée depuis : annoncée quand même', async () => {
+    await choisirAvecEspeces(20, 20, 'Anciennaceae');
+    expect(screen.getByText(/20 fiches espèce reviendront à leur ancien contenu/)).toBeTruthy();
+  });
+
+  it('fiches espèce identiques : aucune phrase de perte', async () => {
     await choisirAvecEspeces(20, 20);
-    expect(screen.queryByText(/perdue/)).toBeNull();
+    expect(screen.queryByText(/ancien contenu/)).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Restaurer ce fichier…' }));
-    expect(screen.queryByText(/perdue/)).toBeNull();
+    expect(screen.queryByText(/ancien contenu/)).toBeNull();
   });
 
   it('Annuler : restaurer jamais appelé', async () => {

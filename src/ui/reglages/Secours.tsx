@@ -5,7 +5,8 @@ import { MESSAGES_DEPOT } from '../../base/erreurs';
 import type { CodeErreurDepot } from '../../base/erreurs';
 import { MESSAGES_REFUS, validerExportSiras } from '../../domaine/base/signature';
 import type { ResumeExport } from '../../domaine/base/signature';
-import { compterEspecesRenseignees } from '../../domaine/especes/attributs';
+import { compterEspecesRenseignees, compterFichesDefaites } from '../../domaine/especes/attributs';
+import type { AttributsEspece } from '../../domaine/modele/typesV2';
 import { baseStore } from '../../store/baseStore';
 import type { EtatBase } from '../../store/baseStore';
 import { useStatut } from '../../store/capacitesStore';
@@ -21,10 +22,17 @@ type Etape =
   | {
       nom: 'pret';
       resume: ResumeExport;
+      attributs: AttributsEspece[];
       octets: Uint8Array;
       seqLu: number | null;
     }
-  | { nom: 'confirmation'; resume: ResumeExport; octets: Uint8Array; seqLu: number | null }
+  | {
+      nom: 'confirmation';
+      resume: ResumeExport;
+      attributs: AttributsEspece[];
+      octets: Uint8Array;
+      seqLu: number | null;
+    }
   | { nom: 'restauration' }
   | { nom: 'fini'; lots: number | null }
   | { nom: 'echec'; message: string; code?: CodeErreurDepot };
@@ -50,7 +58,9 @@ function comparerALaBase(etat: EtatBase, etape: Etape): { actuelle: string; pert
     actuelle: `Votre base actuelle : ${lots}, ${mouvements}, ${compterEspeces(especes)}.`,
     perte:
       etape.nom === 'pret' || etape.nom === 'confirmation'
-        ? phrasePerteEspeces(etape.resume.especesRenseignees, especes)
+        ? phrasePerteEspeces(
+            compterFichesDefaites(etape.attributs, etat.base.classeurV2.attributsEspeces),
+          )
         : null,
   };
 }
@@ -85,7 +95,8 @@ export function Secours({ lire = lireOctets }: { lire?: (f: File) => Promise<Uin
         setEtape({ nom: 'refuse', message: MESSAGES_DEPOT.injoignable });
         return;
       }
-      setEtape({ nom: 'pret', resume: res.resume, octets: res.octets, seqLu });
+      const attributs = res.classeurV2.attributsEspeces;
+      setEtape({ nom: 'pret', resume: res.resume, attributs, octets: res.octets, seqLu });
     } catch {
       setEtape({
         nom: 'refuse',
@@ -146,6 +157,7 @@ export function Secours({ lire = lireOctets }: { lire?: (f: File) => Promise<Uin
               setEtape({
                 nom: 'confirmation',
                 resume: etape.resume,
+                attributs: etape.attributs,
                 octets: etape.octets,
                 seqLu: etape.seqLu,
               })

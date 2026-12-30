@@ -4,6 +4,7 @@ import type { CelluleEnErreur, LigneLue, ValeurLue } from '../xlsx/tables';
 import {
   CLES_ATTRIBUTS,
   compterEspecesRenseignees,
+  compterFichesDefaites,
   ENTETES_ATTRIBUTS,
   LECTURE_ESPECES,
   estRenseignee,
@@ -146,5 +147,20 @@ describe('espèces renseignées', () => {
     ]);
     expect(liste.map(estRenseignee)).toEqual([false, false, true]);
     expect(compterEspecesRenseignees(liste)).toBe(1);
+  });
+
+  it('compterFichesDefaites : valeur corrigée, ajoutée ou vidée depuis, jamais une fiche identique', () => {
+    const lire = (seuil: number | null, port: string | null = null) =>
+      projeterAttributs([ligne(2, { famille: 'Fictaceae', seuilMinimal: seuil, port }), ligne(3)]);
+    const actuelle = lire(100);
+    expect(compterFichesDefaites(lire(100), actuelle)).toBe(0);
+    // Même nombre d'espèces renseignées dans les trois cas suivants.
+    expect(compterFichesDefaites(lire(4000), actuelle)).toBe(1);
+    expect(compterFichesDefaites(lire(null), actuelle)).toBe(1);
+    expect(compterFichesDefaites(lire(100, 'arbre'), actuelle)).toBe(1);
+    // Une fiche remplie dans la version et vide aujourd'hui revient aussi à son ancien contenu.
+    expect(compterFichesDefaites(actuelle, projeterAttributs([ligne(2), ligne(3)]))).toBe(1);
+    // Espèce absente de la version : ses valeurs seraient perdues, une fiche vide ne perd rien.
+    expect(compterFichesDefaites([], actuelle)).toBe(1);
   });
 });

@@ -3,7 +3,8 @@ import { useState } from 'react';
 import { ErreurDepot, MESSAGES_DEPOT } from '../../base/erreurs';
 import type { CodeErreurDepot } from '../../base/erreurs';
 import type { VersionBase } from '../../base/types';
-import { compterEspecesRenseignees } from '../../domaine/especes/attributs';
+import { compterEspecesRenseignees, compterFichesDefaites } from '../../domaine/especes/attributs';
+import type { AttributsEspece } from '../../domaine/modele/typesV2';
 import { baseStore, useEtatBase } from '../../store/baseStore';
 import { useStatut } from '../../store/capacitesStore';
 import { receptionStore } from '../../store/receptionStore';
@@ -24,7 +25,7 @@ type Etape =
       version: VersionBase;
       lots: number;
       mouvements: number;
-      especes: number;
+      attributs: AttributsEspece[];
       aRevalider: number;
     }
   | { nom: 'retour' }
@@ -55,7 +56,7 @@ export function VersionsBase() {
         version,
         lots: lue.classeurV2.lots.length,
         mouvements: lue.classeurV2.mouvements.length,
-        especes: compterEspecesRenseignees(lue.classeurV2.attributsEspeces),
+        attributs: lue.classeurV2.attributsEspeces,
         aRevalider,
       });
     } catch (e) {
@@ -77,10 +78,12 @@ export function VersionsBase() {
   const lotsActuels = etat.statut === 'pret' ? etat.base.classeurV2.lots.length : 0;
   const mouvementsActuels = etat.statut === 'pret' ? etat.base.classeurV2.mouvements.length : 0;
 
-  const especesActuelles =
-    etat.statut === 'pret' ? compterEspecesRenseignees(etat.base.classeurV2.attributsEspeces) : 0;
+  const attributsActuels = etat.statut === 'pret' ? etat.base.classeurV2.attributsEspeces : [];
+  const especesActuelles = compterEspecesRenseignees(attributsActuels);
   const perte =
-    etape.nom === 'confirmation' ? phrasePerteEspeces(etape.especes, especesActuelles) : null;
+    etape.nom === 'confirmation'
+      ? phrasePerteEspeces(compterFichesDefaites(etape.attributs, attributsActuels))
+      : null;
 
   return (
     <section aria-labelledby="titre-base">
@@ -113,9 +116,10 @@ export function VersionsBase() {
             <div role="alertdialog" aria-labelledby="texte-retour" aria-modal="false">
               <p id="texte-retour">
                 Cette version : {pluriel(etape.lots, 'lot')},{' '}
-                {pluriel(etape.mouvements, 'mouvement')}, {compterEspeces(etape.especes)}. Votre
-                base actuelle : {pluriel(lotsActuels, 'lot')},{' '}
-                {pluriel(mouvementsActuels, 'mouvement')}, {compterEspeces(especesActuelles)}.{' '}
+                {pluriel(etape.mouvements, 'mouvement')},{' '}
+                {compterEspeces(compterEspecesRenseignees(etape.attributs))}. Votre base actuelle :{' '}
+                {pluriel(lotsActuels, 'lot')}, {pluriel(mouvementsActuels, 'mouvement')},{' '}
+                {compterEspeces(especesActuelles)}.{' '}
                 {phraseEcart(
                   { lots: etape.lots, mouvements: etape.mouvements },
                   { lots: lotsActuels, mouvements: mouvementsActuels },

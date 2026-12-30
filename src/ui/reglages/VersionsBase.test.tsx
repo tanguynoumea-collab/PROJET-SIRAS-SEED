@@ -35,9 +35,11 @@ const version = (seq: number) => ({
 
 // Espèces fictives : seules comptent celles qui ont un attribut renseigné.
 const especes = (n: number) =>
-  Array.from({ length: n }, () => {
+  Array.from({ length: n }, (_, i) => {
     const vide = { etat: 'non_renseigne' };
     return {
+      ligne: i + 2,
+      espece: `Fictiva ${i}`,
       famille: { etat: 'renseigne', valeur: 'Fictaceae' },
       port: vide,
       endemisme: vide,
@@ -188,11 +190,11 @@ describe('VersionsBase : retour à une version gardée', () => {
     const texte = await dialogueAvecEspeces(14, 20);
     expect(texte).toContain('Cette version : 10 lots, 2 mouvements, 14 espèces renseignées.');
     expect(texte).toContain('Votre base actuelle : 12 lots, 2 mouvements, 20 espèces renseignées.');
-    expect(texte).toContain('Attention : 6 espèces renseignées seront perdues.');
+    expect(texte).toContain('Attention : 6 fiches espèce reviendront à leur ancien contenu.');
   });
 
   it('autant d’espèces renseignées : aucune phrase de perte', async () => {
-    expect(await dialogueAvecEspeces(5, 5)).not.toMatch(/perdue/);
+    expect(await dialogueAvecEspeces(5, 5)).not.toMatch(/ancien contenu/);
   });
 
   it('échec du retour : message en alerte', async () => {

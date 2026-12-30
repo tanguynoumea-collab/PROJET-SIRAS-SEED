@@ -184,6 +184,18 @@ describe('une sortie refusée ne change jamais de lot', () => {
     expect(document.activeElement?.id).toBe('sortie-lot');
   });
 
+  it('lot changé à la main après le refus : le bandeau ne nomme plus l’ancien', async () => {
+    await ecrireA();
+    await refuser();
+    saisir('sortie-lot', b.lot.identifiant);
+    act(() => ui().aller('tableau'));
+    const texte = bandeaux().map((x) => x.textContent ?? '');
+    expect(texte).toEqual([expect.stringContaining("Votre mouvement n'a pas été enregistré.")]);
+    expect(texte[0]).not.toContain(a.lot.identifiant);
+    fireEvent.click(bouton('Revenir au mouvement')!);
+    expect(champ('sortie-lot').value).toBe(b.lot.identifiant);
+  });
+
   it('aucune annulation tant que la sortie refusée attend : son refus serait effacé (DS3-07)', async () => {
     await ecrireA();
     await refuser();

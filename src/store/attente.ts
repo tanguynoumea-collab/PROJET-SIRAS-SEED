@@ -1,6 +1,7 @@
 // Ce qu'un refus laisse en attente dans les stores d'espèce, de geste et de sortie, et la raison qui
 // empêche d'ouvrir une autre saisie (10.1 D-01, D-04 ; 10.1.1 D-03, D-04). Lecture seule : la garde est dans les stores.
 // Les sélecteurs ne rendent que des valeurs stables ; un objet neuf ferait boucler Zustand.
+import { cleIdentifiant } from '../domaine/stock/identifiant';
 import { baseStore, useEtatBase } from './baseStore';
 import { especeEnAttente, MESSAGE_A_VERIFIER, useEspece } from './especeStore';
 import { gesteEnAttente, MESSAGE_LOT_DEPLACE, useGeste } from './gesteStore';
@@ -76,14 +77,17 @@ function useGesteEnAttente(): RefusEnAttente | null {
 }
 
 function useSortieEnAttente(): RefusEnAttente | null {
-  const nom = useSorties(lotSortieEnAttente);
+  const lot = useSorties(lotSortieEnAttente);
+  const lotSaisi = useSorties((s) => s.formulaire.lot);
   const dernierResultat = useSorties((s) => s.dernierResultat);
   const bloque = useSorties((s) => s.bloqueJusquaRelecture);
   const messageIncertain = useSorties((s) => s.messageIncertain);
-  if (nom === null || dernierResultat === null) return null;
+  if (lot === null || dernierResultat === null) return null;
   const { message } = dernierResultat;
   // Le blocage peut venir d'une annulation : seul le message dit que c'est cette sortie.
   const incertaine = bloque && message === messageIncertain;
+  // Lot changé à la main depuis le refus : nommer l'ancien contredirait le formulaire.
+  const nom = incertaine || cleIdentifiant(lotSaisi) === cleIdentifiant(lot) ? lot : null;
   return { genre: 'sortie', ligne: null, message, incertaine, nom, ficheDisparue: false };
 }
 
