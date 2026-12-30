@@ -92,14 +92,13 @@
 /* Histogramme : une vieille date mal saisie peut créer cent colonnes, seul ce cadre défile. */
 .histo-defilement {
   overflow-x: auto;
-  padding: var(--esp-1);
+  padding-block: var(--esp-1);
 }
 
 .histo {
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: minmax(28px, 1fr);
-  gap: 2px;
+  grid-auto-columns: minmax(22px, 1fr);
 }
 
 .histo-colonne {
@@ -112,6 +111,10 @@
   background: none;
   color: var(--texte-doux);
   font-size: 12px;
+}
+
+.histo-colonne:focus-visible {
+  outline-offset: -2px; /* le conteneur défile : un contour extérieur serait rogné */
 }
 
 .histo-barre {

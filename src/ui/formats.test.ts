@@ -3,7 +3,7 @@ import { act, cleanup, renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { serieDepuisIso } from '../domaine/dates/serie';
 import { useJourLocal } from '../store/jourLocal';
-import { formaterGrammes, formaterNombre, pluriel } from './formats';
+import { formaterEstimation, formaterGrammes, formaterNombre, pluriel } from './formats';
 
 const espaces = (s: string): string => s.replace(/\s/g, ' ');
 
@@ -17,6 +17,13 @@ describe('formats', () => {
     expect(espaces(formaterNombre(2801))).toBe('2 801');
     expect(espaces(formaterGrammes(1128.5))).toBe('1 128,5 g');
     expect(espaces(formaterGrammes(0.12349))).toBe('0,123 g');
+  });
+
+  it('arrondit une estimation à trois chiffres significatifs', () => {
+    expect(espaces(formaterEstimation(819543))).toBe('820 000');
+    expect(espaces(formaterEstimation(9700))).toBe('9 700');
+    expect(formaterEstimation(87)).toBe('87');
+    expect(formaterEstimation(0)).toBe('0');
   });
 
   it('accorde au pluriel à partir de 2', () => {

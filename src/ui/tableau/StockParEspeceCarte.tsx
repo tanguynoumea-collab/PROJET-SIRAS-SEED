@@ -49,7 +49,9 @@ export function StockParEspeceCarte({ stock, onOuvrirStock }: Props) {
     <section className="carte tableau-carte stock-espece" aria-labelledby={`${id}-titre`}>
       <div className="stock-espece-tete">
         <h3 id={`${id}-titre`}>Stock par espèce</h3>
-        <span className="doux">{pluriel(avecDisponible.length, 'espèce')} en stock</span>
+        <span className="doux">
+          {pluriel(avecDisponible.length, 'espèce')} avec un lot disponible
+        </span>
       </div>
       <label className="champ-recherche">
         <Search size={18} strokeWidth={1.75} aria-hidden="true" />

@@ -86,10 +86,10 @@ const plants = (plusAncienTest: number | null, nombre = 9700) =>
   });
 
 describe('StockParEspeceCarte', () => {
-  it('compte les espèces en stock et pose la légende', () => {
+  it('compte les espèces qui ont un lot disponible et pose la légende', () => {
     const { container } = afficher();
     expect(screen.getByRole('heading', { name: 'Stock par espèce' })).toBeTruthy();
-    expect(screen.getByText('1 espèce en stock')).toBeTruthy();
+    expect(screen.getByText('1 espèce avec un lot disponible')).toBeTruthy();
     expect(texte(container.querySelector('.legende-sachets'))).toContain('1 sachet = 1 lot');
   });
 

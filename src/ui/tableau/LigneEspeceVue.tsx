@@ -2,7 +2,7 @@
 import { serieVersDateUtc } from '../../domaine/dates/serie';
 import type { FiltreStock } from '../../domaine/stock/filtreStock';
 import type { LigneEspece, Plants } from '../../domaine/stock/syntheseTypes';
-import { formaterGrammes, formaterNombre, pluriel } from '../formats';
+import { formaterEstimation, formaterGrammes, formaterNombre, pluriel } from '../formats';
 import { PlancheSachets } from './PlancheSachets';
 
 interface Props {
@@ -24,7 +24,7 @@ function textePlants(plants: Plants): string {
     plants.plusAncienTest === null
       ? ''
       : `, test le plus ancien : ${moisEtAnnee.format(serieVersDateUtc(plants.plusAncienTest))}`;
-  return `≈ ${pluriel(plants.nombre, 'plant')}, estimation haute, ${couverture}${anciennete}`;
+  return `≈ ${formaterEstimation(plants.nombre)} ${plants.nombre >= 2 ? 'plants' : 'plant'}, estimation haute, ${couverture}${anciennete}`;
 }
 
 function nomPlanche(ligne: LigneEspece): string {
