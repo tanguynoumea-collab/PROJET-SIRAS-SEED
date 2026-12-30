@@ -2,7 +2,9 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Synthese } from '../../domaine/stock/syntheseTypes';
+import type { Plateforme } from '../../plateforme/types';
 import { baseStore } from '../../store/baseStore';
+import { especeStore } from '../../store/especeStore';
 import { useUiStore } from '../../store/uiStore';
 import { attributsV2, classeurV2, listesV2, lotV2 } from '../../../tests/fabriques/classeurV2';
 import { etatPretV2 } from '../../../tests/fabriques/baseDeTestV2';
@@ -29,6 +31,7 @@ afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
   truquage.retouche = null;
+  especeStore.setState(especeStore.getInitialState(), true);
   baseStore.setState({ etat: { statut: 'chargement' } });
   useUiStore.getState().aller('reception');
 });
@@ -115,17 +118,52 @@ describe('EcranTableau : premier jour (aucun attribut, lots présents)', () => {
     expect(screen.getByRole('button', { name: /^2025 : 4 lots$/ })).toBeTruthy();
   });
 
-  it('aucun bouton « Renseigner », aucun « 0 g »', () => {
+  const renseigner = () => screen.getByRole('button', { name: 'Renseigner Exemplum montanum' });
+  const capacite = (nom: string, statut: string) => ({ nom, statut });
+  const demarrer = (assets: string) =>
+    especeStore.getState().demarrer({
+      plateforme: {
+        capacites: {
+          sample: capacite('sample', 'disponible'),
+          assets: capacite('assets', assets),
+          db: capacite('db', 'disponible'),
+          downloads: capacite('downloads', 'disponible'),
+        },
+        limitesSample: null,
+      } as unknown as Plateforme,
+    });
+
+  it('« Renseigner » ouvre la fiche, modification ouverte sur cette espèce', () => {
+    const attributs = [attributsV2(7, 'Exemplum montanum')];
+    baseStore.setState({ etat: etatPretV2(classeurV2(lots, [], [], listes, attributs)) });
+    demarrer('disponible');
+    render(<EcranTableau />);
+    fireEvent.click(renseigner());
+    expect(location.hash).toBe('#espece/l7');
+    expect(especeStore.getState().edition?.ligne).toBe(7);
+  });
+
+  it('en lecture seule : la fiche s’ouvre, sans modification', () => {
+    const attributs = [attributsV2(7, 'Exemplum montanum')];
+    baseStore.setState({ etat: etatPretV2(classeurV2(lots, [], [], listes, attributs)) });
+    demarrer('absente');
+    render(<EcranTableau />);
+    fireEvent.click(renseigner());
+    expect(location.hash).toBe('#espece/l7');
+    expect(especeStore.getState().edition).toBeNull();
+  });
+
+  it('aucun « 0 g »', () => {
     const { container } = render(<EcranTableau />);
-    expect(screen.queryByRole('button', { name: /Renseigner/ })).toBeNull();
     expect(container.textContent).not.toMatch(/(?<![0-9])0\s?g(?![a-z])/);
   });
 
-  it('base sans lot : « Aucun lot en stock »', () => {
+  it('base sans lot : « Aucun lot en stock », et rien à renseigner', () => {
     baseStore.setState({ etat: etatPretV2(classeurV2([], [], [], listes)) });
     render(<EcranTableau />);
     expect(screen.getAllByText('Aucun lot en stock').length).toBeGreaterThan(0);
     expect(titres()).toEqual(CARTES);
+    expect(screen.queryByRole('button', { name: /Renseigner/ })).toBeNull();
   });
 });
 

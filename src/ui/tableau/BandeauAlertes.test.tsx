@@ -66,35 +66,38 @@ function synthese(cas: Cas = {}): Synthese {
 
 function afficher(cas: Cas = {}) {
   const versCarte = vi.fn();
-  const rendu = render(<BandeauAlertes synthese={synthese(cas)} versCarte={versCarte} />);
+  const onRenseigner = vi.fn();
+  const rendu = render(
+    <BandeauAlertes synthese={synthese(cas)} versCarte={versCarte} onRenseigner={onRenseigner} />,
+  );
   const bandeau = screen.getByRole('region', { name: 'Alertes' });
-  return { ...rendu, bandeau, versCarte };
+  return { ...rendu, bandeau, versCarte, onRenseigner };
 }
 
 const nomsDesBoutons = () => screen.queryAllByRole('button').map((b) => b.textContent);
 
 describe('BandeauAlertes : premier jour, ni seuil ni durée (D-23)', () => {
-  it('dit pourquoi et nomme l’espèce qui a le plus de lots, sans bouton', () => {
-    const { bandeau } = afficher({
+  it('dit pourquoi et propose de renseigner l’espèce qui a le plus de lots', () => {
+    const { bandeau, onRenseigner } = afficher({
       plusDeLots: { ligne: 2, espece: 'Exemplum montanum', lots: 117 },
     });
     expect(screen.getByText("Pas encore d'alerte possible")).toBeTruthy();
     expect(bandeau.textContent).toContain(
       'Les alertes ont besoin du seuil minimal et de la durée de conservation de chaque espèce.',
     );
-    expect(bandeau.textContent).toContain(
-      "L'espèce qui a le plus de lots : Exemplum montanum (117 lots).",
-    );
+    expect(bandeau.textContent).toContain("117 lots : l'espèce qui en a le plus.");
     expect(screen.getByText('Exemplum montanum').tagName).toBe('EM');
     expect(screen.queryByText('Alertes')).toBeNull();
-    expect(screen.queryAllByRole('button')).toHaveLength(0);
+    expect(screen.getAllByRole('button')).toHaveLength(1);
+    fireEvent.click(screen.getByRole('button', { name: 'Renseigner Exemplum montanum' }));
+    expect(onRenseigner).toHaveBeenCalledExactlyOnceWith(2);
     expect(bandeau.className).not.toContain('bandeau-alertes-actif');
   });
 
-  it('aucun lot : la raison seule, sans nom d’espèce', () => {
+  it('aucun lot : la raison seule, sans nom d’espèce ni bouton', () => {
     const { bandeau } = afficher();
     expect(screen.getByText("Pas encore d'alerte possible")).toBeTruthy();
-    expect(bandeau.textContent).not.toContain("L'espèce qui a le plus de lots");
+    expect(bandeau.textContent).not.toContain('qui en a le plus');
     expect(screen.queryAllByRole('button')).toHaveLength(0);
   });
 });
