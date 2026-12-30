@@ -22,8 +22,8 @@ export interface ResultatReference {
   horsListe: number;
   /** Dans l'ordre affiché. */
   sousSeuil: { cle: string; trieG: number; seuilG: number; aVerifier: boolean }[];
-  /** Lignes du Stock, dans l'ordre affiché. */
-  depasses: number[];
+  /** Lots à la durée dépassée (ligne du Stock), dans l'ordre affiché. */
+  depasses: { ligne: number; ageMois: number; dureeMois: number }[];
   histogramme: { annee: number | null; nombre: number }[];
   aCompleter: {
     disponibles: number;
@@ -33,6 +33,16 @@ export interface ResultatReference {
     testsSansDate: number;
     especesRenseignees: number;
     especesEnStock: number;
+  };
+  suivi: {
+    /** Espèces au seuil valide. */
+    seuils: number;
+    /** Espèces à la durée valide. */
+    durees: number;
+    /** Clés des espèces encore en stock sans durée valide, dans l'ordre affiché. */
+    sansDuree: string[];
+    /** Espèce qui a le plus de lots encore en stock. */
+    plusDeLots: { cle: string; lots: number } | null;
   };
 }
 
@@ -115,10 +125,16 @@ function plusMois(jour: number, n: number): number {
   return enJour(Date.UTC(annee, mois, Math.min(d.getUTCDate(), dernier)));
 }
 
-function rapportAge(reception: number, duree: number, aujourdhui: number): number {
-  if (reception > aujourdhui) return 0;
+/** Mois révolus depuis la réception ; 0 si elle est à venir. */
+function moisRevolus(reception: number, aujourdhui: number): number {
   let n = 0;
   while (plusMois(reception, n + 1) <= aujourdhui) n += 1;
+  return n;
+}
+
+function rapportAge(reception: number, duree: number, aujourdhui: number): number {
+  if (reception > aujourdhui) return 0;
+  const n = moisRevolus(reception, aujourdhui);
   const debut = plusMois(reception, n);
   const fin = plusMois(reception, n + 1);
   return (n + (aujourdhui - debut) / (fin - debut)) / duree;
@@ -192,6 +208,25 @@ function lireEspeces(lignes: readonly LigneLue[]): Map<string, Espece> {
 
 const enStock = (lot: Lot): boolean =>
   lot.statut === 'disponible' || lot.statut === 'a_trier' || lot.statut === 'masse_inconnue';
+
+/** Suivi des espèces : la plus fournie a le plus de lots en stock, puis vient le nom en ordre français. */
+function calculerSuivi(
+  especes: ReadonlyMap<string, Espece>,
+  enStockParEspece: ReadonlyMap<string, readonly Lot[]>,
+): ResultatReference['suivi'] {
+  const liste = [...especes.values()];
+  const fournies = liste
+    .map((e) => ({ ...e, lots: enStockParEspece.get(e.cle)?.length ?? 0 }))
+    .filter((e) => e.lots > 0)
+    .sort((a, b) => b.lots - a.lots || a.nom.localeCompare(b.nom, 'fr'));
+  const premiere = fournies[0];
+  return {
+    seuils: liste.filter((e) => e.seuil !== null).length,
+    durees: liste.filter((e) => e.duree !== null).length,
+    sansDuree: fournies.filter((e) => e.duree === null).map((e) => e.cle),
+    plusDeLots: premiere === undefined ? null : { cle: premiere.cle, lots: premiere.lots },
+  };
+}
 
 export function calculerReference(tables: Tables, aujourdhui: number): ResultatReference {
   const mouvements = lignesDe(tables, 'TabMouvements');
@@ -297,13 +332,18 @@ export function calculerReference(tables: Tables, aujourdhui: number): ResultatR
   sous.sort((a, b) => a.trieG / a.seuilG - b.trieG / b.seuilG || a.nom.localeCompare(b.nom, 'fr'));
 
   // Durée de conservation dépassée.
-  const depasses: { ligne: number; rapport: number; reception: number }[] = [];
+  const depasses: (ResultatReference['depasses'][number] & {
+    rapport: number;
+    reception: number;
+  })[] = [];
   for (const lot of lots) {
     const duree = especes.get(lot.cleEspece)?.duree ?? null;
     if (!enStock(lot) || lot.reception === null || duree === null) continue;
     if (!(plusMois(lot.reception, duree) < aujourdhui)) continue;
     depasses.push({
       ligne: lot.ligne,
+      ageMois: moisRevolus(lot.reception, aujourdhui),
+      dureeMois: duree,
       reception: lot.reception,
       rapport: rapportAge(lot.reception, duree, aujourdhui),
     });
@@ -365,8 +405,9 @@ export function calculerReference(tables: Tables, aujourdhui: number): ResultatR
       seuilG,
       aVerifier,
     })),
-    depasses: depasses.map((d) => d.ligne),
+    depasses: depasses.map(({ ligne, ageMois, dureeMois }) => ({ ligne, ageMois, dureeMois })),
     histogramme,
     aCompleter,
+    suivi: calculerSuivi(especes, parEspece),
   };
 }

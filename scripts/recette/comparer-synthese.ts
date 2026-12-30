@@ -18,6 +18,9 @@ export function aplatirSynthese(s: Synthese): ResultatReference {
     throw new Error('Une carte de la synthèse est en échec.');
   }
   const c = aCompleter.valeur;
+  const plus = stock.valeur.plusDeLots;
+  // La synthèse désigne l'espèce la plus fournie par sa ligne ; la référence, par sa clé.
+  const clePlus = stock.valeur.toutes.find((e) => e.ligne === plus?.ligne)?.cle;
   return {
     especes: stock.valeur.toutes
       .filter((e) => e.lots > 0)
@@ -40,7 +43,11 @@ export function aplatirSynthese(s: Synthese): ResultatReference {
       seuilG: l.seuilG,
       aVerifier: l.aVerifier,
     })),
-    depasses: vieillissement.valeur.depasses.map((l) => l.ligne),
+    depasses: vieillissement.valeur.depasses.map((l) => ({
+      ligne: l.ligne,
+      ageMois: l.ageMois,
+      dureeMois: l.dureeMois,
+    })),
     histogramme: vieillissement.valeur.histogramme.map((h) => ({
       annee: h.annee,
       nombre: h.visuel.nombre,
@@ -53,6 +60,12 @@ export function aplatirSynthese(s: Synthese): ResultatReference {
       testsSansDate: c.testsSansDate.nombre,
       especesRenseignees: c.especesRenseignees,
       especesEnStock: c.especesEnStock,
+    },
+    suivi: {
+      seuils: sousSeuil.valeur.suivies,
+      durees: vieillissement.valeur.especesSuivies,
+      sansDuree: vieillissement.valeur.especesSansDuree.map((e) => e.cle),
+      plusDeLots: plus === null ? null : { cle: clePlus ?? '', lots: plus.lots },
     },
   };
 }
@@ -83,7 +96,16 @@ export function comparer(a: ResultatReference, b: ResultatReference): EcartRubri
     elements: Math.max(a[rubrique].length, b[rubrique].length),
     ecarts: ecartsListe(a[rubrique], b[rubrique]),
   });
-  const champs = Object.keys(b.aCompleter) as (keyof ResultatReference['aCompleter'])[];
+  const parChamp = (rubrique: 'aCompleter' | 'suivi'): EcartRubrique => {
+    const x: Record<string, unknown> = a[rubrique];
+    const y: Record<string, unknown> = b[rubrique];
+    const champs = Object.keys(y);
+    return {
+      rubrique,
+      elements: champs.length,
+      ecarts: champs.filter((k) => !egaux(x[k], y[k])).length,
+    };
+  };
   return [
     liste('especes'),
     {
@@ -94,10 +116,7 @@ export function comparer(a: ResultatReference, b: ResultatReference): EcartRubri
     liste('sousSeuil'),
     liste('depasses'),
     liste('histogramme'),
-    {
-      rubrique: 'aCompleter',
-      elements: champs.length,
-      ecarts: champs.filter((k) => a.aCompleter[k] !== b.aCompleter[k]).length,
-    },
+    parChamp('aCompleter'),
+    parChamp('suivi'),
   ];
 }
