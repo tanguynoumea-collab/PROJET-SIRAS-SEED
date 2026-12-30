@@ -1,5 +1,6 @@
 // Carte « Ce qui vieillit » (TDB-03, D-10, D-11). L'ordre des lots dépassés vient du calcul.
 import { AlertTriangle } from 'lucide-react';
+import { useId, useState } from 'react';
 import type { FiltreStock } from '../../domaine/stock/filtreStock';
 import type { LotAge, Vieillissement } from '../../domaine/stock/syntheseTypes';
 import { formaterNombre, pluriel } from '../formats';
@@ -14,6 +15,7 @@ interface Props {
   valeur: Vieillissement;
   onOuvrirStock: (filtre: FiltreStock) => void;
   onOuvrirLot: (ligne: number) => void;
+  onOuvrirEspece: (ligne: number) => void;
 }
 
 /** L'âge est en mois révolus, le dépassement au jour près : deux nombres égaux s'expliquent (D-29). */
@@ -62,9 +64,60 @@ function Depasses({ valeur, onOuvrirStock, onOuvrirLot }: Props) {
   );
 }
 
-function phraseSansDuree(n: number): string {
-  const debut = `Durée de conservation non renseignée pour ${pluriel(n, 'espèce')} en stock`;
-  return `${debut} : ${n > 1 ? 'leurs' : 'ses'} lots ne sont pas classés.`;
+type EspeceSansDuree = Vieillissement['especesSansDuree'][number];
+
+function LigneSansDuree({
+  espece,
+  onOuvrirEspece,
+}: { espece: EspeceSansDuree } & Pick<Props, 'onOuvrirEspece'>) {
+  const etat = espece.illisible ? 'illisible' : 'non renseigné';
+  const accord = espece.illisible ? 'illisible' : 'non renseignée';
+  return (
+    <button
+      type="button"
+      className="ligne-carte"
+      aria-label={`Ouvrir la fiche de ${espece.espece} : durée de conservation ${accord}`}
+      onClick={() => onOuvrirEspece(espece.ligne)}
+    >
+      <span className="ligne-carte-nom">{espece.espece}</span>
+      <span className="doux">{pluriel(espece.lots, 'lot')}</span>
+      <span className="ligne-carte-etat doux">{etat}</span>
+    </button>
+  );
+}
+
+/** Les espèces en stock sans durée valide, une par une (D-28). La liste vient du calcul. */
+function SansDuree({
+  especes,
+  onOuvrirEspece,
+}: { especes: Vieillissement['especesSansDuree'] } & Pick<Props, 'onOuvrirEspece'>) {
+  const id = useId();
+  const [ouvert, setOuvert] = useState(false);
+  const n = especes.length;
+  return (
+    <div>
+      <button
+        type="button"
+        className="lien-carte"
+        aria-expanded={ouvert}
+        aria-controls={id}
+        onClick={() => setOuvert(!ouvert)}
+      >
+        Durée de conservation non renseignée pour {pluriel(n, 'espèce')} en stock
+      </button>
+      <p className="doux">{n > 1 ? 'Leurs' : 'Ses'} lots ne sont pas classés.</p>
+      <div id={id} hidden={!ouvert}>
+        {ouvert && (
+          <ListeProgressive
+            className="carte-liste"
+            elements={especes}
+            cle={(e) => e.cle}
+            rendu={(e) => <LigneSansDuree espece={e} onOuvrirEspece={onOuvrirEspece} />}
+          />
+        )}
+      </div>
+    </div>
+  );
 }
 
 export function CeQuiVieillitCarte(props: Props) {
@@ -90,8 +143,8 @@ export function CeQuiVieillitCarte(props: Props) {
           Pour savoir lesquels sont trop vieux, il faut la durée de conservation des espèces.
         </p>
       )}
-      {especesSuivies > 0 && especesSansDuree.length > 0 && (
-        <p className="doux">{phraseSansDuree(especesSansDuree.length)}</p>
+      {especesSansDuree.length > 0 && (
+        <SansDuree especes={especesSansDuree} onOuvrirEspece={props.onOuvrirEspece} />
       )}
       {illisibles.length > 0 && (
         <p className="doux">Durée illisible dans le classeur : {listeNoms(illisibles)}</p>

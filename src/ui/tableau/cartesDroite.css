@@ -51,6 +51,11 @@
   color: var(--a-verifier);
 }
 
+/* « non renseigné » ou « illisible » : à droite de la ligne d'une espèce sans durée. */
+.ligne-carte-etat {
+  margin-left: auto;
+}
+
 .carte-invite {
   padding: var(--esp-3);
   border: 1px dashed var(--texte-doux);

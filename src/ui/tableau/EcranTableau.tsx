@@ -2,6 +2,7 @@
 import type { ReactNode } from 'react';
 import type { Carte, Synthese } from '../../domaine/stock/syntheseTypes';
 import { useEtatBase } from '../../store/baseStore';
+import { especeStore } from '../../store/especeStore';
 import { useSynthese } from '../../store/synthese';
 import { useUiStore } from '../../store/uiStore';
 import { BaseIndisponible } from '../base/BaseIndisponible';
@@ -55,10 +56,16 @@ function Cartes({ synthese }: { synthese: Synthese }) {
   const filtrerStock = useUiStore((s) => s.filtrerStock);
   const ouvrirLot = useUiStore((s) => s.ouvrirLot);
   const ouvrirEspece = useUiStore((s) => s.ouvrirEspece);
+  // Dans cet ordre : la fiche trouve la modification déjà ouverte. En lecture seule, `ouvrir` ne
+  // fait rien et la fiche dit pourquoi.
+  const renseigner = (ligne: number): void => {
+    especeStore.getState().ouvrir(ligne);
+    ouvrirEspece(ligne);
+  };
   return (
     <div className="tableau">
       <FrontiereErreur repli={<CarteEchec titre="Alertes" />} reprise={synthese}>
-        <BandeauAlertes synthese={synthese} versCarte={versCarte} />
+        <BandeauAlertes synthese={synthese} versCarte={versCarte} onRenseigner={renseigner} />
       </FrontiereErreur>
       <div className="tableau-grille">
         <Emplacement
@@ -87,7 +94,12 @@ function Cartes({ synthese }: { synthese: Synthese }) {
             id={ID_CARTE_VIEILLIT}
             carte={synthese.vieillissement}
             rendu={(v) => (
-              <CeQuiVieillitCarte valeur={v} onOuvrirStock={filtrerStock} onOuvrirLot={ouvrirLot} />
+              <CeQuiVieillitCarte
+                valeur={v}
+                onOuvrirStock={filtrerStock}
+                onOuvrirLot={ouvrirLot}
+                onOuvrirEspece={ouvrirEspece}
+              />
             )}
           />
           <Emplacement

@@ -9,6 +9,7 @@ import './bandeauAlertes.css';
 interface Props {
   synthese: Synthese;
   versCarte: (id: string) => void;
+  onRenseigner: (ligne: number) => void;
 }
 
 /** Une des deux alertes : calculée en échec, impossible faute de donnée, ou comptée. */
@@ -27,9 +28,11 @@ interface InvitationProps {
   plusDeLots: StockParEspece['plusDeLots'];
   seuilsIllisibles: boolean;
   dureesIllisibles: boolean;
+  onRenseigner: (ligne: number) => void;
 }
 
-function Invitation({ plusDeLots, seuilsIllisibles, dureesIllisibles }: InvitationProps) {
+function Invitation(props: InvitationProps) {
+  const { plusDeLots, seuilsIllisibles, dureesIllisibles, onRenseigner } = props;
   return (
     <section className="bandeau-alertes bandeau-alertes-invitation" aria-label="Alertes">
       <p className="bandeau-alertes-titre">Pas encore d'alerte possible</p>
@@ -39,10 +42,15 @@ function Invitation({ plusDeLots, seuilsIllisibles, dureesIllisibles }: Invitati
       {seuilsIllisibles && <p className="doux">Seuils illisibles dans le classeur</p>}
       {dureesIllisibles && <p className="doux">Durées illisibles dans le classeur</p>}
       {plusDeLots && (
-        <p className="doux">
-          L'espèce qui a le plus de lots : <em>{plusDeLots.espece}</em> (
-          {pluriel(plusDeLots.lots, 'lot')}).
-        </p>
+        <>
+          <button type="button" className="btn" onClick={() => onRenseigner(plusDeLots.ligne)}>
+            {/* Un seul élément : sinon le bouton, en flex, perdrait l'espace avant le nom. */}
+            <span>
+              Renseigner <em>{plusDeLots.espece}</em>
+            </span>
+          </button>
+          <p className="doux">{pluriel(plusDeLots.lots, 'lot')} : l'espèce qui en a le plus.</p>
+        </>
       )}
     </section>
   );
@@ -84,7 +92,7 @@ function Manques({ seuil, duree }: { seuil: Alerte; duree: Alerte }) {
   );
 }
 
-export function BandeauAlertes({ synthese, versCarte }: Props) {
+export function BandeauAlertes({ synthese, versCarte, onRenseigner }: Props) {
   const { stock, sousSeuil, vieillissement } = synthese;
   const seuil: Alerte = sousSeuil.ok
     ? alerte(sousSeuil.valeur.suivies, sousSeuil.valeur.sous.length, sousSeuil.valeur.illisibles)
@@ -103,6 +111,7 @@ export function BandeauAlertes({ synthese, versCarte }: Props) {
         plusDeLots={stock.ok ? stock.valeur.plusDeLots : null}
         seuilsIllisibles={seuil.illisible}
         dureesIllisibles={duree.illisible}
+        onRenseigner={onRenseigner}
       />
     );
   }
