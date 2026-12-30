@@ -310,6 +310,23 @@ describe('especeStore : refus gardé (10.1 D-03, D-04)', () => {
     expect(especeEnAttente(b.store.getState())).toBe(true);
   });
 
+  it('exception de l’exécuteur : relancée, l’écriture n’est plus en cours', async () => {
+    const b = await creerBanc();
+    saisirFamille(b);
+    const { remplacer } = baseStore.getState();
+    baseStore.setState({
+      remplacer: () => {
+        throw new Error('panne');
+      },
+    });
+    try {
+      await expect(b.store.getState().valider()).rejects.toThrow('panne');
+    } finally {
+      baseStore.setState({ remplacer });
+    }
+    expect(b.store.getState().enregistrementEnCours).toBe(false);
+  });
+
   it('second envoi pendant une écriture : refusé, l’écriture reste en cours', async () => {
     const b = await creerBanc();
     saisirFamille(b);
