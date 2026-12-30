@@ -63,11 +63,7 @@ function afficher(s: StockParEspece = stock()) {
   const onOuvrirStock = vi.fn();
   const onOuvrirEspece = vi.fn();
   const rendu = render(
-    <StockParEspeceCarte
-      stock={s}
-      onOuvrirStock={onOuvrirStock}
-      onOuvrirEspece={onOuvrirEspece}
-    />,
+    <StockParEspeceCarte stock={s} onOuvrirStock={onOuvrirStock} onOuvrirEspece={onOuvrirEspece} />,
   );
   return { ...rendu, onOuvrirStock, onOuvrirEspece };
 }
