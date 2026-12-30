@@ -16,6 +16,7 @@ import type {
 import { cleIdentifiant } from '../domaine/stock/identifiant';
 import type { Plateforme } from '../plateforme/types';
 import { baseStore } from './baseStore';
+import type { ResultatRelecture } from './baseStore';
 import { calculerDisponibilites } from './disponibilites';
 import type { Permission } from './disponibilites';
 import { abonnerLeveeBlocage, executerEcriture } from './executerEcriture';
@@ -65,7 +66,7 @@ export interface SortiesEtat {
   controler(): ResultatControleMouvement | null;
   valider(): Promise<IssueMouvement | null>;
   annuler(ligneMouvement: number): Promise<IssueMouvement | null>;
-  relireBase(): Promise<void>;
+  relireBase(): Promise<ResultatRelecture>;
 }
 
 const nombre = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 2 });
@@ -289,6 +290,7 @@ export function creerSortiesStore(): UseBoundStore<StoreApi<SortiesEtat>> {
         if (r === 'ok') {
           set({ bloqueJusquaRelecture: false, messageIncertain: null, dernierResultat: null });
         }
+        return r;
       },
     };
   });

@@ -1,7 +1,9 @@
-// « Relire la base » : proposé après une restauration ou un retour de version à l'issue inconnue (D-05, 04.2).
+// « Relire la base » : dit que la relecture est en cours, puis son résultat ou son échec. Une seule
+// façon de faire (10.1 D-07) ; un panneau peut fournir la relecture de son store.
 import { useState } from 'react';
 import { MESSAGE_BASE_EN_REPLI, MESSAGES_DEPOT } from '../../base/erreurs';
 import { baseStore } from '../../store/baseStore';
+import type { ResultatRelecture } from '../../store/baseStore';
 import { pluriel } from '../formats';
 
 type Relecture =
@@ -9,17 +11,23 @@ type Relecture =
   | { nom: 'encours' }
   | { nom: 'ok'; lots: number | null }
   | { nom: 'repli' }
-  | { nom: 'echec' };
+  | { nom: 'echec' }
+  | { nom: 'perimee' };
 
-export function BoutonRelire() {
+const relireLaBase = (): Promise<ResultatRelecture> => baseStore.getState().relire();
+
+interface Props {
+  relire?: () => Promise<ResultatRelecture>;
+}
+
+export function BoutonRelire({ relire = relireLaBase }: Props = {}) {
   const [etat, setEtat] = useState<Relecture>({ nom: 'repos' });
   const ecritureEnCours = baseStore((s) => s.ecritureEnCours);
 
-  async function relire() {
+  async function lancer() {
     setEtat({ nom: 'encours' });
-    const r = await baseStore.getState().relire();
-    if (r === 'repli') setEtat({ nom: 'repli' });
-    else if (r === 'echec') setEtat({ nom: 'echec' });
+    const r = await relire();
+    if (r !== 'ok') setEtat({ nom: r });
     else {
       const e = baseStore.getState().etat;
       setEtat({
@@ -41,11 +49,14 @@ export function BoutonRelire() {
       {etat.nom === 'encours' && <p role="status">Relecture de votre base…</p>}
       {etat.nom === 'repli' && <p role="alert">{MESSAGE_BASE_EN_REPLI}</p>}
       {etat.nom === 'echec' && <p role="alert">{MESSAGES_DEPOT.injoignable}</p>}
+      {etat.nom === 'perimee' && (
+        <p role="status">Un enregistrement est passé pendant la relecture : relisez la base.</p>
+      )}
       <button
         type="button"
         className="btn"
         disabled={etat.nom === 'encours' || ecritureEnCours !== null}
-        onClick={() => void relire()}
+        onClick={() => void lancer()}
       >
         Relire la base
       </button>

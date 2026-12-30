@@ -269,7 +269,7 @@ describe('EcranSorties : Nouveau mouvement', () => {
   });
 
   it('blocage jusqu’à relecture : message, Relire la base, enregistrement désactivé avec sa raison', () => {
-    const relire = vi.fn(() => Promise.resolve());
+    const relire = vi.fn(() => Promise.resolve('ok' as const));
     sortiesStore.setState({
       bloqueJusquaRelecture: true,
       messageIncertain: 'Résultat incertain.',

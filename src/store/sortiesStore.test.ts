@@ -571,3 +571,21 @@ describe('sortiesStore : préparation en échec et relecture périmée (07.1 D-0
     expect(b.store.getState().bloqueJusquaRelecture).toBe(true);
   });
 });
+
+describe('sortiesStore : relireBase rend son résultat (10.1 D-07)', () => {
+  it('ok, repli, echec ou perimee ; ne lève rien hors de ok', async () => {
+    const b = await creerBanc();
+    b.store.setState({ bloqueJusquaRelecture: true, messageIncertain: 'Résultat inconnu.' });
+    const reel = await b.depot.charger();
+    const charger = vi.spyOn(b.depot, 'charger');
+    charger.mockRejectedValueOnce(new Error('réseau'));
+    expect(await b.store.getState().relireBase()).toBe('echec');
+    charger.mockResolvedValueOnce({ ...reel, seq: reel.seq - 1 });
+    expect(await b.store.getState().relireBase()).toBe('perimee');
+    charger.mockResolvedValueOnce({ ...reel, repli: true });
+    expect(await b.store.getState().relireBase()).toBe('repli');
+    expect(b.store.getState().messageIncertain).toBe('Résultat inconnu.');
+    expect(await b.store.getState().relireBase()).toBe('ok');
+    expect(b.store.getState().bloqueJusquaRelecture).toBe(false);
+  });
+});

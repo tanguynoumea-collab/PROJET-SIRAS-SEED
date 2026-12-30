@@ -12,6 +12,7 @@ import { controlerDemande } from '../domaine/gestes/demande';
 import type { ClotureSaisie, ContexteGeste, ResultatGeste } from '../domaine/gestes/types';
 import type { Plateforme } from '../plateforme/types';
 import { baseStore } from './baseStore';
+import type { ResultatRelecture } from './baseStore';
 import { calculerDisponibilites } from './disponibilites';
 import type { Permission } from './disponibilites';
 import { abonnerLeveeBlocage, executerEcriture } from './executerEcriture';
@@ -66,7 +67,7 @@ export interface GesteEtat {
   modifier(champs: Partial<FormulaireGeste>): void;
   controler(): ResultatGeste | null;
   valider(): Promise<IssueGeste | null>;
-  relireBase(): Promise<void>;
+  relireBase(): Promise<ResultatRelecture>;
 }
 
 /** Un geste refusé, ou à l'issue incertaine, que l'utilisatrice n'a pas encore repris. */
@@ -322,6 +323,7 @@ export function creerGesteStore(): UseBoundStore<StoreApi<GesteEtat>> {
         if (r === 'ok') {
           set({ bloqueJusquaRelecture: false, messageIncertain: null, dernierResultat: null });
         }
+        return r;
       },
     };
   });

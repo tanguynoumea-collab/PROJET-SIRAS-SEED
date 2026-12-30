@@ -4,10 +4,17 @@ import { avecEspeces } from '../../tests/fixtures/attributsV2';
 import { MESSAGE_INTERROMPU_ESPECE } from '../base/enregistrerEspece';
 import type { CleAttribut } from '../domaine/especes/attributs';
 import type { ValeurCellule } from '../domaine/modele/types';
+import type { AttributsEspece } from '../domaine/modele/typesV2';
 import { MESSAGE_VALEUR_CHANGEE, modifierEspece } from '../domaine/xlsx/modifierEspece';
 import type { EtatCapacite, NomCapacite, Plateforme } from '../plateforme/types';
 import { baseStore } from './baseStore';
-import { creerEspeceStore } from './especeStore';
+import {
+  creerEspeceStore,
+  especeEnAttente,
+  MESSAGE_A_VERIFIER,
+  MESSAGE_NON_RETROUVEE,
+  MESSAGE_RETROUVEE,
+} from './especeStore';
 import { MESSAGE_BASE_A_RELIRE } from './messages';
 
 const ALPHA = 'Genre-test alpha';
@@ -165,7 +172,7 @@ describe('especeStore : issue incertaine et accusé perdu (D-25)', () => {
     return b;
   }
 
-  it('blocage et message ; valider refusé localement ; une relecture réussie le lève', async () => {
+  it('blocage et message ; valider refusé localement ; une relecture réussie le lève et dit que rien n’est écrit', async () => {
     const b = await rendreIncertain(false);
     expect(b.store.getState().bloqueJusquaRelecture).toBe(true);
     expect(b.store.getState().messageIncertain).toBe(MESSAGE_INTERROMPU_ESPECE);
@@ -180,16 +187,26 @@ describe('especeStore : issue incertaine et accusé perdu (D-25)', () => {
     expect(await baseStore.getState().relire()).toBe('ok');
     expect(b.store.getState().bloqueJusquaRelecture).toBe(false);
     expect(b.store.getState().messageIncertain).toBeNull();
-    expect(b.store.getState().dernierResultat).toBeNull();
+    expect(b.store.getState().dernierResultat).toMatchObject({
+      type: 'refus',
+      message: MESSAGE_NON_RETROUVEE,
+      ligne: b.ligne,
+    });
     expect(b.store.getState().saisie?.dureeConservation.texte).toBe('36');
   });
 
-  it('écriture qui avait eu lieu : après relecture, plus aucun changement', async () => {
+  it('écriture qui avait eu lieu : après relecture, panneau fermé, succès dit', async () => {
     const b = await rendreIncertain(true);
     await b.store.getState().relireBase();
     expect(b.store.getState().bloqueJusquaRelecture).toBe(false);
-    expect(b.store.getState().edition?.origine.dureeConservation).toEqual(renseigne(36));
-    expect(b.store.getState().controler()?.changements).toEqual([]);
+    expect(b.store.getState().edition).toBeNull();
+    expect(b.store.getState().dernierResultat).toEqual({
+      type: 'succes',
+      message: MESSAGE_RETROUVEE,
+      ligne: b.ligne,
+      espece: ALPHA,
+    });
+    expect(b.especeAffichee().dureeConservation).toEqual(renseigne(36));
   });
 
   it('accusé perdu, écriture faite : succès retrouvé, panneau fermé, verrou libéré', async () => {
@@ -238,4 +255,162 @@ describe('especeStore : issue incertaine et accusé perdu (D-25)', () => {
       dureeConservation: { etat: 'non_renseigne' },
     });
   });
+});
+
+describe('especeStore : la relecture dit ce qu’il en est (10.1 D-08)', () => {
+  type Banc = Awaited<ReturnType<typeof creerBanc>>;
+
+  async function rendreIncertain(ecrite: boolean) {
+    const b = await creerBanc();
+    b.store.getState().changer('dureeConservation', '36');
+    b.etat.regle = b.panneUneFois(ecrite);
+    vi.spyOn(b.depot, 'charger').mockRejectedValueOnce(new Error('réseau'));
+    expect((await b.store.getState().valider())?.type).toBe('incertaine');
+    b.etat.regle = null;
+    return b;
+  }
+
+  const chemins = [
+    ['le panneau', (b: Banc) => b.store.getState().relireBase()],
+    ['un autre bouton', () => baseStore.getState().relire()],
+  ] as const;
+
+  /** La prochaine relecture rend la base du dépôt, avec cette liste d'espèces. */
+  async function relireAvec(
+    b: Banc,
+    changer: (especes: readonly AttributsEspece[]) => AttributsEspece[],
+  ) {
+    const reel = await b.depot.charger();
+    vi.spyOn(b.depot, 'charger').mockResolvedValueOnce({
+      ...reel,
+      classeurV2: {
+        ...reel.classeurV2,
+        attributsEspeces: changer(reel.classeurV2.attributsEspeces),
+      },
+    });
+  }
+
+  it.each(chemins)('écriture faite, relue par %s : panneau fermé, succès', async (_, relire) => {
+    const b = await rendreIncertain(true);
+    expect(await relire(b)).toBe('ok');
+    expect(b.store.getState()).toMatchObject({
+      edition: null,
+      saisie: null,
+      bloqueJusquaRelecture: false,
+      messageIncertain: null,
+      modificationIncertaine: null,
+      dernierResultat: {
+        type: 'succes',
+        message: MESSAGE_RETROUVEE,
+        ligne: b.ligne,
+        espece: ALPHA,
+      },
+    });
+  });
+
+  it.each(chemins)(
+    'écriture non faite, relue par %s : saisie gardée, refus, second essai réussi',
+    async (_, relire) => {
+      const b = await rendreIncertain(false);
+      await b.changeAilleurs('seuilMinimal', 42);
+      expect(await relire(b)).toBe('ok');
+      const s = b.store.getState();
+      expect(s.bloqueJusquaRelecture).toBe(false);
+      expect(s.modificationIncertaine).toBeNull();
+      expect(s.dernierResultat).toEqual({
+        type: 'refus',
+        message: MESSAGE_NON_RETROUVEE,
+        ligne: b.ligne,
+      });
+      expect(especeEnAttente(s)).toBe(true);
+      expect(s.edition?.origine.seuilMinimal).toEqual(renseigne(42));
+      expect(s.saisie?.dureeConservation.texte).toBe('36');
+      expect((await s.valider())?.type).toBe('enregistree');
+      expect((await b.attributsEnregistres()).dureeConservation).toEqual(renseigne(36));
+    },
+  );
+
+  /** Échange le contenu de la ligne de l'espèce et d'une ligne voisine. */
+  const echanger = (ligne: number) => (especes: readonly AttributsEspece[]) => {
+    const ici = especes.find((e) => e.ligne === ligne)!;
+    const autre = especes.find((e) => e.ligne !== ligne)!;
+    return especes.map((e) =>
+      e === ici ? { ...autre, ligne } : e === autre ? { ...ici, ligne: autre.ligne } : e,
+    );
+  };
+
+  it.each([
+    ['espèces échangées, modification écrite', true, echanger],
+    [
+      'code changé',
+      false,
+      (ligne: number) => (especes: readonly AttributsEspece[]) =>
+        especes.map((e) => (e.ligne === ligne ? { ...e, code: 'ZZZ' } : e)),
+    ],
+    [
+      'ligne disparue',
+      false,
+      (ligne: number) => (especes: readonly AttributsEspece[]) =>
+        especes.filter((e) => e.ligne !== ligne),
+    ],
+  ])('%s : à vérifier, jamais « pas enregistrée »', async (_, ecrite, changer) => {
+    const b = await rendreIncertain(ecrite);
+    await relireAvec(b, changer(b.ligne));
+    expect(await b.store.getState().relireBase()).toBe('ok');
+    expect(b.store.getState()).toMatchObject({
+      edition: null,
+      saisie: null,
+      bloqueJusquaRelecture: false,
+      modificationIncertaine: null,
+      dernierResultat: {
+        type: 'refus',
+        message: MESSAGE_A_VERIFIER,
+        ligne: b.ligne,
+        espece: ALPHA,
+      },
+    });
+  });
+
+  it('relecture en repli, en échec ou périmée : rien ne change, le résultat est rendu', async () => {
+    const b = await rendreIncertain(true);
+    const reel = await b.depot.charger();
+    const charger = vi.spyOn(b.depot, 'charger');
+    const attendreInchange = () => {
+      const s = b.store.getState();
+      expect(s.bloqueJusquaRelecture).toBe(true);
+      expect(s.messageIncertain).toBe(MESSAGE_INTERROMPU_ESPECE);
+      expect(s.dernierResultat?.message).toBe(MESSAGE_INTERROMPU_ESPECE);
+      expect(s.saisie?.dureeConservation.texte).toBe('36');
+    };
+    charger.mockRejectedValueOnce(new Error('réseau'));
+    expect(await b.store.getState().relireBase()).toBe('echec');
+    attendreInchange();
+    charger.mockResolvedValueOnce({ ...reel, seq: b.base.seq - 1 });
+    expect(await b.store.getState().relireBase()).toBe('perimee');
+    attendreInchange();
+    charger.mockResolvedValueOnce({ ...reel, repli: true });
+    expect(await b.store.getState().relireBase()).toBe('repli');
+    attendreInchange();
+  });
+
+  it.each([true, false])(
+    'saisie abandonnée, autre espèce ouverte (écrite : %s) : sa saisie n’est pas touchée',
+    async (ecrite) => {
+      const b = await rendreIncertain(ecrite);
+      b.store.getState().fermer();
+      b.store.setState({ dernierResultat: null });
+      const autre = b.base.classeurV2.attributsEspeces.find((a) => a.espece !== ALPHA)!;
+      b.store.getState().ouvrir(autre.ligne);
+      b.store.getState().changer('famille', 'Famille gardée');
+      const { edition, saisie } = b.store.getState();
+      expect(await baseStore.getState().relire()).toBe('ok');
+      expect(b.store.getState().edition).toBe(edition);
+      expect(b.store.getState().saisie).toBe(saisie);
+      expect(b.store.getState().dernierResultat).toMatchObject({
+        message: ecrite ? MESSAGE_RETROUVEE : MESSAGE_NON_RETROUVEE,
+        ligne: b.ligne,
+      });
+      expect(especeEnAttente(b.store.getState())).toBe(false);
+    },
+  );
 });

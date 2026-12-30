@@ -8,23 +8,32 @@ import type { UseBoundStore, StoreApi } from 'zustand';
 import { enregistrerEspece } from '../base/enregistrerEspece';
 import type { IssueEspece } from '../base/enregistrerEspece';
 import type { CleAttribut } from '../domaine/especes/attributs';
+import { modificationRetrouvee } from '../domaine/especes/modification';
 import type { ModificationEspece } from '../domaine/especes/modification';
 import { controlerSaisie, rebaserSaisie, saisieInitiale } from '../domaine/especes/saisieEspece';
 import type { ChampSaisi, ControleSaisie, SaisieEspece } from '../domaine/especes/saisieEspece';
 import type { AttributsEspece } from '../domaine/modele/typesV2';
 import type { Plateforme } from '../plateforme/types';
 import { baseStore } from './baseStore';
+import type { ResultatRelecture } from './baseStore';
 import { calculerDisponibilites } from './disponibilites';
 import type { Permission } from './disponibilites';
 import { abonnerLeveeBlocage, executerEcriture } from './executerEcriture';
 import { MESSAGE_BASE_A_RELIRE, RAISON_BASE } from './messages';
 
 export const MESSAGE_AUCUN_CHANGEMENT = 'Aucun changement à enregistrer';
+export const SUITE_NON_RETROUVEE = 'Vous pouvez réessayer.';
+export const MESSAGE_NON_RETROUVEE = `La modification n'a pas été enregistrée. ${SUITE_NON_RETROUVEE}`;
+export const MESSAGE_RETROUVEE = 'La modification était bien enregistrée.';
+export const MESSAGE_A_VERIFIER =
+  'Cette espèce a changé de place dans la base. Vérifiez sa fiche avant de réessayer.';
 
 export type ResultatEspeceAffiche = {
   type: 'succes' | 'info' | 'refus';
   message: string;
   ligne: number;
+  /** Posé quand la relecture a fermé la saisie : le résultat dit lui-même de quelle espèce il parle. */
+  espece?: string;
 } | null;
 
 export interface DependancesEspeceStore {
@@ -39,6 +48,8 @@ export interface EspeceEtat {
   enregistrementEnCours: boolean;
   bloqueJusquaRelecture: boolean;
   messageIncertain: string | null;
+  /** La modification à l'issue incertaine : la prochaine relecture dit si elle a été écrite. */
+  modificationIncertaine: ModificationEspece | null;
   dernierResultat: ResultatEspeceAffiche;
   demarrer(deps: DependancesEspeceStore): void;
   permission(): Permission;
@@ -54,7 +65,7 @@ export interface EspeceEtat {
   retablir(cle: CleAttribut): void;
   controler(): ControleSaisie | null;
   valider(): Promise<IssueEspece | null>;
-  relireBase(): Promise<void>;
+  relireBase(): Promise<ResultatRelecture>;
 }
 
 /** Une saisie refusée, ou à l'issue incertaine, que l'utilisatrice n'a pas encore reprise. */
@@ -139,6 +150,7 @@ export function creerEspeceStore(): UseBoundStore<StoreApi<EspeceEtat>> {
             enregistrementEnCours: false,
             bloqueJusquaRelecture: true,
             messageIncertain: issue.message,
+            modificationIncertaine: m,
             dernierResultat: { type: 'refus', message: issue.message, ligne },
           }),
       }).catch((e: unknown) => {
@@ -165,6 +177,46 @@ export function creerEspeceStore(): UseBoundStore<StoreApi<EspeceEtat>> {
       return issue;
     }
 
+    /** Une relecture réussie, d'où qu'elle vienne, dit si la modification était écrite (10.1 D-08). */
+    function leverBlocage(): void {
+      const { modificationIncertaine: m, messageIncertain, dernierResultat: dernier } = get();
+      const leve = {
+        bloqueJusquaRelecture: false,
+        messageIncertain: null,
+        modificationIncertaine: null,
+      };
+      if (m === null) {
+        const perime =
+          dernier?.type === 'refus' &&
+          (dernier.message === messageIncertain || dernier.message === MESSAGE_BASE_A_RELIRE);
+        set({ ...leve, dernierResultat: perime ? null : dernier });
+        rebaser();
+        return;
+      }
+
+      const { ligne, code, espece } = m;
+      const porteSurM = (a: AttributsEspece | undefined): boolean =>
+        a?.ligne === ligne && a.code === code && a.espece === espece;
+      // Une autre espèce a pu être ouverte entre-temps : sa saisie n'est pas touchée.
+      const editionDeM = porteSurM(get().edition?.origine);
+      const relue = especeAffichee(ligne);
+      // `modificationRetrouvee` rend aussi faux quand l'espèce a changé de place : rien ne dit alors
+      // que la modification n'a pas été écrite.
+      const deplacee = !porteSurM(relue);
+      if (deplacee || (relue !== undefined && modificationRetrouvee([relue], m))) {
+        set({
+          ...leve,
+          ...(editionDeM ? FERMEE : {}),
+          dernierResultat: deplacee
+            ? { type: 'refus', message: MESSAGE_A_VERIFIER, ligne, espece }
+            : { type: 'succes', message: MESSAGE_RETROUVEE, ligne, espece },
+        });
+        return;
+      }
+      if (editionDeM) rebaser();
+      set({ ...leve, dernierResultat: { type: 'refus', message: MESSAGE_NON_RETROUVEE, ligne } });
+    }
+
     return {
       edition: null,
       saisie: null,
@@ -172,28 +224,13 @@ export function creerEspeceStore(): UseBoundStore<StoreApi<EspeceEtat>> {
       enregistrementEnCours: false,
       bloqueJusquaRelecture: false,
       messageIncertain: null,
+      modificationIncertaine: null,
       dernierResultat: null,
 
       demarrer(d) {
         deps = d;
         desabonner?.();
-        desabonner = abonnerLeveeBlocage(
-          () => get().bloqueJusquaRelecture,
-          () => {
-            const message = get().messageIncertain;
-            const dernier = get().dernierResultat;
-            set({
-              bloqueJusquaRelecture: false,
-              messageIncertain: null,
-              dernierResultat:
-                dernier?.type === 'refus' &&
-                (dernier.message === message || dernier.message === MESSAGE_BASE_A_RELIRE)
-                  ? null
-                  : dernier,
-            });
-            rebaser();
-          },
-        );
+        desabonner = abonnerLeveeBlocage(() => get().bloqueJusquaRelecture, leverBlocage);
       },
 
       permission() {
@@ -277,11 +314,9 @@ export function creerEspeceStore(): UseBoundStore<StoreApi<EspeceEtat>> {
         return executer(controle.modification);
       },
 
-      async relireBase() {
-        const r = await baseStore.getState().relire();
-        if (r === 'ok') {
-          set({ bloqueJusquaRelecture: false, messageIncertain: null, dernierResultat: null });
-        }
+      relireBase() {
+        // Le blocage est levé par l'abonnement : un `set` de plus effacerait son message.
+        return baseStore.getState().relire();
       },
     };
   });
