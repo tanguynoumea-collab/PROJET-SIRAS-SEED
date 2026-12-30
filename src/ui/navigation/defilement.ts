@@ -6,7 +6,7 @@
 // Pas d'écouteur de défilement : quand un écran court remplace un long, le navigateur rogne la
 // hauteur, et l'écouteur enregistrerait ce rognage à la place de la hauteur laissée.
 import { useLayoutEffect, useRef, useState } from 'react';
-import { useEtatBase } from '../../store/baseStore';
+import { baseStore } from '../../store/baseStore';
 import { useUiStore } from '../../store/uiStore';
 import type { AdresseUi } from '../../store/uiStore';
 
@@ -152,7 +152,7 @@ export function useDefilement(): void {
   const ligneEspece = useUiStore((s) => s.ligneEspece);
   const ficheOuverte = useUiStore((s) => s.ficheOuverte);
   const arrivee = useUiStore((s) => s.arrivee);
-  const statut = useEtatBase().statut;
+  const statut = baseStore((s) => s.etat.statut);
   const [suivi] = useState(() => creerSuivi(Math.random().toString(36).slice(2, 10)));
   /** Hauteur décidée et pas encore écrite. */
   const attente = useRef<number | null>(null);
