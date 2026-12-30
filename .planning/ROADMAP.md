@@ -161,10 +161,10 @@ Plans:
   1. Après le refus d'une sortie du lot A, aucun parcours ne présente la masse de A dans le formulaire du lot B.
   2. Une sortie refusée pendant qu'elle est sur un autre écran se voit partout, nomme son lot, et la saisie est là au retour.
   3. Rien de ce qu'elle tape pendant l'enregistrement d'une sortie n'est effacé au succès : les champs attendent.
-**Plans:** 1 plan
+**Plans:** 1/1 plans complete
 
 Plans:
-- [ ] 10.1.1-01-PLAN.md — sortie refusée en attente, préremplissage gardé, bandeau, champs figés pendant l'écriture (vague 1)
+- [x] 10.1.1-01-PLAN.md — sortie refusée en attente, préremplissage gardé, bandeau, champs figés pendant l'écriture (vague 1)
 
 ## Progress
 
@@ -174,7 +174,7 @@ Plans:
 | 9. Fiche espèce éditable | 15/15 | Complete   | 2026-12-30 |
 | 10. Finitions, design, audits et publication | 8/8 | In progress | - |
 | 10.1. Corrections de l'audit du cycle 3 | 5/5 | Complete   | 2026-12-30 |
-| 10.1.1. Une sortie refusée ne change plus de lot | 0/1 | In progress | - |
+| 10.1.1. Une sortie refusée ne change plus de lot | 1/1 | Complete   | 2026-12-30 |
 
 ## Backlog
 

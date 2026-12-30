@@ -39,9 +39,9 @@ Exigences du milestone v1.2 « Visualisation du stock ».
 
 ### Socle
 
-- [ ] **SOC-01**: Le gate du profil (`profil.gate[]`) passe vert sur toutes les cibles, journal dans `.arthemis/reports/gate-<date>.log` [tous profils]
-- [ ] **SOC-02**: Les tests sont 100 % verts ; aucun test retiré ni ignoré sans décision datée dans `.arthemis/events.jsonl` [tous profils]
-- [ ] **SOC-03**: Chaque finding critique du cycle est corrigé et re-vérifié ; aucun item `corrige_non_certifie` dans `items_ouverts[]` [tous profils]
+- [x] **SOC-01**: Le gate du profil (`profil.gate[]`) passe vert sur toutes les cibles, journal dans `.arthemis/reports/gate-<date>.log` [tous profils]
+- [x] **SOC-02**: Les tests sont 100 % verts ; aucun test retiré ni ignoré sans décision datée dans `.arthemis/events.jsonl` [tous profils]
+- [x] **SOC-03**: Chaque finding critique du cycle est corrigé et re-vérifié ; aucun item `corrige_non_certifie` dans `items_ouverts[]` [tous profils]
 
 ### Design
 
@@ -53,7 +53,7 @@ Exigences du milestone v1.2 « Visualisation du stock ».
 
 - [ ] **AUD-01**: Le council du profil a tourné (saas-team-council) ; rapport dans `profil.dir_audits` ; triage daté dans `checkpoints.triage` [tous profils]
 - [ ] **AUD-02**: Les findings reportés sont au backlog GSD (`/gsd:add-backlog`) ou dans `items_ouverts[]` ; aucun finding bloquant ni critique ouvert [tous profils]
-- [ ] **AUD-03**: dev-senior a relu le projet ; rapport dans `.arthemis/reports/dev-senior-<cycle>-<n>.md` ; zéro bloquant [tous profils]
+- [x] **AUD-03**: dev-senior a relu le projet ; rapport dans `.arthemis/reports/dev-senior-<cycle>-<n>.md` ; zéro bloquant [tous profils]
 
 ### Publication
 
@@ -61,7 +61,7 @@ Exigences du milestone v1.2 « Visualisation du stock ».
 - [ ] **PUB-02**: Le go publication est daté et commité dans `checkpoints.go_publication` ; aucun item `uat` ou `action_humaine` qui retient la publication n'est ouvert [tous profils]
 - [ ] **PUB-03**: Le tag à trois segments `vA.B.C` est posé sur le commit livré, poussé, inscrit dans `livraisons[]` et dans la ligne `**Version produit :**` de MILESTONES.md [tous profils]
 - [ ] **PUB-04**: Vérification 11a passée en production : service répond, parcours critique passe, erreurs stables, migrations constatées, retour arrière encore possible ; `exploitation.verification_11a` renseigné [web_saas]
-- [ ] **PUB-05**: Plan de retour arrière écrit dans `exploitation.plan_retour_arriere` avant le go : annulation du code, code d'avant compatible avec la base d'après, sort des données écrites, signal de déclenchement [web_saas]
+- [x] **PUB-05**: Plan de retour arrière écrit dans `exploitation.plan_retour_arriere` avant le go : annulation du code, code d'avant compatible avec la base d'après, sort des données écrites, signal de déclenchement [web_saas]
 
 ## v2 Requirements
 
@@ -100,20 +100,20 @@ Reportés, suivis mais hors de cette feuille de route.
 | FIN-01 | Phase 10 | Complete |
 | FIN-02 | Phase 10 | Complete |
 | FIN-03 | Phase 10 | Complete |
-| SOC-01 | Phase 10 | Pending |
-| SOC-02 | Phase 10 | Pending |
-| SOC-03 | Phase 10 | Pending |
+| SOC-01 | Phase 10 | Complete |
+| SOC-02 | Phase 10 | Complete |
+| SOC-03 | Phase 10 | Complete |
 | UX-01 | Phase 10 | Complete |
 | UX-02 | Phase 10 | Complete |
 | UX-03 | Phase 10 | Complete |
 | AUD-01 | Phase 10 | Pending |
 | AUD-02 | Phase 10 | Pending |
-| AUD-03 | Phase 10 | Pending |
+| AUD-03 | Phase 10 | Complete |
 | PUB-01 | Phase 10 | Pending |
 | PUB-02 | Phase 10 | Pending |
 | PUB-03 | Phase 10 | Pending |
 | PUB-04 | Phase 10 | Pending |
-| PUB-05 | Phase 10 | Pending |
+| PUB-05 | Phase 10 | Complete |
 
 **Coverage:**
 - v1 requirements: 28 total

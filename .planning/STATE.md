@@ -2,15 +2,15 @@
 gsd_state_version: 1.0
 milestone: v1.2
 milestone_name: Visualisation du stock
-status: Code terminé et vérifié ; restent le gate, les audits et la publication
-stopped_at: Phase 10.1 terminée et vérifiée ; gate et audit senior en cours, puis go de publication
-last_updated: "2026-12-30T06:45:28.616Z"
-last_activity: 2026-12-30 -- Phase 10 planifiée et contrôlée
+status: Code terminé, gate et audits passés ; reste le go de publication
+stopped_at: Phase 10.1.1 close, clôture du milestone v1.2 en cours, go de publication à demander
+last_updated: "2026-12-30T07:33:35.810Z"
+last_activity: 2026-12-30 -- Phase 10.1.1 vérifiée et close
 progress:
-  total_phases: 9
-  completed_phases: 4
-  total_plans: 40
-  completed_plans: 40
+  total_phases: 10
+  completed_phases: 5
+  total_plans: 41
+  completed_plans: 41
 ---
 
 # État du projet
@@ -24,10 +24,10 @@ See: .planning/PROJECT.md (updated 2026-12-15)
 
 ## Current Position
 
-Phase: 10 of 10 (Finitions, design, audits et publication) — EXECUTING
-Plan: 8 of 8
-Status: Code terminé et vérifié ; restent le gate, les audits et la publication
-Last activity: 2026-12-30 -- Phase 10 planifiée et contrôlée
+Phase: 10.1.1 (Une sortie refusée ne change plus de lot) — CLOSE
+Plan: 1 of 1
+Status: Code terminé, gate et audits passés ; reste le go de publication
+Last activity: 2026-12-30 -- Phase 10.1.1 vérifiée et close
 
 Progress: [██████████] 100 %
 
@@ -222,6 +222,7 @@ Recent decisions affecting current work:
 - [Phase 07]: B1 résolu sans inventaire à jour (Tanguy 15/12) : base livrée = base du 15 octobre rejouée
 - [Phase 9]: Fiche espèce : vider un attribut déjà renseigné est permis, par un bouton explicite qui montre l'ancienne valeur (Tanguy, 28/12/2026, extension de la décision 6 du cadrage 3)
 - [Phase 10.1]: Refus d'espèce gardé et nommé par le bandeau quand sa ligne porte autre chose (cadd9f3) ; restent à trancher : geste incertain relu d'un autre écran, sortie refusée hors de Sorties, second de deux mouvements identiques
+- [Phase 10.1.1]: Une sortie refusée attend une décision : ni autre sortie, ni annulation tant qu'elle n'est pas réessayée ou abandonnée
 
 ### Pending Todos
 
@@ -254,6 +255,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-12-30T06:45:28.611Z
-Stopped at: Phase 10.1 terminée et vérifiée ; gate et audit senior en cours, puis go de publication
+Last session: 2026-12-30T07:33:35.804Z
+Stopped at: Phase 10.1.1 close, clôture du milestone v1.2 en cours, go de publication à demander
 Resume file: None
