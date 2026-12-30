@@ -122,7 +122,12 @@ describe('memeMouvement (10.1 D-14)', () => {
     expect(
       memeMouvement(
         sortie(2),
-        sortie(2, { identifiant: 'exa-1', porteSur: null, masseG: 250 + 1e-10 }),
+        sortie(2, {
+          identifiant: 'exa-1',
+          typeMouvement: 'Sortie chantier',
+          porteSur: null,
+          masseG: 250 + 1e-10,
+        }),
       ),
     ).toBe(true);
   });

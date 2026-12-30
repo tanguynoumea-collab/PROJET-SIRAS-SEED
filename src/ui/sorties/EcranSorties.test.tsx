@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
-import { enregistrerMouvement } from '../../base/enregistrerMouvement';
+import { enregistrerMouvement, MESSAGE_MOUVEMENT_DEPLACE } from '../../base/enregistrerMouvement';
 import type { IssueMouvement } from '../../base/enregistrerMouvement';
 import { MESSAGES_DEPOT } from '../../base/erreurs';
 import { serieDuJourLocal } from '../../domaine/dates/serie';
@@ -16,6 +16,9 @@ vi.mock('../../base/enregistrerMouvement', async (original) => ({
   ...(await original<typeof import('../../base/enregistrerMouvement')>()),
   enregistrerMouvement: vi.fn(),
 }));
+const { enregistrerMouvement: enregistrerReel } = await vi.importActual<
+  typeof import('../../base/enregistrerMouvement')
+>('../../base/enregistrerMouvement');
 const relireBaseInitial = sortiesStore.getState().relireBase;
 
 const CLASSES_BOUTON = ['btn', 'btn-secondaire', 'lien-bouton', 'fiche-ligne'];
@@ -563,6 +566,55 @@ describe('fin d’une annulation pendant une saisie (10.1 D-06, FIAB-204)', () =
     const finir = await annulerDepuisHistorique();
     await finir(REFUSEE);
     expect(document.activeElement?.textContent).toContain('Base occupée.');
+  });
+});
+
+describe('base réordonnée avant la confirmation d’une annulation (10.1 D-14)', () => {
+  const enregistrer = vi.fn(() => Promise.reject(new Error('aucune écriture attendue')));
+  const baseAvec = (masses: readonly [number, number]) =>
+    etatPretV2(
+      classeurV2(
+        [lotV2(2)],
+        masses.map((masseG, i) => mouvementV2(i + 2, { identifiant: DISPONIBLE, masseG })),
+      ),
+    );
+
+  beforeEach(async () => {
+    await new Promise((r) => setTimeout(r, 0));
+    useUiStore.setState({ ecran: 'sorties', ligneLot: null });
+    enregistrer.mockClear();
+    vi.mocked(enregistrerMouvement).mockImplementation(enregistrerReel);
+    baseStore.setState({
+      etat: baseAvec([5, 7]),
+      depot: { enregistrer } as never,
+      ecritureEnCours: null,
+      baseARelire: false,
+    });
+  });
+  afterEach(() => {
+    vi.mocked(enregistrerMouvement).mockReset();
+    baseStore.setState({ depot: null, ecritureEnCours: null, baseARelire: false });
+  });
+
+  async function confirmerApresEchange(): Promise<void> {
+    render(<EcranSorties />);
+    fireEvent.click(screen.getAllByRole('button', { name: 'Annuler' })[1] as HTMLElement);
+    act(() => baseStore.setState({ etat: baseAvec([7, 5]) }));
+    await act(async () => {
+      fireEvent.click(bouton("Confirmer l'annulation"));
+    });
+  }
+
+  it('rien n’est écrit et le refus le dit', async () => {
+    await confirmerApresEchange();
+    expect(enregistrerMouvement).toHaveBeenCalledTimes(1);
+    const alertes = screen.getAllByRole('alert').map((e) => e.textContent ?? '');
+    expect(alertes.some((t) => t.includes(MESSAGE_MOUVEMENT_DEPLACE))).toBe(true);
+    expect(document.activeElement?.textContent).toContain(MESSAGE_MOUVEMENT_DEPLACE);
+    expect(enregistrer).not.toHaveBeenCalled();
+    expect(baseStore.getState().ecritureEnCours).toBeNull();
+    // La liste est à jour : les deux mouvements restent annulables.
+    expect(screen.getAllByRole('button', { name: 'Annuler' })).toHaveLength(2);
   });
 });
 

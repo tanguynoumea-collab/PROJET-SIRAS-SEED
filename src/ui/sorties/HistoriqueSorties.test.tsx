@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import type { MouvementV2 } from '../../domaine/modele/typesV2';
 import type { MouvementAffiche } from '../../domaine/mouvements/annulation';
 import { baseStore } from '../../store/baseStore';
@@ -177,6 +177,43 @@ describe('HistoriqueSorties : Derniers mouvements', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Nouveau mouvement' }));
     expect(onNouvelle).toHaveBeenCalledTimes(1);
     attendreClassesBouton(container);
+  });
+});
+
+describe('base relue entre « Annuler » et la confirmation (10.1 D-14)', () => {
+  const [a, c] = [mvt(2, { masseG: 5 }), mvt(3, { masseG: 7 })];
+
+  it('c’est le mouvement du premier clic qui est transmis', () => {
+    poser([a, c]);
+    render(<HistoriqueSorties onNouvelleSortie={() => undefined} />);
+    // Lignes affichées de la plus récente à la plus ancienne : le second bouton est celui de 5 g.
+    fireEvent.click(screen.getAllByRole('button', { name: 'Annuler' })[1] as HTMLElement);
+    act(() => poser([mvt(2, { masseG: 7 }), mvt(3, { masseG: 5 })]));
+    fireEvent.click(screen.getByRole('button', { name: "Confirmer l'annulation" }));
+    expect(annuler).toHaveBeenCalledTimes(1);
+    expect(annuler).toHaveBeenCalledWith(a);
+  });
+
+  it('« Revenir » puis « Annuler » : le mouvement alors affiché est retenu', () => {
+    poser([a, c]);
+    render(<HistoriqueSorties onNouvelleSortie={() => undefined} />);
+    fireEvent.click(screen.getAllByRole('button', { name: 'Annuler' })[1] as HTMLElement);
+    const remplacant = mvt(2, { masseG: 7 });
+    act(() => poser([remplacant, mvt(3, { masseG: 5 })]));
+    fireEvent.click(screen.getByRole('button', { name: 'Revenir' }));
+    fireEvent.click(screen.getAllByRole('button', { name: 'Annuler' })[1] as HTMLElement);
+    fireEvent.click(screen.getByRole('button', { name: "Confirmer l'annulation" }));
+    expect(annuler).toHaveBeenCalledWith(remplacant);
+  });
+
+  it('une relecture qui ne change rien laisse la confirmation et le focus en place', () => {
+    poser([a, c]);
+    render(<HistoriqueSorties onNouvelleSortie={() => undefined} />);
+    fireEvent.click(screen.getAllByRole('button', { name: 'Annuler' })[1] as HTMLElement);
+    const confirmer = screen.getByRole('button', { name: "Confirmer l'annulation" });
+    confirmer.focus();
+    act(() => poser([{ ...a }, { ...c }]));
+    expect(document.activeElement).toBe(confirmer);
   });
 });
 

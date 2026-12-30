@@ -3,9 +3,13 @@ import type { MouvementAffiche } from '../../domaine/mouvements/annulation';
 import { sortiesStore, useSorties } from '../../store/sortiesStore';
 import { suiteDeDoubleClic } from '../doubleClic';
 
-/** Annulation d'une sortie en deux temps : la confirmation précède toute écriture (D-01). */
+/**
+ * Annulation d'une sortie en deux temps : la confirmation précède toute écriture (D-01).
+ * Le mouvement est retenu au premier clic : une relecture peut en mettre un autre à cette ligne
+ * sans démonter le bouton, et la confirmation viserait alors ce nouveau mouvement (10.1 D-14).
+ */
 export function BoutonAnnulerSortie({ mouvement }: { mouvement: MouvementAffiche }) {
-  const [confirmer, setConfirmer] = useState(false);
+  const [aConfirmer, setAConfirmer] = useState<MouvementAffiche | null>(null);
   const boutonAnnuler = useRef<HTMLButtonElement>(null);
   const boutonRevenir = useRef<HTMLButtonElement>(null);
   const confirmation = useRef<HTMLDivElement>(null);
@@ -18,7 +22,7 @@ export function BoutonAnnulerSortie({ mouvement }: { mouvement: MouvementAffiche
 
   // Le bouton pressé disparaît : le focus passe à « Revenir », puis revient à « Annuler ».
   useEffect(() => {
-    if (confirmer) {
+    if (aConfirmer !== null) {
       boutonRevenir.current?.focus();
       // Sur téléphone, le tableau défile dans sa carte : montrer les deux boutons en entier.
       confirmation.current?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
@@ -26,7 +30,7 @@ export function BoutonAnnulerSortie({ mouvement }: { mouvement: MouvementAffiche
       retourDemande.current = false;
       boutonAnnuler.current?.focus();
     }
-  }, [confirmer]);
+  }, [aConfirmer]);
 
   if (occupe) {
     return (
@@ -35,7 +39,7 @@ export function BoutonAnnulerSortie({ mouvement }: { mouvement: MouvementAffiche
       </button>
     );
   }
-  if (!confirmer) {
+  if (aConfirmer === null) {
     return (
       <button
         ref={boutonAnnuler}
@@ -43,7 +47,7 @@ export function BoutonAnnulerSortie({ mouvement }: { mouvement: MouvementAffiche
         className="btn btn-secondaire"
         disabled={desactive}
         title={raison}
-        onClick={() => setConfirmer(true)}
+        onClick={() => setAConfirmer(mouvement)}
       >
         Annuler
       </button>
@@ -58,8 +62,8 @@ export function BoutonAnnulerSortie({ mouvement }: { mouvement: MouvementAffiche
         title={raison}
         onClick={(e) => {
           if (suiteDeDoubleClic(e)) return;
-          setConfirmer(false);
-          void sortiesStore.getState().annuler(mouvement);
+          setAConfirmer(null);
+          void sortiesStore.getState().annuler(aConfirmer);
         }}
       >
         Confirmer l'annulation
@@ -70,7 +74,7 @@ export function BoutonAnnulerSortie({ mouvement }: { mouvement: MouvementAffiche
         className="btn btn-secondaire"
         onClick={() => {
           retourDemande.current = true;
-          setConfirmer(false);
+          setAConfirmer(null);
         }}
       >
         Revenir
