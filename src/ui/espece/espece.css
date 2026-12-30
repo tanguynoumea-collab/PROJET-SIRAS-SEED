@@ -1,0 +1,111 @@
+/* Fiche espèce (DESIGN_PLAN 16.6, 16.9) : deux colonnes dès 1100 px, une seule en dessous. */
+.fiche-espece,
+.fiche-espece-colonne,
+.espece-bloc {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-4);
+  min-width: 0;
+}
+
+.espece-bloc {
+  gap: var(--esp-3);
+}
+
+.fiche-espece > .btn {
+  align-self: flex-start;
+}
+
+.fiche-espece-tete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--esp-2) var(--esp-4);
+}
+
+.fiche-espece-tete h3 {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-style: italic;
+  font-size: clamp(22px, 3vw, 32px);
+}
+
+.fiche-espece-code {
+  font-size: 20px;
+}
+
+.fiche-espece-grille {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--esp-5);
+}
+
+.fiche-espece-grille > * {
+  min-width: 0;
+}
+
+@media (min-width: 1100px) {
+  .fiche-espece-grille {
+    grid-template-columns: 440px minmax(0, 1fr);
+  }
+}
+
+.espece-bloc h4 {
+  margin: 0;
+  font: 600 20px/1.2 var(--police-titre);
+}
+
+.espece-attributs {
+  margin: 0;
+}
+
+.espece-attributs > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--esp-1) var(--esp-4);
+  padding: var(--esp-2) 0;
+  border-top: 1px solid var(--bordure);
+}
+
+.espece-attributs dt {
+  color: var(--texte-doux);
+}
+
+.espece-attributs dd {
+  min-width: 0;
+  margin: 0 0 0 auto;
+  overflow-wrap: anywhere;
+  text-align: right;
+}
+
+.espece-sachets {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--esp-3);
+}
+
+.espece-sachets svg {
+  max-width: 100%;
+  height: auto;
+}
+
+.espece-seuil {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-2);
+}
+
+.espece-sous-seuil {
+  display: flex;
+  align-items: center;
+  gap: var(--esp-2);
+  color: var(--a-verifier);
+}
+
+/* La liste porte déjà sa bordure : sa marge basse ferait double avec l'écart du bloc. */
+.espece-bloc .liste-lots {
+  margin-bottom: 0;
+}
