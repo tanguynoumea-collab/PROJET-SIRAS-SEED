@@ -109,3 +109,8 @@
 .espece-bloc .liste-lots {
   margin-bottom: 0;
 }
+
+/* La liste coupe ce qui dépasse : le contour de focus passe à l'intérieur de la ligne. */
+.espece-bloc .lot-ligne:focus-visible {
+  outline-offset: -2px;
+}
