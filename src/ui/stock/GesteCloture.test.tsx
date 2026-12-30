@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { baseStore } from '../../store/baseStore';
 import { gesteStore } from '../../store/gesteStore';
@@ -47,7 +47,7 @@ describe('GesteCloture', () => {
     const options = [...screen.getByLabelText('Clôture').querySelectorAll('option')].map(
       (o) => o.textContent,
     );
-    expect(options).toEqual(['Choisir…', 'Éliminé', 'Fusionné', 'Introuvable']);
+    expect(options).toEqual(['Choisir une clôture', 'Éliminé', 'Fusionné', 'Introuvable']);
     expect(screen.getByLabelText('Date de clôture')).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'Clôturer le lot' })).toBeTruthy();
   });
@@ -106,6 +106,14 @@ describe('GesteCloture', () => {
     );
   });
 
+  it('la liste des motifs commence par « Choisir un motif »', () => {
+    ouvrir(2);
+    choisir('Éliminé');
+    expect(screen.getByLabelText('Motif').querySelector('option')?.textContent).toBe(
+      'Choisir un motif',
+    );
+  });
+
   it('clôture non choisie : l’erreur apparaît après la tentative', () => {
     ouvrir(2);
     expect(screen.queryByText('Choisissez la clôture.')).toBeNull();
@@ -113,5 +121,54 @@ describe('GesteCloture', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Clôturer le lot' }));
     });
     expect(screen.getByText('Choisissez la clôture.')).toBeTruthy();
+  });
+});
+
+describe('GesteCloture : lot de destination à la touche Entrée', () => {
+  const taper = (value: string): HTMLInputElement => {
+    ouvrir(2);
+    choisir('Fusionné');
+    const champ = screen.getByLabelText('Fusionné dans') as HTMLInputElement;
+    champ.focus();
+    fireEvent.change(champ, { target: { value } });
+    return champ;
+  };
+  const propositions = (): HTMLButtonElement[] => [
+    ...document.querySelectorAll<HTMLButtonElement>('.sortie-suggestion'),
+  ];
+  let valider: ReturnType<typeof vi.fn>;
+
+  beforeEach(() => {
+    valider = vi.fn().mockResolvedValue(null);
+    gesteStore.setState({ valider } as never);
+  });
+
+  it('une seule proposition : Entrée la choisit sans rien envoyer', () => {
+    const champ = taper('250003');
+    expect(propositions()).toHaveLength(1);
+    expect(fireEvent.keyDown(champ, { key: 'Enter' })).toBe(false);
+    expect(champ.value).toBe('EXA-250003');
+    expect(document.activeElement).toBe(champ);
+    expect(valider).not.toHaveBeenCalled();
+  });
+
+  it('plusieurs propositions : Entrée va à la première, le clic choisit et revient au champ', () => {
+    const champ = taper('EXA');
+    const [premiere] = propositions();
+    expect(propositions().length).toBeGreaterThan(1);
+    expect(fireEvent.keyDown(champ, { key: 'Enter' })).toBe(false);
+    expect(document.activeElement).toBe(premiere);
+    expect(champ.value).toBe('EXA');
+    expect(valider).not.toHaveBeenCalled();
+    const identifiant = premiere?.querySelector('.donnees')?.textContent;
+    fireEvent.click(premiere as HTMLElement);
+    expect(champ.value).toBe(identifiant);
+    expect(document.activeElement).toBe(champ);
+  });
+
+  it('identifiant exact, sans proposition : Entrée enverra le formulaire', () => {
+    const champ = taper('EXA-250003');
+    expect(propositions()).toHaveLength(0);
+    expect(fireEvent.keyDown(champ, { key: 'Enter' })).toBe(true);
   });
 });

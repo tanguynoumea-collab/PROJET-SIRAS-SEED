@@ -337,6 +337,17 @@ describe('ChampLot paramétrable', () => {
     expect(champ.getAttribute('id')).toBe('geste-destination');
   });
 
+  it('sans la prop, Entrée ne choisit rien (écran Sorties inchangé)', () => {
+    const onChange = vi.fn();
+    render(<ChampLot valeur="EXA" desactive={false} onChange={onChange} />);
+    expect(document.querySelectorAll('.sortie-suggestion').length).toBeGreaterThan(0);
+    const champ = screen.getByLabelText('Lot');
+    champ.focus();
+    expect(fireEvent.keyDown(champ, { key: 'Enter' })).toBe(true);
+    expect(document.activeElement).toBe(champ);
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
   it('sans props : « Lot » et sortie-lot (écran Sorties inchangé)', () => {
     render(<ChampLot valeur="" desactive={false} onChange={() => undefined} />);
     expect(screen.getByLabelText('Lot').getAttribute('id')).toBe('sortie-lot');
