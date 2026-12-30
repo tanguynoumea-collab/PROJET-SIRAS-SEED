@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { avecEspeces, type EspeceFictive } from '../../../tests/fixtures/attributsV2';
 import { CHEMIN_MINI, CHEMIN_MINI_V2 } from '../../../tests/fixtures/chemins';
 import { ajouterLignes } from '../xlsx/ajouterLignes';
 import { aFullCalcOnLoad } from '../xlsx/fullCalc';
@@ -8,6 +9,8 @@ import { lireClasseurV2 } from '../xlsx/lectureV2';
 import { lireSchemasTables } from '../xlsx/schema';
 import { lireTexte, ouvrirClasseur, regenererClasseur } from '../xlsx/zip';
 import {
+  empreinteContenuV2,
+  empreinteEspeces,
   lireSignature,
   nomExport,
   preparerExport,
@@ -167,5 +170,103 @@ describe('signature des exports', () => {
         code: 'format_inconnu',
       });
     });
+  });
+});
+
+describe('empreinte des espèces (D-03)', () => {
+  const noms: EspeceFictive[] = [
+    { code: 'EXF', espece: 'Exemplum fictum' },
+    { code: 'EXA', espece: 'Exemplum alterum' },
+    { code: 'EXT', espece: 'Exemplum tertium' },
+  ];
+  const remplies: EspeceFictive[] = [
+    {
+      ...noms[0]!,
+      attributs: { famille: 'Fictaceae', dureeConservation: 24, seuilMinimal: 12.5 },
+    },
+    { ...noms[1]!, attributs: { port: 'Arbre' } },
+    noms[2]!,
+  ];
+  const illisibles: EspeceFictive[] = [
+    { ...noms[0]!, attributs: { dureeConservation: 'deux ans', seuilMinimal: -1 } },
+    noms[1]!,
+    noms[2]!,
+  ];
+
+  const signee = async (especes: EspeceFictive[]): Promise<Uint8Array> =>
+    signerClasseur(await avecEspeces(miniV2, especes), DATE);
+
+  async function reecrireCustom(
+    octets: Uint8Array,
+    changer: (xml: string) => string,
+  ): Promise<Uint8Array> {
+    const zip = await ouvrirClasseur(octets);
+    const avant = lireTexte(zip, 'docProps/custom.xml');
+    const apres = changer(avant);
+    expect(apres).not.toBe(avant);
+    return regenererClasseur(zip, new Map([['docProps/custom.xml', apres]]));
+  }
+
+  const PROPRIETE =
+    /<property\b[^>]*name="SIRAS_EMPREINTE_ESPECES"[^>]*><vt:lpwstr>[^<]*<\/vt:lpwstr><\/property>/;
+
+  it("l'empreinte principale ignore les attributs : vides, remplis ou illisibles", async () => {
+    const lues = await Promise.all(
+      [noms, remplies, illisibles].map(async (e) => lireClasseurV2(await avecEspeces(miniV2, e))),
+    );
+    const principales = await Promise.all(lues.map(empreinteContenuV2));
+    expect(new Set(principales).size).toBe(1);
+    const especes = await Promise.all(lues.map(empreinteEspeces));
+    expect(new Set(especes).size).toBe(3);
+  });
+
+  it('signe les deux empreintes, chacune de 64 hex', async () => {
+    const sig = lireSignature(await ouvrirClasseur(await signee(remplies)));
+    expect(sig?.empreinte).toMatch(/^[0-9a-f]{64}$/);
+    expect(sig?.empreinteEspeces).toMatch(/^[0-9a-f]{64}$/);
+  });
+
+  it('accepte un export sans empreinte des espèces', async () => {
+    const sans = await reecrireCustom(await signee(remplies), (x) => x.replace(PROPRIETE, ''));
+    expect(lireSignature(await ouvrirClasseur(sans))?.empreinteEspeces).toBeNull();
+    expect(await validerExportSiras(sans)).toMatchObject({ ok: true });
+  });
+
+  it('refuse un seuil changé dans la feuille après signature', async () => {
+    const falsifie = await modifierValeur(
+      await signee(remplies),
+      'TabEspeces',
+      'Seuil minimal (g)',
+      4242,
+    );
+    expect(await validerExportSiras(falsifie)).toMatchObject({ ok: false, code: 'modifie' });
+  });
+
+  it.each(['', '0'.repeat(64)])(
+    'refuse une empreinte des espèces présente mais fausse : « %s »',
+    async (valeur) => {
+      const faux = await reecrireCustom(await signee(remplies), (x) =>
+        x.replace(/(SIRAS_EMPREINTE_ESPECES"><vt:lpwstr>)[^<]*/, `$1${valeur}`),
+      );
+      expect(lireSignature(await ouvrirClasseur(faux))?.empreinteEspeces).toBe(valeur);
+      expect(await validerExportSiras(faux)).toMatchObject({ ok: false, code: 'modifie' });
+    },
+  );
+
+  it('résume le nombre d’espèces renseignées', async () => {
+    expect(await validerExportSiras(await signee(remplies))).toMatchObject({
+      ok: true,
+      resume: { especesRenseignees: 2 },
+    });
+    expect(await validerExportSiras(await signee(illisibles))).toMatchObject({
+      ok: true,
+      resume: { especesRenseignees: 0 },
+    });
+  });
+
+  it('signer deux fois ne laisse qu’une empreinte des espèces', async () => {
+    const deux = await signerClasseur(await signee(remplies), DATE);
+    const xml = lireTexte(await ouvrirClasseur(deux), 'docProps/custom.xml');
+    expect(xml.match(/name="SIRAS_EMPREINTE_ESPECES"/g)).toHaveLength(1);
   });
 });
