@@ -3,10 +3,12 @@ import { AlertTriangle, ArrowLeft } from 'lucide-react';
 import { ligneEspeceDuLot } from '../../domaine/especes/ficheEspece';
 import { construireFicheLot } from '../../domaine/fiche/ficheLot';
 import type { ActionFiche } from '../../domaine/fiche/ficheLot';
+import { analyserPoids } from '../../domaine/mouvements/masse';
 import { baseStore, useEtatBase } from '../../store/baseStore';
 import { gesteStore, useGeste } from '../../store/gesteStore';
 import { sortiesStore } from '../../store/sortiesStore';
 import { useUiStore } from '../../store/uiStore';
+import { formaterGrammes } from '../formats';
 import { BoutonRelire } from '../reglages/BoutonRelire';
 import '../tableau/cartesDroite.css';
 import { BlocMouvements, BlocRenseignements, BlocTests } from './BlocsFicheLot';
@@ -25,6 +27,12 @@ const LIBELLES_PRINCIPALE: Record<ActionFiche, string> = {
 };
 
 type Origine = 'principal' | 'menu' | 'tests';
+
+/** La masse en cours de saisie, telle que l'étiquette la montre ; rien tant qu'elle ne se lit pas. */
+function masseSaisie(texte: string): string | null {
+  const masse = analyserPoids(texte);
+  return masse !== null && masse > 0 ? formaterGrammes(masse) : null;
+}
 
 const mouvementReduit = (): boolean =>
   typeof window.matchMedia === 'function' &&
@@ -154,7 +162,9 @@ export function FicheLotVue({ ligne }: { ligne: number }) {
   };
   // Aperçu : une masse triée valide fait pâlir le tampon À TRIER (il part au prochain statut).
   let tamponSortant = false;
+  let masseEtiquette: string | null = null;
   if (panneauOuvert && (geste.type === 'tri' || geste.type === 'masse_triee')) {
+    masseEtiquette = masseSaisie(formulaire.masseTexte);
     const c = formulaire === null ? null : gesteStore.getState().controler();
     tamponSortant =
       c !== null &&
@@ -180,7 +190,7 @@ export function FicheLotVue({ ligne }: { ligne: number }) {
         espece={fiche.etiquette.espece}
         site={fiche.etiquette.lieu}
         dateReception={fiche.etiquette.dateReception}
-        masseTriee={null}
+        masseTriee={masseEtiquette}
         tampon={tamponQuiTombe ?? fiche.etiquette.tampon}
         famille={fiche.etiquette.famille}
         tamponSortant={tamponSortant}
@@ -196,6 +206,7 @@ export function FicheLotVue({ ligne }: { ligne: number }) {
           {dernierResultat.message}
         </p>
       ) : null}
+      {panneauOuvert ? <PanneauGeste ligne={fiche.ligne} onFerme={rendreFocus} /> : null}
 
       <section className="fiche-bloc" aria-label="Stock">
         <p>
@@ -221,9 +232,7 @@ export function FicheLotVue({ ligne }: { ligne: number }) {
         ) : null}
       </section>
 
-      {panneauOuvert ? (
-        <PanneauGeste ligne={fiche.ligne} onFerme={rendreFocus} />
-      ) : (
+      {panneauOuvert ? null : (
         <div className="fiche-bloc fiche-actions">
           {fiche.actionPrincipale !== null ? (
             <>
@@ -258,7 +267,7 @@ export function FicheLotVue({ ligne }: { ligne: number }) {
         lignes={fiche.tests}
         boutonRef={refTests}
         onSaisirTest={
-          fiche.autresActions.includes('saisir_test')
+          !panneauOuvert && fiche.autresActions.includes('saisir_test')
             ? () => ouvrirGeste('test', 'tests')
             : undefined
         }
