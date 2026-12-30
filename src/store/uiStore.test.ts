@@ -73,6 +73,13 @@ describe('analyserHash', () => {
   it('les autres écrans restent reconnus', () => {
     expect(analyserHash('#reglages').ecran).toBe('reglages');
   });
+  it('#tableau ouvre le tableau de bord, sans lot ni fiche', () => {
+    expect(analyserHash('#tableau')).toEqual({
+      ecran: 'tableau',
+      ligneLot: null,
+      ficheOuverte: null,
+    });
+  });
   it('#reception/f<id> ouvre une fiche de réception', () => {
     expect(analyserHash('#reception/fAbc12')).toEqual({
       ecran: 'reception',

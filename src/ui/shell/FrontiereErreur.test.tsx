@@ -53,4 +53,15 @@ describe('FrontiereErreur', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Recharger' }));
     expect(recharger).toHaveBeenCalledOnce();
   });
+
+  it('avec un repli : il remplace le message d’écran', () => {
+    render(
+      <FrontiereErreur repli={<p>Carte en échec</p>}>
+        <Bombe />
+      </FrontiereErreur>,
+    );
+    expect(screen.getByText('Carte en échec')).toBeTruthy();
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Recharger' })).toBeNull();
+  });
 });
