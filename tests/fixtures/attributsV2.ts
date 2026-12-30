@@ -4,7 +4,13 @@ import type { CleAttribut } from '../../src/domaine/especes/attributs';
 import { lireSchemasTables } from '../../src/domaine/xlsx/schema';
 import { lireTexte, ouvrirClasseur, regenererClasseur } from '../../src/domaine/xlsx/zip';
 
-export type CelluleFictive = string | number | boolean | { erreur: string };
+export type CelluleFictive =
+  | string
+  | number
+  | boolean
+  | { erreur: string }
+  /** Cellule à formule, avec son résultat en cache (valeur ou code d'erreur), s'il y en a un. */
+  | { formule: string; valeur?: string | number; erreur?: string };
 export interface EspeceFictive {
   code: string | null;
   espece: string;
@@ -22,7 +28,11 @@ function cellule(ref: string, style: number, v: CelluleFictive | null): string {
   }
   if (typeof v === 'number') return `${debut}><v>${v}</v></c>`;
   if (typeof v === 'boolean') return `${debut} t="b"><v>${v ? 1 : 0}</v></c>`;
-  return `${debut} t="e"><v>${echapper(v.erreur)}</v></c>`;
+  if (!('formule' in v)) return `${debut} t="e"><v>${echapper(v.erreur)}</v></c>`;
+  const f = `<f>${echapper(v.formule)}</f>`;
+  if (v.erreur !== undefined) return `${debut} t="e">${f}<v>${echapper(v.erreur)}</v></c>`;
+  if (typeof v.valeur === 'string') return `${debut} t="str">${f}<v>${echapper(v.valeur)}</v></c>`;
+  return `${debut}>${f}${v.valeur === undefined ? '' : `<v>${v.valeur}</v>`}</c>`;
 }
 
 /** Styles de la fixture mini-v2 : texte, entier (durée), décimal (seuil). */

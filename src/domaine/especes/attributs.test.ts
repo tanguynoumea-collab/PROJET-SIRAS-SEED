@@ -4,6 +4,8 @@ import type { CelluleEnErreur, LigneLue, ValeurLue } from '../xlsx/tables';
 import {
   CLES_ATTRIBUTS,
   compterEspecesRenseignees,
+  ENTETES_ATTRIBUTS,
+  LECTURE_ESPECES,
   estRenseignee,
   projeterAttributs,
   type CleAttribut,
@@ -97,6 +99,41 @@ describe('projeterAttributs', () => {
     ]);
     expect(sortie).toHaveLength(1);
     expect(sortie[0]).toMatchObject({ ligne: 3, code: null, espece: 'Silva specimen' });
+  });
+});
+
+describe('cellules à formule (D-08)', () => {
+  const formule = (cle: CleAttribut) => ({ table: 'TabEspeces', ligne: 2, entete: entete(cle) });
+
+  it('désigne les sept colonnes d’attribut, sans Code ni Espèce', () => {
+    expect(ENTETES_ATTRIBUTS).toEqual(CLES_ATTRIBUTS.map(entete));
+    expect(LECTURE_ESPECES).toEqual({ TabEspeces: ENTETES_ATTRIBUTS });
+  });
+
+  it('dit illisible et marqué formule, avec la valeur lue ou un texte vide', () => {
+    const [a] = projeterAttributs(
+      [ligne(2, { seuilMinimal: 12.5, famille: 'Exemplaceae' })],
+      [],
+      [formule('seuilMinimal'), formule('famille'), formule('port')],
+    );
+    expect(a!.seuilMinimal).toEqual({ etat: 'illisible', texte: '12,5', formule: true });
+    expect(a!.famille).toEqual({ etat: 'illisible', texte: 'Exemplaceae', formule: true });
+    expect(a!.port).toEqual({ etat: 'illisible', texte: '', formule: true });
+    expect(a!.milieu).toEqual({ etat: 'non_renseigne' });
+  });
+
+  it('fait passer la formule avant l’erreur, dont elle garde le code', () => {
+    const [a] = projeterAttributs(
+      [ligne(2)],
+      [{ ...formule('seuilMinimal'), code: '#REF!' }],
+      [formule('seuilMinimal')],
+    );
+    expect(a!.seuilMinimal).toEqual({ etat: 'illisible', texte: '#REF!', formule: true });
+  });
+
+  it('ne pose pas de clé formule sans formule', () => {
+    const [a] = projeterAttributs([ligne(2, { seuilMinimal: -1 })]);
+    expect(a!.seuilMinimal).toStrictEqual({ etat: 'illisible', texte: '-1' });
   });
 });
 

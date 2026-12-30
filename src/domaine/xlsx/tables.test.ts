@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { CHEMIN_MINI } from '../../../tests/fixtures/chemins';
 import { lireSchemasTables, lireSchemas } from './schema';
 import { lireTables } from './tables';
-import { ouvrirClasseur } from './zip';
+import { lireTexte, ouvrirClasseur, regenererClasseur } from './zip';
 
 const octets = () => new Uint8Array(readFileSync(CHEMIN_MINI));
 
@@ -95,6 +95,29 @@ describe('lireTables', () => {
     expect(t?.lignes).toEqual([{ ligne: 2, valeurs: { Nom: 'x', Calc: null } }]);
     expect(t?.lignesVides).toBe(1);
     expect(erreurs).toEqual([{ table: 'TabEssai', ligne: 2, entete: 'Calc', code: '#VALUE!' }]);
+  });
+
+  it('parCellule lit une colonne calculée et liste ses cellules à formule (D-08)', async () => {
+    const zip = await ouvrirClasseur(await classeurEssai());
+    const xml = lireTexte(zip, 'xl/worksheets/sheet1.xml').replace(
+      '<c r="B3"/>',
+      '<c r="B3"><f>1+1</f><v>2</v></c>',
+    );
+    const avec = await regenererClasseur(zip, new Map([['xl/worksheets/sheet1.xml', xml]]));
+    const lu = await lireTables(avec, {
+      saisieSeulement: true,
+      parCellule: { TabEssai: ['Calc'] },
+    });
+    expect(lu.tables.get('TabEssai')?.lignes).toEqual([
+      { ligne: 2, valeurs: { Nom: 'x', Calc: null } },
+      { ligne: 3, valeurs: { Nom: null, Calc: 2 } },
+    ]);
+    expect(lu.erreurs).toEqual([{ table: 'TabEssai', ligne: 2, entete: 'Calc', code: '#VALUE!' }]);
+    expect(lu.formules).toEqual([{ table: 'TabEssai', ligne: 3, entete: 'Calc' }]);
+    const sans = await lireTables(avec, { saisieSeulement: true });
+    expect(sans.tables.get('TabEssai')?.lignes).toEqual([{ ligne: 2, valeurs: { Nom: 'x' } }]);
+    expect(sans.erreurs).toEqual([]);
+    expect(sans.formules).toEqual([]);
   });
 
   it('garde les lignes vides sur demande', async () => {
