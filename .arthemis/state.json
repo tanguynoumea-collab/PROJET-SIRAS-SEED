@@ -17,7 +17,7 @@
     "roadmap_projet": "docs/roadmap/ROADMAP_V2.md"
   },
   "route": "full",
-  "phase": "AUDIT_SENIOR",
+  "phase": "CLOTURE_MILESTONE",
   "phase_status": "en_cours",
   "cycle": {
     "numero": 3,
@@ -179,7 +179,7 @@
       "proprietaire": "humain",
       "ouvert_le": "2026-12-30T04:00:01Z",
       "source": "gate cycle 3",
-      "ref": ".arthemis/reports/gate-3-10.log",
+      "ref": ".arthemis/reports/gate-3-10.1.1.log",
       "condition_levee": "outillage ajoute ou renoncement date au go"
     },
     {
@@ -191,7 +191,7 @@
       "proprietaire": "humain",
       "ouvert_le": "2026-12-30T04:44:15Z",
       "source": "AUDIT_COUNCIL cycle 3",
-      "ref": "audits/saas-council-2026-12-30.md",
+      "ref": ".arthemis/reports/decisions-3.md",
       "condition_levee": "reponse de Tanguy, au plus tard au go de publication"
     }
   ],
@@ -281,12 +281,12 @@
           "resultat": "ok"
         },
         "plan_retour_arriere": {
-          "version": "0.2.0",
-          "ecrit_le": "2026-12-15",
-          "annulation_code": "Restaurer la version precedente de l artifact (historique) ou republier le publication/ du dernier tag 0.2.x sain ; jamais la v0.1.0, qui ne lit pas la base v2",
-          "code_avant_compatible_base_apres": false,
-          "sort_des_donnees_ecrites": "Base v2 gardee dans l app avec ses versions ; exporter l Excel avant tout retour ; restauration par le Secours ; base transmise et classeur v1 conserves par Tanguy",
-          "signal_de_declenchement": "Base refusee a l installation, export qui demande reparation, lot perdu ou en double, geste qui echoue, app qui ne demarre plus"
+          "version": "0.3.0",
+          "ecrit_le": "2026-12-30",
+          "annulation_code": "Republier le publication/ du tag v0.2.0 sur l artifact en gardant la base courante. Ne pas revenir a une ancienne version de la base : les lots saisis depuis seraient perdus",
+          "code_avant_compatible_base_apres": true,
+          "sort_des_donnees_ecrites": "Conservees : la v0.2.0 ouvre et complete une base v0.3.0, attributs gardes sans etre affiches. Attribut faux : le corriger ou le vider depuis la fiche, ou dans Excel puis Secours",
+          "signal_de_declenchement": "App qui ne demarre plus, export qui demande reparation, lot perdu ou en double, masse sur le mauvais lot, attribut ecrit sur une autre espece. Export conseille avant la premiere serie"
         },
         "migrations_appliquees": [
           "v1 vers v2, base du 15 octobre, 2026-12-15, f4dc4d8"
@@ -301,7 +301,7 @@
     }
   },
   "maj": {
-    "le": "2026-12-30T06:49:25Z",
-    "commit": "cadd9f3"
+    "le": "2026-12-30T07:33:35Z",
+    "commit": "038e111"
   }
 }

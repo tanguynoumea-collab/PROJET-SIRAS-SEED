@@ -34,7 +34,17 @@
 | Réf. | Constat |
 |---|---|
 | DR3-M8 | « Relire la base » du bandeau général : après une relecture réussie, le bouton disparaît et le focus retombe sur la page |
-| DR3-M9 | Sorties à 375 px : l'icône d'erreur est écrasée quand le message tient sur trois lignes |
+| DR3-M9 | Sorties à 375 px : l'icône d'erreur est écrasée quand le message tient sur trois lignes. **Corrigé en 10.1.1** |
+
+## Complément, phase 10.1.1 (f35d322, 038e111)
+
+| Parcours | Résultat |
+|---|---|
+| Sortie du lot A refusée pendant qu'elle est sur la fiche de B (1 211 px sombre, 375 px clair) | Bandeau au nom de A, « Enregistrer une sortie » grisé avec sa raison |
+| « Revenir au mouvement », puis nouvel essai | Lot et masse intacts ; 40 g écrits sur A, rien sur B |
+| Sortie refusée en attente, « Derniers mouvements » (375 px sombre) | « Annuler » grisé, raison écrite une fois au-dessus |
+
+Captures : `lot-sortie-refusee-ailleurs-1211-sombre.jpg`, `sorties-annulation-en-attente-375-sombre.jpg`.
 
 ## Non vu à l'écran, couvert par les tests seulement
 
@@ -44,4 +54,4 @@
 
 ## Verdict
 
-**CONFORME : DR3-B2 fermé, aucun écart bloquant restant.** Neuf mineurs (DR3-M1 à M9) vont au triage.
+**CONFORME : DR3-B2 fermé, aucun écart bloquant restant.** Huit mineurs (DR3-M1 à M8) vont au triage.

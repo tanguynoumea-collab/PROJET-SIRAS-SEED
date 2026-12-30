@@ -2,6 +2,37 @@
 
 Toutes les évolutions notables de SIRAS Seed. Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), numérotation [SemVer](https://semver.org/lang/fr/).
 
+## [0.3.0] - à dater
+
+Voir son stock d'un coup d'œil, et tenir la fiche de chaque espèce. Votre base reste la même : rien à convertir.
+
+### Ajouté
+
+- **Tableau de bord** : stock par espèce avec grammes et plants possibles, espèces sous leur seuil, lots qui vieillissent, comptages et tests à compléter. Chaque nombre ouvre le Stock sur les lots concernés.
+- **Alertes** : un bandeau compte les espèces sous leur seuil et les lots à surveiller, ou dit ce qu'il manque pour les calculer.
+- **Fiche espèce** : famille, port, endémisme, milieu, type de graine, durée de conservation et seuil minimal. Vous les remplissez au fil de l'eau, les corrigez ou les videz ; l'ancienne valeur est montrée avant d'enregistrer. « Espèce suivante à renseigner » enchaîne.
+- **Filtres du Stock** : par statut, espèce et critère, cumulables et effaçables un par un.
+- **Fiche du lot complète** : nombre de sacs, second client, ancien numéro, motif et date de clôture, lot de fusion, remarques, et un lien vers l'espèce.
+
+### Changé
+
+- Dans un geste sur un lot, Entrée enregistre une seule fois.
+- Les retours en arrière retrouvent la hauteur de page, la recherche et les listes dépliées.
+- L'Aide explique le tableau de bord et la fiche espèce.
+
+### Corrigé
+
+- **La masse d'une sortie refusée ne peut plus passer sur un autre lot.** Avant, si l'enregistrement échouait pendant que vous ouvriez un autre lot, un nouvel essai pouvait sortir la masse du second.
+- Un enregistrement refusé se voit depuis tous les écrans, avec le nom du lot ou de l'espèce, et la saisie vous attend.
+- Annuler un mouvement ne peut plus en annuler un autre si la liste a changé entre-temps.
+- Les champs d'une sortie attendent la fin de l'enregistrement : rien de ce que vous tapez n'est perdu.
+
+### Données
+
+- Aucune migration. Une base de la 0.2.0 s'ouvre telle quelle, et une base complétée par la 0.3.0 s'ouvre encore dans la 0.2.0.
+- L'app peut maintenant réécrire les sept attributs de l'onglet Espèces, et eux seuls. L'écriture des lots et des mouvements ne change pas.
+- Conseil : exportez l'Excel avant votre première série de fiches espèce.
+
 ## [0.2.0] - 2026-12-15
 
 Nouvelle base au format 2 et nouveaux gestes sur les lots. Première installation chez l'utilisatrice.
