@@ -36,3 +36,15 @@ describe('disposition du Stock (DR2-B1, DR2-B4)', () => {
     }
   });
 });
+
+describe('boutons et messages à icône', () => {
+  it('l’icône d’erreur ou d’avertissement garde sa taille sur deux lignes', () => {
+    expect(css).toMatch(
+      /[.]geste-erreur > svg,\s*[.]geste-avertissement > svg\s*[{]\s*flex-shrink: 0;\s*[}]/,
+    );
+  });
+
+  it('« Retour à la liste » : un écart par token entre la flèche et le texte', () => {
+    expect(css).toMatch(/[.]fiche > [.]btn\s*[{]\s*gap: var[(]--esp-2[)];\s*[}]/);
+  });
+});

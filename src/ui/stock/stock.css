@@ -247,6 +247,11 @@
   max-width: 100%;
 }
 
+/* Flèche et texte de « Retour à la liste » : même écart que sur la fiche espèce. */
+.fiche > .btn {
+  gap: var(--esp-2);
+}
+
 .fiche-bloc {
   width: 100%;
   display: flex;
@@ -520,6 +525,12 @@
   align-items: flex-start;
   gap: var(--esp-2);
   margin: 0;
+}
+
+/* Sur deux lignes, le texte ne doit pas rétrécir l'icône. */
+.geste-erreur > svg,
+.geste-avertissement > svg {
+  flex-shrink: 0;
 }
 
 .geste-erreur {
