@@ -415,7 +415,7 @@ describe('EcranValidation', () => {
     render(<EcranValidation ficheId="f1" />);
     fireEvent.click(screen.getByRole('button', { name: 'Valider et ajouter au stock' }));
     await screen.findByText(/Lot 264904 ajouté/);
-    fireEvent.click(screen.getAllByRole('button', { name: 'Voir la fiche du lot' })[0] as Element);
+    fireEvent.click(screen.getByRole('button', { name: 'Voir la fiche du lot' }));
     expect(useUiStore.getState().ligneLot).toBe(12);
     ouvrirLot.mockRestore();
   });
@@ -832,9 +832,7 @@ describe('EcranValidation : enregistré mais base à relire (04.5 C3)', () => {
     expect(screen.getByText("Lot enregistré. Relisez la base pour l'afficher.")).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Voir la fiche du lot' })).toBeNull();
     act(() => baseStore.setState({ baseARelire: false }));
-    expect(screen.getAllByRole('button', { name: 'Voir la fiche du lot' }).length).toBeGreaterThan(
-      0,
-    );
+    expect(screen.getByRole('button', { name: 'Voir la fiche du lot' })).toBeTruthy();
   });
 });
 

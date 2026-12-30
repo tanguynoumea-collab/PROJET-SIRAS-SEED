@@ -410,6 +410,15 @@ describe('Shell : pastille et ancien format (10-02, D-13)', () => {
     capacitesStore.setState({ etat: 'chargement', plateforme: null });
   });
 
+  it('Réception : le message d’ancien format n’apparaît qu’une fois, dans le bandeau', () => {
+    baseStore.setState({ etat: ancienFormat });
+    receptionStore.setState({ statut: 'inactif' });
+    useUiStore.getState().aller('reception');
+    render(<Shell />);
+    expect(screen.getByText(MESSAGE_FORMAT_ANCIEN).closest('[role="alert"]')).toBeTruthy();
+    expect(screen.getAllByRole('alert')).toHaveLength(1);
+  });
+
   it("aucune capacité manquante : « Base à l'ancien format », jamais « Tout est disponible »", () => {
     baseStore.setState({ etat: ancienFormat });
     render(<Shell />);

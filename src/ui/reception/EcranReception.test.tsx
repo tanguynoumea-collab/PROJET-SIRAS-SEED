@@ -8,6 +8,7 @@ import { receptionStore } from '../../store/receptionStore';
 import type { ReceptionEtat } from '../../store/receptionStore';
 import { useUiStore } from '../../store/uiStore';
 import { EcranReception } from './EcranReception';
+import { MESSAGE_FORMAT_ANCIEN } from '../../domaine/xlsx/erreurs';
 
 const OUI = { permis: true, raison: null };
 const DISPO = {
@@ -403,6 +404,17 @@ describe('EcranReception : file illisible et chargement (04.5 C1 C6)', () => {
     render(<EcranReception />);
     expect(screen.getByRole('alert').textContent).toContain('M');
     expect(screen.queryByText('ce que deviendra votre fiche')).toBeNull();
+  });
+
+  it('ancien format : la raison est au bandeau, l’écran dit seulement quand les fiches viendront', () => {
+    baseStore.setState({
+      etat: { statut: 'erreur', code: 'format_ancien', message: MESSAGE_FORMAT_ANCIEN },
+    });
+    poser({ statut: 'inactif' });
+    render(<EcranReception />);
+    expect(screen.getByText("Vos fiches s'afficheront ici une fois la base ouverte.")).toBeTruthy();
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(screen.queryByText(MESSAGE_FORMAT_ANCIEN)).toBeNull();
   });
 });
 
