@@ -77,10 +77,21 @@
   padding-block: var(--esp-1);
 }
 
+/*
+ * Sur téléphone, 13 colonnes de 24 px demandent 312 px et la carte n'en laisse que 294 à 375 px :
+ * le graphique empiète de --esp-3 (12 px) de chaque côté, soit 318 px. Pas de tout le retrait
+ * (24 px) : le contour de focus toucherait le bord de la carte.
+ */
+@media (max-width: 639px) {
+  .histo-defilement {
+    margin-inline: calc(-1 * var(--esp-3));
+  }
+}
+
 .histo {
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: minmax(22px, 1fr);
+  grid-auto-columns: minmax(24px, 1fr);
 }
 
 .histo-colonne {
