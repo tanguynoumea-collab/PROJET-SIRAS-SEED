@@ -194,8 +194,25 @@ describe('vers la fiche espèce, et retour', () => {
 
     history.back();
     await waitFor(() => expect(useUiStore.getState().ecran).toBe('tableau'));
+    await waitFor(() => expect(document.documentElement.scrollTop).toBe(900));
     fireEvent.click(bouton(/^2 lots jamais comptés$/));
     expect(lignes()).toHaveLength(2);
+  });
+
+  it('un visuel vers le Stock : en tête, Précédent rend le tableau à sa hauteur', async () => {
+    ouvrirTableau();
+    Object.defineProperty(document.documentElement, 'scrollTop', {
+      configurable: true,
+      writable: true,
+      value: 900,
+    });
+    fireEvent.click(bouton(/^2 lots jamais comptés$/));
+    expect(useUiStore.getState().ecran).toBe('stock');
+    expect(document.documentElement.scrollTop).toBe(0);
+
+    history.back();
+    await waitFor(() => expect(useUiStore.getState().ecran).toBe('tableau'));
+    await waitFor(() => expect(document.documentElement.scrollTop).toBe(900));
   });
 });
 

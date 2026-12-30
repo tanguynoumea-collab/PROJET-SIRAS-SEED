@@ -1,6 +1,6 @@
 // Écran Fiche espèce (D-13, DESIGN_PLAN 16.6, 16.8), à l'adresse #espece/l<ligne>. La modification
 // s'ouvre à la place de la liste des attributs ; stock et lots restent visibles.
-import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { AlertTriangle, ArrowLeft } from 'lucide-react';
 import { construireFicheEspece, suivanteARenseigner } from '../../domaine/especes/ficheEspece';
 import { useEtatBase } from '../../store/baseStore';
@@ -52,12 +52,6 @@ export function EcranEspece() {
   // Le refus ou le succès porte sur la ligne affichée ; il ne s'écrit ici que panneau fermé.
   const ligneAffichee = fiche?.attributs.ligne ?? ligne;
   const ici = !ouvert && resultat?.ligne === ligneAffichee ? resultat : null;
-
-  // La fiche s'ouvre en tête : le lien a pu être cliqué en bas d'un écran long. Avant les effets
-  // du panneau, pour que le focus sur un champ garde le dernier mot sur le défilement.
-  useLayoutEffect(() => {
-    document.documentElement.scrollTop = 0;
-  }, [ligne]);
 
   // Jamais la saisie d'une espèce sous le nom d'une autre. Pendant un enregistrement, `fermer` ne
   // fait rien : l'effet repasse quand il se termine.
