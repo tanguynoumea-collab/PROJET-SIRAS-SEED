@@ -35,6 +35,19 @@ function compte(n: number, mot: string): string {
   return `${new Intl.NumberFormat('fr-FR').format(n)} ${mot}${n > 1 ? 's' : ''}`;
 }
 
+export function compterEspeces(n: number): string {
+  const s = n > 1 ? 's' : '';
+  return `${new Intl.NumberFormat('fr-FR').format(n)} espèce${s} renseignée${s}`;
+}
+
+/** Ce que perdrait la restauration d'une base ayant `version` espèces renseignées (D-05). */
+export function phrasePerteEspeces(version: number, actuelle: number): string | null {
+  const perdues = actuelle - version;
+  if (perdues <= 0) return null;
+  const suite = perdues > 1 ? 'seront perdues' : 'sera perdue';
+  return `Attention : ${compterEspeces(perdues)} ${suite}.`;
+}
+
 /** Ce que changerait un retour à `version` par rapport à la base `actuelle`. */
 export function phraseEcart(version: Effectifs, actuelle: Effectifs): string {
   const dLots = version.lots - actuelle.lots;

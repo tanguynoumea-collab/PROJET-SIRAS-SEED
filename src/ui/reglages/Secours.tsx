@@ -5,8 +5,11 @@ import { MESSAGES_DEPOT } from '../../base/erreurs';
 import type { CodeErreurDepot } from '../../base/erreurs';
 import { MESSAGES_REFUS, validerExportSiras } from '../../domaine/base/signature';
 import type { ResumeExport } from '../../domaine/base/signature';
+import { compterEspecesRenseignees } from '../../domaine/especes/attributs';
 import { baseStore } from '../../store/baseStore';
+import type { EtatBase } from '../../store/baseStore';
 import { useStatut } from '../../store/capacitesStore';
+import { compterEspeces, phrasePerteEspeces } from '../base/formaterVersion';
 import { BoutonRelire } from './BoutonRelire';
 import { lireOctets } from './lireOctets';
 
@@ -39,6 +42,21 @@ function dateExport(iso: string): string {
 function nombre(n: number, singulier: string): string {
   const texte = new Intl.NumberFormat('fr-FR').format(n);
   return `${texte} ${singulier}${n > 1 ? 's' : ''}`;
+}
+
+/** Effectifs de la base ouverte et perte d'attributs ; base non prête : rien à comparer. */
+function comparerALaBase(etat: EtatBase, etape: Etape): { actuelle: string; perte: string | null } {
+  if (etat.statut !== 'pret') return { actuelle: '', perte: null };
+  const especes = compterEspecesRenseignees(etat.base.classeurV2.attributsEspeces);
+  const lots = nombre(etat.vue.lots.length, 'lot');
+  const mouvements = nombre(etat.base.classeurV2.mouvements.length, 'mouvement');
+  return {
+    actuelle: `Votre base actuelle : ${lots}, ${mouvements}, ${compterEspeces(especes)}.`,
+    perte:
+      etape.nom === 'pret' || etape.nom === 'confirmation'
+        ? phrasePerteEspeces(etape.resume.especesRenseignees, especes)
+        : null,
+  };
 }
 
 export function Secours({ lire = lireOctets }: { lire?: (f: File) => Promise<Uint8Array> }) {
@@ -93,10 +111,7 @@ export function Secours({ lire = lireOctets }: { lire?: (f: File) => Promise<Uin
     );
   }
 
-  const actuelle =
-    etat.statut === 'pret'
-      ? `Votre base actuelle : ${nombre(etat.vue.lots.length, 'lot')}, ${nombre(etat.base.classeurV2?.mouvements.length ?? 0, 'mouvement')}.`
-      : '';
+  const { actuelle, perte } = comparerALaBase(etat, etape);
 
   return (
     <div className="secours">
@@ -124,8 +139,10 @@ export function Secours({ lire = lireOctets }: { lire?: (f: File) => Promise<Uin
         <>
           <p>
             Exporté le {dateExport(etape.resume.exporteLe)}, {nombre(etape.resume.lots, 'lot')},{' '}
-            {nombre(etape.resume.mouvements, 'mouvement')}. {actuelle}
+            {nombre(etape.resume.mouvements, 'mouvement')},{' '}
+            {compterEspeces(etape.resume.especesRenseignees)}. {actuelle}
           </p>
+          {perte !== null && <p>{perte}</p>}
           <button
             type="button"
             className="btn"
@@ -149,6 +166,7 @@ export function Secours({ lire = lireOctets }: { lire?: (f: File) => Promise<Uin
             Réglages › Votre base › « Revenir à cette version », tant qu&apos;elle fait partie des 3
             versions gardées (environ deux enregistrements).
           </p>
+          {perte !== null && <p>{perte}</p>}
           <button
             type="button"
             className="btn"

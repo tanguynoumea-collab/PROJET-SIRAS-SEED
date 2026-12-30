@@ -3,10 +3,16 @@ import { useState } from 'react';
 import { ErreurDepot, MESSAGES_DEPOT } from '../../base/erreurs';
 import type { CodeErreurDepot } from '../../base/erreurs';
 import type { VersionBase } from '../../base/types';
+import { compterEspecesRenseignees } from '../../domaine/especes/attributs';
 import { baseStore, useEtatBase } from '../../store/baseStore';
 import { useStatut } from '../../store/capacitesStore';
 import { receptionStore } from '../../store/receptionStore';
-import { ligneVersion, phraseEcart } from '../base/formaterVersion';
+import {
+  compterEspeces,
+  ligneVersion,
+  phraseEcart,
+  phrasePerteEspeces,
+} from '../base/formaterVersion';
 import { BoutonRelire } from './BoutonRelire';
 
 type Etape =
@@ -17,6 +23,7 @@ type Etape =
       version: VersionBase;
       lots: number;
       mouvements: number;
+      especes: number;
       aRevalider: number;
     }
   | { nom: 'retour' }
@@ -50,6 +57,7 @@ export function VersionsBase() {
         version,
         lots: lue.classeurV2.lots.length,
         mouvements: lue.classeurV2.mouvements.length,
+        especes: compterEspecesRenseignees(lue.classeurV2.attributsEspeces),
         aRevalider,
       });
     } catch (e) {
@@ -70,6 +78,11 @@ export function VersionsBase() {
 
   const lotsActuels = etat.statut === 'pret' ? etat.base.classeurV2.lots.length : 0;
   const mouvementsActuels = etat.statut === 'pret' ? etat.base.classeurV2.mouvements.length : 0;
+
+  const especesActuelles =
+    etat.statut === 'pret' ? compterEspecesRenseignees(etat.base.classeurV2.attributsEspeces) : 0;
+  const perte =
+    etape.nom === 'confirmation' ? phrasePerteEspeces(etape.especes, especesActuelles) : null;
 
   return (
     <section aria-labelledby="titre-base">
@@ -102,12 +115,14 @@ export function VersionsBase() {
             <div role="alertdialog" aria-labelledby="texte-retour" aria-modal="false">
               <p id="texte-retour">
                 Cette version : {nombre(etape.lots, 'lot')}, {nombre(etape.mouvements, 'mouvement')}
-                . Votre base actuelle : {nombre(lotsActuels, 'lot')},{' '}
-                {nombre(mouvementsActuels, 'mouvement')}.{' '}
+                , {compterEspeces(etape.especes)}. Votre base actuelle :{' '}
+                {nombre(lotsActuels, 'lot')}, {nombre(mouvementsActuels, 'mouvement')},{' '}
+                {compterEspeces(especesActuelles)}.{' '}
                 {phraseEcart(
                   { lots: etape.lots, mouvements: etape.mouvements },
                   { lots: lotsActuels, mouvements: mouvementsActuels },
                 )}{' '}
+                {perte !== null && `${perte} `}
                 {etape.aRevalider > 0
                   ? etape.aRevalider > 1
                     ? `${etape.aRevalider} fiches enregistrées après cette version repasseront à valider. `
