@@ -1,0 +1,178 @@
+// @vitest-environment jsdom
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import type {
+  LigneSeuil,
+  LotAge,
+  StockParEspece,
+  Synthese,
+} from '../../domaine/stock/syntheseTypes';
+import { BandeauAlertes } from './BandeauAlertes';
+import { ID_CARTE_SEUIL, ID_CARTE_VIEILLIT } from './identifiants';
+
+afterEach(cleanup);
+
+const SEUIL_MANQUE = "Pas d'alerte de seuil : aucune espèce n'a encore de seuil minimal";
+const DUREE_MANQUE = "Pas d'alerte de durée : aucune espèce n'a encore de durée de conservation";
+
+interface Cas {
+  seuils?: number;
+  sous?: number;
+  durees?: number;
+  depasses?: number;
+  plusDeLots?: StockParEspece['plusDeLots'];
+  seuilEnEchec?: boolean;
+  dureeEnEchec?: boolean;
+}
+
+// Le bandeau ne lit que ces champs : le reste des cartes est laissé vide.
+function synthese(cas: Cas = {}): Synthese {
+  const { seuils = 0, sous = 0, durees = 0, depasses = 0, plusDeLots = null } = cas;
+  return {
+    stock: { ok: true, valeur: { plusDeLots } as StockParEspece },
+    sousSeuil: cas.seuilEnEchec
+      ? { ok: false }
+      : {
+          ok: true,
+          valeur: { suivies: seuils, sous: Array<LigneSeuil>(sous), illisibles: [] },
+        },
+    vieillissement: cas.dureeEnEchec
+      ? { ok: false }
+      : {
+          ok: true,
+          valeur: {
+            histogramme: [],
+            especesSuivies: durees,
+            especesSansDuree: 0,
+            depasses: Array<LotAge>(depasses),
+            visuelDepasses: {
+              filtre: { enStock: true, critere: { type: 'duree_depassee' } },
+              nombre: depasses,
+            },
+            rapports: new Map(),
+            illisibles: [],
+          },
+        },
+    aCompleter: { ok: false },
+  };
+}
+
+function afficher(cas: Cas = {}) {
+  const versCarte = vi.fn();
+  const rendu = render(<BandeauAlertes synthese={synthese(cas)} versCarte={versCarte} />);
+  const bandeau = screen.getByRole('region', { name: 'Alertes' });
+  return { ...rendu, bandeau, versCarte };
+}
+
+const nomsDesBoutons = () => screen.queryAllByRole('button').map((b) => b.textContent);
+
+describe('BandeauAlertes : premier jour, ni seuil ni durée (D-23)', () => {
+  it('dit pourquoi et nomme l’espèce qui a le plus de lots, sans bouton', () => {
+    const { bandeau } = afficher({
+      plusDeLots: { espece: 'Exemplum montanum', lots: 117 },
+    });
+    expect(screen.getByText("Pas encore d'alerte possible")).toBeTruthy();
+    expect(bandeau.textContent).toContain(
+      'Les alertes ont besoin du seuil minimal et de la durée de conservation de chaque espèce.',
+    );
+    expect(bandeau.textContent).toContain(
+      "L'espèce qui a le plus de lots : Exemplum montanum (117 lots).",
+    );
+    expect(screen.getByText('Exemplum montanum').tagName).toBe('EM');
+    expect(screen.queryByText('Alertes')).toBeNull();
+    expect(screen.queryAllByRole('button')).toHaveLength(0);
+    expect(bandeau.className).not.toContain('bandeau-alertes-actif');
+  });
+
+  it('aucun lot : la raison seule, sans nom d’espèce', () => {
+    const { bandeau } = afficher();
+    expect(screen.getByText("Pas encore d'alerte possible")).toBeTruthy();
+    expect(bandeau.textContent).not.toContain("L'espèce qui a le plus de lots");
+    expect(screen.queryAllByRole('button')).toHaveLength(0);
+  });
+});
+
+describe('BandeauAlertes : des alertes', () => {
+  it('compte au pluriel et chaque nombre mène à sa carte', () => {
+    const { bandeau, versCarte } = afficher({ seuils: 5, sous: 3, durees: 4, depasses: 2 });
+    expect(screen.getByText('Alertes')).toBeTruthy();
+    expect(bandeau.className).toContain('bandeau-alertes-actif');
+    fireEvent.click(screen.getByRole('button', { name: '3 espèces sous leur seuil' }));
+    expect(versCarte).toHaveBeenLastCalledWith(ID_CARTE_SEUIL);
+    fireEvent.click(
+      screen.getByRole('button', { name: '2 lots à la durée de conservation dépassée' }),
+    );
+    expect(versCarte).toHaveBeenLastCalledWith(ID_CARTE_VIEILLIT);
+  });
+
+  it('au singulier', () => {
+    afficher({ seuils: 1, sous: 1, durees: 1, depasses: 1 });
+    expect(nomsDesBoutons()).toEqual([
+      '1 espèce sous son seuil',
+      '1 lot à la durée de conservation dépassée',
+    ]);
+  });
+
+  it('une alerte à 0 n’a pas de bouton et n’est pas mentionnée', () => {
+    const { bandeau } = afficher({ seuils: 5, sous: 3, durees: 4 });
+    expect(nomsDesBoutons()).toEqual(['3 espèces sous leur seuil']);
+    expect(bandeau.textContent).not.toContain('durée');
+    expect(bandeau.textContent).not.toContain('Aucune alerte');
+  });
+
+  it('seuils et durées renseignés, rien à signaler : « Aucune alerte »', () => {
+    const { bandeau } = afficher({ seuils: 5, durees: 4 });
+    expect(screen.getByText('Aucune alerte')).toBeTruthy();
+    expect(bandeau.textContent).not.toContain("Pas d'alerte");
+    expect(bandeau.className).not.toContain('bandeau-alertes-actif');
+    expect(screen.queryAllByRole('button')).toHaveLength(0);
+  });
+});
+
+describe('BandeauAlertes : une des deux données manque', () => {
+  it('seuils seuls : leur nombre et la raison de l’alerte de durée', () => {
+    afficher({ seuils: 5, sous: 3 });
+    expect(nomsDesBoutons()).toEqual(['3 espèces sous leur seuil']);
+    expect(screen.getByText(DUREE_MANQUE)).toBeTruthy();
+    expect(screen.queryByText(SEUIL_MANQUE)).toBeNull();
+  });
+
+  it('durées seules : leur nombre et la raison de l’alerte de seuil', () => {
+    afficher({ durees: 4, depasses: 2 });
+    expect(nomsDesBoutons()).toEqual(['2 lots à la durée de conservation dépassée']);
+    expect(screen.getByText(SEUIL_MANQUE)).toBeTruthy();
+    expect(screen.queryByText(DUREE_MANQUE)).toBeNull();
+  });
+
+  it('seuils seuls, rien à signaler : « Aucune alerte » et la raison', () => {
+    afficher({ seuils: 5 });
+    expect(screen.getByText('Aucune alerte')).toBeTruthy();
+    expect(screen.getByText(DUREE_MANQUE)).toBeTruthy();
+  });
+
+  it('durées seules, rien à signaler : « Aucune alerte » et la raison', () => {
+    afficher({ durees: 4 });
+    expect(screen.getByText('Aucune alerte')).toBeTruthy();
+    expect(screen.getByText(SEUIL_MANQUE)).toBeTruthy();
+  });
+});
+
+describe('BandeauAlertes : carte en échec (D-15)', () => {
+  it('seuil non calculé : l’alerte de durée reste affichée', () => {
+    afficher({ seuilEnEchec: true, durees: 4, depasses: 2 });
+    expect(screen.getByText('Alerte de seuil non calculée')).toBeTruthy();
+    expect(nomsDesBoutons()).toEqual(['2 lots à la durée de conservation dépassée']);
+  });
+
+  it('durée non calculée : l’alerte de seuil reste affichée', () => {
+    afficher({ dureeEnEchec: true, seuils: 5, sous: 3 });
+    expect(screen.getByText('Alerte de durée non calculée')).toBeTruthy();
+    expect(nomsDesBoutons()).toEqual(['3 espèces sous leur seuil']);
+  });
+
+  it('un échec n’est jamais présenté comme « Aucune alerte »', () => {
+    afficher({ seuilEnEchec: true, durees: 4 });
+    expect(screen.getByText('Alerte de seuil non calculée')).toBeTruthy();
+    expect(screen.queryByText('Aucune alerte')).toBeNull();
+  });
+});
