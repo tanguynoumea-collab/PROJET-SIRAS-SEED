@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Synthese } from '../../domaine/stock/syntheseTypes';
 import { baseStore } from '../../store/baseStore';
@@ -155,5 +155,30 @@ describe('EcranTableau : bandeau', () => {
     fireEvent.click(screen.getByRole('button', { name: /sous son seuil/ }));
     expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Sous le seuil' }));
     expect(location.hash).toBe(avant);
+  });
+});
+
+describe('EcranTableau : reprise après relecture (D-23)', () => {
+  // Une nouvelle base de même contenu : la synthèse est recalculée.
+  const relire = () =>
+    act(() => baseStore.setState({ etat: etatPretV2(classeurV2(lots, [], [], listes)) }));
+
+  it('une carte en échec s’affiche de nouveau sans quitter l’écran', () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    truquage.retouche = (s) => ({ ...s, aCompleter: { ok: true, valeur: null as never } });
+    ouvrirAvecSeuil();
+    expect(screen.getByText(ECHEC)).toBeTruthy();
+    truquage.retouche = null;
+    relire();
+    expect(screen.queryByText(ECHEC)).toBeNull();
+    expect(titres()).toEqual(CARTES);
+  });
+
+  it('la recherche tapée survit à une relecture', () => {
+    ouvrirAvecSeuil();
+    const champ = () => screen.getByLabelText<HTMLInputElement>(/Trouver une espèce/);
+    fireEvent.change(champ(), { target: { value: 'fictum' } });
+    relire();
+    expect(champ().value).toBe('fictum');
   });
 });

@@ -65,3 +65,35 @@ describe('FrontiereErreur', () => {
     expect(screen.queryByRole('button', { name: 'Recharger' })).toBeNull();
   });
 });
+
+describe('FrontiereErreur : reprise (D-23)', () => {
+  const a = {};
+  const b = {};
+  const vue = (reprise: unknown) => (
+    <FrontiereErreur reprise={reprise} repli={<p>Carte en échec</p>}>
+      <Bombe />
+    </FrontiereErreur>
+  );
+
+  it('une nouvelle reprise rend de nouveau les enfants', () => {
+    const { rerender } = render(vue(a));
+    leve = false;
+    rerender(vue(b));
+    expect(screen.getByText('Écran rétabli')).toBeTruthy();
+    expect(screen.queryByText('Carte en échec')).toBeNull();
+  });
+
+  it('la même reprise laisse le repli', () => {
+    const { rerender } = render(vue(a));
+    leve = false;
+    rerender(vue(a));
+    expect(screen.getByText('Carte en échec')).toBeTruthy();
+  });
+
+  it('nouvel échec après reprise : le repli reste, sans boucle', () => {
+    const { rerender } = render(vue(a));
+    rerender(vue(b));
+    expect(screen.getByText('Carte en échec')).toBeTruthy();
+    expect(vi.mocked(console.error).mock.calls.length).toBeLessThan(20);
+  });
+});
