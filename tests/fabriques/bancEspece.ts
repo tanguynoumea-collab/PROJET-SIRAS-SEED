@@ -14,11 +14,7 @@ import { miniV2Signee } from '../fixtures/baseV2';
 /** Le jour de la base fictive (voir AUJOURDHUI_SYNTHESE). */
 const MAINTENANT = new Date(2026, 11, 4, 9, 0);
 
-export type ReglePanne = (
-  op: OperationFactice,
-  n: number,
-  chemin?: string,
-) => PanneFactice | null;
+export type ReglePanne = (op: OperationFactice, n: number, chemin?: string) => PanneFactice | null;
 
 export interface BancEspece {
   claude: ClaudeFactice;

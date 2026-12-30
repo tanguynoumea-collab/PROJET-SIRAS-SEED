@@ -2,7 +2,13 @@
 // Ordre : base en repli refusée -> modifierEspece sur la base ouverte -> confirmerEcriture
 // (depot.enregistrer, accusé perdu, relecture), la queue partagée avec les lots. Aucun renvoi
 // automatique : après un accusé perdu, seule la base relue dit si la modification a été écrite.
-import { modificationRetrouvee, type ModificationEspece } from '../domaine/especes/modification';
+import type { CleAttribut } from '../domaine/especes/attributs';
+import {
+  memeAttribut,
+  modificationRetrouvee,
+  type ChampModifie,
+  type ModificationEspece,
+} from '../domaine/especes/modification';
 import { ErreurEcriture } from '../domaine/xlsx/cellules';
 import { MESSAGE_VALEUR_CHANGEE, modifierEspece } from '../domaine/xlsx/modifierEspece';
 import { confirmerEcriture } from './confirmerEcriture';
@@ -78,6 +84,15 @@ const refus = (code: CodeRefusEspece, message: string, baseRelue?: BaseChargee):
   ...(baseRelue === undefined ? {} : { baseRelue }),
 });
 
+/** La base relue porte-t-elle encore, pour chaque champ, la valeur lue à l'ouverture (D-10) ? */
+function valeursIntactes(relue: BaseChargee, m: ModificationEspece): boolean {
+  const espece = relue.classeurV2.attributsEspeces.find((a) => a.ligne === m.ligne);
+  if (espece === undefined || espece.code !== m.code || espece.espece !== m.espece) return false;
+  return (Object.entries(m.champs) as [CleAttribut, ChampModifie][]).every(([cle, champ]) =>
+    memeAttribut(champ.avant, espece[cle]),
+  );
+}
+
 export async function enregistrerEspece(
   m: ModificationEspece,
   deps: { depot: Depot; base: BaseChargee },
@@ -109,7 +124,14 @@ export async function enregistrerEspece(
   if (issue.type === 'incertaine') {
     return { type: 'incertaine', message: MESSAGE_INTERROMPU_ESPECE };
   }
-  if (issue.type === 'refusee') return refus(issue.code, issue.message, issue.baseRelue);
+  if (issue.type === 'refusee') {
+    // Base changée ailleurs : le conflit porte sur la fiche elle-même, ou sur autre chose.
+    const { code, baseRelue } = issue;
+    if (code === 'base_modifiee' && baseRelue !== undefined && !valeursIntactes(baseRelue, m)) {
+      return refus('valeur_changee', MESSAGE_VALEUR_CHANGEE, baseRelue);
+    }
+    return refus(code, issue.message, baseRelue);
+  }
   return {
     type: 'enregistree',
     base: issue.base,
