@@ -1,0 +1,76 @@
+/* Cartes de droite du tableau de bord : Sous le seuil, Ce qui vieillit, À compléter. */
+.tableau-carte {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-3);
+  min-width: 0;
+}
+
+.carte-tete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--esp-2);
+}
+
+.carte-liste {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.carte-liste > li {
+  padding: var(--esp-2) 0;
+  border-top: 1px solid var(--bordure);
+}
+
+.ligne-carte {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--esp-1) var(--esp-3);
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+
+.ligne-carte-nom {
+  font: italic 600 16px var(--police-titre);
+}
+
+.ligne-carte-mesure {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--esp-1);
+  margin-left: auto;
+  color: var(--a-verifier);
+}
+
+.carte-invite {
+  padding: var(--esp-3);
+  border: 1px dashed var(--texte-doux);
+  border-radius: var(--rayon-champ);
+}
+
+/* Jauges */
+.jauge {
+  display: block;
+  flex-basis: 100%;
+}
+
+.jauge-fond {
+  fill: var(--bordure);
+}
+
+.jauge-neutre {
+  fill: var(--ok);
+}
+
+.jauge-attention {
+  fill: var(--a-verifier);
+}

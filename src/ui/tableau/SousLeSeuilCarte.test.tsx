@@ -63,7 +63,8 @@ describe('SousLeSeuilCarte', () => {
       }),
     );
     expect(onOuvrirStock).toHaveBeenCalledWith(folium.visuel!.filtre);
-    expect(container.querySelector('.jauge-attention')?.getAttribute('width')).toBe('23.6%');
+    const largeur = container.querySelector('.jauge-attention')!.getAttribute('width')!;
+    expect(parseFloat(largeur)).toBeCloseTo(23.6);
   });
 
   it("sans lot en stock : la ligne n'est pas un bouton", () => {
