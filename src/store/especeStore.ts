@@ -8,7 +8,7 @@ import { enregistrerEspece } from '../base/enregistrerEspece';
 import type { IssueEspece } from '../base/enregistrerEspece';
 import type { CleAttribut } from '../domaine/especes/attributs';
 import type { ModificationEspece } from '../domaine/especes/modification';
-import { controlerSaisie, saisieInitiale } from '../domaine/especes/saisieEspece';
+import { controlerSaisie, rebaserSaisie, saisieInitiale } from '../domaine/especes/saisieEspece';
 import type { ChampSaisi, ControleSaisie, SaisieEspece } from '../domaine/especes/saisieEspece';
 import type { AttributsEspece } from '../domaine/modele/typesV2';
 import type { Plateforme } from '../plateforme/types';
@@ -79,6 +79,25 @@ export function creerEspeceStore(): UseBoundStore<StoreApi<EspeceEtat>> {
       });
     }
 
+    /**
+     * Après un refus ou à la levée d'un blocage : l'origine devient l'espèce relue, ce que
+     * l'utilisatrice a changé est gardé. Jamais sur une simple relecture (D-10), ni sur un repli.
+     */
+    function rebaser(): void {
+      const { edition, saisie } = get();
+      const etat = baseStore.getState().etat;
+      if (edition === null || saisie === null || etat.statut !== 'pret' || etat.base.repli) return;
+      const { ligne, origine } = edition;
+      const relue = especeAffichee(ligne);
+      if (relue === undefined || relue.code !== origine.code || relue.espece !== origine.espece) {
+        return;
+      }
+      set({
+        edition: { ligne, origine: relue },
+        saisie: rebaserSaisie(origine, relue, saisie),
+      });
+    }
+
     async function executer(m: ModificationEspece): Promise<IssueEspece | null> {
       const { ligne } = m;
       const r = await executerEcriture<IssueEspece>({
@@ -113,6 +132,7 @@ export function creerEspeceStore(): UseBoundStore<StoreApi<EspeceEtat>> {
           dernierResultat: { type: 'succes', message, ligne },
         });
       } else if (issue.type === 'refusee') {
+        rebaser();
         set({ dernierResultat: { type: 'refus', message: issue.message, ligne } });
       }
       return issue;
@@ -144,6 +164,7 @@ export function creerEspeceStore(): UseBoundStore<StoreApi<EspeceEtat>> {
                   ? null
                   : dernier,
             });
+            rebaser();
           },
         );
       },
