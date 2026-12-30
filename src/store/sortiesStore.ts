@@ -6,6 +6,7 @@ import type { UseBoundStore, StoreApi } from 'zustand';
 import { enregistrerMouvement } from '../base/enregistrerMouvement';
 import type { DemandeMouvement, IssueMouvement } from '../base/enregistrerMouvement';
 import { isoDepuisSerie, serieDepuisIso, serieDuJourLocal } from '../domaine/dates/serie';
+import type { MouvementAffiche } from '../domaine/mouvements/annulation';
 import { controlerMouvement } from '../domaine/mouvements/controlerMouvement';
 import type {
   ResultatControleMouvement,
@@ -65,7 +66,8 @@ export interface SortiesEtat {
   reinitialiser(): void;
   controler(): ResultatControleMouvement | null;
   valider(): Promise<IssueMouvement | null>;
-  annuler(ligneMouvement: number): Promise<IssueMouvement | null>;
+  /** Annule ce mouvement s'il est toujours à sa ligne dans la base relue (10.1 D-14). */
+  annuler(mouvement: MouvementAffiche): Promise<IssueMouvement | null>;
   relireBase(): Promise<ResultatRelecture>;
 }
 
@@ -280,8 +282,8 @@ export function creerSortiesStore(): UseBoundStore<StoreApi<SortiesEtat>> {
         return executer({ type: 'mouvement', saisie }, 'sortie');
       },
 
-      annuler(ligneMouvement) {
-        return executer({ type: 'annulation', ligneMouvement }, ligneMouvement);
+      annuler(mouvement) {
+        return executer({ type: 'annulation', mouvement }, mouvement.ligne);
       },
 
       async relireBase() {

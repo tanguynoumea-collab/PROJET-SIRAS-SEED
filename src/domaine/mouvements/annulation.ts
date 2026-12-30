@@ -12,6 +12,12 @@ import { arrondirCentieme } from './masse';
 
 export type EtatAnnulation = 'annulable' | 'annulee' | 'rectification' | 'non_annulable';
 
+/** Ce qui identifie un mouvement affiché : sa ligne et ce qu'elle porte (10.1 D-14). */
+export type MouvementAffiche = Pick<
+  MouvementV2,
+  'ligne' | 'identifiant' | 'date' | 'typeMouvement' | 'porteSur' | 'masseG'
+>;
+
 export const TYPES_ANNULABLES = [
   'sortie chantier',
   'semis pépinière',
@@ -38,12 +44,31 @@ function dateVisee(remarque: string | null): SerieExcel | null {
   return dateUtcVersSerie(new Date(Date.UTC(Number(m[3]), Number(m[2]) - 1, Number(m[1]))));
 }
 
-const porteSurDe = (m: MouvementV2): string => (m.porteSur ?? 'trié').toLowerCase();
-const cleDe = (m: MouvementV2): string => cleIdentifiant(m.identifiant ?? '');
+const porteSurDe = (m: MouvementAffiche): string => (m.porteSur ?? 'trié').toLowerCase();
+const cleDe = (m: MouvementAffiche): string => cleIdentifiant(m.identifiant ?? '');
+const typeDe = (m: MouvementAffiche): string => (m.typeMouvement ?? '').toLowerCase();
 
 function estType(m: MouvementV2): boolean {
-  const t = (m.typeMouvement ?? '').toLowerCase();
-  return (TYPES_ANNULABLES as readonly string[]).includes(t);
+  return (TYPES_ANNULABLES as readonly string[]).includes(typeDe(m));
+}
+
+/**
+ * La ligne porte-t-elle toujours ce mouvement ? Sinon l'annuler viserait un autre mouvement
+ * (10.1 D-14). « Porte sur » compte : la masse serait remise au mauvais stock, brut ou trié.
+ */
+export function memeMouvement(a: MouvementAffiche, b: MouvementAffiche): boolean {
+  const memeMasse =
+    a.masseG === null || b.masseG === null
+      ? a.masseG === b.masseG
+      : Math.abs(a.masseG - b.masseG) < 1e-9;
+  return (
+    a.ligne === b.ligne &&
+    cleDe(a) === cleDe(b) &&
+    a.date === b.date &&
+    typeDe(a) === typeDe(b) &&
+    porteSurDe(a) === porteSurDe(b) &&
+    memeMasse
+  );
 }
 
 function peutEtreAnnule(m: MouvementV2): boolean {

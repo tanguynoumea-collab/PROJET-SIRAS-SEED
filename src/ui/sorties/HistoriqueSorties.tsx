@@ -121,7 +121,7 @@ export function HistoriqueSorties({ onNouvelleSortie }: { onNouvelleSortie: () =
                       </td>
                       <td role="cell" className="mvt-action">
                         {e === 'annulable' && lot !== null ? (
-                          <BoutonAnnulerSortie ligneMouvement={m.ligne} />
+                          <BoutonAnnulerSortie mouvement={m} />
                         ) : e === 'annulee' ? (
                           <span className="sortie-etat">Annulée</span>
                         ) : e === 'rectification' ? (

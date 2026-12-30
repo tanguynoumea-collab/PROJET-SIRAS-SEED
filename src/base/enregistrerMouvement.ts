@@ -10,6 +10,8 @@ import type { ValeurCellule } from '../domaine/modele/types';
 import {
   construireAnnulation,
   marquerAnnulationsMouvements,
+  memeMouvement,
+  type MouvementAffiche,
 } from '../domaine/mouvements/annulation';
 import {
   controlerMouvement,
@@ -30,7 +32,9 @@ import {
 import type { BaseChargee, Depot } from './types';
 
 export type DemandeMouvement =
-  { type: 'mouvement'; saisie: SaisieMouvement } | { type: 'annulation'; ligneMouvement: number };
+  | { type: 'mouvement'; saisie: SaisieMouvement }
+  // Le mouvement affiché, jamais sa seule ligne : la base a pu être réordonnée (10.1 D-14).
+  | { type: 'annulation'; mouvement: MouvementAffiche };
 
 export type CodeRefusMouvement =
   | 'controle'
@@ -85,7 +89,8 @@ const PROFIL_MOUVEMENT: ProfilRefusEcriture<
 };
 export const MESSAGE_DEJA_ANNULE = 'Ce mouvement est déjà annulé.';
 export const MESSAGE_NON_ANNULABLE = 'Ce mouvement ne peut pas être annulé.';
-export const MESSAGE_MOUVEMENT_INTROUVABLE = 'Ce mouvement est introuvable dans votre base.';
+export const MESSAGE_MOUVEMENT_DEPLACE =
+  'Ce mouvement a changé de place dans la base. Vérifiez la liste avant de recommencer.';
 export const MESSAGE_BASE_CHANGEE_MOUVEMENT =
   'Votre base a changé entre-temps : vérifiez le stock affiché puis réessayez.';
 export const MESSAGE_INTERROMPU_MOUVEMENT =
@@ -137,9 +142,13 @@ export async function enregistrerMouvement(
     typeMouvement = demande.saisie.type;
     annulation = false;
   } else {
-    const m = v2.mouvements.find((x) => x.ligne === demande.ligneMouvement);
-    if (m === undefined) return refus('mouvement_introuvable', MESSAGE_MOUVEMENT_INTROUVABLE);
-    const etat = marquerAnnulationsMouvements(v2.mouvements).get(demande.ligneMouvement);
+    const m = v2.mouvements.find((x) => x.ligne === demande.mouvement.ligne);
+    // Avant tout autre refus, qui parlerait sinon d'un autre mouvement (10.1 D-14).
+    // Jamais après l'écriture : refuser alors ferait croire que l'annulation n'est pas écrite.
+    if (m === undefined || !memeMouvement(m, demande.mouvement)) {
+      return refus('mouvement_introuvable', MESSAGE_MOUVEMENT_DEPLACE);
+    }
+    const etat = marquerAnnulationsMouvements(v2.mouvements).get(m.ligne);
     if (etat === 'annulee') return refus('deja_annulee', MESSAGE_DEJA_ANNULE);
     if (etat !== 'annulable') return refus('non_annulable', MESSAGE_NON_ANNULABLE);
     // Aucun contrôle de stock : l'annulation compense la ligne comptée (comme au cycle 1).

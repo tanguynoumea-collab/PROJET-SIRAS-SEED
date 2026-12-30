@@ -1,19 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
+import type { MouvementAffiche } from '../../domaine/mouvements/annulation';
 import { sortiesStore, useSorties } from '../../store/sortiesStore';
 import { suiteDeDoubleClic } from '../doubleClic';
 
-/**
- * Annulation d'une sortie en deux temps : la confirmation précède toute écriture (D-01).
- * `ligneSortie` : ancien nom de la prop, gardé le temps que la fiche du lot (06-07) quitte le format 1.
- */
-export function BoutonAnnulerSortie({
-  ligneMouvement,
-  ligneSortie,
-}: {
-  ligneMouvement?: number;
-  ligneSortie?: number;
-}) {
-  const ligne = ligneMouvement ?? ligneSortie ?? -1;
+/** Annulation d'une sortie en deux temps : la confirmation précède toute écriture (D-01). */
+export function BoutonAnnulerSortie({ mouvement }: { mouvement: MouvementAffiche }) {
   const [confirmer, setConfirmer] = useState(false);
   const boutonAnnuler = useRef<HTMLButtonElement>(null);
   const boutonRevenir = useRef<HTMLButtonElement>(null);
@@ -21,7 +12,7 @@ export function BoutonAnnulerSortie({
   const retourDemande = useRef(false);
   const enCours = useSorties((s) => s.enregistrementEnCours);
   const permission = sortiesStore.getState().permission();
-  const occupe = enCours === ligne;
+  const occupe = enCours === mouvement.ligne;
   const desactive = occupe || enCours !== null || !permission.permis;
   const raison = !permission.permis ? (permission.raison ?? undefined) : undefined;
 
@@ -68,7 +59,7 @@ export function BoutonAnnulerSortie({
         onClick={(e) => {
           if (suiteDeDoubleClic(e)) return;
           setConfirmer(false);
-          void sortiesStore.getState().annuler(ligne);
+          void sortiesStore.getState().annuler(mouvement);
         }}
       >
         Confirmer l'annulation

@@ -1,10 +1,16 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { mouvementV2 } from '../../tests/fabriques/classeurV2';
 import { miniV2Signee } from '../../tests/fixtures/baseV2';
 import { creerDepot } from '../base/depot';
 import { ErreurDepot, MESSAGE_BASE_EN_REPLI, MESSAGES_DEPOT } from '../base/erreurs';
-import type { AnnexeLue, Depot } from '../base/types';
+import { MESSAGE_DEJA_ANNULE, MESSAGE_MOUVEMENT_DEPLACE } from '../base/enregistrerMouvement';
+import type { AnnexeLue, BaseChargee, Depot } from '../base/types';
 import { isoDepuisSerie, serieDuJourLocal } from '../domaine/dates/serie';
+import { remarqueAnnulation } from '../domaine/mouvements/annulation';
+import type { ValeurCellule } from '../domaine/modele/types';
+import type { MouvementV2 } from '../domaine/modele/typesV2';
 import type { LotCalcule } from '../domaine/stock/vueLots';
+import { ajouterLignes } from '../domaine/xlsx/ajouterLignes';
 import { creerClaudeFactice } from '../plateforme/factice/creerClaudeFactice';
 import type { EtatCapacite, NomCapacite, Plateforme } from '../plateforme/types';
 import { baseStore, MESSAGE_ECRITURE_EN_COURS } from './baseStore';
@@ -80,7 +86,13 @@ async function creerBanc(sans: readonly NomCapacite[] = []) {
     if (l === undefined) throw new Error('lot de test introuvable : ' + famille);
     return l;
   };
-  return { store, depot, base, seq, vue, lotDe };
+  /** Le mouvement affiché à cette ligne. */
+  const mouvementDe = (ligne: number): MouvementV2 => {
+    const m = vue().mouvements.find((x) => x.mouvement.ligne === ligne)?.mouvement;
+    if (m === undefined) throw new Error(`mouvement de test introuvable : ${ligne}`);
+    return m;
+  };
+  return { store, depot, base, seq, vue, lotDe, mouvementDe };
 }
 
 type Banc = Awaited<ReturnType<typeof creerBanc>>;
@@ -361,7 +373,7 @@ describe('sortiesStore : annuler et incertitude', () => {
     remplir(b, '12,5');
     const ecrit = await b.store.getState().valider();
     if (ecrit?.type !== 'enregistree') throw new Error('écriture attendue');
-    const issue = await b.store.getState().annuler(ecrit.ligne);
+    const issue = await b.store.getState().annuler(b.mouvementDe(ecrit.ligne));
     expect(issue).toMatchObject({ type: 'enregistree', annulation: true });
     expect(b.store.getState().dernierResultat).toMatchObject({
       type: 'succes',
@@ -379,7 +391,7 @@ describe('sortiesStore : annuler et incertitude', () => {
       type: 'refus',
       message: MESSAGE_BASE_A_RELIRE,
     });
-    expect(await b.store.getState().annuler(2)).toBeNull();
+    expect(await b.store.getState().annuler(mouvementV2(2))).toBeNull();
     await b.store.getState().relireBase();
     expect(b.store.getState().bloqueJusquaRelecture).toBe(false);
     expect(b.store.getState().messageIncertain).toBeNull();
@@ -392,6 +404,121 @@ describe('sortiesStore : annuler et incertitude', () => {
     await b.store.getState().relireBase();
     expect(b.store.getState().bloqueJusquaRelecture).toBe(true);
     expect(b.store.getState().messageIncertain).toBe('Résultat inconnu.');
+  });
+});
+
+describe('sortiesStore : annuler dans une base réordonnée (10.1 D-14)', () => {
+  type Valeurs = Record<string, ValeurCellule>;
+
+  const sortieEcrite = (b: Banc, masseG: number, date = 46_300): Valeurs => ({
+    Identifiant: { type: 'texte', valeur: b.lotDe('disponible').lot.identifiant },
+    Date: { type: 'date', serie: date },
+    'Type de mouvement': { type: 'texte', valeur: 'sortie chantier' },
+    'Porte sur': { type: 'texte', valeur: 'trié' },
+    'Masse (g)': { type: 'nombre', valeur: masseG },
+  });
+
+  /** Enregistre la base de départ suivie de ces mouvements, dans cet ordre. */
+  async function ecrireBase(b: Banc, seqCharge: number, mouvements: Valeurs[]) {
+    const octets =
+      mouvements.length === 0
+        ? b.base.octets
+        : (
+            await ajouterLignes(
+              b.base.octets,
+              mouvements.map((valeurs) => ({ table: 'TabMouvements' as const, valeurs })),
+            )
+          ).bytes;
+    await b.depot.enregistrer(octets, { seqCharge, origine: 'ecriture' });
+    return b.depot.charger();
+  }
+
+  /** Affiche une base, puis en laisse une autre dans le dépôt, à relire avant d'écrire. */
+  async function afficherPuisReordonner(b: Banc, affichee: Valeurs[], reelle: Valeurs[]) {
+    const base = await ecrireBase(b, b.base.seq, affichee);
+    baseStore.getState().remplacer(base);
+    const relue = await ecrireBase(b, base.seq, reelle);
+    baseStore.getState().marquerARelire();
+    return {
+      ligne: b.base.classeurV2.premiereLigneLibre.TabMouvements!,
+      relue,
+      enregistrer: vi.spyOn(b.depot, 'enregistrer'),
+    };
+  }
+  const contenu = (base: BaseChargee) =>
+    base.classeurV2.mouvements.map((m) => [m.ligne, m.date, m.masseG]);
+
+  it('deux mouvements ont échangé leurs lignes : refus, rien n’est écrit', async () => {
+    const b = await creerBanc();
+    const [a, c] = [sortieEcrite(b, 5), sortieEcrite(b, 7)];
+    const { ligne, relue, enregistrer } = await afficherPuisReordonner(b, [a, c], [c, a]);
+    const affiche = b.mouvementDe(ligne);
+    expect(affiche.masseG).toBe(5);
+
+    const issue = await b.store.getState().annuler(affiche);
+
+    expect(contenu(await b.depot.charger())).toEqual(contenu(relue));
+    expect(issue).toMatchObject({
+      type: 'refusee',
+      code: 'mouvement_introuvable',
+      message: MESSAGE_MOUVEMENT_DEPLACE,
+    });
+    expect(enregistrer).not.toHaveBeenCalled();
+    expect(b.store.getState().dernierResultat).toEqual({
+      type: 'refus',
+      message: MESSAGE_MOUVEMENT_DEPLACE,
+    });
+    expect(b.store.getState().enregistrementEnCours).toBeNull();
+    expect(baseStore.getState().ecritureEnCours).toBeNull();
+    // La liste affichée est la base relue : le mouvement s'annule à sa nouvelle place.
+    expect(b.mouvementDe(ligne).masseG).toBe(7);
+    expect(await b.store.getState().annuler(b.mouvementDe(ligne + 1))).toMatchObject({
+      type: 'enregistree',
+      masseG: -5,
+    });
+  });
+
+  it('la ligne porte maintenant un mouvement déjà annulé : le déplacement est dit, pas l’annulation', async () => {
+    const b = await creerBanc();
+    const [a, c] = [sortieEcrite(b, 5), sortieEcrite(b, 7)];
+    const annulation: Valeurs = {
+      ...sortieEcrite(b, -7, 46_301),
+      Remarques: { type: 'texte', valeur: remarqueAnnulation(46_300) },
+    };
+    const { ligne } = await afficherPuisReordonner(b, [a, c, annulation], [c, a, annulation]);
+    const issue = await b.store.getState().annuler(b.mouvementDe(ligne));
+    expect(issue).toMatchObject({ code: 'mouvement_introuvable' });
+  });
+
+  it('la ligne est devenue vide : même refus', async () => {
+    const b = await creerBanc();
+    const { ligne, enregistrer } = await afficherPuisReordonner(b, [sortieEcrite(b, 5)], []);
+    const issue = await b.store.getState().annuler(b.mouvementDe(ligne));
+    expect(issue).toMatchObject({
+      type: 'refusee',
+      code: 'mouvement_introuvable',
+      message: MESSAGE_MOUVEMENT_DEPLACE,
+    });
+    expect(enregistrer).not.toHaveBeenCalled();
+  });
+
+  it('deux mouvements identiques : celui resté à sa ligne s’annule, une seule fois', async () => {
+    const b = await creerBanc();
+    const [a, c] = [sortieEcrite(b, 5), sortieEcrite(b, 7)];
+    const { ligne, relue } = await afficherPuisReordonner(b, [a, a, c], [c, a, a]);
+    const reste = b.mouvementDe(ligne + 1);
+    expect(await b.store.getState().annuler(reste)).toMatchObject({
+      type: 'enregistree',
+      masseG: -5,
+    });
+    const apres = await b.depot.charger();
+    expect(apres.classeurV2.mouvements.length).toBe(relue.classeurV2.mouvements.length + 1);
+    expect(await b.store.getState().annuler(reste)).toMatchObject({
+      type: 'refusee',
+      code: 'deja_annulee',
+      message: MESSAGE_DEJA_ANNULE,
+    });
+    expect((await b.depot.charger()).seq).toBe(apres.seq);
   });
 });
 

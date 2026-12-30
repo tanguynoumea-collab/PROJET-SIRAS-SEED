@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import type { MouvementV2 } from '../../domaine/modele/typesV2';
+import type { MouvementAffiche } from '../../domaine/mouvements/annulation';
 import { baseStore } from '../../store/baseStore';
 import { sortiesStore } from '../../store/sortiesStore';
 import { useUiStore } from '../../store/uiStore';
@@ -30,7 +31,7 @@ function mvt(ligne: number, extra: Partial<MouvementV2> = {}): MouvementV2 {
   });
 }
 
-let annuler: ReturnType<typeof vi.fn<(ligne: number) => Promise<null>>>;
+let annuler: ReturnType<typeof vi.fn<(mouvement: MouvementAffiche) => Promise<null>>>;
 
 beforeEach(() => {
   annuler = vi.fn(() => Promise.resolve(null));
@@ -52,7 +53,7 @@ function poser(mouvements: MouvementV2[]): void {
 
 describe('BoutonAnnulerSortie', () => {
   it('demande une confirmation avant d’annuler', () => {
-    render(<BoutonAnnulerSortie ligneMouvement={7} />);
+    render(<BoutonAnnulerSortie mouvement={mvt(7)} />);
     fireEvent.click(screen.getByRole('button', { name: 'Annuler' }));
     expect(annuler).not.toHaveBeenCalled();
     expect(screen.getByText(/Annuler ce mouvement \?/)).toBeTruthy();
@@ -62,11 +63,11 @@ describe('BoutonAnnulerSortie', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Annuler' }));
     fireEvent.click(screen.getByRole('button', { name: "Confirmer l'annulation" }));
     expect(annuler).toHaveBeenCalledTimes(1);
-    expect(annuler).toHaveBeenCalledWith(7);
+    expect(annuler).toHaveBeenCalledWith(mvt(7));
   });
 
   it('le second clic d’un double clic ne confirme pas', () => {
-    render(<BoutonAnnulerSortie ligneMouvement={7} />);
+    render(<BoutonAnnulerSortie mouvement={mvt(7)} />);
     fireEvent.click(screen.getByRole('button', { name: 'Annuler' }), { detail: 1 });
     const confirmer = screen.getByRole('button', { name: "Confirmer l'annulation" });
     fireEvent.click(confirmer, { detail: 2 });
@@ -76,7 +77,7 @@ describe('BoutonAnnulerSortie', () => {
   });
 
   it('le focus passe à « Revenir », puis revient à « Annuler »', () => {
-    render(<BoutonAnnulerSortie ligneMouvement={7} />);
+    render(<BoutonAnnulerSortie mouvement={mvt(7)} />);
     expect(document.activeElement).toBe(document.body);
     fireEvent.click(screen.getByRole('button', { name: 'Annuler' }));
     const revenir = screen.getByRole('button', { name: 'Revenir' });
@@ -87,14 +88,14 @@ describe('BoutonAnnulerSortie', () => {
 
   it('affiche « Annulation… » désactivé pendant l’enregistrement', () => {
     sortiesStore.setState({ enregistrementEnCours: 7 });
-    render(<BoutonAnnulerSortie ligneMouvement={7} />);
+    render(<BoutonAnnulerSortie mouvement={mvt(7)} />);
     const b = screen.getByRole('button', { name: 'Annulation…' }) as HTMLButtonElement;
     expect(b.disabled).toBe(true);
   });
 
   it('est désactivé avec la raison si la permission est refusée', () => {
     sortiesStore.setState({ permission: () => ({ permis: false, raison: 'Pas de db' }) });
-    render(<BoutonAnnulerSortie ligneMouvement={7} />);
+    render(<BoutonAnnulerSortie mouvement={mvt(7)} />);
     const b = screen.getByRole('button', { name: 'Annuler' }) as HTMLButtonElement;
     expect(b.disabled).toBe(true);
     expect(b.title).toBe('Pas de db');

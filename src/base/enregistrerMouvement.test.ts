@@ -21,6 +21,7 @@ import {
   MESSAGE_BASE_CHANGEE_MOUVEMENT,
   MESSAGE_DEJA_ANNULE,
   MESSAGE_INTERROMPU_MOUVEMENT,
+  MESSAGE_MOUVEMENT_DEPLACE,
   MESSAGE_MOUVEMENTS_EPUISES,
   MESSAGE_NON_ANNULABLE,
   MESSAGE_NON_ENREGISTRE,
@@ -153,6 +154,11 @@ function refusee(i: IssueMouvement): Extract<IssueMouvement, { type: 'refusee' }
 
 const mouvementDe = (b: BaseChargee, ligne: number): MouvementV2 | undefined =>
   v2(b).mouvements.find((m) => m.ligne === ligne);
+/** Demande d'annulation du mouvement tel qu'il est affiché dans cette base. */
+const annulationDe = (affichee: BaseChargee, ligne: number): DemandeMouvement => ({
+  type: 'annulation',
+  mouvement: mouvementDe(affichee, ligne)!,
+});
 const libre = (b: BaseChargee): number => v2(b).premiereLigneLibre.TabMouvements!;
 
 describe('enregistrerMouvement : mouvement typé', () => {
@@ -264,9 +270,7 @@ describe('enregistrerMouvement : annulation', () => {
   it('écrit une ligne de masse opposée, datée du jour, avec la remarque d’annulation', async () => {
     const b = await creerBanc();
     const s = await avecSortie(b);
-    const issue = attendue(
-      await lancer(b, { type: 'annulation', ligneMouvement: s.ligne }, s.base),
-    );
+    const issue = attendue(await lancer(b, annulationDe(s.base, s.ligne), s.base));
     expect(issue.annulation).toBe(true);
     expect(issue.masseG).toBe(-12.5);
     const m = mouvementDe(issue.base, issue.ligne)!;
@@ -279,12 +283,8 @@ describe('enregistrerMouvement : annulation', () => {
   it('une seconde annulation de la même ligne est refusée', async () => {
     const b = await creerBanc();
     const s = await avecSortie(b);
-    const premiere = attendue(
-      await lancer(b, { type: 'annulation', ligneMouvement: s.ligne }, s.base),
-    );
-    const issue = refusee(
-      await lancer(b, { type: 'annulation', ligneMouvement: s.ligne }, premiere.base),
-    );
+    const premiere = attendue(await lancer(b, annulationDe(s.base, s.ligne), s.base));
+    const issue = refusee(await lancer(b, annulationDe(s.base, s.ligne), premiere.base));
     expect(issue.code).toBe('deja_annulee');
     expect(issue.message).toBe(MESSAGE_DEJA_ANNULE);
   });
@@ -292,12 +292,8 @@ describe('enregistrerMouvement : annulation', () => {
   it('une ligne négative et un ajustement ne sont pas annulables ; une ligne absente est introuvable', async () => {
     const b = await creerBanc();
     const s = await avecSortie(b);
-    const annul = attendue(
-      await lancer(b, { type: 'annulation', ligneMouvement: s.ligne }, s.base),
-    );
-    const neg = refusee(
-      await lancer(b, { type: 'annulation', ligneMouvement: annul.ligne }, annul.base),
-    );
+    const annul = attendue(await lancer(b, annulationDe(s.base, s.ligne), s.base));
+    const neg = refusee(await lancer(b, annulationDe(annul.base, annul.ligne), annul.base));
     expect(neg.code).toBe('non_annulable');
     expect(neg.message).toBe(MESSAGE_NON_ANNULABLE);
 
@@ -317,13 +313,17 @@ describe('enregistrerMouvement : annulation', () => {
         annul.base,
       ),
     );
-    const refusAjust = refusee(
-      await lancer(b, { type: 'annulation', ligneMouvement: ajust.ligne }, ajust.base),
-    );
+    const refusAjust = refusee(await lancer(b, annulationDe(ajust.base, ajust.ligne), ajust.base));
     expect(refusAjust.code).toBe('non_annulable');
 
-    const absente = refusee(await lancer(b, { type: 'annulation', ligneMouvement: 99999 }));
+    const absente = refusee(
+      await lancer(b, {
+        type: 'annulation',
+        mouvement: { ...mouvementDe(s.base, s.ligne)!, ligne: 99999 },
+      }),
+    );
     expect(absente.code).toBe('mouvement_introuvable');
+    expect(absente.message).toBe(MESSAGE_MOUVEMENT_DEPLACE);
   });
 
   it('jamais bloquée par le stock, même quand le restant est négatif', async () => {
@@ -343,7 +343,7 @@ describe('enregistrerMouvement : annulation', () => {
     ]);
     const bb = await creerBanc(enorme.bytes);
     const ligne = enorme.lignes.TabMouvements[0]!;
-    const issue = attendue(await lancer(bb, { type: 'annulation', ligneMouvement: ligne }));
+    const issue = attendue(await lancer(bb, annulationDe(bb.base, ligne)));
     expect(mouvementDe(issue.base, issue.ligne)!.masseG).toBe(-999_999);
   });
 
@@ -376,9 +376,7 @@ describe('enregistrerMouvement : annulation', () => {
       },
     ]);
     const bb = await creerBanc(r.bytes);
-    const issue = refusee(
-      await lancer(bb, { type: 'annulation', ligneMouvement: r.lignes.TabMouvements[0]! }),
-    );
+    const issue = refusee(await lancer(bb, annulationDe(bb.base, r.lignes.TabMouvements[0]!)));
     expect(issue.code).toBe('deja_annulee');
   });
 });
@@ -506,9 +504,7 @@ describe('enregistrerMouvement : accusé perdu', () => {
     const b = await creerBanc();
     const s = attendue(await lancer(b, sortie(b)));
     b.etat.regle = panneUneFois(true);
-    const issue = attendue(
-      await lancer(b, { type: 'annulation', ligneMouvement: s.ligne }, s.base),
-    );
+    const issue = attendue(await lancer(b, annulationDe(s.base, s.ligne), s.base));
     b.etat.regle = null;
     expect(issue.retrouveeApresCoupure).toBe(true);
     expect(issue.annulation).toBe(true);
@@ -516,6 +512,38 @@ describe('enregistrerMouvement : accusé perdu', () => {
     expect(m.masseG).toBe(-12.5);
     expect(m.remarques).toBe('Annule le mouvement du ' + formaterDate(AUJOURDHUI));
     expect(v2(await b.depot.charger()).mouvements.length).toBe(v2(s.base).mouvements.length + 1);
+  });
+});
+
+describe('enregistrerMouvement : annulation reprise après une coupure (10.1 D-14)', () => {
+  it('annulation écrite, issue incertaine, nouvel essai : déjà annulée, aucune seconde ligne', async () => {
+    const b = await creerBanc();
+    const s = attendue(await lancer(b, sortie(b)));
+    const demande = annulationDe(s.base, s.ligne);
+    let faite = false;
+    b.etat.regle = (op, _n, c) => {
+      if (faite || op !== 'db.set' || c !== 'base/pointeur') return null;
+      faite = true;
+      return { code: 'unavailable', apresEffet: true };
+    };
+    const horsLigne: Depot = {
+      ...b.depot,
+      charger: async () => {
+        throw new Error('hors ligne');
+      },
+    };
+    const issue = await enregistrerMouvement(demande, {
+      depot: horsLigne,
+      base: s.base,
+      horloge: () => MAINTENANT,
+    });
+    b.etat.regle = null;
+    expect(issue.type).toBe('incertaine');
+
+    const relue = await b.depot.charger();
+    expect(v2(relue).mouvements.length).toBe(v2(s.base).mouvements.length + 1);
+    expect(refusee(await lancer(b, demande, relue)).code).toBe('deja_annulee');
+    expect((await b.depot.charger()).seq).toBe(relue.seq);
   });
 });
 

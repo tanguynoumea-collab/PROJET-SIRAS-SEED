@@ -5,7 +5,9 @@ import {
   construireAnnulation,
   estAnnulation,
   marquerAnnulationsMouvements,
+  memeMouvement,
   remarqueAnnulation,
+  type MouvementAffiche,
 } from './annulation';
 
 const S = dateUtcVersSerie(new Date(Date.UTC(2026, 10, 12)));
@@ -77,5 +79,51 @@ describe('annulation', () => {
     expect(remarqueAnnulation(null)).toBe('Annule le mouvement sans date');
     expect(() => construireAnnulation(sortie(2, { masseG: -1 }), S)).toThrow();
     expect(() => construireAnnulation(sortie(2, { typeMouvement: 'fusion sortie' }), S)).toThrow();
+  });
+});
+
+describe('memeMouvement (10.1 D-14)', () => {
+  it('même ligne et même contenu : le même mouvement', () => {
+    expect(memeMouvement(sortie(2), sortie(2))).toBe(true);
+  });
+
+  it.each<[string, Partial<MouvementAffiche>]>([
+    ['la ligne', { ligne: 3 }],
+    ['l’identifiant', { identifiant: 'EXA-2' }],
+    ['l’identifiant absent', { identifiant: null }],
+    ['la date', { date: S + 1 }],
+    ['la date absente', { date: null }],
+    ['le type', { typeMouvement: 'vente' }],
+    ['le type absent', { typeMouvement: null }],
+    ['le stock visé', { porteSur: 'brut' }],
+    ['la masse', { masseG: 250.01 }],
+    ['la masse absente', { masseG: null }],
+  ])('%s diffère : un autre mouvement', (_nom, extra) => {
+    expect(memeMouvement(sortie(2), sortie(2, extra))).toBe(false);
+    expect(memeMouvement(sortie(2, extra), sortie(2))).toBe(false);
+  });
+
+  it('une masse absente n’est pas une masse nulle', () => {
+    expect(memeMouvement(sortie(2, { masseG: null }), sortie(2, { masseG: 0 }))).toBe(false);
+  });
+
+  it('valeurs absentes des deux côtés : le même mouvement', () => {
+    const vide = {
+      identifiant: null,
+      date: null,
+      typeMouvement: null,
+      porteSur: null,
+      masseG: null,
+    };
+    expect(memeMouvement(sortie(2, vide), sortie(2, vide))).toBe(true);
+  });
+
+  it('casse, « Porte sur » absent et arrondi : comme pour reconnaître une annulation', () => {
+    expect(
+      memeMouvement(
+        sortie(2),
+        sortie(2, { identifiant: 'exa-1', porteSur: null, masseG: 250 + 1e-10 }),
+      ),
+    ).toBe(true);
   });
 });
