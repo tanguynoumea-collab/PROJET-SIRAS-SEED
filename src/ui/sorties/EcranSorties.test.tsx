@@ -1,6 +1,9 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { enregistrerMouvement } from '../../base/enregistrerMouvement';
+import type { IssueMouvement } from '../../base/enregistrerMouvement';
+import { MESSAGES_DEPOT } from '../../base/erreurs';
 import { serieDuJourLocal } from '../../domaine/dates/serie';
 import { MESSAGE_FORMAT_ANCIEN } from '../../domaine/xlsx/erreurs';
 import { baseStore } from '../../store/baseStore';
@@ -8,6 +11,12 @@ import { sortiesStore } from '../../store/sortiesStore';
 import { useUiStore } from '../../store/uiStore';
 import { classeurV2, etatPretV2, lotV2, mouvementV2 } from '../../../tests/fabriques/baseDeTestV2';
 import { EcranSorties } from './EcranSorties';
+
+vi.mock('../../base/enregistrerMouvement', async (original) => ({
+  ...(await original<typeof import('../../base/enregistrerMouvement')>()),
+  enregistrerMouvement: vi.fn(),
+}));
+const relireBaseInitial = sortiesStore.getState().relireBase;
 
 const CLASSES_BOUTON = ['btn', 'btn-secondaire', 'lien-bouton', 'fiche-ligne'];
 function attendreClassesBouton(container: HTMLElement): void {
@@ -477,5 +486,109 @@ describe('focus après une écriture (DR3-B2)', () => {
     sortiesStore.setState({ dernierResultat: succes });
     render(<EcranSorties />);
     expect(document.activeElement).toBe(document.body);
+  });
+});
+
+describe('fin d’une annulation pendant une saisie (10.1 D-06, FIAB-204)', () => {
+  const ANNULEE: IssueMouvement = {
+    type: 'enregistree',
+    base: null,
+    ligne: 3,
+    identifiant: EPUISE,
+    masseG: -500,
+    typeMouvement: 'sortie chantier',
+    annulation: true,
+    retrouveeApresCoupure: false,
+  };
+  const REFUSEE: IssueMouvement = {
+    type: 'refusee',
+    code: 'verrou_occupe',
+    message: 'Base occupée.',
+  };
+
+  beforeEach(async () => {
+    // Un test précédent change l'adresse ; l'événement arrive plus tard et rouvrirait un lot ici.
+    await new Promise((r) => setTimeout(r, 0));
+    useUiStore.setState({ ecran: 'sorties', ligneLot: null });
+    baseStore.setState({ depot: {} as never, ecritureEnCours: null, baseARelire: false });
+  });
+  afterEach(() => {
+    vi.mocked(enregistrerMouvement).mockReset();
+    baseStore.setState({ depot: null, ecritureEnCours: null, baseARelire: false });
+  });
+
+  /** Annule le mouvement depuis l'historique, par le vrai store ; la fonction rendue le termine. */
+  async function annulerDepuisHistorique(): Promise<(issue: IssueMouvement) => Promise<void>> {
+    let finir!: (issue: IssueMouvement) => void;
+    vi.mocked(enregistrerMouvement).mockReturnValue(
+      new Promise<IssueMouvement>((resoudre) => (finir = resoudre)),
+    );
+    render(<EcranSorties />);
+    fireEvent.click(bouton('Annuler'));
+    await act(async () => {
+      fireEvent.click(bouton("Confirmer l'annulation"));
+    });
+    expect(enregistrerMouvement).toHaveBeenCalledTimes(1);
+    expect(bouton('Annulation…').disabled).toBe(true);
+    return (issue) => act(async () => finir(issue));
+  }
+
+  it.each([
+    ['enregistrée', ANNULEE, 'status', 'Mouvement annulé'],
+    ['refusée', REFUSEE, 'alert', 'Base occupée.'],
+  ] as const)(
+    '%s : la masse en cours de frappe garde le focus',
+    async (_nom, issue, role, message) => {
+      const finir = await annulerDepuisHistorique();
+      const masse = champ('sortie-masse') as HTMLInputElement;
+      masse.focus();
+      fireEvent.change(masse, { target: { value: '12' } });
+      await finir(issue);
+      expect(document.activeElement).toBe(masse);
+      // La frappe suivante va là où est le focus.
+      fireEvent.change(document.activeElement!, { target: { value: '125' } });
+      expect(sortiesStore.getState().formulaire.masseTexte).toBe('125');
+      expect(screen.getAllByRole(role).some((z) => z.textContent.includes(message))).toBe(true);
+    },
+  );
+
+  it('une liste déroulante garde aussi le focus', async () => {
+    const finir = await annulerDepuisHistorique();
+    champ('sortie-type').focus();
+    await finir(ANNULEE);
+    expect(document.activeElement).toBe(champ('sortie-type'));
+  });
+
+  it('hors d’un champ : le focus va au message', async () => {
+    const finir = await annulerDepuisHistorique();
+    await finir(REFUSEE);
+    expect(document.activeElement?.textContent).toContain('Base occupée.');
+  });
+});
+
+describe('« Relire la base » après une issue incertaine (10.1 D-07)', () => {
+  it('dit qu’elle est en cours, puis son échec ; le bouton reste', async () => {
+    let echouer!: (e: Error) => void;
+    const charger = () => new Promise<never>((_, rejeter) => (echouer = rejeter));
+    baseStore.setState({ depot: { charger } as never, ecritureEnCours: null });
+    sortiesStore.setState({
+      bloqueJusquaRelecture: true,
+      messageIncertain: 'Résultat incertain.',
+      relireBase: relireBaseInitial,
+    });
+    render(<EcranSorties />);
+    const alertes = () => screen.getAllByRole('alert').map((a) => a.textContent);
+    expect(alertes()).toContain('Résultat incertain.');
+    await act(async () => {
+      fireEvent.click(bouton('Relire la base'));
+    });
+    expect(screen.getByText('Relecture de votre base…').getAttribute('role')).toBe('status');
+    expect(bouton('Relire la base').disabled).toBe(true);
+    await act(async () => echouer(new Error('réseau')));
+    expect(alertes()).toContain(MESSAGES_DEPOT.injoignable);
+    expect(alertes()).toContain('Résultat incertain.');
+    expect(bouton('Relire la base').disabled).toBe(false);
+    expect(bouton('Enregistrer le mouvement').disabled).toBe(true);
+    baseStore.setState({ depot: null });
   });
 });

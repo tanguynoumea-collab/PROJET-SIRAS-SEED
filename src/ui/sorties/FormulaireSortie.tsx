@@ -4,9 +4,11 @@ import { AlertTriangle, CheckCircle2, Info } from 'lucide-react';
 import { TYPES_SAISIS } from '../../domaine/mouvements/controlerMouvement';
 import type { ProblemeMouvement, TypeSaisi } from '../../domaine/mouvements/controlerMouvement';
 import { cleIdentifiant } from '../../domaine/stock/identifiant';
-import { baseStore, useEtatBase } from '../../store/baseStore';
+import { useEtatBase } from '../../store/baseStore';
 import { sortiesStore, useSorties } from '../../store/sortiesStore';
 import { useUiStore } from '../../store/uiStore';
+import { focaliserMessage } from '../focusMessage';
+import { BoutonRelire } from '../reglages/BoutonRelire';
 import { PastilleStatut } from '../stock/PastilleStatut';
 import { ChampLot } from './ChampLot';
 
@@ -79,7 +81,6 @@ function Problemes({ liste, alerte }: { liste: ProblemeMouvement[]; alerte?: boo
 
 export function FormulaireSortie() {
   const etat = useEtatBase();
-  const ecritureEnCours = baseStore((s) => s.ecritureEnCours);
   const formulaire = useSorties((s) => s.formulaire);
   const enCours = useSorties((s) => s.enregistrementEnCours);
   const bloque = useSorties((s) => s.bloqueJusquaRelecture);
@@ -137,13 +138,14 @@ export function FormulaireSortie() {
     else raisonBouton = 'Complétez les champs signalés ci-dessus.';
   }
 
-  // Une annulation se demande tout en bas de l'écran : son issue s'affiche ici, le focus y mène.
+  // Une annulation se demande tout en bas de l'écran : son issue s'affiche ici, le focus y mène, sauf
+  // si un champ est en cours de saisie : la fin de la frappe serait perdue (FIAB-204).
   const zoneResultat = useRef<HTMLDivElement>(null);
   const resultatVu = useRef(resultat);
   useEffect(() => {
     if (resultat === resultatVu.current) return;
     resultatVu.current = resultat;
-    if (resultat !== null) zoneResultat.current?.focus();
+    if (resultat !== null) focaliserMessage(zoneResultat.current);
   }, [resultat]);
 
   let succes: ReactNode = null;
@@ -197,20 +199,13 @@ export function FormulaireSortie() {
         </div>
         {bandeau}
         {bloque ? (
-          <div className="sortie-bandeau" role="alert">
-            <p className="sortie-erreur">
+          <div className="sortie-bandeau">
+            <p className="sortie-erreur" role="alert">
               <AlertTriangle size={18} strokeWidth={1.75} aria-hidden="true" />
               <span>{messageIncertain}</span>
             </p>
             <div className="sortie-actions">
-              <button
-                type="button"
-                className="btn"
-                disabled={ecritureEnCours !== null}
-                onClick={() => void sortiesStore.getState().relireBase()}
-              >
-                Relire la base
-              </button>
+              <BoutonRelire relire={() => sortiesStore.getState().relireBase()} />
             </div>
           </div>
         ) : null}
