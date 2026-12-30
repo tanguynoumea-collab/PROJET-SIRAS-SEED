@@ -2,13 +2,14 @@
 // et un bouton qui dit ce qu'il fait. Aucun affichage optimiste : le store n'écrit qu'après relecture.
 // Vrai formulaire : Entrée enregistre, mais ne confirme jamais l'annulation d'une clôture.
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { FormEvent, KeyboardEvent } from 'react';
+import type { FormEvent, KeyboardEvent, MouseEvent } from 'react';
 import { AlertTriangle } from 'lucide-react';
 import type { ProblemeGeste } from '../../domaine/gestes/types';
 import { useEtatBase } from '../../store/baseStore';
 import { gesteStore, useGeste } from '../../store/gesteStore';
 import type { TypeGesteOuvert } from '../../store/gesteStore';
 import { RAISON_BASE } from '../../store/messages';
+import { suiteDeDoubleClic } from '../doubleClic';
 import { GesteAnnulerCloture } from './GesteAnnulerCloture';
 import { GesteCloture } from './GesteCloture';
 import { GesteTest } from './GesteTest';
@@ -164,8 +165,8 @@ export function PanneauGeste({ ligne, onFerme }: Props) {
     gesteStore.getState().modifier({ confirmation: false });
   };
 
-  const confirmerAnnulation = (): void => {
-    if (!envoiPossible()) return;
+  const confirmerAnnulation = (e: MouseEvent): void => {
+    if (suiteDeDoubleClic(e) || !envoiPossible()) return;
     void gesteStore.getState().valider();
   };
 

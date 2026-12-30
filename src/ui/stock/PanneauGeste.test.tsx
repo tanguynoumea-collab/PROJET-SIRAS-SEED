@@ -293,6 +293,17 @@ describe('PanneauGeste : formulaire validé par Entrée', () => {
     expect(valider).toHaveBeenCalledTimes(1);
   });
 
+  it('le second clic d’un double clic ne confirme pas l’annulation', () => {
+    const valider = vi.fn().mockResolvedValue(null);
+    gesteStore.setState({ valider } as never);
+    ouvrir('annulation_cloture', 4);
+    fireEvent.submit(formulaireDe('Annuler la clôture'));
+    fireEvent.click(bouton("Confirmer l'annulation"), { detail: 2 });
+    expect(valider).not.toHaveBeenCalled();
+    fireEvent.click(bouton("Confirmer l'annulation"), { detail: 1 });
+    expect(valider).toHaveBeenCalledTimes(1);
+  });
+
   it('« Revenir » rend le focus à « Annuler la clôture… »', () => {
     ouvrir('annulation_cloture', 4);
     fireEvent.submit(formulaireDe('Annuler la clôture'));

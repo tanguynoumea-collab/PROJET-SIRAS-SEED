@@ -338,6 +338,8 @@ button {
   .onglets {
     position: fixed;
     inset: auto 0 0 0;
+    /* Au-dessus du contenu positionné, dont le menu « Autres actions ». */
+    z-index: 20;
     display: flex;
     background: var(--rail);
     color: var(--texte-rail);

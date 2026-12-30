@@ -64,6 +64,26 @@ describe('BoutonAnnulerSortie', () => {
     expect(annuler).toHaveBeenCalledWith(7);
   });
 
+  it('le second clic d’un double clic ne confirme pas', () => {
+    render(<BoutonAnnulerSortie ligneMouvement={7} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Annuler' }), { detail: 1 });
+    const confirmer = screen.getByRole('button', { name: "Confirmer l'annulation" });
+    fireEvent.click(confirmer, { detail: 2 });
+    expect(annuler).not.toHaveBeenCalled();
+    fireEvent.click(confirmer, { detail: 1 });
+    expect(annuler).toHaveBeenCalledTimes(1);
+  });
+
+  it('le focus passe à « Revenir », puis revient à « Annuler »', () => {
+    render(<BoutonAnnulerSortie ligneMouvement={7} />);
+    expect(document.activeElement).toBe(document.body);
+    fireEvent.click(screen.getByRole('button', { name: 'Annuler' }));
+    const revenir = screen.getByRole('button', { name: 'Revenir' });
+    expect(document.activeElement).toBe(revenir);
+    fireEvent.click(revenir);
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Annuler' }));
+  });
+
   it('affiche « Annulation… » désactivé pendant l’enregistrement', () => {
     sortiesStore.setState({ enregistrementEnCours: 7 });
     render(<BoutonAnnulerSortie ligneMouvement={7} />);

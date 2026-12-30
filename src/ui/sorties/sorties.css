@@ -92,6 +92,13 @@
   flex-wrap: wrap;
   gap: var(--esp-2);
   align-items: center;
+  min-width: 220px;
+}
+
+/* Le tableau défile dans sa carte : un numéro de lot ou un bouton ne se coupe pas en deux. */
+.table-diag .lien-bouton,
+.sortie-confirmation .btn {
+  white-space: nowrap;
 }
 
 .sortie-champ-large {
