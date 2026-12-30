@@ -344,6 +344,67 @@ describe('FicheLotVue (format 2)', () => {
     expect(container.textContent).not.toMatch(/≈/);
   });
 
+  it('le panneau s’ouvre sous l’étiquette et « Voir l’espèce », avant le bloc Stock (D-05)', () => {
+    baseStore.setState({ etat: base() });
+    const { container } = render(<FicheLotVue ligne={3} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Enregistrer le tri' }));
+    const ordre = [
+      container.querySelector('.etiquette')!,
+      screen.getByRole('button', { name: "Voir l'espèce" }),
+      screen.getByRole('form', { name: 'Enregistrer le tri' }),
+      screen.getByRole('region', { name: 'Stock' }),
+    ];
+    ordre.slice(1).forEach((suivant, i) => {
+      expect(
+        ordre[i]!.compareDocumentPosition(suivant) & Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+    });
+    expect(container.querySelector('.fiche-actions')).toBeNull();
+  });
+
+  const etiquette = (c: HTMLElement): string =>
+    sansEspaces(c.querySelector('.etiquette')!.textContent);
+
+  it.each([
+    ['tri', 'Enregistrer le tri', 800],
+    ['masse_triee', 'Enregistrer la masse triée', null],
+  ] as const)('%s : l’étiquette suit la masse saisie (D-05)', (_type, bouton, brute) => {
+    const l = lotV2(2, { masseBruteG: brute, masseTrieeG: null });
+    baseStore.setState({ etat: etatPretV2(classeurV2([l], [], [])) });
+    const { container } = render(<FicheLotVue ligne={2} />);
+    fireEvent.click(screen.getByRole('button', { name: bouton }));
+    const saisir = (value: string): void => {
+      fireEvent.change(screen.getByLabelText('Masse triée (g)'), { target: { value } });
+    };
+    expect(etiquette(container)).not.toContain('Massetriée');
+    for (const illisible of ['5x', '', '0']) {
+      saisir('500');
+      expect(etiquette(container)).toContain('Massetriée500g');
+      saisir(illisible);
+      expect(etiquette(container)).not.toContain('Massetriée');
+    }
+  });
+
+  it.each(['test', 'cloture'] as const)('%s : jamais de masse sur l’étiquette', (type) => {
+    baseStore.setState({ etat: base() });
+    const { container } = render(<FicheLotVue ligne={2} />);
+    act(() => {
+      gesteStore.getState().ouvrir(type, 2);
+      gesteStore.getState().modifier({ masseTexte: '500' });
+    });
+    expect(etiquette(container)).not.toContain('Massetriée');
+  });
+
+  it('panneau ouvert : pas de « Saisir un test » dans le bloc Tests ; Annuler le rend et le vise', async () => {
+    baseStore.setState({ etat: base() });
+    render(<FicheLotVue ligne={3} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Saisir un test' }));
+    expect(screen.queryByRole('button', { name: 'Saisir un test' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Annuler' }));
+    const bouton = screen.getByRole('button', { name: 'Saisir un test' });
+    await vi.waitFor(() => expect(document.activeElement).toBe(bouton));
+  });
+
   it("l'écran Stock affiche la fiche de la ligne ouverte", () => {
     baseStore.setState({ etat: base() });
     useUiStore.getState().ouvrirLot(2);
