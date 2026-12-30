@@ -132,6 +132,7 @@ Progress: [██████████] 100 %
 
 - Milestone v1.2 : phases 8 (calculs, tableau de bord, alertes), 9 (fiche espèce éditable), 10 (finitions 999.5 promu, gate, audits, publication 0.3.0)
 
+- Phase 10.1 inserted after Phase 10: Corrections de l'audit du cycle 3 (URGENT) : FIAB-201 et les défauts retenus (audits/saas-council-2026-12-30.md)
 - Phase 04.1 inserted after Phase 4: Corrections audit council 1 (URGENT)
 - Phase 04.2 inserted after Phase 4: Corrections audit council 2 (URGENT)
 - Phase 07.1 inserted after Phase 7: Corrections de l'audit du cycle 2 (URGENT) : ARCH-101 et les 26 mineurs retenus au triage du 14/12 (audits/saas-council-2026-12-14.md)

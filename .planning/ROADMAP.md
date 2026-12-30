@@ -132,6 +132,19 @@ Plans:
 
 **UI hint**: yes
 
+### Phase 10.1: Corrections de l'audit du cycle 3 (INSERTED)
+**Goal**: Aucun refus d'écriture ne passe inaperçu, aucune frappe n'est coupée, et les régressions relevées par l'audit du cycle 3 sont tenues par des tests.
+**Depends on**: Phase 10
+**Requirements:** AUD-01
+**Note**: phase insérée après l'audit du 30/12 (`audits/saas-council-2026-12-30.md`). Le triage de Tanguy est différé : seuls les vrais défauts sont corrigés ici.
+**Success Criteria** (what must be TRUE):
+  1. Un enregistrement d'espèce ou de geste refusé se voit depuis n'importe quel écran, et la saisie est toujours là au retour.
+  2. Après le refus d'un geste, le focus est sur le message, prouvé avec le vrai store.
+  3. La fin d'une annulation ne déplace jamais le focus d'un champ en cours de frappe.
+  4. Le contenu du fichier exporté depuis l'écran est vérifié par un test de bout en bout.
+  5. `donnees/` est ignoré en entier, et aucun nom de fichier suivi ne porte le prénom de l'utilisatrice.
+**Plans:** 0 plans
+
 ## Progress
 
 | Phase | Plans Complete | Status | Completed |
@@ -139,6 +152,7 @@ Plans:
 | 8. Calculs, tableau de bord et alertes | 12/12 | Complete   | 2026-12-30 |
 | 9. Fiche espèce éditable | 15/15 | Complete   | 2026-12-30 |
 | 10. Finitions, design, audits et publication | 8/8 | In progress | - |
+| 10.1. Corrections de l'audit du cycle 3 | 0/0 | Planning | - |
 
 ## Backlog
 
