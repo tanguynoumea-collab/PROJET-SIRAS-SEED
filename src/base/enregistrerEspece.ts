@@ -121,7 +121,14 @@ export async function enregistrerEspece(
     ecritureRetrouvee: (relu) => modificationRetrouvee(relu.classeurV2.attributsEspeces, m),
   });
 
-  if (issue.type === 'incertaine') {
+  // `injoignable` avec une base relue = accusé perdu, modification non retrouvée. Deux versions de
+  // plus ou davantage : elle a pu être écrite puis recouverte, rien ne prouve qu'elle a échoué.
+  const recouverte =
+    issue.type === 'refusee' &&
+    issue.code === 'injoignable' &&
+    issue.baseRelue !== undefined &&
+    issue.baseRelue.seq > base.seq + 1;
+  if (issue.type === 'incertaine' || recouverte) {
     return { type: 'incertaine', message: MESSAGE_INTERROMPU_ESPECE };
   }
   if (issue.type === 'refusee') {

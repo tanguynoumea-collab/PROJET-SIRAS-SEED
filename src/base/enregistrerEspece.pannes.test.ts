@@ -177,6 +177,26 @@ describe('enregistrerEspece : accusé perdu', () => {
     expect(issue).toEqual({ type: 'incertaine', message: MESSAGE_INTERROMPU_ESPECE });
   });
 
+  it('écrite puis réécrite par un autre onglet avant la relecture : incertaine', async () => {
+    const b = await creerBancEspece();
+    b.etat.regle = b.panneUneFois(true);
+    const depot: Depot = {
+      ...b.depot,
+      charger: async () => {
+        b.etat.temps += 10_000;
+        const autre = await b.depotAutreOnglet();
+        const ecrite = await autre.charger();
+        const reecrite = await modifierEspece(ecrite.octets, duree(ecrite, 48));
+        await autre.enregistrer(reecrite.bytes, { seqCharge: ecrite.seq, origine: 'ecriture' });
+        return b.depot.charger();
+      },
+    };
+    const issue = await lancer(b, duree(b.base), b.base, depot);
+    b.etat.regle = null;
+    // Notre écriture a eu lieu : l'annoncer comme non enregistrée serait faux.
+    expect(issue).toEqual({ type: 'incertaine', message: MESSAGE_INTERROMPU_ESPECE });
+  });
+
   it('écrite puis relecture impossible : incertaine', async () => {
     const b = await creerBancEspece();
     b.etat.regle = b.panneUneFois(true);
