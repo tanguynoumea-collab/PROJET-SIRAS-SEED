@@ -59,7 +59,7 @@ function valeur<T>(c: Carte<T>): T {
 }
 
 const attributs = [
-  attributsV2(2, A, seuil(500)),
+  attributsV2(2, A, seuil(2000)),
   attributsV2(3, B, seuil(10)),
   attributsV2(4, C, seuil(10)),
   attributsV2(5, D, seuil(10)),
@@ -132,7 +132,7 @@ describe('construireFicheEspece', () => {
 });
 
 describe('espèce suivante à renseigner (D-18)', () => {
-  // Ordre de « Stock par espèce » : avec lot disponible (A, 3 lots ; B, D, 1 lot), puis sans (C).
+  // Ordre de « Stock par espèce » : avec lot disponible (A, 3 lots ; D puis B, 1 lot chacun), puis sans (C).
   const liste = (extra: Record<string, Partial<AttributsEspece>> = {}) =>
     [A, B, C, D, E].map((nom, i) => attributsV2(i + 2, nom, extra[nom]));
   const enStock = [
@@ -148,17 +148,17 @@ describe('espèce suivante à renseigner (D-18)', () => {
   const faite = { port: renseigne('Arbre') };
 
   it('suit l’ordre du tableau de bord, puis repart du début', () => {
-    expect([suivante(2), suivante(3), suivante(5), suivante(4)]).toEqual([3, 5, 4, 2]);
+    expect([suivante(2), suivante(3), suivante(5), suivante(4)]).toEqual([5, 4, 3, 2]);
   });
 
   it('saute une espèce dont un attribut est renseigné, pas une durée illisible', () => {
-    expect(suivante(2, liste({ [B]: faite }))).toBe(5);
-    expect(suivante(2, liste({ [B]: { dureeConservation: illisible } }))).toBe(3);
+    expect(suivante(2, liste({ [D]: faite }))).toBe(3);
+    expect(suivante(2, liste({ [D]: { dureeConservation: illisible } }))).toBe(5);
   });
 
   it('part du début quand l’espèce courante n’a aucun lot en stock', () => {
     expect(suivante(6)).toBe(2);
-    expect(suivante(6, liste({ [A]: faite }))).toBe(3);
+    expect(suivante(6, liste({ [A]: faite }))).toBe(5);
   });
 
   it('exclut la courante et rend null quand il ne reste rien', () => {
@@ -168,7 +168,7 @@ describe('espèce suivante à renseigner (D-18)', () => {
   });
 
   it('une ligne répétée vaut la première ligne du nom', () => {
-    expect(suivante(7, [...liste(), attributsV2(7, A)])).toBe(3);
+    expect(suivante(7, [...liste(), attributsV2(7, A)])).toBe(5);
   });
 });
 
