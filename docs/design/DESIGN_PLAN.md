@@ -696,7 +696,7 @@ Hiérarchie : ① le bandeau, seul élément à porter `--a-verifier` en liseré
 | Ce qui vieillit | Histogramme et invitation à renseigner les durées | — | — | « Aucun lot n'a dépassé sa durée » | Colonne « sans date » |
 | À compléter | — | — | — | « Tous les lots sont comptés et testés » | « Test sans date » |
 | Fiche espèce | Attribut « non renseigné » en `--texte-doux`, jamais 0 ni un blanc | Squelette | Espèce disparue après relecture : « Relisez la base » | « Aucun lot de cette espèce » | « Valeur illisible dans le classeur : … », corrigeable |
-| Enregistrement | — | « Enregistrement… », rien d'optimiste | Valeur changée ailleurs : « Cette valeur a changé depuis l'ouverture. Relisez la base » ; lecture seule : bouton désactivé avec sa raison | — | — |
+| Enregistrement | — | « Enregistrement… », rien d'optimiste | Valeur changée ailleurs : « Cette valeur a changé depuis l'ouverture : vérifiez-la, puis enregistrez de nouveau » ; lecture seule : bouton désactivé avec sa raison | — | — |
 
 ### 16.9 Points de rupture et accessibilité
 
