@@ -12,6 +12,7 @@ import { EcranStock } from '../stock/EcranStock';
 import { EcranAide } from '../aide/EcranAide';
 import { EcranReception } from '../reception/EcranReception';
 import { EcranSorties } from '../sorties/EcranSorties';
+import { EcranTableau } from '../tableau/EcranTableau';
 
 function Pastille() {
   const manquantes = useNombreManquantes();
@@ -50,6 +51,8 @@ export function Shell() {
               <PageReglages />
             ) : ecran === 'stock' ? (
               <EcranStock />
+            ) : ecran === 'tableau' ? (
+              <EcranTableau />
             ) : ecran === 'export' ? (
               <EcranExport />
             ) : ecran === 'reception' ? (

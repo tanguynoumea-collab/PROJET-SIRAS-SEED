@@ -1,0 +1,33 @@
+/* Écran Tableau de bord (DESIGN_PLAN 16.5, 16.9) : deux colonnes dès 1100 px, une seule en dessous. */
+.tableau,
+.tableau-colonne,
+.tableau-squelette {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-5);
+}
+
+.tableau-grille {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--esp-5);
+}
+
+.tableau-grille > *,
+.tableau-colonne > * {
+  min-width: 0;
+}
+
+@media (min-width: 1100px) {
+  .tableau-grille {
+    grid-template-columns: minmax(0, 1fr) 372px;
+  }
+}
+
+.tableau-squelette-bloc {
+  min-height: 160px;
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon-carte);
+  background: var(--carte);
+}
