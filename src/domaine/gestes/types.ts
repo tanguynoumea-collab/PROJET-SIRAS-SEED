@@ -61,7 +61,8 @@ export type CodeProblemeGeste =
   | 'type_test_absent'
   | 'valeur_invalide'
   | 'taux_hors_bornes'
-  | 'test_en_double';
+  | 'test_en_double'
+  | 'test_meme_date';
 
 export interface ProblemeGeste {
   code: CodeProblemeGeste;
@@ -152,6 +153,8 @@ export const MESSAGES_GESTE = {
   grainesParGramme: 'Indiquez le nombre de graines par gramme, supérieur à 0.',
   taux: 'Indiquez un taux de germination entre 0 et 100 %.',
   testEnDouble: 'Ce test est déjà enregistré pour ce lot à cette date.',
+  testMemeDate:
+    'Un autre test du même type porte cette date : à date égale, les calculs gardent le premier saisi.',
   statutTest: (statut: string) =>
     `Ce lot est clôturé (${statut}) : annulez la clôture avant de saisir un test.`,
 } as const;

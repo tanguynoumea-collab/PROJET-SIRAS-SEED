@@ -3,6 +3,7 @@
 import { ENTETES_V2 } from '../modele/colonnesV2';
 import { analyserPoids } from '../mouvements/masse';
 import type { ValeurCellule } from '../modele/types';
+import type { LotCalcule } from '../stock/vueLots';
 import { controlerDateGeste, date, nombre, probleme, resultat, texte, trouverLot } from './commun';
 import {
   MESSAGES_GESTE,
@@ -13,6 +14,27 @@ import {
 } from './types';
 
 const EPSILON = 1e-9;
+
+/**
+ * Tests de même type et de même date à valeur lisible : le doublon exact l'emporte, sinon on dit
+ * que les calculs gardent le premier saisi ce jour-là (D-16), même avant la saisie de la valeur.
+ */
+function controlerMemeDate(
+  lc: LotCalcule | null,
+  type: string,
+  serie: number | null,
+  valeur: number | null,
+): ProblemeGeste[] {
+  if (lc === null || serie === null) return [];
+  const memeDate = lc.tests
+    .filter((t) => t.type?.toLowerCase() === type && t.date === serie)
+    .map((t) => (type === 'comptage' ? t.grainesParGramme : t.tauxGermination))
+    .filter((v): v is number => v !== null);
+  if (memeDate.length === 0) return [];
+  return valeur !== null && memeDate.some((v) => Math.abs(v - valeur) < EPSILON)
+    ? [probleme('test_en_double', 'valeur', 'avertissement', MESSAGES_GESTE.testEnDouble)]
+    : [probleme('test_meme_date', 'date', 'avertissement', MESSAGES_GESTE.testMemeDate)];
+}
 
 export function controlerTest(saisie: SaisieTest, ctx: ContexteGeste): ResultatGeste {
   const { vue, listes, aujourdhui } = ctx;
@@ -63,19 +85,7 @@ export function controlerTest(saisie: SaisieTest, ctx: ContexteGeste): ResultatG
     }),
   );
 
-  // Doublon : même type, même date, même valeur
-  if (lc !== null && valeurEcrite !== null && saisie.dateSerie !== null) {
-    const doublon = lc.tests.some((t) => {
-      if (t.type?.toLowerCase() !== type || t.date !== saisie.dateSerie) return false;
-      const existante = type === 'comptage' ? t.grainesParGramme : t.tauxGermination;
-      return existante !== null && Math.abs(existante - valeurEcrite) < EPSILON;
-    });
-    if (doublon) {
-      problemes.push(
-        probleme('test_en_double', 'valeur', 'avertissement', MESSAGES_GESTE.testEnDouble),
-      );
-    }
-  }
+  problemes.push(...controlerMemeDate(lc, typeValide ? type : '', saisie.dateSerie, valeurEcrite));
 
   if (lc === null || valeurEcrite === null || nomColonne === null || saisie.dateSerie === null) {
     return resultat(problemes, lc, null, null, null);

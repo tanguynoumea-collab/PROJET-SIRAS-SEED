@@ -45,6 +45,8 @@ export function controlerTri(saisie: SaisieTri, ctx: ContexteGeste): ResultatGes
   if (masse === null) {
     problemes.push(probleme('masse_invalide', 'masse', 'erreur', MESSAGES_GESTE.masse));
   } else if (lc?.lot.masseBruteG != null && masse > lc.lot.masseBruteG) {
+    // D-15 : avertissement seulement. La brute n'est plus modifiable dans l'app, bloquer empêcherait
+    // d'enregistrer un tri réel (à la réception, c'est une erreur : voir controlerMasses).
     problemes.push(
       probleme(
         'masse_superieure_brute',

@@ -111,7 +111,10 @@ export function analyserMasse(
   return { grammes, problemes };
 }
 
-/** Cohérence des deux masses, en grammes. */
+/**
+ * Cohérence des deux masses, en grammes. D-15 : la triée au-dessus de la brute bloque ici, les deux
+ * masses se corrigent sur place (au tri, simple avertissement : voir controlerTri).
+ */
 export function controlerMasses(brute: number | null, triee: number | null): Probleme[] {
   const problemes: Probleme[] = [];
   if (brute !== null && triee !== null && triee > brute) {
