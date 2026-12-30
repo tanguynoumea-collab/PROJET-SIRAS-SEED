@@ -46,8 +46,8 @@ plants (ESP-04) ; finitions DR2 et champs FIN-01 (phase 10).
 - **D-09:** Réutiliser `confirmerEcriture` (accusé perdu, base modifiée, relecture) et `executerEcriture` (verrou, base à jour,
   blocage après issue incertaine). Nouvelle clé de verrou `'espece'`. Le comparateur après accusé perdu lit la ligne de l'espèce :
   chaque champ écrit porte la nouvelle valeur, vidage compris.
-- **D-10:** Valeur changée ailleurs depuis l'ouverture : refus, « Cette valeur a changé depuis l'ouverture. Relisez la base ». Le
-  formulaire reste ouvert avec la saisie ; « Avant » montre la valeur relue.
+- **D-10:** Valeur changée ailleurs depuis l'ouverture : refus, « Cette valeur a changé depuis l'ouverture : vérifiez-la, puis
+  enregistrez de nouveau » (l'app vient de relire la base, ne pas le redemander). Le formulaire reste ouvert avec la saisie ; « Avant » montre la valeur relue.
 - **D-11:** Permission : une fonction pure dans le style de `disponibilites.ts`. Capacité absente, base en repli ou non prête : lecture
   seule, bouton désactivé avec sa raison. Une information manquante donne toujours « refusé ».
 - **D-12:** L'export garde `SIRAS_EMPREINTE` inchangée après modification d'une espèce, et `SIRAS_EMPREINTE_ESPECES` suit les
