@@ -2,11 +2,12 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { enregistrerEspece, type IssueEspece } from '../../base/enregistrerEspece';
-import type { Depot } from '../../base/types';
+import { MESSAGES_DEPOT } from '../../base/erreurs';
+import type { BaseChargee, Depot } from '../../base/types';
 import type { AttributsEspece } from '../../domaine/modele/typesV2';
 import { MESSAGE_CASE_FORMULE } from '../../domaine/xlsx/modifierEspece';
 import type { Plateforme } from '../../plateforme/types';
-import { baseStore } from '../../store/baseStore';
+import { baseStore, MESSAGE_ECRITURE_EN_COURS } from '../../store/baseStore';
 import { especeStore } from '../../store/especeStore';
 import { classeurV2, etatPretV2, listesV2 } from '../../../tests/fabriques/baseDeTestV2';
 import { attributsV2 } from '../../../tests/fabriques/classeurV2';
@@ -223,5 +224,53 @@ describe('PanneauEspece', () => {
     expect(screen.getByRole('button', { name: 'Relire la base' })).toBeTruthy();
     expect(enregistrer().disabled).toBe(true);
     expect(decrit(enregistrer())).toBe('Relisez la base avant de continuer.');
+  });
+
+  it('incertain : champs désactivés, relecture annoncée, échec dit et bouton toujours là', async () => {
+    vi.mocked(enregistrerEspece).mockResolvedValue({ type: 'incertaine', message: 'Coupure.' });
+    let echouer!: (e: Error) => void;
+    const charger = () => new Promise<BaseChargee>((_, rejeter) => (echouer = rejeter));
+    baseStore.setState({ depot: { charger } as unknown as Depot });
+    const { container } = afficher();
+    saisir('Seuil minimal (g)', '600');
+    await act(async () => {
+      fireEvent.click(enregistrer());
+    });
+    for (const i of container.querySelectorAll('input')) expect(i.disabled).toBe(true);
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Annuler' }).disabled).toBe(false);
+    const relire = () => screen.getByRole<HTMLButtonElement>('button', { name: 'Relire la base' });
+    await act(async () => {
+      fireEvent.click(relire());
+    });
+    const encours = screen.getByText('Relecture de votre base…');
+    expect(encours.getAttribute('role')).toBe('status');
+    // Une zone `status` dans une zone `alert` serait annoncée deux fois.
+    expect(encours.closest('[role="alert"]')).toBeNull();
+    await act(async () => echouer(new Error('réseau')));
+    expect(screen.getAllByRole('alert').map((a) => a.textContent)).toEqual([
+      'Coupure.',
+      MESSAGES_DEPOT.injoignable,
+    ]);
+    expect(relire().disabled).toBe(false);
+  });
+
+  it('retour sur la fiche avec un refus : le focus va au message, pas au champ', () => {
+    afficher();
+    cleanup();
+    especeStore.setState({ dernierResultat: { type: 'refus', message: 'Refus test.', ligne: 2 } });
+    render(<PanneauEspece onFerme={vi.fn()} />);
+    expect(document.activeElement).toBe(screen.getByRole('alert'));
+  });
+
+  it('refus reçu pendant la frappe : le focus reste dans le champ, le message est annoncé', async () => {
+    const { container } = afficher();
+    saisir('Port', 'Arbuste');
+    champ('Port').focus();
+    act(() => baseStore.setState({ ecritureEnCours: 'sortie' }));
+    await act(async () => {
+      fireEvent.submit(container.querySelector('form')!);
+    });
+    expect(screen.getByRole('alert').textContent).toBe(MESSAGE_ECRITURE_EN_COURS);
+    expect(document.activeElement).toBe(champ('Port'));
   });
 });

@@ -8,7 +8,9 @@ import { propositions } from '../../domaine/especes/saisieEspece';
 import { useEtatBase } from '../../store/baseStore';
 import { especeStore, useEspece } from '../../store/especeStore';
 import { RAISON_BASE } from '../../store/messages';
+import { focaliserMessage } from '../focusMessage';
 import { pluriel } from '../formats';
+import { BoutonRelire } from '../reglages/BoutonRelire';
 import { ChampAttribut } from './ChampAttribut';
 
 export function PanneauEspece({ onFerme }: { onFerme: () => void }) {
@@ -29,15 +31,15 @@ export function PanneauEspece({ onFerme }: { onFerme: () => void }) {
     [attributs],
   );
 
-  // Focus sur le premier champ à l'ouverture : « Seuil minimal (g) ».
+  // À l'ouverture : le premier champ, « Seuil minimal (g) », ou le refus qui attendait ici.
   const ligne = edition?.ligne;
   useEffect(() => {
-    formulaire.current?.querySelector<HTMLElement>('input:not([disabled])')?.focus();
+    const premier = formulaire.current?.querySelector<HTMLElement>('input:not([disabled])');
+    (refRefus.current ?? premier)?.focus();
   }, [ligne]);
 
-  // Après un refus, le bouton désactivé a perdu le focus : il va au message.
   useEffect(() => {
-    if (resultat?.type === 'refus') refRefus.current?.focus();
+    if (resultat?.type === 'refus') focaliserMessage(refRefus.current);
   }, [resultat]);
 
   if (edition === null || saisie === null) return null;
@@ -74,6 +76,11 @@ export function PanneauEspece({ onFerme }: { onFerme: () => void }) {
     // Les erreurs sont déjà sous leurs champs : le focus sur le premier les annonce.
     formulaire.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
     void especeStore.getState().valider();
+    // L'écriture commence : tout va être désactivé, mais tous les navigateurs ne retirent pas le focus
+    // d'eux-mêmes. Le champ validé par Entrée le garderait, et le message d'un refus ne l'aurait pas.
+    // Ici et non dans un effet : un champ déjà désactivé peut ignorer `blur`.
+    const actif = document.activeElement;
+    if (especeStore.getState().enregistrementEnCours && actif instanceof HTMLElement) actif.blur();
   };
 
   return (
@@ -88,18 +95,12 @@ export function PanneauEspece({ onFerme }: { onFerme: () => void }) {
     >
       <h4 id="panneau-espece-titre">Modifier les attributs</h4>
       {bloque ? (
-        <div role="alert" className="geste-bandeau">
-          <p className="geste-erreur">
+        <div className="geste-bandeau">
+          <p role="alert" className="geste-erreur" ref={refRefus} tabIndex={-1}>
             <AlertTriangle size={18} strokeWidth={1.75} aria-hidden="true" />
             <span>{messageIncertain}</span>
           </p>
-          <button
-            type="button"
-            className="btn"
-            onClick={() => void especeStore.getState().relireBase()}
-          >
-            Relire la base
-          </button>
+          <BoutonRelire relire={() => especeStore.getState().relireBase()} />
         </div>
       ) : null}
       {ici?.type === 'refus' && !bloque ? (
@@ -118,7 +119,8 @@ export function PanneauEspece({ onFerme }: { onFerme: () => void }) {
             changement={changements.find((c) => c.cle === cle)}
             erreur={controle?.erreurs[cle]}
             propositions={listes.get(cle) ?? []}
-            desactive={desactive}
+            // Une relecture qui retrouve la modification ferme le panneau : rien ne se saisit avant.
+            desactive={desactive || bloque}
             onChanger={(texte) => especeStore.getState().changer(cle, texte)}
             onVider={() => especeStore.getState().vider(cle)}
             onRetablir={() => especeStore.getState().retablir(cle)}

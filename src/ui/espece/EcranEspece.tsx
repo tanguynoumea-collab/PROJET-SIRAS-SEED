@@ -3,12 +3,14 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { AlertTriangle, ArrowLeft } from 'lucide-react';
 import { construireFicheEspece, suivanteARenseigner } from '../../domaine/especes/ficheEspece';
+import { useRaisonVerrou } from '../../store/attente';
 import { useEtatBase } from '../../store/baseStore';
 import { especeStore, useEspece } from '../../store/especeStore';
 import { RAISON_BASE } from '../../store/messages';
 import { useSynthese } from '../../store/synthese';
 import { useUiStore } from '../../store/uiStore';
 import { BaseIndisponible } from '../base/BaseIndisponible';
+import { focaliserMessage } from '../focusMessage';
 import { BoutonRelire } from '../reglages/BoutonRelire';
 import { AttributsVue } from './AttributsVue';
 import { LotsEspeceVue } from './LotsEspeceVue';
@@ -29,6 +31,7 @@ export function EcranEspece() {
   const enCours = useEspece((s) => s.enregistrementEnCours);
   const resultat = useEspece((s) => s.dernierResultat);
   const synthese = useSynthese();
+  const verrou = useRaisonVerrou();
   const refModifier = useRef<HTMLButtonElement>(null);
   const refSucces = useRef<HTMLParagraphElement>(null);
   // Un résultat déjà là au montage ne déplace pas le focus.
@@ -49,9 +52,12 @@ export function EcranEspece() {
     edition.ligne === fiche.attributs.ligne &&
     edition.origine.espece === fiche.attributs.espece &&
     edition.origine.code === fiche.attributs.code;
-  // Le refus ou le succès porte sur la ligne affichée ; il ne s'écrit ici que panneau fermé.
+  // Le refus ou le succès porte sur la ligne affichée ; il ne s'écrit ici que panneau fermé. S'il
+  // nomme une autre espèce, qui a changé de place, le bandeau du Shell le porte.
   const ligneAffichee = fiche?.attributs.ligne ?? ligne;
-  const ici = !ouvert && resultat?.ligne === ligneAffichee ? resultat : null;
+  const pourCetteEspece =
+    resultat?.espece === undefined || resultat.espece === fiche?.attributs.espece;
+  const ici = !ouvert && resultat?.ligne === ligneAffichee && pourCetteEspece ? resultat : null;
 
   // Une autre fiche : la saisie est fermée, sauf si un refus attend (10.1 D-03). La même ligne avec
   // un autre nom ou un autre code : toujours fermée, jamais la saisie d'une espèce sous le nom d'une
@@ -72,7 +78,7 @@ export function EcranEspece() {
   useEffect(() => {
     if (resultat === resultatVu.current) return;
     resultatVu.current = resultat;
-    if (resultat?.type === 'succes') refSucces.current?.focus();
+    if (resultat?.type === 'succes') focaliserMessage(refSucces.current);
   }, [resultat]);
 
   if (etat.statut === 'erreur') return <BaseIndisponible etat={etat} libelle="Fiche espèce" />;
@@ -114,6 +120,7 @@ export function EcranEspece() {
 
   const { espece, code } = fiche.attributs;
   const permission = especeStore.getState().permission();
+  const raison = permission.permis ? verrou : (permission.raison ?? RAISON_BASE);
   // Synthèse en échec : ne rien proposer, et ne rien affirmer.
   const suivante =
     ici?.type === 'succes' && synthese?.stock.ok
@@ -142,13 +149,22 @@ export function EcranEspece() {
                 {ici.message}
               </p>
               {typeof suivante === 'number' ? (
-                <button
-                  type="button"
-                  className="btn-secondaire"
-                  onClick={() => passerALaSuivante(suivante)}
-                >
-                  Espèce suivante à renseigner
-                </button>
+                <>
+                  <button
+                    type="button"
+                    className="btn-secondaire"
+                    disabled={verrou !== null}
+                    aria-describedby={verrou !== null ? 'espece-suivante-raison' : undefined}
+                    onClick={() => passerALaSuivante(suivante)}
+                  >
+                    Espèce suivante à renseigner
+                  </button>
+                  {verrou !== null ? (
+                    <p id="espece-suivante-raison" className="doux">
+                      {verrou}
+                    </p>
+                  ) : null}
+                </>
               ) : null}
               {suivante === null ? <p>Toutes les espèces en stock ont une fiche</p> : null}
             </div>
@@ -167,15 +183,15 @@ export function EcranEspece() {
                 type="button"
                 ref={refModifier}
                 className="btn"
-                disabled={!permission.permis}
-                aria-describedby={permission.permis ? undefined : 'espece-lecture-seule'}
+                disabled={raison !== null}
+                aria-describedby={raison !== null ? 'espece-modifier-raison' : undefined}
                 onClick={modifier}
               >
                 Modifier les attributs
               </button>
-              {!permission.permis ? (
-                <p id="espece-lecture-seule" className="doux">
-                  {permission.raison ?? RAISON_BASE}
+              {raison !== null ? (
+                <p id="espece-modifier-raison" className="doux">
+                  {raison}
                 </p>
               ) : null}
             </>

@@ -11,7 +11,18 @@ import type { AttributsEspece } from '../../domaine/modele/typesV2';
 import { MESSAGE_VALEUR_CHANGEE } from '../../domaine/xlsx/modifierEspece';
 import type { Plateforme } from '../../plateforme/types';
 import { baseStore } from '../../store/baseStore';
-import { especeStore } from '../../store/especeStore';
+import {
+  especeStore,
+  MESSAGE_A_VERIFIER,
+  MESSAGE_NON_RETROUVEE,
+  MESSAGE_RETROUVEE,
+} from '../../store/especeStore';
+import { gesteStore } from '../../store/gesteStore';
+import {
+  MESSAGE_ATTENDRE_ECRITURE,
+  MESSAGE_BASE_A_RELIRE,
+  MESSAGE_REFUS_EN_ATTENTE,
+} from '../../store/messages';
 import { useUiStore } from '../../store/uiStore';
 import { classeurV2, etatPretV2, listesV2, lotV2 } from '../../../tests/fabriques/baseDeTestV2';
 import { attributsV2 } from '../../../tests/fabriques/classeurV2';
@@ -72,6 +83,7 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   especeStore.setState(especeStore.getInitialState(), true);
+  gesteStore.setState(gesteStore.getInitialState(), true);
   baseStore.setState({ etat: { statut: 'chargement' }, depot: null, ecritureEnCours: null });
   useUiStore.getState().aller('reception');
   vi.mocked(enregistrerEspece).mockReset();
@@ -281,5 +293,171 @@ describe('EcranEspece : refus reçu pendant qu’une autre fiche est ouverte (10
     act(() => useUiStore.getState().ouvrirEspece(3));
     expect(especeStore.getState().edition).toBeNull();
     expect(especeStore.getState().dernierResultat).toBeNull();
+  });
+});
+
+/** Écriture de l'espèce ouverte, résolue à la main. */
+async function ecrire(): Promise<(issue: IssueEspece) => Promise<void>> {
+  let finir!: (issue: IssueEspece) => void;
+  vi.mocked(enregistrerEspece).mockReturnValue(
+    new Promise<IssueEspece>((resoudre) => (finir = resoudre)),
+  );
+  ouvrirEtSaisir();
+  await enregistrer();
+  return (issue) => act(async () => finir(issue));
+}
+/** La raison reliée au bouton, ou null s'il est actif. */
+function raisonDe(bouton: HTMLButtonElement): string | null {
+  const id = bouton.getAttribute('aria-describedby');
+  if (!bouton.disabled) return id;
+  return document.getElementById(id ?? '')?.textContent ?? 'sans raison';
+}
+const versEspece = (ligne: number) => act(() => useUiStore.getState().ouvrirEspece(ligne));
+
+describe('EcranEspece : « Modifier les attributs » pendant une attente (10.1 D-04)', () => {
+  it('écriture de A, puis son refus : désactivé sur B avec sa raison ; abandonner le rend', async () => {
+    ouvrirFiche();
+    const finir = await ecrire();
+    versEspece(3);
+    expect(raisonDe(boutonModifier())).toBe(MESSAGE_ATTENDRE_ECRITURE);
+    await finir({ type: 'refusee', code: 'verrou_occupe', message: 'Refus test.' });
+    expect(raisonDe(boutonModifier())).toBe(MESSAGE_REFUS_EN_ATTENTE);
+    act(() => especeStore.getState().abandonner());
+    expect(raisonDe(boutonModifier())).toBeNull();
+  });
+
+  it('succès de A : actif sur B', async () => {
+    ouvrirFiche();
+    const finir = await ecrire();
+    versEspece(3);
+    await finir(succes([alpha(seuil(600)), beta()]));
+    expect(raisonDe(boutonModifier())).toBeNull();
+  });
+
+  it.each(['geste', 'sortie'] as const)('écriture « %s » en cours : désactivé', (detenteur) => {
+    ouvrirFiche();
+    act(() => baseStore.setState({ ecritureEnCours: detenteur }));
+    expect(raisonDe(boutonModifier())).toBe(MESSAGE_ATTENDRE_ECRITURE);
+  });
+
+  it('lecture seule et attente : une seule raison, la permission', () => {
+    especeStore.getState().demarrer({ plateforme: plateforme('absente') });
+    ouvrirFiche();
+    act(() => baseStore.setState({ ecritureEnCours: 'geste' }));
+    expect(raisonDe(boutonModifier())).toBeTruthy();
+    expect(screen.queryByText(MESSAGE_ATTENDRE_ECRITURE)).toBeNull();
+  });
+
+  it('« Espèce suivante à renseigner » : désactivé quand un geste refusé attend', async () => {
+    ouvrirFiche();
+    const finir = await ecrire();
+    await finir(succes([alpha(seuil(600)), beta()]));
+    const suivante = () =>
+      screen.getByRole<HTMLButtonElement>('button', { name: 'Espèce suivante à renseigner' });
+    expect(raisonDe(suivante())).toBeNull();
+    act(() => {
+      gesteStore.getState().ouvrir('test', 3);
+      gesteStore.setState({ dernierResultat: { type: 'refus', message: 'Refus.', ligne: 3 } });
+    });
+    expect(raisonDe(suivante())).toBe(MESSAGE_REFUS_EN_ATTENTE);
+    fireEvent.click(suivante());
+    expect(location.hash).toBe('#espece/l2');
+  });
+});
+
+describe('EcranEspece : relire après une issue incertaine (10.1 D-07, D-08)', () => {
+  const charger = vi.fn<() => Promise<BaseChargee>>();
+  const relirePanneau = () =>
+    act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Relire la base' }));
+    });
+
+  async function douter() {
+    baseStore.setState({ depot: { charger } as unknown as Depot });
+    ouvrirFiche();
+    const finir = await ecrire();
+    await finir({ type: 'incertaine', message: 'Coupure.' });
+  }
+
+  it('écriture faite : panneau fermé, message de succès qui reçoit le focus', async () => {
+    await douter();
+    charger.mockResolvedValue(etat([alpha(seuil(600)), beta()], 2).base);
+    await relirePanneau();
+    expect(panneau()).toBeNull();
+    expect(screen.getByRole('status').textContent).toBe(MESSAGE_RETROUVEE);
+    expect(document.activeElement).toBe(screen.getByRole('status'));
+  });
+
+  it('écriture non faite : panneau ouvert, saisie gardée, champs rendus, focus au message', async () => {
+    await douter();
+    charger.mockResolvedValue(etat([alpha(), beta()], 2).base);
+    await relirePanneau();
+    expect(champ('Seuil minimal (g)').value).toBe('600');
+    expect(champ('Seuil minimal (g)').disabled).toBe(false);
+    expect(screen.getByRole('alert').textContent).toBe(MESSAGE_NON_RETROUVEE);
+    expect(document.activeElement).toBe(screen.getByRole('alert'));
+  });
+
+  /** Tout ce qui permettrait de saisir est désactivé ; restent « Annuler » et « Relire la base ». */
+  function rienNeSeSaisit() {
+    const actifs = [...panneau()!.querySelectorAll<HTMLInputElement>('input, select, button')]
+      .filter((e) => !e.disabled)
+      .map((e) => e.textContent);
+    expect(actifs.sort()).toEqual(['Annuler', 'Relire la base']);
+  }
+
+  // Le cas étroit de 10.1-01 : si l'on pouvait saisir ici, la relecture fermerait le panneau et la
+  // nouvelle saisie serait perdue.
+  it.each([
+    ['la même espèce', 2],
+    ['une autre espèce', 3],
+  ])('« Annuler » puis réouverture (%s) : rien ne se saisit avant la relecture', async (_, l) => {
+    const remplie = { milieu: { etat: 'renseigne', valeur: 'Milieu test' } } as const;
+    baseStore.setState({ depot: { charger } as unknown as Depot });
+    const { unmount } = ouvrirFiche([alpha(remplie), beta(remplie)]);
+    const finir = await ecrire();
+    await finir({ type: 'incertaine', message: 'Coupure.' });
+    rienNeSeSaisit();
+    fireEvent.click(screen.getByRole('button', { name: 'Annuler' }));
+    versEspece(l);
+    fireEvent.click(boutonModifier());
+    expect(champ('Seuil minimal (g)').value).toBe('');
+    rienNeSeSaisit();
+    // Encore après un changement d'écran, et après une relecture en échec.
+    unmount();
+    render(<EcranEspece />);
+    charger.mockRejectedValue(new Error('réseau'));
+    await relirePanneau();
+    rienNeSeSaisit();
+
+    charger.mockResolvedValue(etat([alpha({ ...remplie, ...seuil(600) }), beta(remplie)], 2).base);
+    await relirePanneau();
+    if (l === 2) {
+      expect(panneau()).toBeNull();
+      expect(screen.getByRole('status').textContent).toBe(MESSAGE_RETROUVEE);
+      expect(screen.getByText('600 g')).toBeTruthy();
+    } else {
+      // Seule la saisie de A se ferme : celle de B s'ouvre à la frappe.
+      expect(champ('Seuil minimal (g)').disabled).toBe(false);
+    }
+  });
+
+  it('« Modifier » dit de relire sur la fiche de B', async () => {
+    await douter();
+    versEspece(3);
+    expect(raisonDe(boutonModifier())).toBe(MESSAGE_BASE_A_RELIRE);
+  });
+
+  it('espèce déplacée : rien sur la fiche de celle qui a pris sa ligne', async () => {
+    await douter();
+    const deplacees = [
+      attributsV2(2, BETA, { code: 'ALF' }),
+      attributsV2(3, ALPHA, { code: 'EXA' }),
+    ];
+    charger.mockResolvedValue(etat(deplacees, 2).base);
+    await relirePanneau();
+    expect(especeStore.getState().dernierResultat?.message).toBe(MESSAGE_A_VERIFIER);
+    expect(screen.getByRole('heading', { level: 3, name: BETA })).toBeTruthy();
+    expect(screen.queryByRole('alert')).toBeNull();
   });
 });
