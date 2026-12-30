@@ -79,14 +79,30 @@ Plans:
 ### Phase 9: Fiche espèce éditable
 **Goal**: L'utilisatrice ouvre la fiche d'une espèce et renseigne ou corrige ses attributs, sans qu'aucune autre table ne soit jamais réécrite.
 **Depends on**: Phase 8
-**Requirements:** ESP-01, ESP-02, ESP-03
+**Requirements:** ESP-01, ESP-02, ESP-03, TDB-04
 **Success Criteria** (what must be TRUE):
   1. Depuis le tableau de bord, une alerte ou la fiche d'un lot, elle ouvre la fiche de l'espèce : attributs, stock et lots de l'espèce.
   2. Elle renseigne un attribut vide (famille, port, endémisme, milieu, type de graine, durée de conservation, seuil minimal) et le retrouve après relecture de la base.
   3. Elle corrige un attribut déjà renseigné : l'ancienne valeur est affichée avant validation, et la nouvelle est relue après écriture.
   4. Renseigner une durée de conservation ou un seuil fait apparaître l'espèce dans le tableau de bord et les alertes avec ces nouvelles valeurs.
   5. Les lots, mouvements et tests restent intacts après toute modification d'espèce (un test le prouve).
-**Plans**: TBD
+  6. Les espèces en stock sans durée de conservation se retrouvent une par une depuis le tableau de bord, marquées « non renseigné ».
+**Plans:** 13 plans
+
+Plans:
+- [ ] 09-01-PLAN.md — Lecture de TabEspeces cellule par cellule et contrat de modification (vague 1)
+- [ ] 09-02-PLAN.md — Colonnes modifiables et fin d’écriture partagée (vague 1)
+- [ ] 09-03-PLAN.md — Calculs d’une espèce partagés, vue de la fiche, espèces sans durée (vague 1)
+- [ ] 09-04-PLAN.md — Opération `modifierEspece` : renseigner, corriger, vider, refus et propriétés (vague 2)
+- [ ] 09-05-PLAN.md — Contrôle de la saisie, récapitulatif et textes des attributs (vague 2)
+- [ ] 09-06-PLAN.md — Écarts du tableau de bord : illisibles, durée dépassée, histogramme, reprise des cartes (vague 2)
+- [ ] 09-07-PLAN.md — Enregistrement par le dépôt, conflits et accusé perdu (vague 3)
+- [ ] 09-08-PLAN.md — Export, classeur fictif pour Excel et parité étendue (vague 3)
+- [ ] 09-09-PLAN.md — Adresse et fiche espèce en lecture (vague 3)
+- [ ] 09-10-PLAN.md — Store de la fiche espèce, permission et verrou (vague 4)
+- [ ] 09-11-PLAN.md — Panneau de modification et espèce suivante (vague 5)
+- [ ] 09-12-PLAN.md — Liens vers la fiche et espèces sans durée une par une (vague 5)
+- [ ] 09-13-PLAN.md — Parcours complet et gate (vague 6)
 **UI hint**: yes
 
 ### Phase 10: Finitions, design, audits et publication de la version 0.3.0
