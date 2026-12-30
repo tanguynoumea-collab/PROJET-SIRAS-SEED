@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { calculerSynthese } from '../../src/domaine/stock/syntheseStock';
+import type { Synthese } from '../../src/domaine/stock/syntheseTypes';
 import { calculerVue } from '../../src/domaine/stock/vueLots';
 import { lireClasseurV2 } from '../../src/domaine/xlsx/lectureV2';
 import { lireTables } from '../../src/domaine/xlsx/tables';
@@ -15,6 +16,7 @@ const RUBRIQUES = [
   'depasses',
   'histogramme',
   'aCompleter',
+  'suivi',
 ] as const;
 
 async function calculs(octets: Uint8Array) {
@@ -30,9 +32,15 @@ async function calculs(octets: Uint8Array) {
   );
   return {
     classeur,
+    brute: synthese,
     synthese: aplatirSynthese(synthese),
     reference: calculerReference(tables, AUJOURDHUI_SYNTHESE),
   };
+}
+
+function ok<T>(carte: { ok: true; valeur: T } | { ok: false }): T {
+  if (!carte.ok) throw new Error('Carte en échec.');
+  return carte.valeur;
 }
 
 describe('parité de la synthèse avec le calcul de référence (D-14)', () => {
@@ -52,6 +60,15 @@ describe('parité de la synthèse avec le calcul de référence (D-14)', () => {
     expect(reference.sousSeuil.some((l) => l.aVerifier)).toBe(true);
     expect(reference.especes.some((e) => e.plants === null)).toBe(true);
     expect(reference.histogramme.at(-1)?.annee).toBeNull();
+    // Le suivi : chaque champ a de la matière.
+    expect(reference.suivi.seuils).toBeGreaterThan(0);
+    expect(reference.suivi.durees).toBeGreaterThan(0);
+    expect(reference.suivi.sansDuree.length).toBeGreaterThan(0);
+    expect(reference.suivi.plusDeLots?.lots).toBeGreaterThan(0);
+    for (const d of reference.depasses) {
+      expect(d.dureeMois).toBeGreaterThan(0);
+      expect(d.ageMois).toBeGreaterThanOrEqual(d.dureeMois);
+    }
   });
 
   it('premier jour, sans aucun attribut : aucun écart', async () => {
@@ -73,6 +90,24 @@ describe('parité de la synthèse avec le calcul de référence (D-14)', () => {
       calculerSynthese(calculerVue(ampute), classeur.attributsEspeces, AUJOURDHUI_SYNTHESE),
     );
     expect(comparer(faussee, reference).some((r) => r.ecarts > 0)).toBe(true);
+  });
+
+  const falsifications: [string, 'depasses' | 'suivi', (s: Synthese) => void][] = [
+    ['un âge', 'depasses', (s) => void (ok(s.vieillissement).depasses[0]!.ageMois += 1)],
+    ['une durée', 'depasses', (s) => void (ok(s.vieillissement).depasses[0]!.dureeMois += 1)],
+    ['le compte des seuils', 'suivi', (s) => void (ok(s.sousSeuil).suivies += 1)],
+    ['le compte des durées', 'suivi', (s) => void (ok(s.vieillissement).especesSuivies += 1)],
+    ['les espèces sans durée', 'suivi', (s) => void ok(s.vieillissement).especesSansDuree.pop()],
+    ['l’espèce la plus fournie', 'suivi', (s) => void (ok(s.stock).plusDeLots!.lots += 1)],
+  ];
+
+  it.each(falsifications)('signale un écart quand %s est faussé', async (_, rubrique, fausser) => {
+    const { brute, reference } = await calculs(await baseSyntheseV2());
+    fausser(brute);
+    const resultat = comparer(aplatirSynthese(brute), reference);
+    expect(resultat.filter((r) => r.ecarts > 0).map((r) => [r.rubrique, r.ecarts])).toEqual([
+      [rubrique, 1],
+    ]);
   });
 
   it('la référence n’importe que des types du lecteur de cellules', () => {
