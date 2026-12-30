@@ -83,6 +83,8 @@ export interface ColonneV2 {
   description: string;
   /** Colonne d'une ligne de lot que l'app complète après la réception (gestes). */
   completable?: true;
+  /** Attribut d'espèce que l'app peut réécrire ou vider : seule exception à « jamais d'écriture dans une cellule remplie » (ESP-03). */
+  modifiable?: true;
 }
 
 /** `couleur` = Interior.Color (entier BGR). */
@@ -533,6 +535,8 @@ const TESTS_COLONNES: readonly ColonneV2[] = [
 const texte = (cle: string, entete: string, description: string, largeur = 20): ColonneV2 =>
   s({ cle, entete, format: 'texte', largeur, description });
 
+const modifiable = (c: ColonneV2): ColonneV2 => ({ ...c, modifiable: true });
+
 /** Tableau de liste : une colonne de texte, non préformaté. */
 function tableListe(
   nom: string,
@@ -585,25 +589,29 @@ const TABLES: readonly TableV2[] = [
     colonnes: [
       texte('code', 'Code', "Code court de l'espèce, utilisé dans l'identifiant des lots.", 12),
       texte('espece', 'Espèce', "Nom de l'espèce.", 30),
-      texte('famille', 'Famille', 'Famille botanique (à compléter).'),
-      texte('port', 'Port', 'Port de la plante (à compléter).'),
-      texte('endemisme', 'Endémisme', "Statut d'endémisme (à compléter)."),
-      texte('milieu', 'Milieu', 'Milieu de vie (à compléter).'),
-      texte('typeGraine', 'Type de graine', 'Type de graine (à compléter).'),
-      s({
-        cle: 'dureeConservation',
-        entete: 'Durée de conservation (mois)',
-        format: 'entier',
-        largeur: 14,
-        description: 'Durée de conservation conseillée, en mois (à compléter).',
-      }),
-      s({
-        cle: 'seuilMinimal',
-        entete: 'Seuil minimal (g)',
-        format: 'decimal',
-        largeur: 14,
-        description: 'Masse en dessous de laquelle une alerte est utile (à compléter).',
-      }),
+      modifiable(texte('famille', 'Famille', 'Famille botanique (à compléter).')),
+      modifiable(texte('port', 'Port', 'Port de la plante (à compléter).')),
+      modifiable(texte('endemisme', 'Endémisme', "Statut d'endémisme (à compléter).")),
+      modifiable(texte('milieu', 'Milieu', 'Milieu de vie (à compléter).')),
+      modifiable(texte('typeGraine', 'Type de graine', 'Type de graine (à compléter).')),
+      modifiable(
+        s({
+          cle: 'dureeConservation',
+          entete: 'Durée de conservation (mois)',
+          format: 'entier',
+          largeur: 14,
+          description: 'Durée de conservation conseillée, en mois (à compléter).',
+        }),
+      ),
+      modifiable(
+        s({
+          cle: 'seuilMinimal',
+          entete: 'Seuil minimal (g)',
+          format: 'decimal',
+          largeur: 14,
+          description: 'Masse en dessous de laquelle une alerte est utile (à compléter).',
+        }),
+      ),
     ],
   },
   {
