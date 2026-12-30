@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { baseStore } from '../../store/baseStore';
 import { capacitesStore } from '../../store/capacitesStore';
 import type { EtatBase } from '../../store/baseStore';
@@ -136,6 +136,36 @@ describe('EcranExport', () => {
     const avant = vi.mocked(preparerExport).mock.calls.length;
     baseStore.setState({ etat: pret('a2') });
     await waitFor(() => expect(vi.mocked(preparerExport).mock.calls.length).toBe(avant + 1));
+  });
+
+  it("export d'avant une écriture : retiré aussitôt, le nouveau prend sa place", async () => {
+    const { preparerExport } = await import('../../domaine/base/signature');
+    poser(true, pret('a1'));
+    render(<EcranExport />);
+    const b = await bouton();
+    const ancien = 'Stock_graines_2026-12-04.xlsx';
+    expect(screen.getByText(ancien)).toBeTruthy();
+
+    // La seconde préparation reste en attente.
+    let finir: (p: { octets: Uint8Array; nom: string }) => void = () => {};
+    vi.mocked(preparerExport).mockImplementationOnce(
+      () => new Promise((resoudre) => (finir = resoudre)),
+    );
+    act(() => baseStore.setState({ etat: pret('a2') }));
+    expect(b.disabled).toBe(true);
+    expect(screen.queryByText(ancien)).toBeNull();
+    fireEvent.click(b);
+    expect(save).not.toHaveBeenCalled();
+
+    const nouveau = 'Stock_graines_2026-12-05.xlsx';
+    await act(async () => finir({ octets: new Uint8Array(5), nom: nouveau }));
+    expect(b.disabled).toBe(false);
+    expect(screen.getByText(nouveau)).toBeTruthy();
+    fireEvent.click(b);
+    expect(save).toHaveBeenCalledTimes(1);
+    expect(save.mock.calls[0]![0].filename).toBe(nouveau);
+    expect(save.mock.calls[0]![0].data.size).toBe(5);
+    expect(await screen.findByText(`Fichier téléchargé : ${nouveau}`)).toBeTruthy();
   });
 });
 
