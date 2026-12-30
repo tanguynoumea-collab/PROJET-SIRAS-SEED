@@ -4,8 +4,14 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { baseStore } from '../../store/baseStore';
 import type { EtatBase } from '../../store/baseStore';
 import { useUiStore } from '../../store/uiStore';
+import { capacitesStore } from '../../store/capacitesStore';
+import { receptionStore } from '../../store/receptionStore';
+import type { ReceptionEtat } from '../../store/receptionStore';
+import { NOMS_CAPACITES } from '../../plateforme/types';
+import type { Plateforme } from '../../plateforme/types';
 import { classeurV2, etatPretV2, lotV2 } from '../../../tests/fabriques/baseDeTestV2';
 import { Shell } from './Shell';
+import { MESSAGE_FORMAT_ANCIEN } from '../../domaine/xlsx/erreurs';
 
 afterEach(() => {
   cleanup();
@@ -329,5 +335,101 @@ describe('EtatBase : relecture en état d’erreur (04.5 C9)', () => {
     });
     render(<Shell />);
     expect(screen.queryByRole('button', { name: 'Relire la base' })).toBeNull();
+  });
+});
+
+describe('Shell : focus après « Compris » (10-02, D-12)', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+    receptionStore.setState({ fiches: [], indices: {} });
+    useUiStore.getState().fermerFiche();
+    localStorage.removeItem('siras.bulle-ocre-vue');
+  });
+
+  const attendreFocusSurLeTitre = (nom: string): void => {
+    const titre = screen.getByRole('heading', { level: 2, name: nom });
+    expect(document.activeElement).toBe(titre);
+    expect(titre.getAttribute('tabindex')).toBe('-1');
+  };
+
+  it('bandeau du format 2 : le bandeau part, le titre prend le focus sans défiler', () => {
+    baseStore.setState({ etat: pret({ bandeauFormat2: true }) });
+    useUiStore.getState().aller('stock');
+    render(<Shell />);
+    const focus = vi.spyOn(HTMLElement.prototype, 'focus');
+    fireEvent.click(screen.getByRole('button', { name: 'Compris' }));
+    expect(screen.queryByText(/Votre base est au format 2/)).toBeNull();
+    attendreFocusSurLeTitre('Stock');
+    expect(focus).toHaveBeenCalledWith({ preventScroll: true });
+  });
+
+  it('bulle des champs en ocre : même résultat', () => {
+    baseStore.setState({ etat: etatPretV2(classeurV2([])) });
+    useUiStore.getState().aller('reception');
+    receptionStore.setState({
+      statut: 'pret',
+      fiches: [
+        {
+          schema: 1,
+          id: 'f1',
+          statut: 'a_valider',
+          source: 'photo',
+          creeLe: '2026-12-07T08:00:00Z',
+          majLe: '2026-12-07T08:00:00Z',
+          photo: { assetId: 'asset-f1', largeur: 10, hauteur: 10, octets: 10 },
+          lecture: null,
+          erreurLecture: null,
+          saisie: { textes: {}, origineNumero: 'saisi', horsListe: [] },
+          journal: null,
+          resultat: null,
+        },
+      ],
+      indices: { f1: { espece: { confiance: 'illisible', brut: null } } },
+      nonSauvegardees: new Set(),
+      enregistrementEnCours: null,
+      controler: () => null,
+    } as Partial<ReceptionEtat>);
+    useUiStore.getState().ouvrirFiche('f1');
+    render(<Shell />);
+    const focus = vi.spyOn(HTMLElement.prototype, 'focus');
+    fireEvent.click(screen.getByRole('button', { name: 'Compris' }));
+    expect(screen.queryByText('Les champs en ocre sont à vérifier')).toBeNull();
+    attendreFocusSurLeTitre('Réception');
+    expect(focus).toHaveBeenCalledWith({ preventScroll: true });
+  });
+});
+
+describe('Shell : pastille et ancien format (10-02, D-13)', () => {
+  const ancienFormat: EtatBase = {
+    statut: 'erreur',
+    code: 'format_ancien',
+    message: MESSAGE_FORMAT_ANCIEN,
+  };
+
+  afterEach(() => {
+    capacitesStore.setState({ etat: 'chargement', plateforme: null });
+  });
+
+  it("aucune capacité manquante : « Base à l'ancien format », jamais « Tout est disponible »", () => {
+    baseStore.setState({ etat: ancienFormat });
+    render(<Shell />);
+    const lien = screen.getByRole('link', { name: "Base à l'ancien format" });
+    expect(lien.getAttribute('href')).toBe('#reglages');
+    expect(lien.className).toContain('pastille-attention');
+    expect(screen.queryByText('Tout est disponible')).toBeNull();
+  });
+
+  it("capacités manquantes : leur compte reste, même à l'ancien format", () => {
+    capacitesStore.setState({
+      etat: 'pret',
+      plateforme: {
+        capacites: Object.fromEntries(NOMS_CAPACITES.map((n) => [n, { statut: 'absente' }])),
+      } as unknown as Plateforme,
+    });
+    baseStore.setState({ etat: ancienFormat });
+    render(<Shell />);
+    const n = NOMS_CAPACITES.length;
+    expect(screen.getByRole('link', { name: `${n} capacités manquantes` })).toBeTruthy();
+    expect(screen.queryByText("Base à l'ancien format")).toBeNull();
   });
 });
