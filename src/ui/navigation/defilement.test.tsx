@@ -182,12 +182,15 @@ describe('une nouvelle page en tête, Précédent et Suivant à la hauteur laiss
 });
 
 describe('le lot, à côté de la liste ou à sa place (D-19)', () => {
-  it('1100 px et plus : ouvrir, changer, fermer, Précédent ne bougent rien', async () => {
+  const elargir = () =>
     vi.stubGlobal('matchMedia', (requete: string) => ({
       matches: requete === '(min-width: 1100px)',
       addEventListener: () => {},
       removeEventListener: () => {},
     }));
+
+  it('1100 px et plus : ouvrir, changer, fermer, Précédent ne bougent rien', async () => {
+    elargir();
     ouvrir();
     agir(() => ui().aller('stock'));
     defiler(700);
@@ -218,6 +221,28 @@ describe('le lot, à côté de la liste ou à sa place (D-19)', () => {
     journal = [];
     fireEvent.click(screen.getByRole('button', { name: 'Retour à la liste' }));
     expect(journal).toEqual([700]);
+  });
+
+  it('1100 px et plus : une nouvelle arrivée dans le Stock, depuis le Stock, mène en tête', () => {
+    elargir();
+    ouvrir();
+    agir(() => ui().aller('stock'));
+    defiler(700);
+    agir(() => ui().filtrerStock({ espece: ESPECE }));
+    expect(journal).toEqual([0]);
+  });
+
+  // L'interface ne produit pas ce cas aujourd'hui : une arrivée mène toujours à la liste, jamais à un
+  // lot déjà ouvert. Le compte est donc avancé à la main, pour tenir la règle si cela change.
+  it('la hauteur d’une liste d’avant la dernière arrivée n’est pas rendue', () => {
+    ouvrir();
+    agir(() => ui().aller('stock'));
+    defiler(700);
+    agir(() => ui().ouvrirLot(2));
+    agir(() => useUiStore.setState({ arrivee: ui().arrivee + 1 }));
+    defiler(150);
+    agir(() => ui().fermerLot());
+    expect(journal).toEqual([0]);
   });
 
   it('lot ouvert sans être passé par la liste : « Retour à la liste » mène en tête', () => {

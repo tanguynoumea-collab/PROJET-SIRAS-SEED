@@ -5,8 +5,9 @@ import { octetsMiniV2 } from '../../../tests/fixtures/baseV2';
 import type { ChampModifie, ModificationEspece } from '../especes/modification';
 import type { CodeErreurEcriture } from './cellules';
 import { lireClasseurV2 } from './lectureV2';
+import { MESSAGE_FORMAT_ANCIEN } from './erreurs';
 import { MESSAGE_CASE_FORMULE, MESSAGE_VALEUR_CHANGEE, modifierEspece } from './modifierEspece';
-import { lireSchemasTables } from './schema';
+import { lireSchemasTables, type SchemaTableGenerique } from './schema';
 import { lireTexte, ouvrirClasseur, regenererClasseur } from './zip';
 
 // Lignes 2 à 4. La formule est en première ligne : sa colonne est classée « calculée » (D-08).
@@ -167,6 +168,73 @@ describe('modifierEspece, refus', () => {
     ['aucun champ', {}],
   ])('refuse %s', async (_cas, champs) => {
     await refus(silva(champs), 'valeur_invalide');
+  });
+
+  /** Le classeur dont une partie XML est retouchée ; la partie doit vraiment changer. */
+  const retoucher = async (
+    partie: (schema: SchemaTableGenerique) => string,
+    changer: (xml: string, schema: SchemaTableGenerique) => string,
+  ): Promise<Uint8Array> => {
+    const zip = await ouvrirClasseur(octets);
+    const schema = lireSchemasTables(zip).find((s) => s.nom === 'TabEspeces')!;
+    const chemin = partie(schema);
+    const xml = lireTexte(zip, chemin);
+    const retouche = changer(xml, schema);
+    expect(retouche).not.toBe(xml);
+    return regenererClasseur(zip, new Map([[chemin, retouche]]));
+  };
+
+  it('refuse deux en-têtes échangés dans le tableau', async () => {
+    const autres = await retoucher(
+      (s) => s.cheminTable,
+      (xml) =>
+        xml.replace(/ name="(Port|Endémisme)"/g, (_, nom) =>
+          nom === 'Port' ? ' name="Endémisme"' : ' name="Port"',
+        ),
+    );
+    const zip = await ouvrirClasseur(autres);
+    const entetes = lireSchemasTables(zip)
+      .find((s) => s.nom === 'TabEspeces')!
+      .colonnes.map((c) => c.entete);
+    expect(entetes.indexOf('Endémisme')).toBeLessThan(entetes.indexOf('Port'));
+    await expect(modifierEspece(autres, silva({ port }))).rejects.toMatchObject({
+      code: 'desaccord_colonnes',
+    });
+  });
+
+  // Une colonne retirée, pas ajoutée : la comparaison des noms verrait celle de trop.
+  it('refuse un tableau sans sa dernière colonne', async () => {
+    const ampute = await retoucher(
+      (s) => s.cheminTable,
+      (xml, { ref, colonnes }) => {
+        const nombre = colonnes.length;
+        const avantDerniere = colonnes[nombre - 2]!.lettre;
+        const nouvelleRef = ref.replace(/:[A-Z]+/, `:${avantDerniere}`);
+        const fin = xml.lastIndexOf('<tableColumn ');
+        return (xml.slice(0, fin) + xml.slice(xml.indexOf('</tableColumns>')))
+          .replace(`<tableColumns count="${nombre}"`, `<tableColumns count="${nombre - 1}"`)
+          .replaceAll(`ref="${ref}"`, `ref="${nouvelleRef}"`);
+      },
+    );
+    const schemaDe = async (o: Uint8Array) =>
+      lireSchemasTables(await ouvrirClasseur(o)).find((s) => s.nom === 'TabEspeces')!;
+    expect((await schemaDe(ampute)).colonnes.map((c) => c.entete)).toEqual(
+      (await schemaDe(octets)).colonnes.slice(0, -1).map((c) => c.entete),
+    );
+    await expect(modifierEspece(ampute, silva({ port }))).rejects.toMatchObject({
+      code: 'desaccord_colonnes',
+    });
+  });
+
+  it('refuse un classeur dont SIRAS_FORMAT n’est pas 2', async () => {
+    const autre = await retoucher(
+      () => 'xl/workbook.xml',
+      (xml) => xml.replace(/(<definedName\b[^>]*\bname="SIRAS_FORMAT"[^>]*>)[^<]*/, '$1="1"'),
+    );
+    await expect(modifierEspece(autre, silva({ port }))).rejects.toMatchObject({
+      code: 'desaccord_colonnes',
+      message: MESSAGE_FORMAT_ANCIEN,
+    });
   });
 
   const corrompre = (cherche: RegExp, par: string) =>

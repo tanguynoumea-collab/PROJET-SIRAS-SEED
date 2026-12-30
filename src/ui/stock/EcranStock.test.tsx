@@ -9,8 +9,10 @@ import {
   listesV2,
   lotV2,
   mouvementV2,
+  testV2,
 } from '../../../tests/fabriques/baseDeTestV2';
 import { attributsV2 } from '../../../tests/fabriques/classeurV2';
+import { serieDuJourLocal } from '../../domaine/dates/serie';
 import { MESSAGE_FORMAT_ANCIEN } from '../../domaine/xlsx/erreurs';
 import type { FiltreStock } from '../../domaine/stock/filtreStock';
 import { EcranStock } from './EcranStock';
@@ -200,6 +202,60 @@ describe('EcranStock : filtre à plusieurs conditions (D-16, D-18, D-19)', () =>
     expect(bouton('Effacer les filtres')).toBeNull();
     expect(compte()).toBe('4 lots sur 5');
     expect(document.activeElement).toBe(choix());
+  });
+
+  it('retirer la puce de l’espèce garde le statut', () => {
+    baseStore.setState({ etat: cinqLots() });
+    arriver({ statut: 'Disponible', espece: 'Silva specimen' });
+    render(<EcranStock />);
+    expect(compte()).toBe('2 lots sur 5');
+    fireEvent.click(bouton('Retirer le filtre Espèce : Silva specimen')!);
+    expect(useUiStore.getState().filtre).toStrictEqual({ statut: 'Disponible' });
+    expect(choix().value).toBe('Disponible');
+    expect(compte()).toBe('4 lots sur 5');
+  });
+
+  it('choisir un statut garde l’espèce et « Encore en stock »', () => {
+    baseStore.setState({ etat: cinqLots() });
+    arriver({ espece: 'Silva specimen', enStock: true });
+    render(<EcranStock />);
+    fireEvent.change(choix(), { target: { value: 'Disponible' } });
+    expect(useUiStore.getState().filtre).toStrictEqual({
+      espece: 'Silva specimen',
+      enStock: true,
+      statut: 'Disponible',
+    });
+    expect(bouton('Retirer le filtre Espèce : Silva specimen')).toBeTruthy();
+    expect(bouton('Retirer le filtre Encore en stock')).toBeTruthy();
+    expect(compte()).toBe('2 lots sur 5');
+  });
+
+  it('test ancien : 12 mois pile reste récent, un jour de plus entre dans la liste', () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      vi.setSystemTime(new Date(2026, 11, 4, 9));
+      const lots = [silva(2, { site: 'Site 02' }), silva(3, { site: 'Site 03' })];
+      const germination = (ligne: number, lot: number, date: Date) =>
+        testV2(ligne, {
+          identifiant: lots[lot]!.identifiant,
+          date: serieDuJourLocal(date),
+          type: 'germination',
+          grainesParGramme: null,
+          tauxGermination: 0.5,
+        });
+      const tests = [
+        germination(2, 0, new Date(2025, 11, 4)),
+        germination(3, 1, new Date(2025, 11, 3)),
+      ];
+      baseStore.setState({ etat: etatPretV2(classeurV2(lots, [], tests)) });
+      arriver({ critere: { type: 'test_ancien' } });
+      render(<EcranStock />);
+      expect(screen.getAllByRole('listitem').map((li) => li.textContent)).toEqual([
+        expect.stringContaining('Site 03'),
+      ]);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('statut et critère : le choix affiche Disponible, une puce « Jamais testés »', () => {

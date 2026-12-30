@@ -239,7 +239,10 @@ const visuelsACompleter = (a: ACompleter): VisuelNomme[] => [
   { nom: 'test_sans_date', visuel: a.testsSansDate },
 ];
 
-/** Tous les visuels cliquables des cartes calculées : la liste que vérifie le test de D-17. */
+/**
+ * Les visuels qui ouvrent le Stock, réunis pour les deux tests de la règle D-17 de la phase 8
+ * (`syntheseStock.visuels.test.ts`, `tableauVersStock.test.tsx`).
+ */
 export function visuelsDe(s: Synthese): VisuelNomme[] {
   return [
     ...(s.stock.ok ? visuelsStock(s.stock.valeur) : []),

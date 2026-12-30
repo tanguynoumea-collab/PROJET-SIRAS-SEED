@@ -1,5 +1,7 @@
-// Hauteur de page entre les écrans (D-18, D-19, D-21) : le seul endroit de l'interface qui
-// l'écrit. Une nouvelle page s'ouvre en tête ; Précédent et Suivant rendent la hauteur laissée.
+// Hauteur de page entre les écrans (D-18, D-19, D-21) : le seul fichier qui l'écrit au changement
+// d'écran. Une nouvelle page s'ouvre en tête ; Précédent et Suivant rendent la hauteur laissée.
+// À l'intérieur d'un écran, deux autres endroits font défiler la page, par `scrollIntoView` :
+// `versCarte` (`EcranTableau.tsx`) et la confirmation d'annulation (`BoutonAnnulerSortie.tsx`).
 //
 // L'abonnement au store est synchrone : il est appelé pendant le `set`, avant que React ait rendu
 // le nouvel écran. C'est le seul moment où la hauteur lue est encore celle de l'écran quitté.
