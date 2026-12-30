@@ -517,6 +517,11 @@ Enregistrer le tri · Enregistrer la masse triée · Saisir un test · Clôturer
 Enregistrer une sortie · Enregistrer le mouvement · Sortie de brut · Nouveau mouvement · Derniers mouvements · Autres actions.
 Les statuts, types de mouvement, clôtures et motifs reprennent **exactement** les libellés des listes du classeur v2.
 
+Ajoutés à la phase 10 : Choisir une clôture · Choisir un motif · Voir moins. Fiche du lot, bloc « Renseignements » : Client ·
+Second client · Collecteur · Nombre de sacs · Lieu de stockage · Date de tri · Ancien numéro · Clôture · Motif · Date de clôture ·
+Fusionné dans · Clôture annulée le · Remarques. Nom accessible du lien de fusion : « Ouvrir le lot … ». Avertissement : « Un autre
+test du même type porte cette date : à date égale, les calculs gardent le premier saisi. »
+
 ### 15.10 Passe B : auto-critique du delta
 
 **« Si on me donnait un brief similaire pour un autre outil de stock, produirais-je à peu près ce delta ? »**
@@ -728,6 +733,9 @@ Tableau de bord · Stock par espèce · Sous le seuil · Ce qui vieillit · À c
 Modifier les attributs · Enregistrer les attributs · Vider · Rétablir · Espèce suivante à renseigner · non renseigné ·
 masse inconnue · Encore en stock · estimation haute · Afficher plus · Voir tout (n) · Confirmer l'annulation · Revenir · Enregistrer le test ·
 Clôturer et fusionner.
+
+Ajoutés à la phase 10 : « Renseigner » (bandeau des alertes, suivi du nom de l'espèce) · Base à l'ancien format (pastille
+d'en-tête) · Aide : « Voir l'état du stock » et « Renseigner une espèce ».
 
 ### 16.12 Passe B : auto-critique du delta
 
