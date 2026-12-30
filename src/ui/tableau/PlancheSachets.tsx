@@ -1,5 +1,6 @@
 // Dessin décoratif : le texte qui l'entoure porte les nombres. La forme dit l'état, une seule teinte.
 import { CONTOUR, disposerSachets, HAUTEUR, LARGEUR, RAYON, type Sachet } from './planche';
+import './planche.css';
 
 interface Props {
   disponibles: number;

@@ -16,39 +16,6 @@
   gap: var(--esp-2);
 }
 
-.legende-sachets {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--esp-2) var(--esp-4);
-  margin: 0;
-  color: var(--texte-doux);
-  font-size: 13px;
-}
-
-.legende-sachets span {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--esp-2);
-}
-
-.planche-sachets {
-  display: block;
-  flex-shrink: 0;
-  max-width: 100%;
-  height: auto;
-}
-
-.sachet-plein {
-  fill: var(--ok);
-}
-
-.sachet-contour {
-  fill: none;
-  stroke: var(--ok);
-  stroke-width: 1.2;
-}
-
 .especes-liste {
   margin: 0;
   padding: 0;

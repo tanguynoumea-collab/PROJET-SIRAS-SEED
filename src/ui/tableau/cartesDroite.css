@@ -57,24 +57,6 @@
   border-radius: var(--rayon-champ);
 }
 
-/* Jauges */
-.jauge {
-  display: block;
-  flex-basis: 100%;
-}
-
-.jauge-fond {
-  fill: var(--bordure);
-}
-
-.jauge-neutre {
-  fill: var(--ok);
-}
-
-.jauge-attention {
-  fill: var(--a-verifier);
-}
-
 .lien-carte {
   display: inline-flex;
   align-self: flex-start;

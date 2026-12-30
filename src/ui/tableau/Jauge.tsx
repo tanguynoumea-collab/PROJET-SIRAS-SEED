@@ -1,4 +1,6 @@
 // Barre décorative : le texte voisin porte les nombres (D-21).
+import './jauge.css';
+
 interface Props {
   rapport: number;
   ton: 'neutre' | 'attention';
