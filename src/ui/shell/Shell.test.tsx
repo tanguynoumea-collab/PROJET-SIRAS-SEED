@@ -101,6 +101,15 @@ describe('Shell', () => {
     expect(screen.getByRole('heading', { level: 2, name: 'Fiche espèce' })).toBeTruthy();
   });
 
+  it('à #espece/l2 : la fiche de l’espèce, sous le titre « Fiche espèce »', () => {
+    baseStore.setState({ etat: etatPretV2(classeurV2([lotV2(2)])) });
+    useUiStore.getState().ouvrirEspece(2);
+    render(<Shell />);
+    expect(screen.getByRole('heading', { level: 2, name: 'Fiche espèce' })).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 3, name: 'Exemplum montanum' })).toBeTruthy();
+    expect(screen.queryByText(/prochaine version/)).toBeNull();
+  });
+
   it('rend l’écran Aide avec son titre et son contenu', () => {
     useUiStore.setState({ ecran: 'aide', ligneLot: null, ficheOuverte: null });
     render(<Shell />);

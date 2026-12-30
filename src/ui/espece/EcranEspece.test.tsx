@@ -1,17 +1,26 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { construireFicheEspece } from '../../domaine/especes/ficheEspece';
 import type { AttributsEspece, LotV2 } from '../../domaine/modele/typesV2';
 import { CLOTURES } from '../../domaine/stock/valeursV2';
 import { calculerVue } from '../../domaine/stock/vueLots';
 import { MESSAGE_CASE_FORMULE } from '../../domaine/xlsx/modifierEspece';
-import { attributsV2, classeurV2, listesV2, lotV2 } from '../../../tests/fabriques/classeurV2';
+import { baseStore } from '../../store/baseStore';
+import { useUiStore } from '../../store/uiStore';
+import { classeurV2, etatPretV2, listesV2, lotV2 } from '../../../tests/fabriques/baseDeTestV2';
+import { attributsV2 } from '../../../tests/fabriques/classeurV2';
+import { Shell } from '../shell/Shell';
 import { AttributsVue } from './AttributsVue';
+import { EcranEspece } from './EcranEspece';
 import { LotsEspeceVue } from './LotsEspeceVue';
 import { StockEspeceVue } from './StockEspeceVue';
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  baseStore.setState({ etat: { statut: 'chargement' } });
+  useUiStore.getState().aller('reception');
+});
 
 // Espèce et quantités inventées.
 const ESPECE = 'Exemplum montanum';
@@ -161,5 +170,102 @@ describe('LotsEspeceVue (D-16)', () => {
   it('que des lots clôturés', () => {
     afficher(fiche(lots(2, { cloture: CLOTURES[0] })));
     expect(screen.getByText('Plus aucun lot en stock')).toBeTruthy();
+  });
+});
+
+describe('EcranEspece (D-13)', () => {
+  const etat = (attributs: AttributsEspece[] = [especeFictive()]) =>
+    etatPretV2(classeurV2(lots(2), [], [], listesV2(), attributs));
+  const ABSENTE = "Cette espèce n'apparaît pas dans la base affichée. Relisez la base.";
+
+  function ouvrir(ligne = 2) {
+    useUiStore.getState().ouvrirEspece(ligne);
+    return render(<EcranEspece />);
+  }
+
+  it('tête : nom au niveau 3, code, retour au tableau de bord', () => {
+    baseStore.setState({ etat: etat() });
+    ouvrir();
+    expect(screen.getByRole('heading', { level: 3, name: ESPECE })).toBeTruthy();
+    expect(screen.getByText('EXA').classList.contains('donnees')).toBe(true);
+    expect(screen.getAllByRole('heading', { level: 4 }).map(texte)).toEqual([
+      'Attributs',
+      'Stock',
+      'Lots en stock',
+    ]);
+    fireEvent.click(screen.getByRole('button', { name: 'Retour au tableau de bord' }));
+    expect(location.hash).toBe('#tableau');
+  });
+
+  it('une ligne de lot ouvre sa fiche', () => {
+    baseStore.setState({ etat: etat() });
+    ouvrir();
+    fireEvent.click(within(screen.getByRole('list')).getAllByRole('button')[0]!);
+    expect(useUiStore.getState().ecran).toBe('stock');
+    expect(useUiStore.getState().ligneLot).not.toBeNull();
+  });
+
+  it('« Voir les n lots » ouvre le Stock sur l’espèce, lots encore en stock', () => {
+    baseStore.setState({
+      etat: etatPretV2(classeurV2(lots(12), [], [], listesV2(), [especeFictive()])),
+    });
+    ouvrir();
+    fireEvent.click(screen.getByRole('button', { name: 'Voir les 12 lots dans le Stock' }));
+    expect(useUiStore.getState().filtre).toEqual({ espece: ESPECE, enStock: true });
+    expect(location.hash).toBe('#stock');
+  });
+
+  it('chargement : squelette occupé', () => {
+    const { container } = ouvrir();
+    expect(container.querySelector('[aria-busy="true"]')).toBeTruthy();
+  });
+
+  it('erreur : la base est indisponible', () => {
+    baseStore.setState({
+      etat: { statut: 'erreur', code: 'injoignable', message: 'Base injoignable.' },
+    });
+    ouvrir();
+    expect(screen.getByRole('alert').textContent).toContain('Base injoignable.');
+  });
+
+  it('ligne inconnue : relire la base, et revenir', () => {
+    baseStore.setState({ etat: etat() });
+    ouvrir(99);
+    expect(screen.getByText(ABSENTE)).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Relire la base' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Retour au tableau de bord' })).toBeTruthy();
+  });
+
+  it('espèce disparue après relecture', () => {
+    baseStore.setState({ etat: etat() });
+    ouvrir();
+    const relue = etat([attributsV2(3, 'Alia fictiva')]);
+    if (relue.statut !== 'pret') throw new Error('état prêt attendu');
+    act(() => {
+      expect(baseStore.getState().remplacer({ ...relue.base, seq: 2 })).toBe(true);
+    });
+    expect(screen.getByText(ABSENTE)).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Relire la base' })).toBeTruthy();
+  });
+
+  it('Précédent ramène au tableau de bord', async () => {
+    baseStore.setState({ etat: etat() });
+    useUiStore.getState().aller('tableau');
+    render(<Shell />);
+    act(() => useUiStore.getState().ouvrirEspece(2));
+    expect(screen.getByRole('heading', { level: 3, name: ESPECE })).toBeTruthy();
+    act(() => history.back());
+    await waitFor(() => expect(useUiStore.getState().ecran).toBe('tableau'));
+    expect(screen.getByRole('heading', { level: 2, name: 'Tableau de bord' })).toBeTruthy();
+  });
+
+  it('depuis un lot, Précédent ramène au lot', async () => {
+    baseStore.setState({ etat: etat() });
+    useUiStore.getState().ouvrirLot(2);
+    render(<Shell />);
+    act(() => useUiStore.getState().ouvrirEspece(2));
+    act(() => history.back());
+    await waitFor(() => expect(useUiStore.getState().ecran).toBe('stock'));
+    expect(useUiStore.getState().ligneLot).toBe(2);
   });
 });
