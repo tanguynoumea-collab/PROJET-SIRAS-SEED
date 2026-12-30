@@ -1,12 +1,11 @@
 import type { LotCalcule } from '../../domaine/stock/vueLots';
+import { formaterGrammes } from '../formats';
 import { PastilleStatut } from './PastilleStatut';
 
 interface Props {
   lots: readonly LotCalcule[];
   onOuvrir: (ligne: number) => void;
 }
-
-const fmt = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 3 });
 
 export function ListeLots({ lots, onOuvrir }: Props) {
   return (
@@ -23,7 +22,7 @@ export function ListeLots({ lots, onOuvrir }: Props) {
               <span className="lot-site doux">{l.lot.site ?? ''}</span>
             </span>
             <span className="donnees lot-restant">
-              {l.restantG === null ? '—' : `${fmt.format(l.restantG)} g`}
+              {l.restantG === null ? '—' : formaterGrammes(l.restantG)}
             </span>
             <span className="lot-statut">
               <PastilleStatut statut={l.statut} />

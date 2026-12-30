@@ -1,4 +1,4 @@
-import { useDeferredValue, useMemo, useRef, useState } from 'react';
+import { useDeferredValue, useMemo, useRef } from 'react';
 import { Search } from 'lucide-react';
 import { rechercherLots } from '../../domaine/recherche/rechercherLots';
 import {
@@ -14,6 +14,7 @@ import { useJourLocal } from '../../store/jourLocal';
 import { useUiStore } from '../../store/uiStore';
 import { BaseIndisponible } from '../base/BaseIndisponible';
 import { formaterNombre, pluriel } from '../formats';
+import { useEtatGarde } from '../navigation/memoireEcrans';
 import { ListeLots } from './ListeLots';
 import { FicheLotVue } from './FicheLotVue';
 import { PucesFiltre } from './PucesFiltre';
@@ -62,19 +63,15 @@ export function EcranStock() {
   const filtre = useUiStore((s) => s.filtre);
   const arrivee = useUiStore((s) => s.arrivee);
   const changerFiltre = useUiStore((s) => s.changerFiltre);
-  const [requete, setRequete] = useState('');
-  const [limite, setLimite] = useState(PAGE);
-  const [arriveeVue, setArriveeVue] = useState(arrivee);
+  // Arriver par un visuel repart d'un écran neuf (D-18) : ce qui était gardé date d'avant.
+  const neuf = { arrivee, requete: '', limite: PAGE };
+  const [garde, garder] = useEtatGarde('stock', neuf);
+  const courant = garde.arrivee === arrivee ? garde : neuf;
+  const { requete, limite } = courant;
   const differee = useDeferredValue(requete);
   const jour = useJourLocal();
   const choixStatut = useRef<HTMLSelectElement>(null);
-
-  // Arriver par un visuel repart d'un écran neuf (D-18) : ajusté pendant le rendu.
-  if (arriveeVue !== arrivee) {
-    setArriveeVue(arrivee);
-    setRequete('');
-    setLimite(PAGE);
-  }
+  const champRecherche = useRef<HTMLInputElement>(null);
 
   const vue = etat.statut === 'pret' ? etat.vue : null;
   const attributs = etat.statut === 'pret' ? etat.base.classeurV2.attributsEspeces : null;
@@ -104,13 +101,10 @@ export function EcranStock() {
   const total = vue.lots.length;
   const visibles = resultats.slice(0, limite);
   const conditions = nombreDeConditions(filtre);
-  const changer = (v: string) => {
-    setRequete(v);
-    setLimite(PAGE);
-  };
+  const changer = (v: string) => garder({ arrivee, requete: v, limite: PAGE });
   const retoucher = (suivant: FiltreStock) => {
     changerFiltre(suivant);
-    setLimite(PAGE);
+    garder({ ...courant, limite: PAGE });
   };
   const changerStatut = (valeur: string) => {
     const suivant = { ...filtre };
@@ -134,6 +128,7 @@ export function EcranStock() {
         <label className="champ-recherche">
           <Search size={18} strokeWidth={1.75} aria-hidden="true" />
           <input
+            ref={champRecherche}
             type="search"
             role="searchbox"
             aria-label="Rechercher un lot"
@@ -174,7 +169,9 @@ export function EcranStock() {
             filtre={filtre}
             onToutEffacer={() => {
               changer('');
-              retoucher(FILTRE_VIDE);
+              changerFiltre(FILTRE_VIDE);
+              // Le bouton disparaît avec le message.
+              champRecherche.current?.focus();
             }}
             onEffacerFiltre={() => retirer(FILTRE_VIDE)}
           />
@@ -185,9 +182,9 @@ export function EcranStock() {
               <button
                 type="button"
                 className="btn btn-discret"
-                onClick={() => setLimite(limite + PAGE)}
+                onClick={() => garder({ ...courant, limite: limite + PAGE })}
               >
-                Afficher 100 de plus
+                Afficher plus
               </button>
             ) : null}
           </>
