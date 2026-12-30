@@ -12,19 +12,32 @@ interface Props {
 }
 
 /** Une des deux alertes : calculée en échec, impossible faute de donnée, ou comptée. */
-type Alerte = { etat: 'echec' } | { etat: 'sans_donnee' } | { etat: 'comptee'; nombre: number };
+type Alerte =
+  | { etat: 'echec' }
+  | { etat: 'sans_donnee'; illisible: boolean }
+  | { etat: 'comptee'; nombre: number };
 
-function alerte(suivies: number, nombre: number): Alerte {
-  return suivies === 0 ? { etat: 'sans_donnee' } : { etat: 'comptee', nombre };
+function alerte(suivies: number, nombre: number, illisibles: string[]): Alerte {
+  return suivies === 0
+    ? { etat: 'sans_donnee', illisible: illisibles.length > 0 }
+    : { etat: 'comptee', nombre };
 }
 
-function Invitation({ plusDeLots }: { plusDeLots: StockParEspece['plusDeLots'] }) {
+interface InvitationProps {
+  plusDeLots: StockParEspece['plusDeLots'];
+  seuilsIllisibles: boolean;
+  dureesIllisibles: boolean;
+}
+
+function Invitation({ plusDeLots, seuilsIllisibles, dureesIllisibles }: InvitationProps) {
   return (
     <section className="bandeau-alertes bandeau-alertes-invitation" aria-label="Alertes">
       <p className="bandeau-alertes-titre">Pas encore d'alerte possible</p>
       <p className="doux">
         Les alertes ont besoin du seuil minimal et de la durée de conservation de chaque espèce.
       </p>
+      {seuilsIllisibles && <p className="doux">Seuils illisibles dans le classeur</p>}
+      {dureesIllisibles && <p className="doux">Durées illisibles dans le classeur</p>}
       {plusDeLots && (
         <p className="doux">
           L'espèce qui a le plus de lots : <em>{plusDeLots.espece}</em> (
@@ -52,11 +65,19 @@ function Manques({ seuil, duree }: { seuil: Alerte; duree: Alerte }) {
       {seuil.etat === 'echec' && <p className="doux">Alerte de seuil non calculée</p>}
       {duree.etat === 'echec' && <p className="doux">Alerte de durée non calculée</p>}
       {seuil.etat === 'sans_donnee' && (
-        <p className="doux">Pas d'alerte de seuil : aucune espèce n'a encore de seuil minimal</p>
+        <p className="doux">
+          Pas d'alerte de seuil :{' '}
+          {seuil.illisible
+            ? 'les seuils du classeur sont illisibles'
+            : "aucune espèce n'a encore de seuil minimal"}
+        </p>
       )}
       {duree.etat === 'sans_donnee' && (
         <p className="doux">
-          Pas d'alerte de durée : aucune espèce n'a encore de durée de conservation
+          Pas d'alerte de durée :{' '}
+          {duree.illisible
+            ? 'les durées du classeur sont illisibles'
+            : "aucune espèce n'a encore de durée de conservation"}
         </p>
       )}
     </>
@@ -66,14 +87,24 @@ function Manques({ seuil, duree }: { seuil: Alerte; duree: Alerte }) {
 export function BandeauAlertes({ synthese, versCarte }: Props) {
   const { stock, sousSeuil, vieillissement } = synthese;
   const seuil: Alerte = sousSeuil.ok
-    ? alerte(sousSeuil.valeur.suivies, sousSeuil.valeur.sous.length)
+    ? alerte(sousSeuil.valeur.suivies, sousSeuil.valeur.sous.length, sousSeuil.valeur.illisibles)
     : { etat: 'echec' };
   const duree: Alerte = vieillissement.ok
-    ? alerte(vieillissement.valeur.especesSuivies, vieillissement.valeur.visuelDepasses.nombre)
+    ? alerte(
+        vieillissement.valeur.especesSuivies,
+        vieillissement.valeur.visuelDepasses.nombre,
+        vieillissement.valeur.illisibles,
+      )
     : { etat: 'echec' };
 
   if (seuil.etat === 'sans_donnee' && duree.etat === 'sans_donnee') {
-    return <Invitation plusDeLots={stock.ok ? stock.valeur.plusDeLots : null} />;
+    return (
+      <Invitation
+        plusDeLots={stock.ok ? stock.valeur.plusDeLots : null}
+        seuilsIllisibles={seuil.illisible}
+        dureesIllisibles={duree.illisible}
+      />
+    );
   }
 
   const sous = seuil.etat === 'comptee' ? seuil.nombre : 0;

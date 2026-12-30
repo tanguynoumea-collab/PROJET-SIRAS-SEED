@@ -16,6 +16,15 @@ interface Props {
   onOuvrirLot: (ligne: number) => void;
 }
 
+/** L'âge est en mois révolus, le dépassement au jour près : deux nombres égaux s'expliquent (D-29). */
+function age({ ageMois, dureeMois }: LotAge): string {
+  if (ageMois !== dureeMois) {
+    return `${formaterNombre(ageMois)} / ${formaterNombre(dureeMois)} mois`;
+  }
+  const depasses = dureeMois > 1 ? 'dépassés' : 'dépassé';
+  return `${formaterNombre(dureeMois)} mois ${depasses} depuis moins d'un mois`;
+}
+
 function Ligne({ lot, onOuvrirLot }: { lot: LotAge } & Pick<Props, 'onOuvrirLot'>) {
   return (
     <button type="button" className="ligne-carte" onClick={() => onOuvrirLot(lot.ligne)}>
@@ -27,9 +36,7 @@ function Ligne({ lot, onOuvrirLot }: { lot: LotAge } & Pick<Props, 'onOuvrirLot'
       </span>
       <span className="ligne-carte-mesure">
         <AlertTriangle aria-hidden="true" size={16} />
-        <span className="donnees">
-          {formaterNombre(lot.ageMois)} / {formaterNombre(lot.dureeMois)} mois
-        </span>
+        <span className="donnees">{age(lot)}</span>
       </span>
       <Jauge rapport={lot.rapport} ton="attention" />
     </button>
@@ -77,7 +84,8 @@ export function CeQuiVieillitCarte(props: Props) {
           <Histogramme colonnes={histogramme} onOuvrirStock={props.onOuvrirStock} />
         </>
       )}
-      {especesSuivies === 0 && (
+      {especesSuivies === 0 && illisibles.length > 0 && <p>Aucune durée de conservation lisible</p>}
+      {especesSuivies === 0 && illisibles.length === 0 && (
         <p className="carte-invite doux">
           Pour savoir lesquels sont trop vieux, il faut la durée de conservation des espèces.
         </p>

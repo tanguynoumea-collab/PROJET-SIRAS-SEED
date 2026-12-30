@@ -65,7 +65,8 @@ export function SousLeSeuilCarte({ valeur, onOuvrirStock }: Props) {
           </span>
         )}
       </div>
-      {suivies === 0 && (
+      {suivies === 0 && illisibles.length > 0 && <p>Aucun seuil minimal lisible</p>}
+      {suivies === 0 && illisibles.length === 0 && (
         <div className="carte-invite">
           <p>Aucune espèce n'a encore de seuil minimal</p>
           <p className="doux">
