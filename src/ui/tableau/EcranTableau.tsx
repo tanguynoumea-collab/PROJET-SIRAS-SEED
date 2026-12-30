@@ -54,6 +54,7 @@ function versCarte(id: string): void {
 function Cartes({ synthese }: { synthese: Synthese }) {
   const filtrerStock = useUiStore((s) => s.filtrerStock);
   const ouvrirLot = useUiStore((s) => s.ouvrirLot);
+  const ouvrirEspece = useUiStore((s) => s.ouvrirEspece);
   return (
     <div className="tableau">
       <FrontiereErreur repli={<CarteEchec titre="Alertes" />} reprise={synthese}>
@@ -64,7 +65,13 @@ function Cartes({ synthese }: { synthese: Synthese }) {
           reprise={synthese}
           titre="Stock par espèce"
           carte={synthese.stock}
-          rendu={(v) => <StockParEspeceCarte stock={v} onOuvrirStock={filtrerStock} />}
+          rendu={(v) => (
+            <StockParEspeceCarte
+              stock={v}
+              onOuvrirStock={filtrerStock}
+              onOuvrirEspece={ouvrirEspece}
+            />
+          )}
         />
         <div className="tableau-colonne">
           <Emplacement
@@ -72,7 +79,7 @@ function Cartes({ synthese }: { synthese: Synthese }) {
             titre="Sous le seuil"
             id={ID_CARTE_SEUIL}
             carte={synthese.sousSeuil}
-            rendu={(v) => <SousLeSeuilCarte valeur={v} onOuvrirStock={filtrerStock} />}
+            rendu={(v) => <SousLeSeuilCarte valeur={v} onOuvrirEspece={ouvrirEspece} />}
           />
           <Emplacement
             reprise={synthese}

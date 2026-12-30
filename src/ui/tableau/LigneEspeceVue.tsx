@@ -1,4 +1,5 @@
-// Une espèce : son nom, sa planche (qui ouvre le Stock), ses grammes et ce qu'ils promettent.
+// Une espèce : son nom (qui ouvre sa fiche), sa planche (qui ouvre le Stock), ses grammes et ce
+// qu'ils promettent.
 import type { FiltreStock } from '../../domaine/stock/filtreStock';
 import type { LigneEspece } from '../../domaine/stock/syntheseTypes';
 import { formaterGrammes, pluriel } from '../formats';
@@ -8,13 +9,20 @@ import { nomPlanche, textePlants } from './textesEspece';
 interface Props {
   ligne: LigneEspece;
   onOuvrirStock: (filtre: FiltreStock) => void;
+  onOuvrirEspece: (ligne: number) => void;
 }
 
-export function LigneEspeceVue({ ligne, onOuvrirStock }: Props) {
+export function LigneEspeceVue({ ligne, onOuvrirStock, onOuvrirEspece }: Props) {
   return (
     <div className="espece">
-      {/* Texte simple : le seul endroit à changer quand le nom ouvrira la fiche de l'espèce. */}
-      <span className="espece-nom">{ligne.espece}</span>
+      <button
+        type="button"
+        className="espece-nom"
+        aria-label={`Ouvrir la fiche de ${ligne.espece}`}
+        onClick={() => onOuvrirEspece(ligne.ligne)}
+      >
+        {ligne.espece}
+      </button>
       {ligne.lots > 0 && (
         <button
           type="button"

@@ -1,6 +1,5 @@
 // Carte « Sous le seuil » (ALR-01, D-09, D-23). L'ordre vient du calcul.
 import { AlertTriangle } from 'lucide-react';
-import type { FiltreStock } from '../../domaine/stock/filtreStock';
 import type { LigneSeuil, SousLeSeuil } from '../../domaine/stock/syntheseTypes';
 import { formaterGrammes, formaterNombre, pluriel } from '../formats';
 import { ID_CARTE_SEUIL } from './identifiants';
@@ -11,47 +10,35 @@ import './cartesDroite.css';
 
 interface Props {
   valeur: SousLeSeuil;
-  onOuvrirStock: (filtre: FiltreStock) => void;
+  onOuvrirEspece: (ligne: number) => void;
 }
 
-function Ligne({ ligne, onOuvrirStock }: { ligne: LigneSeuil } & Pick<Props, 'onOuvrirStock'>) {
+function Ligne({ ligne, onOuvrirEspece }: { ligne: LigneSeuil } & Pick<Props, 'onOuvrirEspece'>) {
   const { espece, trieG, seuilG, visuel } = ligne;
-  const contenu = (
-    <>
-      <span className="ligne-carte-nom">{espece}</span>
-      <span className="ligne-carte-mesure">
-        <AlertTriangle aria-hidden="true" size={16} />
-        <span className="donnees">
-          {formaterNombre(trieG)} / {formaterGrammes(seuilG)}
-        </span>
-      </span>
-      <Jauge rapport={ligne.rapport} ton="attention" />
-    </>
-  );
-  const lots = visuel && (visuel.nombre > 1 ? `les ${pluriel(visuel.nombre, 'lot')}` : 'le lot');
   return (
     <>
-      {visuel ? (
-        <button
-          type="button"
-          className="ligne-carte"
-          aria-label={`Voir ${lots} de ${espece} : ${formaterGrammes(trieG)} pour un seuil de ${formaterGrammes(seuilG)}`}
-          onClick={() => onOuvrirStock(visuel.filtre)}
-        >
-          {contenu}
-        </button>
-      ) : (
-        <div className="ligne-carte">
-          {contenu}
-          <span className="doux">Aucun lot en stock</span>
-        </div>
-      )}
+      <button
+        type="button"
+        className="ligne-carte"
+        aria-label={`Ouvrir la fiche de ${espece} : ${formaterGrammes(trieG)} pour un seuil de ${formaterGrammes(seuilG)}`}
+        onClick={() => onOuvrirEspece(ligne.ligne)}
+      >
+        <span className="ligne-carte-nom">{espece}</span>
+        <span className="ligne-carte-mesure">
+          <AlertTriangle aria-hidden="true" size={16} />
+          <span className="donnees">
+            {formaterNombre(trieG)} / {formaterGrammes(seuilG)}
+          </span>
+        </span>
+        <Jauge rapport={ligne.rapport} ton="attention" />
+        {!visuel && <span className="doux">Aucun lot en stock</span>}
+      </button>
       {ligne.aVerifier && <p className="doux">Seuil à vérifier après le tri</p>}
     </>
   );
 }
 
-export function SousLeSeuilCarte({ valeur, onOuvrirStock }: Props) {
+export function SousLeSeuilCarte({ valeur, onOuvrirEspece }: Props) {
   const { suivies, sous, illisibles } = valeur;
   return (
     <section className="carte tableau-carte">
@@ -82,7 +69,7 @@ export function SousLeSeuilCarte({ valeur, onOuvrirStock }: Props) {
           className="carte-liste"
           elements={sous}
           cle={(l) => l.cle}
-          rendu={(l) => <Ligne ligne={l} onOuvrirStock={onOuvrirStock} />}
+          rendu={(l) => <Ligne ligne={l} onOuvrirEspece={onOuvrirEspece} />}
         />
       )}
       {illisibles.length > 0 && (

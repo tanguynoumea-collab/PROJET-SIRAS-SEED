@@ -13,6 +13,7 @@ import './stockParEspece.css';
 interface Props {
   stock: StockParEspece;
   onOuvrirStock: (filtre: FiltreStock) => void;
+  onOuvrirEspece: (ligne: number) => void;
 }
 
 /** Nom ou code, parmi toutes les espèces ; les plus fournies d'abord. */
@@ -26,7 +27,7 @@ function chercher(toutes: readonly LigneEspece[], requete: string): LigneEspece[
     .sort((a, b) => b.lots - a.lots || a.espece.localeCompare(b.espece, 'fr'));
 }
 
-export function StockParEspeceCarte({ stock, onOuvrirStock }: Props) {
+export function StockParEspeceCarte({ stock, onOuvrirStock, onOuvrirEspece }: Props) {
   const id = useId();
   const [saisie, setSaisie] = useState('');
   const [repliOuvert, setRepliOuvert] = useState(false);
@@ -41,7 +42,9 @@ export function StockParEspeceCarte({ stock, onOuvrirStock }: Props) {
       className="especes-liste"
       elements={lignes}
       cle={(l) => l.cle}
-      rendu={(l) => <LigneEspeceVue ligne={l} onOuvrirStock={onOuvrirStock} />}
+      rendu={(l) => (
+        <LigneEspeceVue ligne={l} onOuvrirStock={onOuvrirStock} onOuvrirEspece={onOuvrirEspece} />
+      )}
     />
   );
 
