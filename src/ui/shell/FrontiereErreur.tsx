@@ -8,6 +8,8 @@ interface Props {
   recharger?: () => void;
   /** Remplace le message d'écran : une carte en échec ne prend que sa place. */
   repli?: ReactNode;
+  /** Quand cette valeur change après un échec, les enfants sont rendus de nouveau. */
+  reprise?: unknown;
 }
 interface Etat {
   erreur: unknown | null;
@@ -23,6 +25,14 @@ export class FrontiereErreur extends Component<Props, Etat> {
 
   componentDidCatch(erreur: unknown): void {
     console.error('[FrontiereErreur]', erreur);
+  }
+
+  // Pas de `key` : elle démonterait aussi les cartes saines et viderait leur saisie.
+  componentDidUpdate(avant: Props, etatAvant: Etat): void {
+    // L'erreur devait précéder cette mise à jour : un échec qui vient d'arriver n'est pas rejoué.
+    if (etatAvant.erreur !== null && avant.reprise !== this.props.reprise) {
+      this.setState({ erreur: null });
+    }
   }
 
   render(): ReactNode {

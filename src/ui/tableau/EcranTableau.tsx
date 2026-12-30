@@ -30,13 +30,18 @@ interface EmplacementProps<T> {
   titre: string;
   id?: string;
   carte: Carte<T>;
+  reprise: Synthese;
   rendu: (valeur: T) => ReactNode;
 }
 
-function Emplacement<T>({ titre, id, carte, rendu }: EmplacementProps<T>) {
+function Emplacement<T>({ titre, id, carte, reprise, rendu }: EmplacementProps<T>) {
   const echec = <CarteEchec titre={titre} id={id} />;
   if (!carte.ok) return echec;
-  return <FrontiereErreur repli={echec}>{rendu(carte.valeur)}</FrontiereErreur>;
+  return (
+    <FrontiereErreur repli={echec} reprise={reprise}>
+      {rendu(carte.valeur)}
+    </FrontiereErreur>
+  );
 }
 
 /** Du bandeau à une carte : défilement et focus, l'adresse de la page ne change pas. */
@@ -51,23 +56,26 @@ function Cartes({ synthese }: { synthese: Synthese }) {
   const ouvrirLot = useUiStore((s) => s.ouvrirLot);
   return (
     <div className="tableau">
-      <FrontiereErreur repli={<CarteEchec titre="Alertes" />}>
+      <FrontiereErreur repli={<CarteEchec titre="Alertes" />} reprise={synthese}>
         <BandeauAlertes synthese={synthese} versCarte={versCarte} />
       </FrontiereErreur>
       <div className="tableau-grille">
         <Emplacement
+          reprise={synthese}
           titre="Stock par espèce"
           carte={synthese.stock}
           rendu={(v) => <StockParEspeceCarte stock={v} onOuvrirStock={filtrerStock} />}
         />
         <div className="tableau-colonne">
           <Emplacement
+            reprise={synthese}
             titre="Sous le seuil"
             id={ID_CARTE_SEUIL}
             carte={synthese.sousSeuil}
             rendu={(v) => <SousLeSeuilCarte valeur={v} onOuvrirStock={filtrerStock} />}
           />
           <Emplacement
+            reprise={synthese}
             titre="Ce qui vieillit"
             id={ID_CARTE_VIEILLIT}
             carte={synthese.vieillissement}
@@ -76,6 +84,7 @@ function Cartes({ synthese }: { synthese: Synthese }) {
             )}
           />
           <Emplacement
+            reprise={synthese}
             titre="À compléter"
             carte={synthese.aCompleter}
             rendu={(v) => <ACompleterCarte valeur={v} onOuvrirStock={filtrerStock} />}
