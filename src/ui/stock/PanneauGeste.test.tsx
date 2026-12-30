@@ -8,7 +8,15 @@ import { ChampLot } from '../sorties/ChampLot';
 import { classeurV2, etatPretV2, lotV2, mouvementV2 } from '../../../tests/fabriques/baseDeTestV2';
 import { PanneauGeste } from './PanneauGeste';
 
+// Seule l'écriture elle-même est remplacée : elle reste en attente, pour compter les demandes.
+const ecriture = vi.hoisted(() => vi.fn(() => new Promise<never>(() => undefined)));
+vi.mock('../../base/enregistrerGeste', async (original) => ({
+  ...(await original<typeof import('../../base/enregistrerGeste')>()),
+  enregistrerGeste: ecriture,
+}));
+
 const initial = gesteStore.getState();
+const assurerBaseAJour = baseStore.getState().assurerBaseAJour;
 
 // Ligne 2 À trier (brut 800), ligne 3 Disponible, ligne 4 Éliminé.
 function base(options: { repli?: boolean } = {}) {
@@ -32,8 +40,10 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
+  ecriture.mockClear();
   gesteStore.setState(initial, true);
   baseStore.setState({ etat: { statut: 'chargement' }, depot: null, db: null, baseARelire: false });
+  baseStore.setState({ assurerBaseAJour, ecritureEnCours: null });
 });
 
 describe('PanneauGeste : tri et masse triée', () => {
@@ -191,6 +201,124 @@ describe('PanneauGeste : test et annulation de clôture', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Revenir' }));
     expect(screen.getByRole('button', { name: 'Annuler la clôture…' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: "Confirmer l'annulation" })).toBeNull();
+  });
+});
+
+describe('PanneauGeste : formulaire validé par Entrée', () => {
+  const formulaireDe = (nom: string): HTMLElement => screen.getByRole('form', { name: nom });
+  const bouton = (name: string): HTMLButtonElement =>
+    screen.getByRole('button', { name }) as HTMLButtonElement;
+  const saisirMasse = (value: string): void => {
+    fireEvent.change(screen.getByLabelText('Masse triée (g)'), { target: { value } });
+  };
+
+  it('le bouton d’action envoie le formulaire, une fois par envoi', () => {
+    const valider = vi.fn().mockResolvedValue(null);
+    gesteStore.setState({ valider } as never);
+    ouvrir('tri', 2);
+    saisirMasse('500');
+    expect(bouton('Enregistrer le tri').type).toBe('submit');
+    expect(bouton('Annuler').type).toBe('button');
+    fireEvent.submit(formulaireDe('Enregistrer le tri'));
+    expect(valider).toHaveBeenCalledTimes(1);
+  });
+
+  it('deux envois de suite : une seule écriture demandée, aucun refus affiché', async () => {
+    baseStore.setState({ depot: {} as never, assurerBaseAJour: async () => 'ok' as const });
+    ouvrir('tri', 2);
+    saisirMasse('500');
+    const formulaire = formulaireDe('Enregistrer le tri');
+    // Un seul act : aucun rendu entre les deux envois, comme deux appuis rapprochés.
+    await act(async () => {
+      fireEvent.submit(formulaire);
+      fireEvent.submit(formulaire);
+    });
+    expect(ecriture).toHaveBeenCalledTimes(1);
+    expect(gesteStore.getState().dernierResultat).toBeNull();
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('champ invalide : l’envoi montre l’erreur et n’enregistre pas', () => {
+    const valider = vi.fn();
+    gesteStore.setState({ valider } as never);
+    ouvrir('tri', 2);
+    saisirMasse('0');
+    fireEvent.submit(formulaireDe('Enregistrer le tri'));
+    expect(screen.getByText('Indiquez une masse triée en grammes supérieure à 0.')).toBeTruthy();
+    expect(valider).not.toHaveBeenCalled();
+  });
+
+  it('lecture seule ou base à relire : l’envoi ne fait rien', () => {
+    const valider = vi.fn();
+    gesteStore.setState({
+      valider,
+      permission: () => ({ permis: false, raison: 'Votre base est en lecture seule.' }),
+    } as never);
+    ouvrir('tri', 2);
+    fireEvent.submit(formulaireDe('Enregistrer le tri'));
+    act(() =>
+      gesteStore.setState({
+        permission: () => ({ permis: true, raison: null }),
+        bloqueJusquaRelecture: true,
+      }),
+    );
+    saisirMasse('500');
+    fireEvent.submit(formulaireDe('Enregistrer le tri'));
+    expect(valider).not.toHaveBeenCalled();
+  });
+
+  it('Entrée maintenue est ignorée', () => {
+    ouvrir('tri', 2);
+    const champ = screen.getByLabelText('Masse triée (g)');
+    expect(fireEvent.keyDown(champ, { key: 'Enter' })).toBe(true);
+    expect(fireEvent.keyDown(champ, { key: 'Enter', repeat: true })).toBe(false);
+  });
+
+  it('Annuler la clôture : l’envoi mène à la confirmation et ne confirme jamais', () => {
+    const valider = vi.fn().mockResolvedValue(null);
+    gesteStore.setState({ valider } as never);
+    ouvrir('annulation_cloture', 4);
+    const formulaire = formulaireDe('Annuler la clôture');
+    const premier = bouton('Annuler la clôture…');
+    fireEvent.submit(formulaire);
+    expect(valider).not.toHaveBeenCalled();
+    expect(document.activeElement).toBe(bouton('Revenir'));
+    fireEvent.submit(formulaire);
+    expect(valider).not.toHaveBeenCalled();
+    const confirmer = bouton("Confirmer l'annulation");
+    // Un nœud neuf : le bouton pressé ne devient pas le bouton de confirmation.
+    expect(confirmer).not.toBe(premier);
+    expect(confirmer.type).toBe('button');
+    fireEvent.click(confirmer);
+    expect(valider).toHaveBeenCalledTimes(1);
+  });
+
+  it('« Revenir » rend le focus à « Annuler la clôture… »', () => {
+    ouvrir('annulation_cloture', 4);
+    fireEvent.submit(formulaireDe('Annuler la clôture'));
+    fireEvent.click(bouton('Revenir'));
+    expect(document.activeElement).toBe(bouton('Annuler la clôture…'));
+  });
+
+  it('modifier la date annule la confirmation sans déplacer le focus', () => {
+    ouvrir('annulation_cloture', 4);
+    fireEvent.submit(formulaireDe('Annuler la clôture'));
+    const date = screen.getByLabelText('Date');
+    date.focus();
+    fireEvent.change(date, { target: { value: '2026-01-02' } });
+    expect(screen.queryByRole('button', { name: "Confirmer l'annulation" })).toBeNull();
+    expect(document.activeElement).toBe(date);
+  });
+
+  it('le bouton qui ferme dit « Revenir » dans « Annuler la clôture » seulement', () => {
+    const { onFerme } = ouvrir('annulation_cloture', 4);
+    expect(screen.queryByRole('button', { name: 'Annuler' })).toBeNull();
+    fireEvent.click(bouton('Revenir'));
+    expect(onFerme).toHaveBeenCalledTimes(1);
+    cleanup();
+    ouvrir('test', 3);
+    expect(bouton('Annuler')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Revenir' })).toBeNull();
   });
 });
 
