@@ -109,3 +109,56 @@
 .espece-bloc .lot-ligne:focus-visible {
   outline-offset: -2px;
 }
+
+/* Flèche et texte : même écart que les autres boutons à icône. */
+.fiche-espece > .btn {
+  gap: var(--esp-2);
+}
+
+/* Modification : la colonne fait 440 px au plus, les champs restent donc sur une seule. */
+.espece-panneau .geste-champs {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.espece-panneau .geste-champ {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.espece-saisie {
+  display: flex;
+  gap: var(--esp-2);
+}
+
+.espece-saisie input {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+}
+
+.espece-avant {
+  color: var(--a-verifier);
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.espece-recap {
+  padding: var(--esp-2) var(--esp-3);
+  border-left: var(--esp-1) solid var(--accent);
+  overflow-wrap: anywhere;
+}
+
+.espece-recap ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.espece-enchainement {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--esp-3);
+}
