@@ -52,10 +52,10 @@ export function BoutonAnnulerSortie({
           void sortiesStore.getState().annuler(ligne);
         }}
       >
-        Oui, annuler
+        Confirmer l'annulation
       </button>
       <button type="button" className="btn btn-secondaire" onClick={() => setConfirmer(false)}>
-        Non
+        Revenir
       </button>
       <p className="doux">
         Annuler ce mouvement ? Une ligne qui remet cette masse au stock sera ajoutée.
