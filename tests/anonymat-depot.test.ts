@@ -1,9 +1,10 @@
-// Garde D-11 (phase 04.1) : aucun fichier suivi ne porte le prénom ni le nom de la cliente.
+// Garde D-11 (phase 04.1) : aucun fichier suivi ne porte le prénom ni le nom de la cliente, ni dans
+// son texte, ni dans son chemin (SEC-201).
 // Les formes interdites sont données par empreinte sha256 de leur forme normalisée : le nom n'est jamais écrit ici.
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { join, posix, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 const racine = resolve(__dirname, '..');
@@ -62,6 +63,41 @@ export function fichiersFautifs(
   return fichiers.filter((f) => contientInterdit(f.texte, empreintes)).map((f) => f.chemin);
 }
 
+/**
+ * Dossiers des fichiers dont le chemin est interdit, quel que soit leur type. Jamais le chemin
+ * lui-même : la sortie d'un test finit parfois dans un rapport.
+ */
+export function dossiersDeCheminsFautifs(
+  chemins: readonly string[],
+  empreintes: ReadonlySet<string>,
+): string[] {
+  return chemins
+    .filter((c) => contientInterdit(c, empreintes))
+    .map((c) => {
+      let dossier = posix.dirname(c);
+      while (contientInterdit(dossier, empreintes)) dossier = posix.dirname(dossier);
+      return dossier;
+    });
+}
+
+/** Chemins suivis par git ; `null` hors d'un dépôt git : rien à contrôler. */
+function cheminsSuivis(): string[] | null {
+  try {
+    return execFileSync('git', ['ls-files', '-z'], {
+      cwd: racine,
+      encoding: 'utf8',
+      maxBuffer: 64 * 1024 * 1024,
+    })
+      .split('\0')
+      .filter(Boolean);
+  } catch {
+    if (!existsSync(join(racine, '.git'))) return null;
+    throw new Error(
+      "garde d'anonymat du dépôt présente mais git indisponible : contrôle impossible, échec volontaire",
+    );
+  }
+}
+
 describe("garde d'anonymat (D-11)", () => {
   it('détecte les formes interdites sans fausse alerte', () => {
     const e = new Set([sha256('exemple')]);
@@ -79,22 +115,9 @@ describe("garde d'anonymat (D-11)", () => {
   });
 
   it('aucun fichier suivi ne porte le prénom ni le nom de la cliente', () => {
-    let liste: string;
-    try {
-      liste = execFileSync('git', ['ls-files', '-z'], {
-        cwd: racine,
-        encoding: 'utf8',
-        maxBuffer: 64 * 1024 * 1024,
-      });
-    } catch {
-      if (!existsSync(join(racine, '.git'))) return; // pas un dépôt git : rien à contrôler
-      throw new Error(
-        "garde d'anonymat du dépôt présente mais git indisponible : contrôle impossible, échec volontaire",
-      );
-    }
-    const chemins = liste
-      .split('\0')
-      .filter((c) => c && EXTENSIONS_TEXTE.test(c) && !EXCEPTIONS.has(c));
+    const suivis = cheminsSuivis();
+    if (suivis === null) return;
+    const chemins = suivis.filter((c) => EXTENSIONS_TEXTE.test(c) && !EXCEPTIONS.has(c));
     const fichiers = chemins.flatMap((chemin) => {
       try {
         return [{ chemin, texte: readFileSync(join(racine, chemin), 'utf8') }];
@@ -103,5 +126,22 @@ describe("garde d'anonymat (D-11)", () => {
       }
     });
     expect(fichiersFautifs(fichiers, EMPREINTES_INTERDITES)).toEqual([]);
+  });
+
+  it('signale un chemin interdit, texte ou non, sans donner le nom du fichier', () => {
+    const e = new Set([sha256('exemple')]);
+    expect(
+      dossiersDeCheminsFautifs(
+        ['dossier/Fiche-Exemple.xlsx', 'dossier/Fiche-propre.xlsx', 'a/exemple/b.png', 'exemple.md'],
+        e,
+      ),
+    ).toEqual(['dossier', 'a', '.']);
+  });
+
+  it('aucun chemin suivi ne porte le prénom ni le nom de la cliente (SEC-201)', () => {
+    expect(
+      dossiersDeCheminsFautifs(cheminsSuivis() ?? [], EMPREINTES_INTERDITES),
+      'un nom de fichier suivi par git est interdit : son dossier est donné, pas son nom',
+    ).toEqual([]);
   });
 });
