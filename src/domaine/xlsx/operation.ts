@@ -3,7 +3,7 @@
 import { tableV2 } from '../modele/colonnesV2';
 import type { ValeurCellule } from '../modele/types';
 import type { NomTableV2 } from '../modele/typesV2';
-import { ErreurEcriture, annulerPatchs, nettoyerTexte, type Patch } from './cellules';
+import { ErreurEcriture, nettoyerTexte, type Patch } from './cellules';
 import {
   localiserLigneParIdentifiant,
   verifierAttendu,
@@ -11,11 +11,11 @@ import {
 } from './completerLigne';
 import { completerCellulesV2, ecrireLignesV2 } from './ecritureV2';
 import { MESSAGE_FORMAT_ANCIEN } from './erreurs';
+import { finaliserEcriture, type FeuilleEcrite } from './finEcriture';
 import { detecterFormat } from './format';
-import { comparerParties } from './integrite';
 import { lireSchemasTables } from './schema';
 import { lireTables, type ValeurLue } from './tables';
-import { lireTexte, ouvrirClasseur, regenererClasseur } from './zip';
+import { lireTexte, ouvrirClasseur } from './zip';
 
 export interface LigneAEcrire {
   table: NomTableV2;
@@ -159,30 +159,15 @@ export async function appliquerOperation(
     );
   }
 
-  // Les patchs doivent redonner chaque feuille d'origine, avant tout crochet de test.
+  const ecrites = new Map<string, FeuilleEcrite>();
   for (const [chemin, xml] of feuilles) {
-    if (annulerPatchs(xml, patchsParFeuille.get(chemin) ?? []) !== origines.get(chemin)) {
-      throw new ErreurEcriture('integrite', `Les patchs de ${chemin} ne sont pas réversibles.`);
-    }
+    ecrites.set(chemin, {
+      origine: origines.get(chemin) as string,
+      xml,
+      patchs: patchsParFeuille.get(chemin) ?? [],
+    });
   }
-  if (options?.apresEcriture !== undefined) {
-    for (const [chemin, xml] of [...feuilles]) {
-      feuilles.set(chemin, options.apresEcriture(chemin, xml));
-    }
-  }
-
-  const nouveau = await regenererClasseur(zip, feuilles);
-  const zipNouveau = await ouvrirClasseur(nouveau);
-
-  // Seules les feuilles touchées peuvent différer.
-  const diff = comparerParties(zip, zipNouveau);
-  const autres = diff.modifiees.filter((c) => !feuilles.has(c));
-  if (autres.length > 0 || diff.ajoutees.length > 0 || diff.manquantes.length > 0) {
-    throw new ErreurEcriture(
-      'integrite',
-      `Contrôle d'intégrité échoué : parties modifiées ${autres.join(', ') || 'aucune'}, ajoutées ${diff.ajoutees.join(', ') || 'aucune'}, manquantes ${diff.manquantes.join(', ') || 'aucune'}.`,
-    );
-  }
+  const nouveau = await finaliserEcriture(zip, ecrites, options?.apresEcriture);
 
   // Relecture : lignes ajoutées, cellules complétées, reste de la ligne inchangé.
   const tablesTouchees: string[] = [...parTable.keys()];
