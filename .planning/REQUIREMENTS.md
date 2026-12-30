@@ -13,7 +13,7 @@ Exigences du milestone v1.2 « Visualisation du stock ».
 - [x] **TDB-01**: L'utilisatrice ouvre un écran « Tableau de bord » depuis le menu ; chaque visuel ouvre le Stock filtré sur les lots concernés.
 - [x] **TDB-02**: Pour chaque espèce, elle voit le stock trié et brut restant, le nombre de lots et le nombre de plants possibles quand graines par gramme et taux de germination sont connus.
 - [x] **TDB-03**: Elle voit les lots qui vieillissent : âge depuis la réception rapporté à la durée de conservation de l'espèce, du plus urgent au moins urgent.
-- [ ] **TDB-04**: Un stock inconnu et un attribut d'espèce non renseigné ont chacun leur rendu propre, jamais un zéro ni un trou.
+- [x] **TDB-04**: Un stock inconnu et un attribut d'espèce non renseigné ont chacun leur rendu propre, jamais un zéro ni un trou.
 
 ### Alertes (ALR)
 
@@ -23,9 +23,9 @@ Exigences du milestone v1.2 « Visualisation du stock ».
 
 ### Espèces (ESP)
 
-- [ ] **ESP-01**: Elle ouvre la fiche d'une espèce depuis le tableau de bord, une alerte ou la fiche d'un lot : attributs, stock et lots de l'espèce.
-- [ ] **ESP-02**: Elle renseigne un attribut vide d'une espèce (famille, port, endémisme, milieu, type de graine, durée de conservation, seuil minimal) ; l'écriture est chirurgicale dans `TabEspeces`.
-- [ ] **ESP-03**: Elle corrige un attribut déjà renseigné : seule exception à la règle « jamais d'écriture dans une cellule remplie », bornée aux colonnes d'attributs de `TabEspeces`, avec l'ancienne valeur affichée et relecture ; aucune autre table n'est jamais réécrite.
+- [x] **ESP-01**: Elle ouvre la fiche d'une espèce depuis le tableau de bord, une alerte ou la fiche d'un lot : attributs, stock et lots de l'espèce.
+- [x] **ESP-02**: Elle renseigne un attribut vide d'une espèce (famille, port, endémisme, milieu, type de graine, durée de conservation, seuil minimal) ; l'écriture est chirurgicale dans `TabEspeces`.
+- [x] **ESP-03**: Elle corrige un attribut déjà renseigné : seule exception à la règle « jamais d'écriture dans une cellule remplie », bornée aux colonnes d'attributs de `TabEspeces`, avec l'ancienne valeur affichée et relecture ; aucune autre table n'est jamais réécrite.
 
 ### Calculs (CALC)
 
@@ -89,14 +89,14 @@ Reportés, suivis mais hors de cette feuille de route.
 | TDB-01 | Phase 8 | Complete |
 | TDB-02 | Phase 8 | Complete |
 | TDB-03 | Phase 8 | Complete |
-| TDB-04 | Phase 9 | Pending |
+| TDB-04 | Phase 9 | Complete |
 | ALR-01 | Phase 8 | Complete |
 | ALR-02 | Phase 8 | Complete |
 | ALR-03 | Phase 8 | Complete |
 | CALC-01 | Phase 8 | Complete |
-| ESP-01 | Phase 9 | Pending |
-| ESP-02 | Phase 9 | Pending |
-| ESP-03 | Phase 9 | Pending |
+| ESP-01 | Phase 9 | Complete |
+| ESP-02 | Phase 9 | Complete |
+| ESP-03 | Phase 9 | Complete |
 | FIN-01 | Phase 10 | Pending |
 | FIN-02 | Phase 10 | Pending |
 | FIN-03 | Phase 10 | Pending |
