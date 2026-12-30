@@ -1,0 +1,66 @@
+/* Bandeau d'alertes du tableau de bord (DESIGN_PLAN 16.5). */
+.bandeau-alertes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--esp-2) var(--esp-5);
+  padding: var(--esp-3) var(--esp-4);
+  background: var(--carte);
+  border: 1px solid var(--bordure);
+  border-left: 4px solid var(--bordure);
+  border-radius: var(--rayon-carte);
+}
+
+/* Seul élément du tableau de bord à porter la couleur d'attention en liseré. */
+.bandeau-alertes-actif {
+  border-left-color: var(--a-verifier);
+}
+
+.bandeau-alertes-invitation {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--esp-1);
+}
+
+.bandeau-alertes-titre {
+  font-weight: 700;
+}
+
+.bandeau-alertes-cible {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--esp-2);
+  min-height: 44px;
+  padding: var(--esp-1) var(--esp-2);
+  border: 0;
+  border-radius: var(--rayon-champ);
+  background: none;
+  color: var(--a-verifier);
+  font-weight: 600;
+  text-align: left;
+}
+
+.bandeau-alertes-cible:hover {
+  background: var(--fond-verif);
+}
+
+.bandeau-alertes-cible svg {
+  flex-shrink: 0;
+}
+
+.bandeau-alertes-nombre {
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.bandeau-alertes-libelle {
+  color: var(--texte);
+  font-size: 15px;
+}
+
+@media (max-width: 639px) {
+  .bandeau-alertes {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
