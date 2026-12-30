@@ -279,10 +279,80 @@ describe('BandeauRefus : une espèce à l’issue incertaine', () => {
     await relire(base(2, [alpha(2, 600), beta()]));
     expect(textes()).toEqual([`La modification de ${ALPHA} était bien enregistrée.`]);
     expect(bandeaux()[0]?.getAttribute('role')).toBe('status');
+    expect(bouton('Voir la fiche')).toBeNull();
+    fireEvent.click(bouton('Compris')!);
+    expect(bandeaux()).toHaveLength(0);
+  });
+
+  it('« était bien enregistrée » déjà lu sur la fiche ne revient pas dans le bandeau', async () => {
+    await douterAilleurs();
+    await relire(base(2, [alpha(2, 600), beta()]));
+    act(() => ui().ouvrirEspece(2));
+    expect(bandeaux()).toHaveLength(0);
+    expect(lu('La modification était bien enregistrée.')).toBe(1);
+    aller('tableau');
+    expect(bandeaux()).toHaveLength(0);
+  });
+
+  it('même règle quand la relecture part de la fiche elle-même', async () => {
+    render(<Shell />);
+    await ecrireEspece();
+    await douterEspece();
+    await relire(base(2, [alpha(2, 600), beta()]));
+    expect(lu('La modification était bien enregistrée.')).toBe(1);
+    aller('tableau');
+    expect(bandeaux()).toHaveLength(0);
+  });
+
+  /** Issue incertaine, « Annuler », tableau de bord, puis relecture qui ne retrouve rien. */
+  async function annulerPuisRelire() {
+    render(<Shell />);
+    await ecrireEspece();
+    await douterEspece();
+    fireEvent.click(bouton('Annuler')!);
+    aller('tableau');
+    await relire(base(2));
+  }
+
+  it('annulée puis relue, pas écrite : le bandeau le dit, rien n’est bloqué', async () => {
+    await annulerPuisRelire();
+    expect(textes()).toEqual([REFUS_ESPECE]);
+    expect(bandeaux()[0]?.getAttribute('role')).toBe('alert');
+    expect(bouton('Compris')).toBeTruthy();
+    expect(bouton('Abandonner la saisie')).toBeNull();
     act(() => ui().ouvrirEspece(3));
     fireEvent.click(bouton('Modifier les attributs')!);
-    act(() => ui().aller('tableau'));
+    expect(seuil().disabled).toBe(false);
+    expect(textes()).toEqual([REFUS_ESPECE]);
+    fireEvent.click(bouton('Compris')!);
     expect(bandeaux()).toHaveLength(0);
+    expect(seuil()).toBeTruthy();
+  });
+
+  it('« Voir la fiche » : le message y est une fois, et ne revient pas ensuite', async () => {
+    await annulerPuisRelire();
+    fireEvent.click(bouton('Voir la fiche')!);
+    expect(location.hash).toBe('#espece/l2');
+    expect(document.activeElement).toBe(
+      screen.getByRole('heading', { level: 2, name: 'Fiche espèce' }),
+    );
+    expect(bandeaux()).toHaveLength(0);
+    expect(lu("n'a pas été enregistrée")).toBe(1);
+    expect((bouton('Modifier les attributs') as HTMLButtonElement).disabled).toBe(false);
+    aller('tableau');
+    expect(bandeaux()).toHaveLength(0);
+  });
+
+  it.each([
+    ['l’espèce n’est plus à sa place', () => baseStore.getState().remplacer(base(3, [beta(2)]))],
+    ['la base n’est pas prête', () => baseStore.setState({ etat: { statut: 'chargement' } })],
+  ])('pas de « Voir la fiche » si %s', async (_, changer) => {
+    await annulerPuisRelire();
+    act(() => {
+      changer();
+    });
+    expect(textes()).toEqual([REFUS_ESPECE]);
+    expect(bouton('Voir la fiche')).toBeNull();
   });
 
   it('« Compris » ne vide que le résultat, focus sur le titre', async () => {
@@ -317,6 +387,13 @@ describe('BandeauRefus : une espèce à l’issue incertaine', () => {
     act(() => ui().ouvrirEspece(2));
     expect(screen.getByRole('heading', { level: 3, name: BETA })).toBeTruthy();
     verifier();
+    expect(bouton('Voir la fiche')).toBeNull();
+    // Ouvrir une modification, même celle de l'espèce concernée, ne vaut pas « Compris ».
+    for (const ligne of [2, 3]) {
+      act(() => ui().ouvrirEspece(ligne));
+      fireEvent.click(bouton('Modifier les attributs')!);
+      verifier();
+    }
     aller('reglages');
     verifier();
     fireEvent.click(bouton('Compris')!);

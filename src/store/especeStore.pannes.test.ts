@@ -8,13 +8,8 @@ import type { AttributsEspece } from '../domaine/modele/typesV2';
 import { MESSAGE_VALEUR_CHANGEE, modifierEspece } from '../domaine/xlsx/modifierEspece';
 import type { EtatCapacite, NomCapacite, Plateforme } from '../plateforme/types';
 import { baseStore } from './baseStore';
-import {
-  creerEspeceStore,
-  especeEnAttente,
-  MESSAGE_A_VERIFIER,
-  MESSAGE_NON_RETROUVEE,
-  MESSAGE_RETROUVEE,
-} from './especeStore';
+import { creerEspeceStore, especeEnAttente, MESSAGE_NON_RETROUVEE } from './especeStore';
+import type { SortModification } from './especeStore';
 import { MESSAGE_BASE_A_RELIRE } from './messages';
 
 const ALPHA = 'Genre-test alpha';
@@ -87,6 +82,12 @@ async function creerBanc() {
   return { ...b, store, ligne, especeAffichee, autreOnglet, changeAilleurs, attributsEnregistres };
 }
 
+const sort = (ligne: number, issue: SortModification['issue'], espece = ALPHA) => ({
+  issue,
+  ligne,
+  espece,
+  lu: false,
+});
 const renseigne = (valeur: string | number) => ({ etat: 'renseigne', valeur });
 
 describe('especeStore : valeur changée ailleurs (D-10)', () => {
@@ -200,12 +201,8 @@ describe('especeStore : issue incertaine et accusé perdu (D-25)', () => {
     await b.store.getState().relireBase();
     expect(b.store.getState().bloqueJusquaRelecture).toBe(false);
     expect(b.store.getState().edition).toBeNull();
-    expect(b.store.getState().dernierResultat).toEqual({
-      type: 'succes',
-      message: MESSAGE_RETROUVEE,
-      ligne: b.ligne,
-      espece: ALPHA,
-    });
+    expect(b.store.getState().dernierResultat).toBeNull();
+    expect(b.store.getState().sorts).toEqual([sort(b.ligne, 'ecrite')]);
     expect(b.especeAffichee().dureeConservation).toEqual(renseigne(36));
   });
 
@@ -299,12 +296,8 @@ describe('especeStore : la relecture dit ce qu’il en est (10.1 D-08)', () => {
       bloqueJusquaRelecture: false,
       messageIncertain: null,
       modificationIncertaine: null,
-      dernierResultat: {
-        type: 'succes',
-        message: MESSAGE_RETROUVEE,
-        ligne: b.ligne,
-        espece: ALPHA,
-      },
+      dernierResultat: null,
+      sorts: [sort(b.ligne, 'ecrite')],
     });
   });
 
@@ -323,6 +316,7 @@ describe('especeStore : la relecture dit ce qu’il en est (10.1 D-08)', () => {
         ligne: b.ligne,
       });
       expect(especeEnAttente(s)).toBe(true);
+      expect(s.sorts).toEqual([]);
       expect(s.edition?.origine.seuilMinimal).toEqual(renseigne(42));
       expect(s.saisie?.dureeConservation.texte).toBe('36');
       expect((await s.valider())?.type).toBe('enregistree');
@@ -362,12 +356,8 @@ describe('especeStore : la relecture dit ce qu’il en est (10.1 D-08)', () => {
       saisie: null,
       bloqueJusquaRelecture: false,
       modificationIncertaine: null,
-      dernierResultat: {
-        type: 'refus',
-        message: MESSAGE_A_VERIFIER,
-        ligne: b.ligne,
-        espece: ALPHA,
-      },
+      dernierResultat: null,
+      sorts: [sort(b.ligne, 'a_verifier')],
     });
   });
 
@@ -406,11 +396,84 @@ describe('especeStore : la relecture dit ce qu’il en est (10.1 D-08)', () => {
       expect(await baseStore.getState().relire()).toBe('ok');
       expect(b.store.getState().edition).toBe(edition);
       expect(b.store.getState().saisie).toBe(saisie);
-      expect(b.store.getState().dernierResultat).toMatchObject({
-        message: ecrite ? MESSAGE_RETROUVEE : MESSAGE_NON_RETROUVEE,
-        ligne: b.ligne,
-      });
+      expect(b.store.getState().dernierResultat).toBeNull();
+      expect(b.store.getState().sorts).toEqual([sort(b.ligne, ecrite ? 'ecrite' : 'non_ecrite')]);
       expect(especeEnAttente(b.store.getState())).toBe(false);
     },
   );
+
+  /** Saisie annulée, puis relue : le sort est posé, plus rien n'est ouvert. */
+  async function sortPose(issue: SortModification['issue']) {
+    const b = await rendreIncertain(issue === 'ecrite');
+    b.store.getState().fermer();
+    b.store.setState({ dernierResultat: null });
+    if (issue === 'a_verifier') await relireAvec(b, echanger(b.ligne));
+    await baseStore.getState().relire();
+    expect(b.store.getState().sorts).toEqual([sort(b.ligne, issue)]);
+    const especes = () => {
+      const e = baseStore.getState().etat;
+      return e.statut === 'pret' ? e.base.classeurV2.attributsEspeces : [];
+    };
+    const ligneDe = (alpha: boolean) =>
+      especes().find((e) => (e.espece === ALPHA) === alpha)!.ligne;
+    return { ...b, sorts: () => b.store.getState().sorts, ligneDe };
+  }
+
+  it.each(['ecrite', 'non_ecrite', 'a_verifier'] as const)(
+    'sort « %s » : reste quand une autre espèce est ouverte, enregistrée, abandonnée',
+    async (issue) => {
+      const b = await sortPose(issue);
+      const attendu = [sort(b.ligne, issue)];
+      b.store.getState().ouvrir(b.ligneDe(false));
+      expect(b.store.getState().edition).not.toBeNull();
+      expect(b.sorts()).toEqual(attendu);
+      b.store.getState().changer('seuilMinimal', '77');
+      // La base de ce banc n'a pas échangé ses lignes : l'écriture est refusée si l'espèce a bougé.
+      const ecrit = (await b.store.getState().valider())?.type;
+      expect(ecrit).toBe(issue === 'a_verifier' ? 'refusee' : 'enregistree');
+      expect(b.sorts()).toEqual(attendu);
+      b.store.getState().abandonner();
+      expect(b.sorts()).toEqual(attendu);
+      b.store.getState().oublierSort('Une autre');
+      expect(b.sorts()).toEqual(attendu);
+      b.store.getState().oublierSort(ALPHA);
+      expect(b.sorts()).toEqual([]);
+    },
+  );
+
+  it.each([
+    ['ecrite', []],
+    ['non_ecrite', []],
+    ['a_verifier', ['a_verifier']],
+  ] as const)(
+    'sort « %s », la même espèce rouverte : seul « à vérifier » attend « Compris »',
+    async (issue, restent) => {
+      const b = await sortPose(issue);
+      b.store.getState().ouvrir(b.ligneDe(true));
+      expect(b.store.getState().edition?.origine.espece).toBe(ALPHA);
+      expect(b.sorts().map((s) => s.issue)).toEqual(restent);
+    },
+  );
+
+  it('« à vérifier » : une modification réussie de la même espèce le remplace', async () => {
+    const b = await sortPose('a_verifier');
+    // La base réelle du banc, où l'espèce est à sa place d'origine.
+    await baseStore.getState().relire();
+    b.store.getState().ouvrir(b.ligneDe(true));
+    b.store.getState().changer('seuilMinimal', '77');
+    expect((await b.store.getState().valider())?.type).toBe('enregistree');
+    expect(b.sorts()).toEqual([]);
+  });
+
+  it('un nouveau sort s’ajoute à celui d’une autre espèce ; un sort lu lui cède la place', async () => {
+    const b = await rendreIncertain(false);
+    b.store.getState().fermer();
+    const autre = { ...sort(9, 'a_verifier', 'Alia fictiva') };
+    const lue = { ...sort(8, 'ecrite', 'Exemplum fictum') };
+    b.store.setState({ dernierResultat: null, sorts: [autre, lue] });
+    b.store.getState().marquerSortLu('Exemplum fictum');
+    expect(b.store.getState().sorts).toEqual([autre, { ...lue, lu: true }]);
+    await baseStore.getState().relire();
+    expect(b.store.getState().sorts).toEqual([autre, sort(b.ligne, 'non_ecrite')]);
+  });
 });

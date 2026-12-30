@@ -8,9 +8,12 @@ import { useRefusEnAttente, type RefusEnAttente } from '../../store/attente';
 import { useEtatBase } from '../../store/baseStore';
 import {
   especeStore,
+  MESSAGE_A_VERIFIER,
   MESSAGE_NON_RETROUVEE,
+  sortSurFiche,
   SUITE_NON_RETROUVEE,
   useEspece,
+  type SortModification,
 } from '../../store/especeStore';
 import { gesteStore } from '../../store/gesteStore';
 import { useUiStore } from '../../store/uiStore';
@@ -78,6 +81,48 @@ function Refus({ refus }: { refus: RefusEnAttente }) {
   );
 }
 
+const TONS: Record<SortModification['issue'], Ton> = {
+  ecrite: 'info',
+  non_ecrite: 'erreur',
+  a_verifier: 'attention',
+};
+
+function texteSort({ issue, espece }: SortModification): string {
+  const sujet = `La modification de ${espece}`;
+  if (issue === 'ecrite') return `${sujet} était bien enregistrée.`;
+  if (issue === 'non_ecrite') return `${sujet} n'a pas été enregistrée.`;
+  return `${sujet} n'est peut-être pas enregistrée. ${MESSAGE_A_VERIFIER}`;
+}
+
+/** Plus aucune saisie n'attend : un message à lire, qui ne bloque rien. */
+function Sort({ sort }: { sort: SortModification }) {
+  const { issue, ligne, espece } = sort;
+  const etat = useEtatBase();
+  const enPlace =
+    etat.statut === 'pret' &&
+    etat.base.classeurV2.attributsEspeces.some((a) => a.ligne === ligne && a.espece === espece);
+  const voir = (): void => {
+    useUiStore.getState().ouvrirEspece(ligne);
+    focaliserTitreEcran();
+  };
+  const compris = (): void => {
+    especeStore.getState().oublierSort(espece);
+    focaliserTitreEcran();
+  };
+  return (
+    <Bandeau ton={TONS[issue]} texte={texteSort(sort)}>
+      {issue === 'non_ecrite' && enPlace ? (
+        <button type="button" className="btn btn-secondaire" onClick={voir}>
+          Voir la fiche
+        </button>
+      ) : null}
+      <button type="button" className="btn" onClick={compris}>
+        Compris
+      </button>
+    </Bandeau>
+  );
+}
+
 /** L'espèce que montre la fiche à l'écran ; un nom répété renvoie à sa première ligne. */
 function useEspeceAffichee(): AttributsEspece | null {
   const etat = useEtatBase();
@@ -90,7 +135,7 @@ function useEspeceAffichee(): AttributsEspece | null {
 
 export function BandeauRefus() {
   const enAttente = useRefusEnAttente();
-  const resultat = useEspece((s) => s.dernierResultat);
+  const sorts = useEspece((s) => s.sorts);
   const especeAffichee = useEspeceAffichee();
   const basePrete = useEtatBase().statut === 'pret';
   // L'écran Sorties se sert aussi de `ligneLot`, sans montrer la fiche du lot.
@@ -101,15 +146,7 @@ export function BandeauRefus() {
     return genre === 'espece' ? especeAffichee?.ligne === ligne : lotAffiche === ligne;
   };
 
-  const espece = resultat?.espece;
-  const sortAilleurs =
-    resultat !== null &&
-    espece !== undefined &&
-    !(especeAffichee?.ligne === resultat.ligne && especeAffichee.espece === espece);
-  const compris = (): void => {
-    especeStore.setState({ dernierResultat: null });
-    focaliserTitreEcran();
-  };
+  const surFiche = sortSurFiche(sorts, especeAffichee);
 
   return (
     <>
@@ -118,20 +155,11 @@ export function BandeauRefus() {
         .map((r) => (
           <Refus key={r.genre} refus={r} />
         ))}
-      {sortAilleurs ? (
-        <Bandeau
-          ton={resultat.type === 'succes' ? 'info' : 'attention'}
-          texte={
-            resultat.type === 'succes'
-              ? `La modification de ${espece} était bien enregistrée.`
-              : `La modification de ${espece} n'est peut-être pas enregistrée. ${resultat.message}`
-          }
-        >
-          <button type="button" className="btn" onClick={compris}>
-            Compris
-          </button>
-        </Bandeau>
-      ) : null}
+      {sorts
+        .filter((s) => !s.lu && s !== surFiche)
+        .map((s) => (
+          <Sort key={s.espece} sort={s} />
+        ))}
     </>
   );
 }

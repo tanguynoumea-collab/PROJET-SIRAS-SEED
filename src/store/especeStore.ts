@@ -32,9 +32,19 @@ export type ResultatEspeceAffiche = {
   type: 'succes' | 'info' | 'refus';
   message: string;
   ligne: number;
-  /** Posé quand la relecture a fermé la saisie : le résultat dit lui-même de quelle espèce il parle. */
-  espece?: string;
 } | null;
+
+/**
+ * Ce qu'une relecture a dit d'une modification incertaine dont la saisie n'est plus ouverte. À part de
+ * `dernierResultat`, que la modification d'une autre espèce remplace.
+ */
+export interface SortModification {
+  issue: 'ecrite' | 'non_ecrite' | 'a_verifier';
+  ligne: number;
+  espece: string;
+  /** Déjà affiché sur la fiche de l'espèce : le bandeau ne le répète pas. */
+  lu: boolean;
+}
 
 export interface DependancesEspeceStore {
   plateforme: Plateforme;
@@ -51,6 +61,8 @@ export interface EspeceEtat {
   /** La modification à l'issue incertaine : la prochaine relecture dit si elle a été écrite. */
   modificationIncertaine: ModificationEspece | null;
   dernierResultat: ResultatEspeceAffiche;
+  /** Un par espèce au plus. */
+  sorts: readonly SortModification[];
   demarrer(deps: DependancesEspeceStore): void;
   permission(): Permission;
   ouvrir(ligne: number): void;
@@ -60,6 +72,9 @@ export interface EspeceEtat {
   quitter(): void;
   /** Geste explicite : ferme et efface le résultat, sauf écriture en cours ou issue incertaine. */
   abandonner(): void;
+  marquerSortLu(espece: string): void;
+  /** « Compris ». */
+  oublierSort(espece: string): void;
   changer(cle: CleAttribut, texte: string): void;
   vider(cle: CleAttribut): void;
   retablir(cle: CleAttribut): void;
@@ -74,6 +89,16 @@ export function especeEnAttente(s: Pick<EspeceEtat, 'edition' | 'dernierResultat
     s.edition !== null &&
     s.dernierResultat?.type === 'refus' &&
     s.dernierResultat.ligne === s.edition.ligne
+  );
+}
+
+/** Le sort que la fiche de cette espèce affiche elle-même ; « à vérifier » reste au bandeau. */
+export function sortSurFiche(
+  sorts: readonly SortModification[],
+  fiche: Pick<AttributsEspece, 'ligne' | 'espece'> | null | undefined,
+): SortModification | undefined {
+  return sorts.find(
+    (s) => s.issue !== 'a_verifier' && s.ligne === fiche?.ligne && s.espece === fiche.espece,
   );
 }
 
@@ -169,6 +194,7 @@ export function creerEspeceStore(): UseBoundStore<StoreApi<EspeceEtat>> {
           (issue.base === null
             ? ' La base affichée sera relue avant la prochaine modification.'
             : '');
+        get().oublierSort(m.espece);
         set({ ...fin, ...FERMEE, dernierResultat: { type: 'succes', message, ligne } });
       } else if (issue.type === 'refusee') {
         rebaser();
@@ -185,11 +211,12 @@ export function creerEspeceStore(): UseBoundStore<StoreApi<EspeceEtat>> {
         messageIncertain: null,
         modificationIncertaine: null,
       };
+      const perime =
+        dernier?.type === 'refus' &&
+        (dernier.message === messageIncertain || dernier.message === MESSAGE_BASE_A_RELIRE);
+      const dernierResultat = perime ? null : dernier;
       if (m === null) {
-        const perime =
-          dernier?.type === 'refus' &&
-          (dernier.message === messageIncertain || dernier.message === MESSAGE_BASE_A_RELIRE);
-        set({ ...leve, dernierResultat: perime ? null : dernier });
+        set({ ...leve, dernierResultat });
         rebaser();
         return;
       }
@@ -203,18 +230,23 @@ export function creerEspeceStore(): UseBoundStore<StoreApi<EspeceEtat>> {
       // `modificationRetrouvee` rend aussi faux quand l'espèce a changé de place : rien ne dit alors
       // que la modification n'a pas été écrite.
       const deplacee = !porteSurM(relue);
-      if (deplacee || (relue !== undefined && modificationRetrouvee([relue], m))) {
-        set({
-          ...leve,
-          ...(editionDeM ? FERMEE : {}),
-          dernierResultat: deplacee
-            ? { type: 'refus', message: MESSAGE_A_VERIFIER, ligne, espece }
-            : { type: 'succes', message: MESSAGE_RETROUVEE, ligne, espece },
-        });
+      const ecrite = relue !== undefined && modificationRetrouvee([relue], m);
+      if (editionDeM && !deplacee && !ecrite) {
+        rebaser();
+        set({ ...leve, dernierResultat: { type: 'refus', message: MESSAGE_NON_RETROUVEE, ligne } });
         return;
       }
-      if (editionDeM) rebaser();
-      set({ ...leve, dernierResultat: { type: 'refus', message: MESSAGE_NON_RETROUVEE, ligne } });
+      // Plus aucune saisie de cette espèce : son sort est gardé à part, avec son nom.
+      const issue = deplacee ? 'a_verifier' : ecrite ? 'ecrite' : 'non_ecrite';
+      set({
+        ...leve,
+        ...(editionDeM ? FERMEE : {}),
+        dernierResultat: editionDeM ? null : dernierResultat,
+        sorts: [
+          ...get().sorts.filter((s) => !s.lu && s.espece !== espece),
+          { issue, ligne, espece, lu: false },
+        ],
+      });
     }
 
     return {
@@ -226,6 +258,7 @@ export function creerEspeceStore(): UseBoundStore<StoreApi<EspeceEtat>> {
       messageIncertain: null,
       modificationIncertaine: null,
       dernierResultat: null,
+      sorts: [],
 
       demarrer(d) {
         deps = d;
@@ -256,6 +289,8 @@ export function creerEspeceStore(): UseBoundStore<StoreApi<EspeceEtat>> {
           saisie: saisieInitiale(origine),
           tentative: false,
           dernierResultat: null,
+          // Reprendre l'espèce répond à son sort, sauf « à vérifier », qui attend « Compris ».
+          sorts: s.sorts.filter((x) => x.espece !== origine.espece || x.issue === 'a_verifier'),
         });
       },
 
@@ -273,6 +308,14 @@ export function creerEspeceStore(): UseBoundStore<StoreApi<EspeceEtat>> {
         const s = get();
         if (s.enregistrementEnCours || s.bloqueJusquaRelecture) return;
         set({ ...FERMEE, dernierResultat: null });
+      },
+
+      marquerSortLu(espece) {
+        set({ sorts: get().sorts.map((s) => (s.espece === espece ? { ...s, lu: true } : s)) });
+      },
+
+      oublierSort(espece) {
+        set({ sorts: get().sorts.filter((s) => s.espece !== espece) });
       },
 
       changer(cle, texte) {

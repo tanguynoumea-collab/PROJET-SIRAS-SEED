@@ -5,7 +5,13 @@ import { AlertTriangle, ArrowLeft } from 'lucide-react';
 import { construireFicheEspece, suivanteARenseigner } from '../../domaine/especes/ficheEspece';
 import { useRaisonVerrou } from '../../store/attente';
 import { useEtatBase } from '../../store/baseStore';
-import { especeStore, useEspece } from '../../store/especeStore';
+import {
+  especeStore,
+  MESSAGE_NON_RETROUVEE,
+  MESSAGE_RETROUVEE,
+  sortSurFiche,
+  useEspece,
+} from '../../store/especeStore';
 import { RAISON_BASE } from '../../store/messages';
 import { useSynthese } from '../../store/synthese';
 import { useUiStore } from '../../store/uiStore';
@@ -30,12 +36,14 @@ export function EcranEspece() {
   const edition = useEspece((s) => s.edition);
   const enCours = useEspece((s) => s.enregistrementEnCours);
   const resultat = useEspece((s) => s.dernierResultat);
+  const sorts = useEspece((s) => s.sorts);
   const synthese = useSynthese();
   const verrou = useRaisonVerrou();
   const refModifier = useRef<HTMLButtonElement>(null);
   const refSucces = useRef<HTMLParagraphElement>(null);
   // Un résultat déjà là au montage ne déplace pas le focus.
   const resultatVu = useRef(resultat);
+  const sortsVus = useRef(sorts);
   const rendreFocus = useRef(false);
   const vue = etat.statut === 'pret' ? etat.vue : null;
   const attributs = etat.statut === 'pret' ? etat.base.classeurV2.attributsEspeces : null;
@@ -52,12 +60,15 @@ export function EcranEspece() {
     edition.ligne === fiche.attributs.ligne &&
     edition.origine.espece === fiche.attributs.espece &&
     edition.origine.code === fiche.attributs.code;
-  // Le refus ou le succès porte sur la ligne affichée ; il ne s'écrit ici que panneau fermé. S'il
-  // nomme une autre espèce, qui a changé de place, le bandeau du Shell le porte.
+  // Le refus ou le succès porte sur la ligne affichée ; il ne s'écrit ici que panneau fermé.
   const ligneAffichee = fiche?.attributs.ligne ?? ligne;
-  const pourCetteEspece =
-    resultat?.espece === undefined || resultat.espece === fiche?.attributs.espece;
-  const ici = !ouvert && resultat?.ligne === ligneAffichee && pourCetteEspece ? resultat : null;
+  const ici = !ouvert && resultat?.ligne === ligneAffichee ? resultat : null;
+  // Le sort d'une modification incertaine. « À vérifier » n'est dit que par le bandeau du Shell.
+  const sort = ouvert ? undefined : sortSurFiche(sorts, fiche?.attributs);
+  const ecrite = sort?.issue === 'ecrite';
+  const messageSucces = ecrite ? MESSAGE_RETROUVEE : ici?.type === 'succes' ? ici.message : null;
+  const messageRefus =
+    sort && !ecrite ? MESSAGE_NON_RETROUVEE : ici?.type === 'refus' ? ici.message : null;
 
   // Une autre fiche : la saisie est fermée, sauf si un refus attend (10.1 D-03). La même ligne avec
   // un autre nom ou un autre code : toujours fermée, jamais la saisie d'une espèce sous le nom d'une
@@ -81,6 +92,15 @@ export function EcranEspece() {
     if (resultat?.type === 'succes') focaliserMessage(refSucces.current);
   }, [resultat]);
 
+  // Affiché ici : le bandeau ne le répétera pas ailleurs.
+  useEffect(() => {
+    const nouveau = sorts !== sortsVus.current;
+    sortsVus.current = sorts;
+    if (sort === undefined || sort.lu) return;
+    if (nouveau && sort.issue === 'ecrite') focaliserMessage(refSucces.current);
+    especeStore.getState().marquerSortLu(sort.espece);
+  }, [sort, sorts]);
+
   if (etat.statut === 'erreur') return <BaseIndisponible etat={etat} libelle="Fiche espèce" />;
 
   if (etat.statut !== 'pret') {
@@ -100,10 +120,10 @@ export function EcranEspece() {
   );
 
   const refus =
-    ici?.type === 'refus' ? (
+    messageRefus !== null ? (
       <p role="alert" className="geste-erreur">
         <AlertTriangle size={18} strokeWidth={1.75} aria-hidden="true" />
-        <span>{ici.message}</span>
+        <span>{messageRefus}</span>
       </p>
     ) : null;
 
@@ -123,7 +143,7 @@ export function EcranEspece() {
   const raison = permission.permis ? verrou : (permission.raison ?? RAISON_BASE);
   // Synthèse en échec : ne rien proposer, et ne rien affirmer.
   const suivante =
-    ici?.type === 'succes' && synthese?.stock.ok
+    messageSucces !== null && synthese?.stock.ok
       ? suivanteARenseigner(synthese.stock.valeur, attributs ?? [], fiche.attributs.ligne)
       : undefined;
 
@@ -143,10 +163,10 @@ export function EcranEspece() {
       <div className="fiche-espece-grille">
         <div className="fiche-espece-colonne">
           {refus}
-          {ici?.type === 'succes' ? (
+          {messageSucces !== null ? (
             <div className="espece-enchainement">
               <p role="status" className="doux" ref={refSucces} tabIndex={-1}>
-                {ici.message}
+                {messageSucces}
               </p>
               {typeof suivante === 'number' ? (
                 <>

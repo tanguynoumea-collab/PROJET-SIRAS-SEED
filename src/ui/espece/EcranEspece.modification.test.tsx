@@ -11,12 +11,7 @@ import type { AttributsEspece } from '../../domaine/modele/typesV2';
 import { MESSAGE_VALEUR_CHANGEE } from '../../domaine/xlsx/modifierEspece';
 import type { Plateforme } from '../../plateforme/types';
 import { baseStore } from '../../store/baseStore';
-import {
-  especeStore,
-  MESSAGE_A_VERIFIER,
-  MESSAGE_NON_RETROUVEE,
-  MESSAGE_RETROUVEE,
-} from '../../store/especeStore';
+import { especeStore, MESSAGE_NON_RETROUVEE, MESSAGE_RETROUVEE } from '../../store/especeStore';
 import { gesteStore } from '../../store/gesteStore';
 import {
   MESSAGE_ATTENDRE_ECRITURE,
@@ -456,7 +451,7 @@ describe('EcranEspece : relire après une issue incertaine (10.1 D-07, D-08)', (
     ];
     charger.mockResolvedValue(etat(deplacees, 2).base);
     await relirePanneau();
-    expect(especeStore.getState().dernierResultat?.message).toBe(MESSAGE_A_VERIFIER);
+    expect(especeStore.getState().sorts).toMatchObject([{ issue: 'a_verifier', espece: ALPHA }]);
     expect(screen.getByRole('heading', { level: 3, name: BETA })).toBeTruthy();
     expect(screen.queryByRole('alert')).toBeNull();
   });
