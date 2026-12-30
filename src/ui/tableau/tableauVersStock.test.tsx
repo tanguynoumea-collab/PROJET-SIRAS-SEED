@@ -258,3 +258,83 @@ describe('parcours par clic dans le Shell', () => {
     expect(screen.getByRole('heading', { level: 3, name: 'Silva specimen' })).toBeTruthy();
   });
 });
+
+// Douze espèces sans durée et douze suivies sous leur seuil : de quoi déplier chaque liste.
+const numeros = Array.from({ length: 12 }, (_, i) => String(i + 1).padStart(2, '0'));
+const grandClasseur = classeurV2(
+  numeros.map((n, i) => lotV2(i + 2, { espece: `Species ${n}` })),
+  [],
+  [],
+  listesV2({ especes: numeros.map((n) => ({ code: `S${n}`, espece: `Species ${n}` })) }),
+  numeros.map((n, i) =>
+    attributsV2(i + 2, `Species ${n}`, { code: `S${n}`, seuilMinimal: renseigne(5000) }),
+  ),
+);
+
+describe('retour au tableau de bord : on retrouve ce qu’on a laissé (D-20)', () => {
+  beforeEach(() => {
+    baseStore.setState({ etat: etatPretV2(grandClasseur) });
+  });
+  afterEach(() => {
+    Reflect.deleteProperty(document.documentElement, 'scrollTop');
+  });
+
+  const carte = (titre: string) =>
+    screen.getByRole('heading', { name: titre }).closest('section') as HTMLElement;
+  const rangees = (titre: string) => carte(titre).querySelectorAll('li').length;
+  const plus = (titre: string) =>
+    fireEvent.click(within(carte(titre)).getByRole('button', { name: 'Afficher plus' }));
+  const sansDuree = () => bouton(/^Durée de conservation non renseignée pour 12 espèces/);
+  const trouver = () =>
+    screen.getByRole<HTMLInputElement>('searchbox', { name: 'Trouver une espèce' });
+
+  async function ouvrirFicheEtRevenir(nom: RegExp): Promise<void> {
+    fireEvent.click(within(carte('Stock par espèce')).getAllByRole('button', { name: nom })[0]!);
+    expect(useUiStore.getState().ecran).toBe('espece');
+    history.back();
+    await waitFor(() => expect(useUiStore.getState().ecran).toBe('tableau'));
+  }
+
+  it('listes dépliées et nombre de lignes, avant que la hauteur soit écrite', async () => {
+    ouvrirTableau();
+    fireEvent.click(sansDuree());
+    plus('Ce qui vieillit');
+    plus('Sous le seuil');
+    plus('Stock par espèce');
+
+    // Chaque écriture de la hauteur note les lignes déjà dans la page.
+    let hauteur = 900;
+    const journal: [number, number][] = [];
+    Object.defineProperty(document.documentElement, 'scrollTop', {
+      configurable: true,
+      get: () => hauteur,
+      set: (v: number) => {
+        hauteur = v;
+        journal.push([v, document.querySelectorAll('.tableau-carte li').length]);
+      },
+    });
+    const lignesLaissees = document.querySelectorAll('.tableau-carte li').length;
+    await ouvrirFicheEtRevenir(/^Ouvrir la fiche de Species/);
+
+    expect(sansDuree().getAttribute('aria-expanded')).toBe('true');
+    expect(rangees('Ce qui vieillit')).toBe(12);
+    expect(rangees('Sous le seuil')).toBe(12);
+    expect(rangees('Stock par espèce')).toBe(12);
+    await waitFor(() => expect(journal.at(-1)).toEqual([900, lignesLaissees]));
+  });
+
+  it('la recherche d’espèce et sa liste reviennent ; une nouvelle repart de dix lignes', async () => {
+    ouvrirTableau();
+    fireEvent.change(trouver(), { target: { value: 'species' } });
+    plus('Stock par espèce');
+    await ouvrirFicheEtRevenir(/^Ouvrir la fiche de Species/);
+    expect(trouver().value).toBe('species');
+    expect(rangees('Stock par espèce')).toBe(12);
+
+    fireEvent.change(trouver(), { target: { value: 'specie' } });
+    expect(rangees('Stock par espèce')).toBe(10);
+    plus('Stock par espèce');
+    fireEvent.change(trouver(), { target: { value: '' } });
+    expect(rangees('Stock par espèce')).toBe(10);
+  });
+});

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ListeProgressive } from './ListeProgressive';
 
 afterEach(cleanup);
@@ -27,5 +27,22 @@ describe('ListeProgressive', () => {
     afficher(10);
     expect(screen.getAllByRole('listitem')).toHaveLength(10);
     expect(screen.queryByRole('button')).toBeNull();
+  });
+
+  it('limite fournie : elle commande la liste, et le bouton demande la suite', () => {
+    const onLimite = vi.fn();
+    render(
+      <ListeProgressive
+        elements={Array.from({ length: 30 }, (_, i) => i)}
+        cle={(i) => i}
+        rendu={(i) => `Élément ${i}`}
+        limite={20}
+        onLimite={onLimite}
+      />,
+    );
+    expect(screen.getAllByRole('listitem')).toHaveLength(20);
+    fireEvent.click(screen.getByRole('button', { name: 'Afficher plus' }));
+    expect(onLimite).toHaveBeenCalledWith(30);
+    expect(screen.getAllByRole('listitem')).toHaveLength(20);
   });
 });
