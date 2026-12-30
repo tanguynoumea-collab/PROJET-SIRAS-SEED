@@ -32,6 +32,23 @@ describe('PhotoLot', () => {
     expect(await screen.findByAltText("Fiche d'origine du lot X")).toBeTruthy();
   });
 
+  it('lecture en attente : « Recherche de la photo… », ni image ni « Pas de photo »', () => {
+    poserDb(() => new Promise<never>(() => undefined));
+    const { container } = render(<PhotoLot cle="X" />);
+    expect(screen.getByText('Recherche de la photo…')).toBeTruthy();
+    expect(container.querySelector('img')).toBeNull();
+    expect(screen.queryByText(/Pas de photo/)).toBeNull();
+  });
+
+  it('sans base : « Photo indisponible », sans « Réessayer »', () => {
+    baseStore.setState({ db: null });
+    render(<PhotoLot cle="X" />);
+    expect(
+      screen.getByText("Photo indisponible : la base de l'app n'est pas accessible."),
+    ).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Réessayer' })).toBeNull();
+  });
+
   it("erreur de chargement de l'image : indisponible, pas absente", async () => {
     poserDb(async () => ({ exists: true, data: () => ({ assetId: 'a1' }) }));
     render(<PhotoLot cle="X" />);

@@ -55,10 +55,11 @@ describe('BoutonAnnulerSortie', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Annuler' }));
     expect(annuler).not.toHaveBeenCalled();
     expect(screen.getByText(/Annuler ce mouvement \?/)).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Non' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Revenir' }));
+    expect(annuler).not.toHaveBeenCalled();
     expect(screen.getByRole('button', { name: 'Annuler' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Annuler' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Oui, annuler' }));
+    fireEvent.click(screen.getByRole('button', { name: "Confirmer l'annulation" }));
     expect(annuler).toHaveBeenCalledTimes(1);
     expect(annuler).toHaveBeenCalledWith(7);
   });
