@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import type { AttributsEspece } from '../modele/typesV2';
 import type { CleAttribut } from './attributs';
-import { controlerSaisie, saisieInitiale, type SaisieEspece } from './saisieEspece';
+import {
+  controlerSaisie,
+  propositions,
+  rebaserSaisie,
+  saisieInitiale,
+  type SaisieEspece,
+} from './saisieEspece';
 
 const lisible = (s: string): string => s.replace(/[\u00a0\u202f]/g, ' ');
 
@@ -242,5 +248,74 @@ describe('D-07 : textes', () => {
   it('admet 200 caractères et en refuse 201', () => {
     expect(controle(` ${'a'.repeat(200)} `).erreurs).toEqual({});
     expect(controle('a'.repeat(201)).erreurs).toEqual({ milieu: '200 caractères au plus.' });
+  });
+});
+
+describe('D-10 : base changée pendant la saisie', () => {
+  const ancienne = espece({ seuilMinimal: renseigne(500), famille: renseigne('A') });
+
+  it('garde la saisie et montre la valeur relue dans « Avant »', () => {
+    const nouvelle = espece({ seuilMinimal: renseigne(600), famille: renseigne('A') });
+    const s = rebaserSaisie(ancienne, nouvelle, saisir(ancienne, { seuilMinimal: '1000' }));
+    expect(s.seuilMinimal.texte).toBe('1000');
+    expect(
+      controlerSaisie(nouvelle, s).changements.map((x) => lisible(`${x.avant} → ${x.apres}`)),
+    ).toEqual(['600 g → 1 000 g']);
+  });
+
+  it('met un champ intact à la valeur relue : jamais de retour silencieux à l’ancienne', () => {
+    const nouvelle = espece({ seuilMinimal: renseigne(500), famille: renseigne('B') });
+    const s = rebaserSaisie(ancienne, nouvelle, saisir(ancienne, { seuilMinimal: '1000' }));
+    expect(s.famille).toEqual({ texte: 'B', vider: false });
+    expect(controlerSaisie(nouvelle, s).changements.map((x) => x.cle)).toEqual(['seuilMinimal']);
+  });
+
+  it('garde une saisie en erreur', () => {
+    const nouvelle = espece({ seuilMinimal: renseigne(600), famille: renseigne('A') });
+    const s = rebaserSaisie(ancienne, nouvelle, saisir(ancienne, { seuilMinimal: 'abc' }));
+    expect(s.seuilMinimal.texte).toBe('abc');
+  });
+
+  it('garde « Vider » sur un champ changé ailleurs', () => {
+    const nouvelle = espece({ seuilMinimal: renseigne(600), famille: renseigne('A') });
+    const s = rebaserSaisie(ancienne, nouvelle, vider(ancienne, 'seuilMinimal'));
+    expect(s.seuilMinimal.vider).toBe(true);
+    expect(controlerSaisie(nouvelle, s).modification?.champs.seuilMinimal).toEqual({
+      avant: renseigne(600),
+      apres: null,
+    });
+  });
+
+  it('ne change plus rien si le champ à vider est relu déjà vide', () => {
+    const nouvelle = espece({ famille: renseigne('A') });
+    const s = rebaserSaisie(ancienne, nouvelle, vider(ancienne, 'seuilMinimal'));
+    expect(controlerSaisie(nouvelle, s).changements).toEqual([]);
+  });
+
+  it('ne change plus rien si la valeur saisie est celle relue', () => {
+    const nouvelle = espece({ seuilMinimal: renseigne(1000), famille: renseigne('A') });
+    const s = rebaserSaisie(ancienne, nouvelle, saisir(ancienne, { seuilMinimal: '1 000' }));
+    expect(controlerSaisie(nouvelle, s)).toEqual({
+      erreurs: {},
+      changements: [],
+      modification: null,
+    });
+  });
+});
+
+describe('D-15 : propositions de valeurs déjà saisies', () => {
+  const avec = (...familles: (string | null)[]) =>
+    familles.map((f) => espece({ famille: f === null ? vide : renseigne(f) }));
+
+  it('garde sans doublon l’orthographe la plus fréquente, dans l’ordre français', () => {
+    const l = avec('zeta', 'ebenacees', 'Ébénacées', 'Ébénacées ', null, 'Fictivacées');
+    expect(propositions(l, 'famille')).toEqual(['Ébénacées', 'Fictivacées', 'zeta']);
+  });
+
+  it('ignore les illisibles et ne propose rien pour les nombres', () => {
+    const l = [espece({ famille: { etat: 'illisible', texte: '12' }, seuilMinimal: renseigne(5) })];
+    expect(propositions(l, 'famille')).toEqual([]);
+    expect(propositions(l, 'seuilMinimal')).toEqual([]);
+    expect(propositions(l, 'dureeConservation')).toEqual([]);
   });
 });
