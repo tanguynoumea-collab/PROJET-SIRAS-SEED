@@ -55,7 +55,7 @@
   },
   "iterations": {
     "cadrage_tours": 3,
-    "design_review": 0,
+    "design_review": 1,
     "audit_council": 0,
     "max": 3
   },

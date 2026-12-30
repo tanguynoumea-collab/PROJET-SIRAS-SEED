@@ -178,3 +178,4 @@
 {"ts":"2026-12-30T08:00:00Z","type":"checkpoint","ref":"plan_design","commit":"60706de","note":"Tanguy : « Je valide » (30/12) ; plan de design section 16 et maquette-cycle3.html"}
 {"ts":"2026-12-30T08:00:01Z","type":"transition","ref":"IMPLEMENTATION","commit":"60706de","note":"UX_DESIGN -> IMPLEMENTATION ; phase 8 a planifier"}
 {"ts":"2026-12-30T02:42:12Z","type":"rapport","ref":".planning/phases/09-fiche-espece-editable/09-VERIFICATION.md","commit":"a398456","note":"phase 9 verifiee, 6 criteres sur 6, aucun bloquant ; 2 106 tests verts, Excel, parite et essai a blanc sur la base reelle"}
+{"ts":"2026-12-30T03:52:31Z","type":"rapport","ref":".arthemis/reports/design-review-3-1.md","commit":"7511ae8","note":"DESIGN_REVIEW iteration 1 : 3 bloquants corriges et revus a l ecran, 7 mineurs a trier ; menee avant le gate, qui porte sur le code corrige"}
