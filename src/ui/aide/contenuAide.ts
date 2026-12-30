@@ -66,8 +66,8 @@ export const SECTIONS_AIDE: readonly SectionAide[] = [
     titre: 'Corriger une sortie',
     liste: 'numerotee',
     lignes: [
-      'Retrouvez la sortie dans « Derniers mouvements » ou sur la fiche du lot.',
-      "Cliquez « Annuler cette sortie », puis confirmez l'annulation.",
+      "Ouvrez Sorties et retrouvez la sortie dans « Derniers mouvements ». La fiche d'un lot montre ses mouvements, mais ne permet pas de les annuler.",
+      "Cliquez « Annuler », puis « Confirmer l'annulation ».",
       "L'app ajoute une ligne qui remet cette masse au stock, avec la remarque « Annule le mouvement du JJ/MM/AAAA ».",
       'Saisissez ensuite la bonne sortie.',
     ],
@@ -127,6 +127,33 @@ export const SECTIONS_AIDE: readonly SectionAide[] = [
     ],
   },
   {
+    id: 'etat-stock',
+    titre: "Voir l'état du stock",
+    liste: 'puces',
+    lignes: [
+      'Ouvrez « Tableau de bord » (« Tableau » sur le téléphone).',
+      '« Stock par espèce » : ce que vous avez, espèce par espèce, en lots et en grammes.',
+      '« Sous le seuil » : les espèces dont le stock trié est passé sous leur seuil minimal.',
+      "« Ce qui vieillit » : les lots qui ont dépassé leur durée de conservation, et l'âge des lots en stock.",
+      '« À compléter » : les lots jamais comptés ou jamais testés, et les fiches espèce renseignées.',
+      "Un clic sur le nom d'une espèce ouvre sa fiche. Un clic sur ses petits sachets ou sur un lien qui compte des lots montre ces lots dans le Stock.",
+    ],
+    note: 'Les alertes ont besoin du seuil minimal et de la durée de conservation de chaque espèce.',
+  },
+  {
+    id: 'renseigner-espece',
+    titre: 'Renseigner une espèce',
+    liste: 'numerotee',
+    lignes: [
+      "Dans « Tableau de bord », cliquez sur le nom de l'espèce : sa fiche s'ouvre.",
+      'Cliquez « Modifier les attributs ».',
+      'Indiquez le « Seuil minimal (g) » et la « Durée de conservation (mois) ».',
+      'Pour retirer une valeur déjà renseignée, cliquez « Vider ».',
+      'Cliquez « Enregistrer les attributs ».',
+      "Cliquez ensuite « Espèce suivante à renseigner » : le bouton apparaît tant qu'une espèce en stock n'a aucune information.",
+    ],
+  },
+  {
     id: 'export',
     titre: "Télécharger l'Excel",
     liste: 'numerotee',
@@ -179,7 +206,7 @@ export const SECTIONS_AIDE: readonly SectionAide[] = [
       "L'app est ouverte à vous seule.",
       "Ne partagez jamais cette app : toute personne qui l'ouvre verrait votre stock.",
       "Les lignes préparées du Stock et des Sorties finissent par s'épuiser : Tanguy en ajoute à la demande.",
-      "Si une remarque « Annule le mouvement du … » est modifiée à la main dans Excel, le bouton « Annuler cette sortie » réapparaît : ne l'utilisez pas une seconde fois.",
+      "Si une remarque « Annule le mouvement du … » est modifiée à la main dans Excel, le bouton « Annuler » réapparaît dans « Derniers mouvements » : ne l'utilisez pas une seconde fois.",
     ],
   },
 ];
