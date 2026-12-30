@@ -1,5 +1,6 @@
 // Mise en forme partagée des versions de la base (Réglages, bandeaux).
 import type { Origine, VersionBase } from '../../base/types';
+import { formaterNombre, pluriel } from '../formats';
 
 const ORIGINES: Record<Origine, string> = {
   amorcage: 'installation',
@@ -31,13 +32,9 @@ interface Effectifs {
   mouvements: number;
 }
 
-function compte(n: number, mot: string): string {
-  return `${new Intl.NumberFormat('fr-FR').format(n)} ${mot}${n > 1 ? 's' : ''}`;
-}
-
 export function compterEspeces(n: number): string {
   const s = n > 1 ? 's' : '';
-  return `${new Intl.NumberFormat('fr-FR').format(n)} espèce${s} renseignée${s}`;
+  return `${formaterNombre(n)} espèce${s} renseignée${s}`;
 }
 
 /** Ce que perdrait la restauration d'une base ayant `version` espèces renseignées (D-05). */
@@ -57,12 +54,12 @@ export function phraseEcart(version: Effectifs, actuelle: Effectifs): string {
   }
   const morceaux: { signe: 1 | -1; texte: string }[] = [];
   if (dLots !== 0) {
-    morceaux.push({ signe: dLots > 0 ? 1 : -1, texte: compte(Math.abs(dLots), 'lot') });
+    morceaux.push({ signe: dLots > 0 ? 1 : -1, texte: pluriel(Math.abs(dLots), 'lot') });
   }
   if (dMouvements !== 0) {
     morceaux.push({
       signe: dMouvements > 0 ? 1 : -1,
-      texte: compte(Math.abs(dMouvements), 'mouvement'),
+      texte: pluriel(Math.abs(dMouvements), 'mouvement'),
     });
   }
   const groupes: string[] = [];

@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { MESSAGE_BASE_EN_REPLI, MESSAGES_DEPOT } from '../../base/erreurs';
 import { baseStore } from '../../store/baseStore';
+import { pluriel } from '../formats';
 
 type Relecture =
   | { nom: 'repos' }
@@ -9,9 +10,6 @@ type Relecture =
   | { nom: 'ok'; lots: number | null }
   | { nom: 'repli' }
   | { nom: 'echec' };
-
-const nombre = (n: number, singulier: string): string =>
-  `${new Intl.NumberFormat('fr-FR').format(n)} ${singulier}${n > 1 ? 's' : ''}`;
 
 export function BoutonRelire() {
   const [etat, setEtat] = useState<Relecture>({ nom: 'repos' });
@@ -34,7 +32,7 @@ export function BoutonRelire() {
   if (etat.nom === 'ok') {
     return (
       <p role="status">
-        {etat.lots === null ? 'Base relue.' : `Base relue : ${nombre(etat.lots, 'lot')}.`}
+        {etat.lots === null ? 'Base relue.' : `Base relue : ${pluriel(etat.lots, 'lot')}.`}
       </p>
     );
   }

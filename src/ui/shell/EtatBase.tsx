@@ -6,14 +6,13 @@ import { baseStore, useEtatBase } from '../../store/baseStore';
 import { useUiStore } from '../../store/uiStore';
 import { BoutonRelire } from '../reglages/BoutonRelire';
 import { quand } from '../base/formaterVersion';
+import { formaterNombre, pluriel } from '../formats';
 import { focaliserTitreEcran } from './titreEcran';
-
-const nombre = (n: number): string => new Intl.NumberFormat('fr-FR').format(n);
 
 export function CompteurLots() {
   const etat = useEtatBase();
   if (etat.statut !== 'pret') return null;
-  return <span className="compteur-lots">{nombre(etat.vue.lots.length)} lots</span>;
+  return <span className="compteur-lots">{pluriel(etat.vue.lots.length, 'lot')}</span>;
 }
 
 type IssueRepli = { ok: true; seq: number } | { ok: false; message: string } | null;
@@ -98,7 +97,7 @@ function BandeauRepli({
 }
 
 function libelleLots(n: number, apres: string): string {
-  return `${nombre(n)} ${n > 1 ? 'lots' : 'lot'} ${apres}`;
+  return `${pluriel(n, 'lot')} ${apres}`;
 }
 
 /** Première ouverture en format 2 (D-16) : statut et liens vers le Stock filtré. */
@@ -110,7 +109,7 @@ function BandeauFormat2({ vue }: { vue: VueBase }) {
     <div className="bandeau-base bandeau-base-repli" role="status">
       <Info size={18} strokeWidth={1.75} aria-hidden="true" />
       <span className="bandeau-base-texte">
-        Votre base est au format 2 : {nombre(vue.lots.length)} lots
+        Votre base est au format 2 : {formaterNombre(vue.lots.length)} lots
       </span>
       {aTrier > 0 ? (
         <button type="button" className="btn btn-discret" onClick={() => filtrer('À trier')}>

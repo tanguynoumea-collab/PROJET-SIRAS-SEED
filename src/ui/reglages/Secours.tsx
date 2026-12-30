@@ -10,6 +10,7 @@ import { baseStore } from '../../store/baseStore';
 import type { EtatBase } from '../../store/baseStore';
 import { useStatut } from '../../store/capacitesStore';
 import { compterEspeces, phrasePerteEspeces } from '../base/formaterVersion';
+import { pluriel } from '../formats';
 import { BoutonRelire } from './BoutonRelire';
 import { lireOctets } from './lireOctets';
 
@@ -39,17 +40,12 @@ function dateExport(iso: string): string {
   return Number.isNaN(d.getTime()) ? 'date inconnue' : FORMAT_DATE.format(d);
 }
 
-function nombre(n: number, singulier: string): string {
-  const texte = new Intl.NumberFormat('fr-FR').format(n);
-  return `${texte} ${singulier}${n > 1 ? 's' : ''}`;
-}
-
 /** Effectifs de la base ouverte et perte d'attributs ; base non prête : rien à comparer. */
 function comparerALaBase(etat: EtatBase, etape: Etape): { actuelle: string; perte: string | null } {
   if (etat.statut !== 'pret') return { actuelle: '', perte: null };
   const especes = compterEspecesRenseignees(etat.base.classeurV2.attributsEspeces);
-  const lots = nombre(etat.vue.lots.length, 'lot');
-  const mouvements = nombre(etat.base.classeurV2.mouvements.length, 'mouvement');
+  const lots = pluriel(etat.vue.lots.length, 'lot');
+  const mouvements = pluriel(etat.base.classeurV2.mouvements.length, 'mouvement');
   return {
     actuelle: `Votre base actuelle : ${lots}, ${mouvements}, ${compterEspeces(especes)}.`,
     perte:
@@ -138,8 +134,8 @@ export function Secours({ lire = lireOctets }: { lire?: (f: File) => Promise<Uin
       {etape.nom === 'pret' && (
         <>
           <p>
-            Exporté le {dateExport(etape.resume.exporteLe)}, {nombre(etape.resume.lots, 'lot')},{' '}
-            {nombre(etape.resume.mouvements, 'mouvement')},{' '}
+            Exporté le {dateExport(etape.resume.exporteLe)}, {pluriel(etape.resume.lots, 'lot')},{' '}
+            {pluriel(etape.resume.mouvements, 'mouvement')},{' '}
             {compterEspeces(etape.resume.especesRenseignees)}. {actuelle}
           </p>
           {perte !== null && <p>{perte}</p>}
@@ -185,7 +181,7 @@ export function Secours({ lire = lireOctets }: { lire?: (f: File) => Promise<Uin
           <p role="status">
             {etape.lots === null
               ? 'Base restaurée. Elle sera relue avant le prochain enregistrement.'
-              : `Base restaurée : ${nombre(etape.lots, 'lot')}.`}
+              : `Base restaurée : ${pluriel(etape.lots, 'lot')}.`}
           </p>
           {/* 04.5 D-11 : restauration réussie mais base non relue : la relecture évite une impasse. */}
           {etape.lots === null && <BoutonRelire />}

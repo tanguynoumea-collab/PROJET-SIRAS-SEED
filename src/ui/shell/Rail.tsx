@@ -13,12 +13,13 @@ import { LogoFeuille } from './LogoFeuille';
 import { useEcran, useUiStore } from '../../store/uiStore';
 import type { Ecran } from '../../store/uiStore';
 import { useEtatBase } from '../../store/baseStore';
+import { pluriel } from '../formats';
 
 function PiedBase() {
   const etat = useEtatBase();
   const texte =
     etat.statut === 'pret'
-      ? `Base : ${new Intl.NumberFormat('fr-FR').format(etat.vue.lots.length)} lots · format 2`
+      ? `Base : ${pluriel(etat.vue.lots.length, 'lot')} · format 2`
       : etat.statut === 'chargement'
         ? 'Base : ouverture…'
         : 'Base : indisponible';

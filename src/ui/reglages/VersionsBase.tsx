@@ -13,6 +13,7 @@ import {
   phraseEcart,
   phrasePerteEspeces,
 } from '../base/formaterVersion';
+import { formaterNombre, pluriel } from '../formats';
 import { BoutonRelire } from './BoutonRelire';
 
 type Etape =
@@ -29,9 +30,6 @@ type Etape =
   | { nom: 'retour' }
   | { nom: 'fini'; seqChoisie: number; seqNouvelle: number }
   | { nom: 'echec'; message: string; code?: CodeErreurDepot };
-
-const nombre = (n: number, singulier: string): string =>
-  `${new Intl.NumberFormat('fr-FR').format(n)} ${singulier}${n > 1 ? 's' : ''}`;
 
 export function VersionsBase() {
   const etat = useEtatBase();
@@ -114,10 +112,10 @@ export function VersionsBase() {
           {etape.nom === 'confirmation' && (
             <div role="alertdialog" aria-labelledby="texte-retour" aria-modal="false">
               <p id="texte-retour">
-                Cette version : {nombre(etape.lots, 'lot')}, {nombre(etape.mouvements, 'mouvement')}
-                , {compterEspeces(etape.especes)}. Votre base actuelle :{' '}
-                {nombre(lotsActuels, 'lot')}, {nombre(mouvementsActuels, 'mouvement')},{' '}
-                {compterEspeces(especesActuelles)}.{' '}
+                Cette version : {pluriel(etape.lots, 'lot')},{' '}
+                {pluriel(etape.mouvements, 'mouvement')}, {compterEspeces(etape.especes)}. Votre
+                base actuelle : {pluriel(lotsActuels, 'lot')},{' '}
+                {pluriel(mouvementsActuels, 'mouvement')}, {compterEspeces(especesActuelles)}.{' '}
                 {phraseEcart(
                   { lots: etape.lots, mouvements: etape.mouvements },
                   { lots: lotsActuels, mouvements: mouvementsActuels },
@@ -125,7 +123,7 @@ export function VersionsBase() {
                 {perte !== null && `${perte} `}
                 {etape.aRevalider > 0
                   ? etape.aRevalider > 1
-                    ? `${etape.aRevalider} fiches enregistrées après cette version repasseront à valider. `
+                    ? `${formaterNombre(etape.aRevalider)} fiches enregistrées après cette version repasseront à valider. `
                     : '1 fiche enregistrée après cette version repassera à valider. '
                   : null}
                 Votre version actuelle restera dans la liste tant qu&apos;elle fait partie des 3
