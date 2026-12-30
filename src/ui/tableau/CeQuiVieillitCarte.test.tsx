@@ -1,0 +1,121 @@
+// @vitest-environment jsdom
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { ColonneAnnee, LotAge, Vieillissement } from '../../domaine/stock/syntheseTypes';
+import { CeQuiVieillitCarte } from './CeQuiVieillitCarte';
+
+afterEach(cleanup);
+
+const colonne = (annee: number | null, nombre: number): ColonneAnnee => ({
+  annee,
+  visuel: { filtre: { enStock: true, critere: { type: 'annee', annee } }, nombre },
+});
+
+const depasse: LotAge = {
+  ligne: 7,
+  code: 'FOR',
+  numeroGroupe: '19 32 02',
+  espece: 'Folium rubrum',
+  ageMois: 38,
+  dureeMois: 36,
+  rapport: 38 / 36,
+};
+
+function afficher(extra: Partial<Vieillissement> = {}) {
+  const depasses = extra.depasses ?? [];
+  const valeur: Vieillissement = {
+    histogramme: [colonne(2023, 125), colonne(2024, 0), colonne(null, 6)],
+    especesSuivies: 0,
+    especesSansDuree: 0,
+    visuelDepasses: {
+      filtre: { enStock: true, critere: { type: 'duree_depassee' } },
+      nombre: depasses.length,
+    },
+    rapports: new Map(),
+    illisibles: [],
+    ...extra,
+    depasses,
+  };
+  const onOuvrirStock = vi.fn();
+  const onOuvrirLot = vi.fn();
+  const rendu = render(
+    <CeQuiVieillitCarte valeur={valeur} onOuvrirStock={onOuvrirStock} onOuvrirLot={onOuvrirLot} />,
+  );
+  return { ...rendu, valeur, onOuvrirStock, onOuvrirLot };
+}
+
+const INVITE =
+  'Pour savoir lesquels sont trop vieux, il faut la durée de conservation des espèces.';
+
+describe('CeQuiVieillitCarte', () => {
+  it('histogramme : une colonne par année, nommée, qui ouvre le Stock', () => {
+    const { onOuvrirStock, valeur, container } = afficher();
+    const bouton = screen.getByRole('button', { name: '2023 : 125 lots' });
+    expect(bouton.textContent).toBe("125'23");
+    fireEvent.click(bouton);
+    expect(onOuvrirStock).toHaveBeenCalledWith(valeur.histogramme[0]!.visuel.filtre);
+    const sansDate = screen.getByRole('button', { name: 'Sans date de réception : 6 lots' });
+    expect(sansDate.textContent).toBe('6sans date');
+    // Année vide : la colonne reste, sans bouton.
+    expect(screen.getByText("'24")).toBeTruthy();
+    expect(screen.getAllByRole('button')).toHaveLength(2);
+    const hauteurs = [...container.querySelectorAll('.histo rect')].map((r) =>
+      r.getAttribute('height'),
+    );
+    expect(hauteurs).toEqual(['100%', '0%', '4.8%']);
+  });
+
+  it('un seul lot au singulier, et une barre reste visible', () => {
+    const { container } = afficher({ histogramme: [colonne(2019, 1), colonne(2020, 200)] });
+    expect(screen.getByRole('button', { name: '2019 : 1 lot' })).toBeTruthy();
+    expect(container.querySelector('.histo rect')?.getAttribute('height')).toBe('2%');
+  });
+
+  it('sans durée : histogramme et raison, sans liste', () => {
+    afficher({ especesSansDuree: 43 });
+    expect(screen.getByText(INVITE)).toBeTruthy();
+    expect(screen.getByText('Âge des lots encore en stock, par année de réception')).toBeTruthy();
+    expect(screen.queryByText("Aucun lot n'a dépassé sa durée")).toBeNull();
+    expect(screen.queryByText(/non renseignée pour/)).toBeNull();
+  });
+
+  it('avec durées, rien de dépassé', () => {
+    afficher({ especesSuivies: 3 });
+    expect(screen.getByText("Aucun lot n'a dépassé sa durée")).toBeTruthy();
+    expect(screen.queryByText(INVITE)).toBeNull();
+    expect(screen.getByRole('button', { name: '2023 : 125 lots' })).toBeTruthy();
+  });
+
+  it('lot dépassé : la ligne ouvre la fiche, le lien ouvre le Stock', () => {
+    const { onOuvrirLot, onOuvrirStock, valeur } = afficher({
+      especesSuivies: 3,
+      depasses: [depasse],
+      visuelDepasses: {
+        filtre: { enStock: true, critere: { type: 'duree_depassee' } },
+        nombre: 9,
+      },
+    });
+    expect(screen.getByText('38 / 36 mois')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /FOR · 19 32 02/ }));
+    expect(onOuvrirLot).toHaveBeenCalledWith(7);
+    fireEvent.click(screen.getByRole('button', { name: 'Voir les 9 lots' }));
+    expect(onOuvrirStock).toHaveBeenCalledWith(valeur.visuelDepasses.filtre);
+  });
+
+  it('durées manquantes et illisibles', () => {
+    afficher({ especesSuivies: 3, especesSansDuree: 43, illisibles: ['Silva specimen'] });
+    expect(
+      screen.getByText(
+        'Durée de conservation non renseignée pour 43 espèces en stock : leurs lots ne sont pas classés.',
+      ),
+    ).toBeTruthy();
+    expect(screen.getByText('Durée illisible dans le classeur : Silva specimen')).toBeTruthy();
+  });
+
+  it('aucun lot en stock', () => {
+    afficher({ histogramme: [], especesSuivies: 3 });
+    expect(screen.getByText('Aucun lot en stock')).toBeTruthy();
+    expect(screen.queryByText("Aucun lot n'a dépassé sa durée")).toBeNull();
+    expect(screen.queryByRole('button')).toBeNull();
+  });
+});
