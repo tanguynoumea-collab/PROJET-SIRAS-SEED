@@ -520,6 +520,18 @@ describe('sortiesStore : annuler dans une base réordonnée (10.1 D-14)', () => 
     });
     expect((await b.depot.charger()).seq).toBe(apres.seq);
   });
+
+  it('deux mouvements identiques : le second s’annule aussi, l’autre a bougé', async () => {
+    const b = await creerBanc();
+    const [a, c] = [sortieEcrite(b, 5), sortieEcrite(b, 7)];
+    const { ligne, relue } = await afficherPuisReordonner(b, [c, a, a], [a, c, a]);
+    expect(await b.store.getState().annuler(b.mouvementDe(ligne + 2))).toMatchObject({
+      type: 'enregistree',
+      masseG: -5,
+    });
+    const apres = await b.depot.charger();
+    expect(apres.classeurV2.mouvements.length).toBe(relue.classeurV2.mouvements.length + 1);
+  });
 });
 
 describe('sortiesStore : base à jour avant d’écrire et relecture ratée (04.1-05)', () => {
