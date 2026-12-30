@@ -1,0 +1,92 @@
+// @vitest-environment jsdom
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { LigneSeuil, SousLeSeuil } from '../../domaine/stock/syntheseTypes';
+import { SousLeSeuilCarte } from './SousLeSeuilCarte';
+
+afterEach(cleanup);
+
+const folium: LigneSeuil = {
+  cle: 'folium rubrum',
+  espece: 'Folium rubrum',
+  trieG: 118,
+  seuilG: 500,
+  rapport: 118 / 500,
+  aVerifier: false,
+  visuel: { filtre: { espece: 'Folium rubrum', enStock: true }, nombre: 2 },
+};
+const herba: LigneSeuil = {
+  cle: 'herba absens',
+  espece: 'Herba absens',
+  trieG: 0,
+  seuilG: 200,
+  rapport: 0,
+  aVerifier: false,
+  visuel: null,
+};
+
+function afficher(extra: Partial<SousLeSeuil> = {}) {
+  const onOuvrirStock = vi.fn();
+  const rendu = render(
+    <SousLeSeuilCarte
+      valeur={{ suivies: 14, sous: [], illisibles: [], ...extra }}
+      onOuvrirStock={onOuvrirStock}
+    />,
+  );
+  return { ...rendu, onOuvrirStock };
+}
+
+describe('SousLeSeuilCarte', () => {
+  it("premier jour : dit pourquoi il n'y a pas de réponse, sans bouton", () => {
+    afficher({ suivies: 0 });
+    expect(screen.getByText("Aucune espèce n'a encore de seuil minimal")).toBeTruthy();
+    expect(screen.getByText(/Dès qu'un seuil est renseigné/)).toBeTruthy();
+    expect(screen.queryByRole('button')).toBeNull();
+    expect(screen.queryByText(/espèces suivies$/)).toBeNull();
+  });
+
+  it('tout va bien', () => {
+    afficher();
+    expect(
+      screen.getByText('Toutes les espèces suivies sont au-dessus de leur seuil'),
+    ).toBeTruthy();
+    expect(screen.getByText('0 sur 14 espèces suivies')).toBeTruthy();
+  });
+
+  it('une ligne ouvre le Stock sur les lots en stock', () => {
+    const { onOuvrirStock, container } = afficher({ sous: [folium] });
+    expect(screen.getByText('118 / 500 g')).toBeTruthy();
+    expect(screen.getByText('1 sur 14 espèces suivies')).toBeTruthy();
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: 'Voir les 2 lots de Folium rubrum : 118 g pour un seuil de 500 g',
+      }),
+    );
+    expect(onOuvrirStock).toHaveBeenCalledWith(folium.visuel!.filtre);
+    expect(container.querySelector('.jauge-attention')?.getAttribute('width')).toBe('23.6%');
+  });
+
+  it("sans lot en stock : la ligne n'est pas un bouton", () => {
+    afficher({ sous: [herba] });
+    expect(screen.getByText('0 / 200 g')).toBeTruthy();
+    expect(screen.getByText('Aucun lot en stock')).toBeTruthy();
+    expect(screen.queryByRole('button')).toBeNull();
+  });
+
+  it("garde l'ordre reçu et signale un seuil à vérifier", () => {
+    afficher({ sous: [{ ...folium, aVerifier: true }, herba] });
+    const lignes = screen.getAllByRole('listitem').map((l) => l.textContent);
+    expect(lignes[0]).toContain('Folium rubrum');
+    expect(lignes[0]).toContain('Seuil à vérifier après le tri');
+    expect(lignes[1]).toContain('Herba absens');
+    expect(lignes[1]).not.toContain('Seuil à vérifier');
+  });
+
+  it('seuils illisibles : trois noms au plus', () => {
+    afficher({ illisibles: ['Silva specimen'] });
+    expect(screen.getByText('Seuil illisible dans le classeur : Silva specimen')).toBeTruthy();
+    cleanup();
+    afficher({ illisibles: ['A', 'B', 'C', 'D', 'E', 'F', 'G'] });
+    expect(screen.getByText('Seuil illisible dans le classeur : A, B, C et 4 autres')).toBeTruthy();
+  });
+});
