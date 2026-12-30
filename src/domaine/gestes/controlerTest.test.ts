@@ -125,3 +125,41 @@ describe('controlerTest : type, date, doublon, statut', () => {
     expect(codes(controlerTest(saisie({ lot: 'ZZZ-1' }), ctx()))).toContain('lot_introuvable');
   });
 });
+
+describe('controlerTest : test de même date (D-16)', () => {
+  const existant = testV2(2, { identifiant: 'EXA-250002', date: 45990, grainesParGramme: 40 });
+  const avec = (extra: Partial<SaisieTest>, t: TestV2 = existant) =>
+    controlerTest(saisie(extra), ctx([lotV2(2)], [t]));
+
+  it('valeur différente : avertissement sur la date, geste prêt', () => {
+    const r = avec({ valeurTexte: '50' });
+    expect(r.problemes.find((p) => p.code === 'test_meme_date')).toEqual({
+      code: 'test_meme_date',
+      champ: 'date',
+      gravite: 'avertissement',
+      message: MESSAGES_GESTE.testMemeDate,
+    });
+    expect(codes(r)).not.toContain('test_en_double');
+    expect(r.pret).toBe(true);
+  });
+
+  it('avertit avant que la valeur soit tapée', () => {
+    expect(codes(avec({ valeurTexte: '' }))).toContain('test_meme_date');
+  });
+
+  it('même valeur : le doublon seul', () => {
+    const c = codes(avec({ valeurTexte: '40' }));
+    expect(c).toContain('test_en_double');
+    expect(c).not.toContain('test_meme_date');
+  });
+
+  it.each([
+    ['sans valeur lisible', { grainesParGramme: null }],
+    ['autre type', { type: 'germination', grainesParGramme: null, tauxGermination: 0.5 }],
+    ['autre date', { date: 45989 }],
+  ])('aucun avertissement : %s', (_nom, extra) => {
+    const c = codes(avec({ valeurTexte: '50' }, { ...existant, ...extra }));
+    expect(c).not.toContain('test_meme_date');
+    expect(c).not.toContain('test_en_double');
+  });
+});
