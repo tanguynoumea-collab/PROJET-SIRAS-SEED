@@ -21,12 +21,21 @@ const depasse: LotAge = {
   rapport: 38 / 36,
 };
 
+const sansDuree = (n: number): Vieillissement['especesSansDuree'] =>
+  Array.from({ length: n }, (_, i) => ({
+    cle: `planta ${i + 1}`,
+    ligne: i + 2,
+    espece: `Planta ${i + 1}`,
+    lots: 1,
+    illisible: false,
+  }));
+
 function afficher(extra: Partial<Vieillissement> = {}) {
   const depasses = extra.depasses ?? [];
   const valeur: Vieillissement = {
     histogramme: [colonne(2023, 125), colonne(2024, 0), colonne(null, 6)],
     especesSuivies: 0,
-    especesSansDuree: 0,
+    especesSansDuree: [],
     visuelDepasses: {
       filtre: { enStock: true, critere: { type: 'duree_depassee' } },
       nombre: depasses.length,
@@ -72,7 +81,7 @@ describe('CeQuiVieillitCarte', () => {
   });
 
   it('sans durée : histogramme et raison, sans liste', () => {
-    afficher({ especesSansDuree: 43 });
+    afficher({ especesSansDuree: sansDuree(43) });
     expect(screen.getByText(INVITE)).toBeTruthy();
     expect(screen.getByText('Âge des lots encore en stock, par année de réception')).toBeTruthy();
     expect(screen.queryByText("Aucun lot n'a dépassé sa durée")).toBeNull();
@@ -103,7 +112,11 @@ describe('CeQuiVieillitCarte', () => {
   });
 
   it('durées manquantes et illisibles', () => {
-    afficher({ especesSuivies: 3, especesSansDuree: 43, illisibles: ['Silva specimen'] });
+    afficher({
+      especesSuivies: 3,
+      especesSansDuree: sansDuree(43),
+      illisibles: ['Silva specimen'],
+    });
     expect(
       screen.getByText(
         'Durée de conservation non renseignée pour 43 espèces en stock : leurs lots ne sont pas classés.',

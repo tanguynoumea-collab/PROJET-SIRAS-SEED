@@ -82,8 +82,8 @@ export function CeQuiVieillitCarte(props: Props) {
           Pour savoir lesquels sont trop vieux, il faut la durée de conservation des espèces.
         </p>
       )}
-      {especesSuivies > 0 && especesSansDuree > 0 && (
-        <p className="doux">{phraseSansDuree(especesSansDuree)}</p>
+      {especesSuivies > 0 && especesSansDuree.length > 0 && (
+        <p className="doux">{phraseSansDuree(especesSansDuree.length)}</p>
       )}
       {illisibles.length > 0 && (
         <p className="doux">Durée illisible dans le classeur : {listeNoms(illisibles)}</p>

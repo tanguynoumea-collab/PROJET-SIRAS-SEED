@@ -8,6 +8,7 @@ afterEach(cleanup);
 
 const folium: LigneSeuil = {
   cle: 'folium rubrum',
+  ligne: 2,
   espece: 'Folium rubrum',
   trieG: 118,
   seuilG: 500,
@@ -17,6 +18,7 @@ const folium: LigneSeuil = {
 };
 const herba: LigneSeuil = {
   cle: 'herba absens',
+  ligne: 3,
   espece: 'Herba absens',
   trieG: 0,
   seuilG: 200,

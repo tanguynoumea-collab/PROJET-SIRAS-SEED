@@ -15,6 +15,7 @@ function ligne(espece: string, options: Partial<LigneEspece> = {}): LigneEspece 
   const lots = disponibles + aTrier + masseInconnue;
   return {
     cle: espece.toLowerCase(),
+    ligne: 2,
     espece,
     code: null,
     disponibles,

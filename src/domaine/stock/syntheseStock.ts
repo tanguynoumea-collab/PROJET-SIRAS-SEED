@@ -12,15 +12,23 @@ import {
   type CritereStock,
   type FiltreStock,
 } from './filtreStock';
-import { arrondir, arrondir3 } from './statut';
+import {
+  grouperEnStock,
+  ligneEspece,
+  mesurerSeuil,
+  parLots,
+  parNom,
+  visuelEspece,
+  type EnStock,
+} from './stockEspece';
 import type {
   ACompleter,
   Carte,
   ColonneAnnee,
+  EspeceSansDuree,
   LigneEspece,
   LigneSeuil,
   LotAge,
-  Plants,
   SousLeSeuil,
   StockParEspece,
   Synthese,
@@ -28,23 +36,6 @@ import type {
   Visuel,
 } from './syntheseTypes';
 import type { LotCalcule, VueBase } from './vueLots';
-
-/** Lots encore en stock, et leur regroupement par nom d'espèce normalisé. */
-interface EnStock {
-  lots: readonly LotCalcule[];
-  parEspece: ReadonlyMap<string, readonly LotCalcule[]>;
-}
-
-function grouperEnStock(vue: VueBase, ctx: ContexteStock): EnStock {
-  const lots = filtrerLots(vue.lots, { enStock: true }, ctx);
-  const parEspece = new Map<string, LotCalcule[]>();
-  for (const l of lots) {
-    const groupe = parEspece.get(l.cleEspece);
-    if (groupe) groupe.push(l);
-    else parEspece.set(l.cleEspece, [l]);
-  }
-  return { lots, parEspece };
-}
 
 function tenter<T>(calcul: () => T): Carte<T> {
   try {
@@ -55,71 +46,9 @@ function tenter<T>(calcul: () => T): Carte<T> {
   }
 }
 
-const parNom = (a: string, b: string): number => a.localeCompare(b, 'fr');
-
 function visuel(lots: readonly LotCalcule[], filtre: FiltreStock, ctx: ContexteStock): Visuel {
   return { filtre, nombre: filtrerLots(lots, filtre, ctx).length };
 }
-
-const visuelEspece = (espece: string, nombre: number): Visuel => ({
-  filtre: { espece, enStock: true },
-  nombre,
-});
-
-function calculerPlants(disponibles: readonly LotCalcule[]): Plants {
-  let somme = 0;
-  let calcules = 0;
-  let plusAncienTest: SerieExcel | null = null;
-  for (const l of disponibles) {
-    const comptage = l.dernierComptage;
-    const test = l.dernierTestGermination;
-    if (l.restantG === null || comptage === null || test === null) continue;
-    // Le taux de germination est une fraction de 0 à 1 (typesV2.ts).
-    somme += l.restantG * comptage.valeur * test.valeur;
-    calcules += 1;
-    if (test.date !== null && (plusAncienTest === null || test.date < plusAncienTest))
-      plusAncienTest = test.date;
-  }
-  if (calcules === 0) return { calculable: false, lotsDisponibles: disponibles.length };
-  return {
-    calculable: true,
-    nombre: arrondir(somme, 0),
-    lotsCalcules: calcules,
-    lotsDisponibles: disponibles.length,
-    plusAncienTest,
-  };
-}
-
-function sommeG(
-  lots: readonly LotCalcule[],
-  masse: (l: LotCalcule) => number | null,
-): number | null {
-  if (lots.length === 0) return null;
-  return arrondir3(lots.reduce((s, l) => s + (masse(l) ?? 0), 0));
-}
-
-function ligneEspece(cle: string, a: AttributsEspece, lots: readonly LotCalcule[]): LigneEspece {
-  const disponibles = lots.filter((l) => l.famille === 'disponible');
-  const aTrier = lots.filter((l) => l.famille === 'a_trier');
-  return {
-    cle,
-    espece: a.espece,
-    code: a.code,
-    disponibles: disponibles.length,
-    aTrier: aTrier.length,
-    masseInconnue: lots.length - disponibles.length - aTrier.length,
-    lots: lots.length,
-    trieG: sommeG(disponibles, (l) => l.restantG),
-    brutG: sommeG(aTrier, (l) =>
-      l.lot.masseBruteG === null ? null : l.lot.masseBruteG - l.sortiBrutG,
-    ),
-    plants: calculerPlants(disponibles),
-    visuel: visuelEspece(a.espece, lots.length),
-  };
-}
-
-const parLots = (a: LigneEspece, b: LigneEspece): number =>
-  b.lots - a.lots || parNom(a.espece, b.espece);
 
 function calculerStock(vue: VueBase, ctx: ContexteStock): StockParEspece {
   const enStock = grouperEnStock(vue, ctx);
@@ -135,27 +64,29 @@ function calculerStock(vue: VueBase, ctx: ContexteStock): StockParEspece {
     // Tous statuts : un lot hors liste reste à rattacher, même épuisé (D-13).
     horsListe: visuel(vue.lots, { critere: { type: 'hors_liste' } }, ctx),
     lotsEnStock: enStock.lots.length,
-    plusDeLots: premiere ? { espece: premiere.espece, lots: premiere.lots } : null,
+    plusDeLots: premiere
+      ? { ligne: premiere.ligne, espece: premiere.espece, lots: premiere.lots }
+      : null,
   };
 }
 
 function ligneSeuil(
   cle: string,
-  espece: string,
+  a: AttributsEspece,
   seuilG: number,
   lots: readonly LotCalcule[],
 ): LigneSeuil | null {
-  const disponibles = lots.filter((l) => l.famille === 'disponible');
-  const trieG = sommeG(disponibles, (l) => l.restantG) ?? 0;
-  if (trieG >= seuilG) return null;
+  const { trieG, rapport, sous, aVerifier } = mesurerSeuil(seuilG, lots);
+  if (!sous) return null;
   return {
     cle,
-    espece,
+    ligne: a.ligne,
+    espece: a.espece,
     trieG,
     seuilG,
-    rapport: trieG / seuilG,
-    aVerifier: lots.some((l) => l.famille === 'a_trier' || l.famille === 'masse_inconnue'),
-    visuel: lots.length === 0 ? null : visuelEspece(espece, lots.length),
+    rapport,
+    aVerifier,
+    visuel: lots.length === 0 ? null : visuelEspece(a.espece, lots.length),
   };
 }
 
@@ -169,7 +100,7 @@ function calculerSousSeuil(vue: VueBase, ctx: ContexteStock): SousLeSeuil {
     if (seuil.etat === 'illisible') illisibles.push(a.espece);
     if (seuil.etat !== 'renseigne') continue;
     suivies += 1;
-    const ligne = ligneSeuil(cle, a.espece, seuil.valeur, enStock.parEspece.get(cle) ?? []);
+    const ligne = ligneSeuil(cle, a, seuil.valeur, enStock.parEspece.get(cle) ?? []);
     if (ligne) sous.push(ligne);
   }
   sous.sort((a, b) => a.rapport - b.rapport || parNom(a.espece, b.espece));
@@ -212,6 +143,18 @@ function lotAge(l: LotCalcule, ctx: ContexteStock): LotAge[] {
   ];
 }
 
+/** Espèces encore en stock sans durée valide, par nombre de lots décroissant puis nom (D-28). */
+function especesSansDuree(enStock: EnStock, ctx: ContexteStock): EspeceSansDuree[] {
+  return [...ctx.especes]
+    .flatMap(([cle, a]) => {
+      const lots = enStock.parEspece.get(cle)?.length ?? 0;
+      const { etat } = a.dureeConservation;
+      if (lots === 0 || etat === 'renseigne') return [];
+      return [{ cle, ligne: a.ligne, espece: a.espece, lots, illisible: etat === 'illisible' }];
+    })
+    .sort(parLots);
+}
+
 function calculerVieillissement(vue: VueBase, ctx: ContexteStock): Vieillissement {
   const enStock = grouperEnStock(vue, ctx);
   const filtre: FiltreStock = { enStock: true, critere: { type: 'duree_depassee' } };
@@ -221,9 +164,7 @@ function calculerVieillissement(vue: VueBase, ctx: ContexteStock): Vieillissemen
   return {
     histogramme: histogramme(enStock.lots, ctx),
     especesSuivies: especes.filter(([, a]) => a.dureeConservation.etat === 'renseigne').length,
-    especesSansDuree: especes.filter(
-      ([cle, a]) => enStock.parEspece.has(cle) && a.dureeConservation.etat !== 'renseigne',
-    ).length,
+    especesSansDuree: especesSansDuree(enStock, ctx),
     depasses,
     visuelDepasses: { filtre, nombre: depasses.length },
     rapports: new Map(

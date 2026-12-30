@@ -24,6 +24,8 @@ export type Plants =
 
 export interface LigneEspece {
   cle: string;
+  /** Ligne de TabEspeces : adresse de la fiche. */
+  ligne: number;
   espece: string;
   code: string | null;
   disponibles: number;
@@ -46,17 +48,20 @@ export interface StockParEspece {
   toutes: LigneEspece[];
   horsListe: Visuel;
   lotsEnStock: number;
-  plusDeLots: { espece: string; lots: number } | null;
+  /** `ligne` : ligne de TabEspeces. */
+  plusDeLots: { ligne: number; espece: string; lots: number } | null;
 }
 
 export interface LigneSeuil {
   cle: string;
+  /** Ligne de TabEspeces : adresse de la fiche. */
+  ligne: number;
   espece: string;
   trieG: number;
   seuilG: number;
   rapport: number;
   aVerifier: boolean;
-  /** null : aucun lot encore en stock, la ligne n'est pas cliquable (D-23). */
+  /** null : aucun lot encore en stock. */
   visuel: Visuel | null;
 }
 
@@ -82,11 +87,22 @@ export interface LotAge {
   rapport: number;
 }
 
+export interface EspeceSansDuree {
+  cle: string;
+  /** Ligne de TabEspeces : adresse de la fiche. */
+  ligne: number;
+  espece: string;
+  /** Lots encore en stock. */
+  lots: number;
+  /** La durée est écrite mais illisible ; sinon elle n'est pas renseignée. */
+  illisible: boolean;
+}
+
 export interface Vieillissement {
   histogramme: ColonneAnnee[];
   especesSuivies: number;
-  /** Espèces de la liste, encore en stock, dont la durée n'est pas renseignée. */
-  especesSansDuree: number;
+  /** Espèces de la liste, encore en stock, sans durée valide (D-28). */
+  especesSansDuree: EspeceSansDuree[];
   depasses: LotAge[];
   visuelDepasses: Visuel;
   /** Rapport âge/durée de tous les lots classables, dépassés ou non (D-10). */

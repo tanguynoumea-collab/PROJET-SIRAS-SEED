@@ -43,7 +43,7 @@ function synthese(cas: Cas = {}): Synthese {
           valeur: {
             histogramme: [],
             especesSuivies: durees,
-            especesSansDuree: 0,
+            especesSansDuree: [],
             depasses: Array<LotAge>(depasses),
             visuelDepasses: {
               filtre: { enStock: true, critere: { type: 'duree_depassee' } },
@@ -69,7 +69,7 @@ const nomsDesBoutons = () => screen.queryAllByRole('button').map((b) => b.textCo
 describe('BandeauAlertes : premier jour, ni seuil ni durée (D-23)', () => {
   it('dit pourquoi et nomme l’espèce qui a le plus de lots, sans bouton', () => {
     const { bandeau } = afficher({
-      plusDeLots: { espece: 'Exemplum montanum', lots: 117 },
+      plusDeLots: { ligne: 2, espece: 'Exemplum montanum', lots: 117 },
     });
     expect(screen.getByText("Pas encore d'alerte possible")).toBeTruthy();
     expect(bandeau.textContent).toContain(
