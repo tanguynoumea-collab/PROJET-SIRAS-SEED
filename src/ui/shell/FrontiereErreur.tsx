@@ -6,6 +6,8 @@ export const MESSAGE_FRONTIERE =
 interface Props {
   children: ReactNode;
   recharger?: () => void;
+  /** Remplace le message d'écran : une carte en échec ne prend que sa place. */
+  repli?: ReactNode;
 }
 interface Etat {
   erreur: unknown | null;
@@ -25,6 +27,7 @@ export class FrontiereErreur extends Component<Props, Etat> {
 
   render(): ReactNode {
     if (this.state.erreur === null) return this.props.children;
+    if (this.props.repli !== undefined) return this.props.repli;
     return (
       <div className="frontiere-erreur" role="alert">
         <p>{MESSAGE_FRONTIERE}</p>

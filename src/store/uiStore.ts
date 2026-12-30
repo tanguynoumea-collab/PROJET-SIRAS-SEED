@@ -3,12 +3,13 @@ import { FILTRE_VIDE, type FiltreStock } from '../domaine/stock/filtreStock';
 import type { TypeMouvement } from '../domaine/stock/valeursV2';
 
 export type Ecran =
-  'reception' | 'sorties' | 'stock' | 'export' | 'reglages' | 'diagnostic' | 'aide';
+  'reception' | 'sorties' | 'stock' | 'tableau' | 'export' | 'reglages' | 'diagnostic' | 'aide';
 
 const ECRANS: readonly Ecran[] = [
   'reception',
   'sorties',
   'stock',
+  'tableau',
   'export',
   'reglages',
   'diagnostic',

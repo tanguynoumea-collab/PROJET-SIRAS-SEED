@@ -1,5 +1,6 @@
 import {
   ArrowUpRight,
+  ChartColumn,
   CircleHelp,
   Download,
   Inbox,
@@ -34,6 +35,7 @@ const ENTREES: readonly Entree[] = [
   { ecran: 'reception', libelle: 'Réception', Icone: Inbox },
   { ecran: 'sorties', libelle: 'Sorties', Icone: ArrowUpRight },
   { ecran: 'stock', libelle: 'Stock', Icone: Package },
+  { ecran: 'tableau', libelle: 'Tableau de bord', Icone: ChartColumn },
   { ecran: 'export', libelle: "Exporter l'Excel", Icone: Download },
   { ecran: 'aide', libelle: 'Aide', Icone: CircleHelp },
   { ecran: 'reglages', libelle: 'Réglages', Icone: Settings },
@@ -43,6 +45,7 @@ const ONGLETS: readonly Entree[] = [
   ENTREES[0] as Entree,
   ENTREES[1] as Entree,
   ENTREES[2] as Entree,
+  { ecran: 'tableau', libelle: 'Tableau', Icone: ChartColumn },
   { ecran: 'reglages', libelle: 'Plus', Icone: MoreHorizontal },
 ];
 

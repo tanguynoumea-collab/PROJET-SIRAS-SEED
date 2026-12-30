@@ -4,6 +4,7 @@ export const TITRES: Record<Ecran, string> = {
   reception: 'Réception',
   sorties: 'Sorties',
   stock: 'Stock',
+  tableau: 'Tableau de bord',
   export: "Exporter l'Excel",
   reglages: 'Réglages',
   diagnostic: 'Diagnostic',
