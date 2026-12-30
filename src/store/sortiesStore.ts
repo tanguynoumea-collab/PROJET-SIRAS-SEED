@@ -309,7 +309,9 @@ export function creerSortiesStore(): UseBoundStore<StoreApi<SortiesEtat>> {
         return executer({ type: 'mouvement', saisie }, 'sortie');
       },
 
-      annuler(mouvement) {
+      async annuler(mouvement) {
+        // Son issue remplacerait le refus de la sortie qui attend (DS3-07).
+        if (lotSortieEnAttente(get()) !== null) return null;
         return executer({ type: 'annulation', mouvement }, mouvement.ligne);
       },
 

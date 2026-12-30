@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import type { MouvementAffiche } from '../../domaine/mouvements/annulation';
-import { sortiesStore, useSorties } from '../../store/sortiesStore';
+import { lotSortieEnAttente, sortiesStore, useSorties } from '../../store/sortiesStore';
 import { suiteDeDoubleClic } from '../doubleClic';
+
+/** Raison écrite une seule fois par l'historique, au-dessus des mouvements. */
+export const ID_RAISON_ANNULATION = 'raison-annulation';
 
 /**
  * Annulation d'une sortie en deux temps : la confirmation précède toute écriture (D-01).
@@ -16,8 +19,10 @@ export function BoutonAnnulerSortie({ mouvement }: { mouvement: MouvementAffiche
   const retourDemande = useRef(false);
   const enCours = useSorties((s) => s.enregistrementEnCours);
   const permission = sortiesStore.getState().permission();
+  const sortieEnAttente = useSorties((s) => lotSortieEnAttente(s) !== null);
+  const decritPar = sortieEnAttente ? ID_RAISON_ANNULATION : undefined;
   const occupe = enCours === mouvement.ligne;
-  const desactive = occupe || enCours !== null || !permission.permis;
+  const desactive = occupe || enCours !== null || !permission.permis || sortieEnAttente;
   const raison = !permission.permis ? (permission.raison ?? undefined) : undefined;
 
   // Le bouton pressé disparaît : le focus passe à « Revenir », puis revient à « Annuler ».
@@ -47,6 +52,7 @@ export function BoutonAnnulerSortie({ mouvement }: { mouvement: MouvementAffiche
         className="btn btn-secondaire"
         disabled={desactive}
         title={raison}
+        aria-describedby={decritPar}
         onClick={() => setAConfirmer(mouvement)}
       >
         Annuler
@@ -60,6 +66,7 @@ export function BoutonAnnulerSortie({ mouvement }: { mouvement: MouvementAffiche
         className="btn"
         disabled={desactive}
         title={raison}
+        aria-describedby={decritPar}
         onClick={(e) => {
           if (suiteDeDoubleClic(e)) return;
           setAConfirmer(null);

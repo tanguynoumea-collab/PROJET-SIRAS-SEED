@@ -3,9 +3,11 @@ import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, TriangleAlert } from 'luci
 import { formaterDate } from '../../domaine/dates/formater';
 import { marquerAnnulationsMouvements } from '../../domaine/mouvements/annulation';
 import type { MouvementV2 } from '../../domaine/modele/typesV2';
+import { useRaisonSortie } from '../../store/attente';
 import { useEtatBase } from '../../store/baseStore';
+import { useSorties } from '../../store/sortiesStore';
 import { useUiStore } from '../../store/uiStore';
-import { BoutonAnnulerSortie } from './BoutonAnnulerSortie';
+import { BoutonAnnulerSortie, ID_RAISON_ANNULATION } from './BoutonAnnulerSortie';
 
 const PAS = 20;
 const nombre = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 2 });
@@ -26,6 +28,8 @@ function Icone({ m }: { m: MouvementV2 }) {
 export function HistoriqueSorties({ onNouvelleSortie }: { onNouvelleSortie: () => void }) {
   const etat = useEtatBase();
   const ouvrirLot = useUiStore((s) => s.ouvrirLot);
+  const raisonSortie = useRaisonSortie();
+  const enCours = useSorties((s) => s.enregistrementEnCours !== null);
   const [visibles, setVisibles] = useState(PAS);
   const classeur = etat.statut === 'pret' ? etat.base.classeurV2 : undefined;
   const vue = etat.statut === 'pret' ? etat.vue : null;
@@ -51,6 +55,11 @@ export function HistoriqueSorties({ onNouvelleSortie }: { onNouvelleSortie: () =
         </>
       ) : (
         <>
+          {raisonSortie !== null && !enCours ? (
+            <p id={ID_RAISON_ANNULATION} className="doux">
+              {raisonSortie}
+            </p>
+          ) : null}
           <div className="fiche-defile mouvements">
             {/* Rôles écrits : en cartes, la mise en page retire au tableau ses rôles d'origine. */}
             <table className="table-diag" role="table">

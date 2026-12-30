@@ -184,6 +184,35 @@ describe('une sortie refusée ne change jamais de lot', () => {
     expect(document.activeElement?.id).toBe('sortie-lot');
   });
 
+  it('aucune annulation tant que la sortie refusée attend : son refus serait effacé (DS3-07)', async () => {
+    await ecrireA();
+    await refuser();
+    fireEvent.click(bouton('Enregistrer le mouvement')!);
+    await waitFor(
+      () => expect(sortiesStore.getState().dernierResultat?.type).toBe('succes'),
+      DELAI,
+    );
+    // Le mouvement de A est écrit et annulable ; une seconde sortie est refusée.
+    const annuler = () => screen.getAllByRole<HTMLButtonElement>('button', { name: 'Annuler' });
+    expect(annuler()[0]!.disabled).toBe(false);
+    const refus = { type: 'refus' as const, message: 'Réessayez.', lot: a.lot.identifiant };
+    act(() => sortiesStore.setState({ dernierResultat: refus }));
+    for (const b of annuler()) {
+      expect(b.disabled).toBe(true);
+      const raison = document.getElementById(b.getAttribute('aria-describedby')!);
+      expect(raison?.textContent).toBe(MESSAGE_REFUS_EN_ATTENTE);
+    }
+    const premier = vue().mouvements.at(-1)!.mouvement;
+    await act(async () => {
+      expect(await sortiesStore.getState().annuler(premier)).toBeNull();
+    });
+    expect(sortiesStore.getState().dernierResultat).toEqual(refus);
+
+    fireEvent.click(bouton('Abandonner la saisie')!);
+    expect(annuler()[0]!.disabled).toBe(false);
+    expect(screen.queryByText(MESSAGE_REFUS_EN_ATTENTE)).toBeNull();
+  });
+
   it('pendant l’écriture : champs figés, et la fiche de B dit d’attendre', async () => {
     await ecrireA();
     for (const id of [
