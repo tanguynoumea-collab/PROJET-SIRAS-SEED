@@ -2,7 +2,7 @@
 // pris dans SPEC_V2. Rien ici ne lève : un contenu inattendu devient « illisible ».
 import { tableV2, type FormatV2 } from '../modele/colonnesV2';
 import type { Attribut, AttributsEspece } from '../modele/typesV2';
-import type { CelluleEnErreur, LigneLue, ValeurLue } from '../xlsx/tables';
+import type { CelluleAvecFormule, CelluleEnErreur, LigneLue, ValeurLue } from '../xlsx/tables';
 
 export const CLES_ATTRIBUTS = [
   'famille',
@@ -20,6 +20,12 @@ function colonne(cle: string): { entete: string; format: FormatV2 } {
   if (c === undefined) throw new Error(`Colonne ${cle} absente de TabEspeces dans SPEC_V2.`);
   return c;
 }
+
+/** En-têtes des sept attributs, et lecture de TabEspeces qui les prend cellule par cellule (D-08). */
+export const ENTETES_ATTRIBUTS: readonly string[] = CLES_ATTRIBUTS.map(
+  (cle) => colonne(cle).entete,
+);
+export const LECTURE_ESPECES = { TabEspeces: ENTETES_ATTRIBUTS };
 
 function texteLu(v: string | number | boolean): string {
   if (typeof v === 'boolean') return v ? 'VRAI' : 'FAUX';
@@ -47,11 +53,16 @@ function lireNombreAttribut(v: ValeurLue, format: FormatV2): Attribut<number> {
 export function projeterAttributs(
   lignes: readonly LigneLue[],
   erreurs: readonly CelluleEnErreur[] = [],
+  formules: readonly CelluleAvecFormule[] = [],
 ): AttributsEspece[] {
   // Une cellule en erreur vaut `null` dans les valeurs : sans cet index, elle passerait pour vide.
   const enErreur = new Map<string, string>();
   for (const e of erreurs) {
     if (e.table === 'TabEspeces') enErreur.set(`${e.ligne}|${e.entete}`, e.code);
+  }
+  const aFormule = new Set<string>();
+  for (const f of formules) {
+    if (f.table === 'TabEspeces') aFormule.add(`${f.ligne}|${f.entete}`);
   }
   const colCode = colonne('code');
   const colEspece = colonne('espece');
@@ -67,8 +78,13 @@ export function projeterAttributs(
     ): Attribut<T> => {
       const { entete, format } = colonne(cle);
       const erreur = enErreur.get(`${l.ligne}|${entete}`);
+      const v = l.valeurs[entete] ?? null;
+      if (aFormule.has(`${l.ligne}|${entete}`)) {
+        const texte = erreur ?? (v === null ? '' : texteLu(v));
+        return { etat: 'illisible', texte, formule: true };
+      }
       if (erreur !== undefined) return { etat: 'illisible', texte: erreur };
-      return lire(l.valeurs[entete] ?? null, format);
+      return lire(v, format);
     };
 
     const code = l.valeurs[colCode.entete] ?? null;

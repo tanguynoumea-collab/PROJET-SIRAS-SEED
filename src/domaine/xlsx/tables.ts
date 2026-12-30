@@ -2,8 +2,8 @@
 // (valeurs en cache). Sert à la relecture du v2 ; `lireClasseur` (v1) reste inchangé.
 import type { CellObject } from 'xlsx';
 import { ErreurLecture } from './erreurs';
-import { lireSchemasTables, type SchemaTableGenerique } from './schema';
-import { ouvrirClasseur } from './zip';
+import { cellulesAvecFormule, lireSchemasTables, type SchemaTableGenerique } from './schema';
+import { lireTexte, ouvrirClasseur } from './zip';
 
 export type ValeurLue = string | number | boolean | null;
 export interface LigneLue {
@@ -21,11 +21,26 @@ export interface CelluleEnErreur {
   entete: string;
   code: string;
 }
+export interface CelluleAvecFormule {
+  table: string;
+  ligne: number;
+  entete: string;
+}
 
 export async function lireTables(
   bytes: Uint8Array,
-  options: { tables?: readonly string[]; garderVides?: boolean; saisieSeulement?: boolean } = {},
-): Promise<{ tables: Map<string, TableLue>; erreurs: CelluleEnErreur[] }> {
+  options: {
+    tables?: readonly string[];
+    garderVides?: boolean;
+    saisieSeulement?: boolean;
+    /** Nom du tableau → en-têtes lus cellule par cellule, même si la colonne est calculée (D-08). */
+    parCellule?: Readonly<Record<string, readonly string[]>>;
+  } = {},
+): Promise<{
+  tables: Map<string, TableLue>;
+  erreurs: CelluleEnErreur[];
+  formules: CelluleAvecFormule[];
+}> {
   const zip = await ouvrirClasseur(bytes);
   const tous = lireSchemasTables(zip);
   let schemas = tous;
@@ -55,7 +70,14 @@ export async function lireTables(
 
   const tables = new Map<string, TableLue>();
   const erreurs: CelluleEnErreur[] = [];
+  const formules: CelluleAvecFormule[] = [];
   for (const schema of schemas) {
+    const parCellule = options.parCellule?.[schema.nom];
+    // SheetJS (`cellFormula: false`) ne dit pas qu'une cellule porte une formule : on lit le XML.
+    const avecFormule =
+      parCellule === undefined
+        ? undefined
+        : cellulesAvecFormule(lireTexte(zip, schema.cheminFeuille));
     const feuille = classeur.Sheets[schema.feuille];
     const donnees = feuille?.['!data'];
     const lignes: LigneLue[] = [];
@@ -65,8 +87,13 @@ export async function lireTables(
       const valeurs: Record<string, ValeurLue> = {};
       let saisie = false;
       for (const c of schema.colonnes) {
-        // saisieSeulement : les colonnes calculées (valeurs en cache) ne sont ni lues ni signalées.
-        if (options.saisieSeulement === true && c.calculee) continue;
+        // saisieSeulement : les colonnes calculées (valeurs en cache) ne sont ni lues ni signalées,
+        // sauf celles lues cellule par cellule.
+        const detaillee = parCellule?.includes(c.entete) === true;
+        if (options.saisieSeulement === true && c.calculee && !detaillee) continue;
+        if (detaillee && avecFormule?.has(`${c.lettre}${r}`) === true) {
+          formules.push({ table: schema.nom, ligne: r, entete: c.entete });
+        }
         const cel: CellObject | undefined = donnees?.[r - 1]?.[c.index];
         let v: ValeurLue = null;
         if (cel !== undefined && cel !== null) {
@@ -98,5 +125,5 @@ export async function lireTables(
     }
     tables.set(schema.nom, { schema, lignes, lignesVides });
   }
-  return { tables, erreurs };
+  return { tables, erreurs, formules };
 }

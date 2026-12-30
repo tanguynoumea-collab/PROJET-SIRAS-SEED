@@ -109,19 +109,22 @@ function xmlLigne(feuille: string, numero: number): string | null {
   return fin < 0 ? null : feuille.slice(debut, fin + 6);
 }
 
-/** Lettres des colonnes dont la cellule de la ligne porte une formule. */
-function colonnesAvecFormule(feuille: string, ligne: number): Set<string> {
+/** Références (« C5 ») des cellules qui portent une formule, dans un fragment ou une feuille. */
+export function cellulesAvecFormule(feuille: string): Set<string> {
   const sortie = new Set<string>();
-  const xml = xmlLigne(feuille, ligne);
-  if (xml === null) return sortie;
-  for (const m of xml.matchAll(/<c r="([A-Z]+)[0-9]+"[^>]*?(?:\/>|>([\s\S]*?)<\/c>)/g)) {
-    const lettre = m[1];
+  for (const m of feuille.matchAll(/<c r="([A-Z]+[0-9]+)"[^>]*?(?:\/>|>([\s\S]*?)<\/c>)/g)) {
+    const ref = m[1];
     const contenu = m[2];
-    if (lettre !== undefined && contenu !== undefined && /<f[ >/]/.test(contenu)) {
-      sortie.add(lettre);
-    }
+    if (ref !== undefined && contenu !== undefined && /<f[ >/]/.test(contenu)) sortie.add(ref);
   }
   return sortie;
+}
+
+/** Lettres des colonnes dont la cellule de la ligne porte une formule. */
+function colonnesAvecFormule(feuille: string, ligne: number): Set<string> {
+  const xml = xmlLigne(feuille, ligne);
+  if (xml === null) return new Set();
+  return new Set([...cellulesAvecFormule(xml)].map((ref) => ref.replace(/[0-9]+$/, '')));
 }
 
 interface TableTrouvee {

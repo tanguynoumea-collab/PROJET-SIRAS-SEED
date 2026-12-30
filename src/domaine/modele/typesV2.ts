@@ -82,7 +82,8 @@ export interface ListesV2 {
 export type Attribut<T> =
   | { etat: 'renseigne'; valeur: T }
   | { etat: 'non_renseigne' }
-  | { etat: 'illisible'; texte: string };
+  /** `formule` : la cellule porte une formule, l'app ne la réécrit jamais (D-08). */
+  | { etat: 'illisible'; texte: string; formule?: true };
 
 /** Une ligne de TabEspeces. Séparé de ListesV2 : l'empreinte v0.2.0 sérialise les listes en bloc (D-01, D-03). */
 export interface AttributsEspece {
