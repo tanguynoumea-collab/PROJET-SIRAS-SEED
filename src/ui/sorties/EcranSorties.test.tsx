@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { serieDuJourLocal } from '../../domaine/dates/serie';
+import { MESSAGE_FORMAT_ANCIEN } from '../../domaine/xlsx/erreurs';
 import { baseStore } from '../../store/baseStore';
 import { sortiesStore } from '../../store/sortiesStore';
 import { useUiStore } from '../../store/uiStore';
@@ -382,5 +383,69 @@ describe('EcranSorties : annonces accessibles (DR1-B1)', () => {
     const alertes = screen.getAllByRole('alert').map((a) => a.textContent ?? '');
     expect(alertes.some((t) => t.includes('Le lot a changé, relisez.'))).toBe(true);
     expect(within(screen.getByRole('status')).queryByText('Le lot a changé, relisez.')).toBeNull();
+  });
+});
+
+describe('EcranSorties : base indisponible (D-13, D-22, D-23)', () => {
+  const reessayerOrigine = baseStore.getState().reessayer;
+  afterEach(() => {
+    baseStore.setState({ reessayer: reessayerOrigine });
+  });
+
+  function sansContenu(): void {
+    expect(screen.queryByRole('heading', { name: 'Nouveau mouvement' })).toBeNull();
+    expect(screen.queryByRole('heading', { name: 'Derniers mouvements' })).toBeNull();
+    expect(document.getElementById('sortie-lot')).toBeNull();
+  }
+
+  it('base injoignable : alerte « Sorties » avec la raison et « Réessayer »', () => {
+    const reessayer = vi.fn(async () => undefined);
+    baseStore.setState({
+      etat: { statut: 'erreur', code: 'injoignable', message: 'Base muette.' },
+      reessayer,
+    });
+    render(<EcranSorties />);
+    const alerte = screen.getByRole('alert', { name: 'Sorties' });
+    expect(alerte.textContent).toContain('Base muette.');
+    sansContenu();
+    fireEvent.click(within(alerte).getByRole('button', { name: 'Réessayer' }));
+    expect(reessayer).toHaveBeenCalledTimes(1);
+  });
+
+  it('base à l’ancien format : ce message seul, sans « Réessayer »', () => {
+    baseStore.setState({
+      etat: { statut: 'erreur', code: 'format_ancien', message: MESSAGE_FORMAT_ANCIEN },
+    });
+    const { container } = render(<EcranSorties />);
+    expect(screen.getByRole('alert', { name: 'Sorties' }).textContent).toBe(MESSAGE_FORMAT_ANCIEN);
+    expect(screen.queryByRole('button', { name: 'Réessayer' })).toBeNull();
+    expect(container.textContent).not.toContain('Votre base n’est pas encore ouverte');
+    expect(container.textContent).not.toContain("Votre base n'est pas encore ouverte");
+    sansContenu();
+  });
+
+  it('base en chargement : « Ouverture de votre base… », sans formulaire', () => {
+    baseStore.setState({ etat: { statut: 'chargement' } });
+    render(<EcranSorties />);
+    expect(screen.getByText('Ouverture de votre base…')).toBeTruthy();
+    sansContenu();
+  });
+
+  it('base de retour : le formulaire revient avec la saisie en cours', () => {
+    const pret = baseStore.getState().etat;
+    render(<EcranSorties />);
+    saisir('sortie-lot', DISPONIBLE);
+    saisir('sortie-masse', '10');
+    act(() => {
+      baseStore.setState({
+        etat: { statut: 'erreur', code: 'injoignable', message: 'Base muette.' },
+      });
+    });
+    sansContenu();
+    act(() => {
+      baseStore.setState({ etat: pret });
+    });
+    expect((champ('sortie-lot') as HTMLInputElement).value).toBe(DISPONIBLE);
+    expect((champ('sortie-masse') as HTMLInputElement).value).toBe('10');
   });
 });
