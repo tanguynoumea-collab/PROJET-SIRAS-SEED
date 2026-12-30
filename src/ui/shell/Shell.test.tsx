@@ -89,6 +89,18 @@ describe('Shell', () => {
     expect(screen.getByRole('heading', { name: 'Stock par espèce' })).toBeTruthy();
   });
 
+  it('sur la fiche espèce, le rail et l’onglet du tableau de bord restent actifs', () => {
+    useUiStore.getState().ouvrirEspece(2);
+    render(<Shell />);
+    const rail = screen.getByRole('navigation', { name: 'Navigation principale' });
+    const onglets = screen.getByRole('navigation', { name: 'Navigation mobile' });
+    const entree = within(rail).getByRole('button', { name: 'Tableau de bord' });
+    expect(entree.getAttribute('aria-current')).toBe('page');
+    const onglet = within(onglets).getByRole('button', { name: 'Tableau' });
+    expect(onglet.getAttribute('aria-current')).toBe('page');
+    expect(screen.getByRole('heading', { level: 2, name: 'Fiche espèce' })).toBeTruthy();
+  });
+
   it('rend l’écran Aide avec son titre et son contenu', () => {
     useUiStore.setState({ ecran: 'aide', ligneLot: null, ficheOuverte: null });
     render(<Shell />);

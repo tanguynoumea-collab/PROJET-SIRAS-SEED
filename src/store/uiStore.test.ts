@@ -7,6 +7,7 @@ describe('analyserHash', () => {
       ecran: 'stock',
       ligneLot: 2802,
       ficheOuverte: null,
+      ligneEspece: null,
     });
   });
   it('#sorties/l2802 ouvre les sorties avec ce lot, #aide ouvre l’aide', () => {
@@ -14,12 +15,14 @@ describe('analyserHash', () => {
       ecran: 'sorties',
       ligneLot: 2802,
       ficheOuverte: null,
+      ligneEspece: null,
     });
-    expect(analyserHash('#aide')).toEqual({ ecran: 'aide', ligneLot: null, ficheOuverte: null });
+    expect(analyserHash('#aide')).toEqual({ ecran: 'aide', ligneLot: null, ficheOuverte: null, ligneEspece: null });
     expect(analyserHash('#sorties')).toEqual({
       ecran: 'sorties',
       ligneLot: null,
       ficheOuverte: null,
+      ligneEspece: null,
     });
     expect(analyserHash('#sorties/lx').ecran).toBe('reception');
   });
@@ -60,15 +63,16 @@ describe('analyserHash', () => {
     }
   });
   it('#stock sans lot', () => {
-    expect(analyserHash('#stock')).toEqual({ ecran: 'stock', ligneLot: null, ficheOuverte: null });
+    expect(analyserHash('#stock')).toEqual({ ecran: 'stock', ligneLot: null, ficheOuverte: null, ligneEspece: null });
   });
   it('adresse inconnue ou lot mal formé : retour à la réception', () => {
     expect(analyserHash('#stock/lx')).toEqual({
       ecran: 'reception',
       ligneLot: null,
       ficheOuverte: null,
+      ligneEspece: null,
     });
-    expect(analyserHash('')).toEqual({ ecran: 'reception', ligneLot: null, ficheOuverte: null });
+    expect(analyserHash('')).toEqual({ ecran: 'reception', ligneLot: null, ficheOuverte: null, ligneEspece: null });
   });
   it('les autres écrans restent reconnus', () => {
     expect(analyserHash('#reglages').ecran).toBe('reglages');
@@ -78,6 +82,7 @@ describe('analyserHash', () => {
       ecran: 'tableau',
       ligneLot: null,
       ficheOuverte: null,
+      ligneEspece: null,
     });
   });
   it('#reception/f<id> ouvre une fiche de réception', () => {
@@ -85,6 +90,7 @@ describe('analyserHash', () => {
       ecran: 'reception',
       ficheOuverte: 'Abc12',
       ligneLot: null,
+      ligneEspece: null,
     });
   });
   it("ouvrirFiche écrit l'adresse, fermerFiche revient à #reception", () => {
@@ -166,6 +172,53 @@ describe('uiStore : arrivée et retouche du filtre (D-16, D-18)', () => {
       });
       useUiStore.getState().aller('sorties');
       expect(useUiStore.getState().filtre).toEqual({ enStock: true });
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+});
+
+describe('uiStore : fiche espèce (D-13)', () => {
+  it('#espece/l12 ouvre la fiche de la ligne 12, sans lot ni fiche de réception', () => {
+    expect(analyserHash('#espece/l12')).toEqual({
+      ecran: 'espece',
+      ligneLot: null,
+      ficheOuverte: null,
+      ligneEspece: 12,
+    });
+  });
+  it('sans ligne, l’adresse n’a pas de sens : réception', () => {
+    expect(analyserHash('#espece').ecran).toBe('reception');
+    expect(analyserHash('#espece/lx').ecran).toBe('reception');
+  });
+  it('ouvrirEspece écrit l’adresse ; toute autre navigation remet la ligne à null', () => {
+    vi.stubGlobal('location', { hash: '' });
+    try {
+      const ui = useUiStore.getState();
+      ui.ouvrirSortie(3, undefined, true);
+      ui.ouvrirEspece(12);
+      expect(location.hash).toBe('espece/l12');
+      expect(useUiStore.getState()).toMatchObject({
+        ecran: 'espece',
+        ligneEspece: 12,
+        ligneLot: null,
+        ficheOuverte: null,
+        typeMouvementDemande: null,
+        brutDemande: false,
+      });
+      for (const sortir of [
+        () => ui.aller('stock'),
+        () => ui.ouvrirLot(3),
+        () => ui.ouvrirSortie(3),
+        () => ui.fermerLot(),
+        () => ui.ouvrirFiche('abc'),
+        () => ui.fermerFiche(),
+        () => ui.filtrerStock({}),
+      ]) {
+        ui.ouvrirEspece(12);
+        sortir();
+        expect(useUiStore.getState().ligneEspece).toBeNull();
+      }
     } finally {
       vi.unstubAllGlobals();
     }
