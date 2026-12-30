@@ -145,7 +145,8 @@ describe('stock par espèce', () => {
     expect(stock.toutes.map((l) => l.espece)).toEqual([A, C, B]);
     expect(stock.horsListe.nombre).toBe(2);
     expect(stock.lotsEnStock).toBe(5);
-    expect(stock.plusDeLots).toEqual({ espece: B, lots: 2 });
+    expect(stock.plusDeLots).toEqual({ ligne: 3, espece: B, lots: 2 });
+    expect(stock.toutes.map((l) => l.ligne)).toEqual([2, 4, 3]);
     expect(ligneDe(s, B).visuel).toEqual({ filtre: { espece: B, enStock: true }, nombre: 2 });
   });
 
@@ -191,6 +192,7 @@ describe('sous le seuil', () => {
     expect(carte.sous[0]!.visuel).toEqual({ filtre: { espece: C, enStock: true }, nombre: 1 });
     expect(carte.sous[1]).toMatchObject({ aVerifier: false, visuel: null });
     expect(carte.sous[2]!.trieG).toBe(499.999);
+    expect(carte.sous.map((l) => l.ligne)).toEqual([4, 5, 2]);
   });
 
   it('nomme un seuil illisible sans suivre l’espèce', () => {
@@ -226,7 +228,9 @@ describe('ce qui vieillit', () => {
     expect([...carte.rapports.keys()].sort()).toEqual([2, 3, 4]);
     expect(carte.rapports.get(2)).toBe(1);
     expect(carte.especesSuivies).toBe(1);
-    expect(carte.especesSansDuree).toBe(1);
+    expect(carte.especesSansDuree).toEqual([
+      { cle: 'silva specimen', ligne: 3, espece: B, lots: 1, illisible: false },
+    ]);
   });
 
   it('remplit les années sans lot et met « sans date » en dernier', () => {
@@ -254,7 +258,27 @@ describe('ce qui vieillit', () => {
   it('nomme les durées illisibles', () => {
     const attributs = [attributsV2(2, A, { dureeConservation: illisible })];
     const carte = valeur(synthese([lot(2)], { attributs }).vieillissement);
-    expect(carte).toMatchObject({ especesSuivies: 0, especesSansDuree: 1, illisibles: [A] });
+    expect(carte).toMatchObject({ especesSuivies: 0, illisibles: [A] });
+    expect(carte.especesSansDuree).toEqual([
+      { cle: 'exemplum montanum', ligne: 2, espece: A, lots: 1, illisible: true },
+    ]);
+  });
+
+  it('liste les espèces en stock sans durée valide, par nombre de lots puis nom', () => {
+    const D = 'Ramus exemplaris';
+    // Aucune durée renseignée : la liste existe quand même (D-28). D n'a aucun lot.
+    const sans = [attributsV2(2, B), attributsV2(3, A), attributsV2(4, C), attributsV2(5, D)];
+    const lots = [lot(2), lot(3, { espece: B }), lot(4, { espece: C }), lot(5, { espece: C })];
+    const carte = valeur(synthese(lots, { attributs: sans }).vieillissement);
+    expect(carte.especesSansDuree.map((e) => [e.espece, e.ligne, e.lots])).toEqual([
+      [C, 4, 2],
+      [A, 3, 1],
+      [B, 2, 1],
+    ]);
+    const avec = [attributsV2(2, A, duree(12)), attributsV2(3, D)];
+    expect(valeur(synthese([lot(2)], { attributs: avec }).vieillissement).especesSansDuree).toEqual(
+      [],
+    );
   });
 });
 
