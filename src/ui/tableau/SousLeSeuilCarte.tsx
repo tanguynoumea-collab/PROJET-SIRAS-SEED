@@ -2,6 +2,7 @@
 import { AlertTriangle } from 'lucide-react';
 import type { LigneSeuil, SousLeSeuil } from '../../domaine/stock/syntheseTypes';
 import { formaterGrammes, formaterNombre, pluriel } from '../formats';
+import { useEtatGarde } from '../navigation/memoireEcrans';
 import { ID_CARTE_SEUIL } from './identifiants';
 import { Jauge } from './Jauge';
 import { ListeProgressive } from './ListeProgressive';
@@ -40,6 +41,7 @@ function Ligne({ ligne, onOuvrirEspece }: { ligne: LigneSeuil } & Pick<Props, 'o
 
 export function SousLeSeuilCarte({ valeur, onOuvrirEspece }: Props) {
   const { suivies, sous, illisibles } = valeur;
+  const [limite, setLimite] = useEtatGarde('tableau.seuil', 10);
   return (
     <section className="carte tableau-carte">
       <div className="carte-tete">
@@ -66,6 +68,8 @@ export function SousLeSeuilCarte({ valeur, onOuvrirEspece }: Props) {
       )}
       {sous.length > 0 && (
         <ListeProgressive
+          limite={limite}
+          onLimite={setLimite}
           className="carte-liste"
           elements={sous}
           cle={(l) => l.cle}

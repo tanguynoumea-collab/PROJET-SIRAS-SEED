@@ -1,9 +1,10 @@
 // Carte « Ce qui vieillit » (TDB-03, D-10, D-11). L'ordre des lots dépassés vient du calcul.
 import { AlertTriangle } from 'lucide-react';
-import { useId, useState } from 'react';
+import { useId } from 'react';
 import type { FiltreStock } from '../../domaine/stock/filtreStock';
 import type { LotAge, Vieillissement } from '../../domaine/stock/syntheseTypes';
 import { formaterNombre, pluriel } from '../formats';
+import { useEtatGarde } from '../navigation/memoireEcrans';
 import { Histogramme } from './Histogramme';
 import { ID_CARTE_VIEILLIT } from './identifiants';
 import { Jauge } from './Jauge';
@@ -47,6 +48,7 @@ function Ligne({ lot, onOuvrirLot }: { lot: LotAge } & Pick<Props, 'onOuvrirLot'
 
 function Depasses({ valeur, onOuvrirStock, onOuvrirLot }: Props) {
   const { depasses, visuelDepasses } = valeur;
+  const [limite, setLimite] = useEtatGarde('tableau.vieillit.depasses', 10);
   if (depasses.length === 0) return <p>Aucun lot n'a dépassé sa durée</p>;
   const { nombre, filtre } = visuelDepasses;
   return (
@@ -55,6 +57,8 @@ function Depasses({ valeur, onOuvrirStock, onOuvrirLot }: Props) {
         {nombre > 1 ? `Voir les ${pluriel(nombre, 'lot')}` : 'Voir le lot'}
       </button>
       <ListeProgressive
+        limite={limite}
+        onLimite={setLimite}
         className="carte-liste"
         elements={depasses}
         cle={(l) => l.ligne}
@@ -92,7 +96,8 @@ function SansDuree({
   onOuvrirEspece,
 }: { especes: Vieillissement['especesSansDuree'] } & Pick<Props, 'onOuvrirEspece'>) {
   const id = useId();
-  const [ouvert, setOuvert] = useState(false);
+  const [ouvert, setOuvert] = useEtatGarde('tableau.vieillit.sansDuree.ouvert', false);
+  const [limite, setLimite] = useEtatGarde('tableau.vieillit.sansDuree.limite', 10);
   const n = especes.length;
   return (
     <div>
@@ -109,6 +114,8 @@ function SansDuree({
       <div id={id} hidden={!ouvert}>
         {ouvert && (
           <ListeProgressive
+            limite={limite}
+            onLimite={setLimite}
             className="carte-liste"
             elements={especes}
             cle={(e) => e.cle}

@@ -8,6 +8,7 @@ import { FrontiereErreur } from './FrontiereErreur';
 import { Rail } from './Rail';
 import { ID_TITRE_ECRAN } from './titreEcran';
 import { useDefilement } from '../navigation/defilement';
+import { MemoireEcrans } from '../navigation/memoireEcrans';
 import { Diagnostic } from '../diagnostic/Diagnostic';
 import { PageReglages } from '../reglages/PageReglages';
 import { EcranExport } from '../export/EcranExport';
@@ -63,29 +64,32 @@ export function Shell() {
           <h2 id={ID_TITRE_ECRAN} tabIndex={-1} style={{ marginBottom: 'var(--esp-4)' }}>
             {TITRES[ecran]}
           </h2>
-          <FrontiereErreur key={ecran}>
-            {ecran === 'reglages' ? (
-              <PageReglages />
-            ) : ecran === 'stock' ? (
-              <EcranStock />
-            ) : ecran === 'tableau' ? (
-              <EcranTableau />
-            ) : ecran === 'espece' ? (
-              <EcranEspece />
-            ) : ecran === 'export' ? (
-              <EcranExport />
-            ) : ecran === 'reception' ? (
-              <EcranReception />
-            ) : ecran === 'sorties' ? (
-              <EcranSorties />
-            ) : ecran === 'diagnostic' ? (
-              <Diagnostic />
-            ) : ecran === 'aide' ? (
-              <EcranAide />
-            ) : (
-              <EmplacementAVenir ecran={ecran} />
-            )}
-          </FrontiereErreur>
+          {/* Au-dessus de la frontière : sa clé change avec l’écran. */}
+          <MemoireEcrans>
+            <FrontiereErreur key={ecran}>
+              {ecran === 'reglages' ? (
+                <PageReglages />
+              ) : ecran === 'stock' ? (
+                <EcranStock />
+              ) : ecran === 'tableau' ? (
+                <EcranTableau />
+              ) : ecran === 'espece' ? (
+                <EcranEspece />
+              ) : ecran === 'export' ? (
+                <EcranExport />
+              ) : ecran === 'reception' ? (
+                <EcranReception />
+              ) : ecran === 'sorties' ? (
+                <EcranSorties />
+              ) : ecran === 'diagnostic' ? (
+                <Diagnostic />
+              ) : ecran === 'aide' ? (
+                <EcranAide />
+              ) : (
+                <EmplacementAVenir ecran={ecran} />
+              )}
+            </FrontiereErreur>
+          </MemoireEcrans>
         </main>
       </div>
     </div>

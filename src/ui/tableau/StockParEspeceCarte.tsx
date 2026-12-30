@@ -1,10 +1,11 @@
 // Carte « Stock par espèce » : la réponse à « qu'est-ce que j'ai ? », un sachet par lot.
 import { Search } from 'lucide-react';
-import { useId, useState } from 'react';
+import { useId } from 'react';
 import { normaliserTexte } from '../../domaine/recherche/normaliser';
 import type { FiltreStock } from '../../domaine/stock/filtreStock';
 import type { LigneEspece, StockParEspece } from '../../domaine/stock/syntheseTypes';
 import { pluriel } from '../formats';
+import { useEtatGarde } from '../navigation/memoireEcrans';
 import { LigneEspeceVue } from './LigneEspeceVue';
 import { ListeProgressive } from './ListeProgressive';
 import { LegendeSachets } from './PlancheSachets';
@@ -15,6 +16,19 @@ interface Props {
   onOuvrirStock: (filtre: FiltreStock) => void;
   onOuvrirEspece: (ligne: number) => void;
 }
+
+const PAGE = 10;
+
+/** Lignes montrées par chacune des trois listes. */
+const PREMIERES = { trouvees: PAGE, avecDisponible: PAGE, sansDisponible: PAGE };
+
+interface Garde {
+  saisie: string;
+  repliOuvert: boolean;
+  limites: typeof PREMIERES;
+}
+
+const NEUF: Garde = { saisie: '', repliOuvert: false, limites: PREMIERES };
 
 /** Nom ou code, parmi toutes les espèces ; les plus fournies d'abord. */
 function chercher(toutes: readonly LigneEspece[], requete: string): LigneEspece[] {
@@ -29,16 +43,19 @@ function chercher(toutes: readonly LigneEspece[], requete: string): LigneEspece[
 
 export function StockParEspeceCarte({ stock, onOuvrirStock, onOuvrirEspece }: Props) {
   const id = useId();
-  const [saisie, setSaisie] = useState('');
-  const [repliOuvert, setRepliOuvert] = useState(false);
+  const [garde, garder] = useEtatGarde('tableau.especes', NEUF);
+  const { saisie, repliOuvert, limites } = garde;
+  // Une nouvelle recherche repart de dix lignes.
+  const chercherSaisie = (valeur: string) =>
+    garder({ saisie: valeur, repliOuvert, limites: PREMIERES });
   const requete = normaliserTexte(saisie);
   const trouvees = requete === '' ? null : chercher(stock.toutes, requete);
   const { avecDisponible, sansDisponible, horsListe, lotsEnStock } = stock;
 
-  const liste = (lignes: readonly LigneEspece[]) => (
+  const liste = (nom: keyof typeof PREMIERES, lignes: readonly LigneEspece[]) => (
     <ListeProgressive
-      // Une nouvelle recherche repart de dix lignes.
-      key={requete}
+      limite={limites[nom]}
+      onLimite={(n) => garder({ ...garde, limites: { ...limites, [nom]: n } })}
       className="especes-liste"
       elements={lignes}
       cle={(l) => l.cle}
@@ -63,18 +80,18 @@ export function StockParEspeceCarte({ stock, onOuvrirStock, onOuvrirEspece }: Pr
           aria-label="Trouver une espèce"
           placeholder="Trouver une espèce…"
           value={saisie}
-          onChange={(e) => setSaisie(e.target.value)}
+          onChange={(e) => chercherSaisie(e.target.value)}
         />
       </label>
       {lotsEnStock > 0 && <LegendeSachets />}
 
       {trouvees !== null ? (
         trouvees.length > 0 ? (
-          liste(trouvees)
+          liste('trouvees', trouvees)
         ) : (
           <div className="stock-espece-vide">
             <p>Aucune espèce pour &quot;{saisie.trim()}&quot;</p>
-            <button type="button" className="btn btn-discret" onClick={() => setSaisie('')}>
+            <button type="button" className="btn btn-discret" onClick={() => chercherSaisie('')}>
               Effacer la recherche
             </button>
           </div>
@@ -84,7 +101,7 @@ export function StockParEspeceCarte({ stock, onOuvrirStock, onOuvrirEspece }: Pr
       ) : (
         <>
           {avecDisponible.length > 0 ? (
-            liste(avecDisponible)
+            liste('avecDisponible', avecDisponible)
           ) : (
             <p className="doux">Aucun lot disponible pour l’instant</p>
           )}
@@ -95,13 +112,13 @@ export function StockParEspeceCarte({ stock, onOuvrirStock, onOuvrirEspece }: Pr
                 className="stock-espece-pied"
                 aria-expanded={repliOuvert}
                 aria-controls={`${id}-repli`}
-                onClick={() => setRepliOuvert(!repliOuvert)}
+                onClick={() => garder({ ...garde, repliOuvert: !repliOuvert })}
               >
                 {pluriel(sansDisponible.length, 'espèce')} sans lot disponible (à trier ou masse
                 inconnue)
               </button>
               <div id={`${id}-repli`} hidden={!repliOuvert}>
-                {repliOuvert && liste(sansDisponible)}
+                {repliOuvert && liste('sansDisponible', sansDisponible)}
               </div>
             </>
           )}

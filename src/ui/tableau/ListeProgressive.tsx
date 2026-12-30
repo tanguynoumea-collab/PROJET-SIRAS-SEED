@@ -7,10 +7,23 @@ interface Props<T> {
   rendu: (element: T) => ReactNode;
   pas?: number;
   className?: string;
+  /** Nombre de lignes tenu par l'appelant, avec `onLimite` ; sinon la liste le tient elle-même. */
+  limite?: number;
+  onLimite?: (limite: number) => void;
 }
 
-export function ListeProgressive<T>({ elements, cle, rendu, pas = 10, className }: Props<T>) {
-  const [limite, setLimite] = useState(pas);
+export function ListeProgressive<T>({
+  elements,
+  cle,
+  rendu,
+  pas = 10,
+  className,
+  limite: limiteFournie,
+  onLimite,
+}: Props<T>) {
+  const [limiteLocale, setLimiteLocale] = useState(pas);
+  const limite = limiteFournie ?? limiteLocale;
+  const changerLimite = onLimite ?? setLimiteLocale;
   return (
     <>
       <ul className={className}>
@@ -19,7 +32,11 @@ export function ListeProgressive<T>({ elements, cle, rendu, pas = 10, className 
         ))}
       </ul>
       {elements.length > limite && (
-        <button type="button" className="btn btn-discret" onClick={() => setLimite(limite + pas)}>
+        <button
+          type="button"
+          className="btn btn-discret"
+          onClick={() => changerLimite(limite + pas)}
+        >
           Afficher plus
         </button>
       )}
