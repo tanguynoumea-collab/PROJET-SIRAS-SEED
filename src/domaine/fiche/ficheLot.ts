@@ -2,8 +2,10 @@
 // principale selon le statut (sortie, tri, masse triée), un menu « Autres actions » complet
 // (test, sortie de brut, correction, clôture) ; un lot clôturé n'offre que l'annulation de clôture.
 import { formaterDate } from '../dates/formater';
-import type { ListesV2 } from '../modele/typesV2';
+import type { ListesV2, LotV2 } from '../modele/typesV2';
 import { controlesLot, type ControleLot } from '../stock/controlesLot';
+import { cleIdentifiant } from '../stock/identifiant';
+import { rangDernierTest } from '../stock/statut';
 import type { FamilleStatut, LotCalcule, VueBase } from '../stock/vueLots';
 
 export type ActionFiche = 'enregistrer_sortie' | 'enregistrer_tri' | 'enregistrer_masse_triee';
@@ -29,6 +31,13 @@ export interface LigneTestFiche {
   date: string | null;
   valeurTexte: string;
   dernier: boolean;
+}
+
+/** Un renseignement enregistré sur le lot ; `ligneLot` désigne le lot à ouvrir (fusion). */
+export interface Renseignement {
+  libelle: string;
+  valeur: string;
+  ligneLot?: number;
 }
 
 export interface FicheLotV2 {
@@ -57,6 +66,7 @@ export interface FicheLotV2 {
   mouvements: readonly LigneMouvementFiche[];
   tests: readonly LigneTestFiche[];
   controles: readonly ControleLot[];
+  renseignements: readonly Renseignement[];
 }
 
 const fmt = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 3 });
@@ -119,6 +129,57 @@ function actions(lc: LotCalcule): {
   }
 }
 
+/** Ligne du seul lot portant cet identifiant (rogné, sans casse), autre que le lot affiché. */
+function lotDesigne(vue: VueBase, identifiant: string, ligneAffichee: number): number | undefined {
+  const trouves = vue.parCle.get(cleIdentifiant(identifiant.trim())) ?? [];
+  const seul = trouves.length === 1 ? trouves[0]! : null;
+  return seul === null || seul.ligne === ligneAffichee ? undefined : seul.ligne;
+}
+
+/** Ce qui est enregistré sur le lot et ne se lit nulle part ailleurs, vides exclus (D-01, D-02). */
+function renseignementsDuLot(vue: VueBase, lot: LotV2): Renseignement[] {
+  const champs: readonly (readonly [string, string | null])[] = [
+    ['Client', lot.client],
+    ['Second client', lot.secondClient],
+    ['Collecteur', lot.collecteur],
+    ['Nombre de sacs', lot.nombreSacs === null ? null : fmt.format(lot.nombreSacs)],
+    ['Lieu de stockage', lot.lieuStockage],
+    ['Date de tri', formaterDate(lot.dateTri)],
+    ['Ancien numéro', lot.ancienNumero],
+    ['Clôture', lot.cloture],
+    ['Motif', lot.motifCloture],
+    ['Date de clôture', formaterDate(lot.dateCloture)],
+    ['Fusionné dans', lot.fusionneDans],
+    ['Clôture annulée le', formaterDate(lot.clotureAnnulee)],
+    ['Remarques', lot.remarques],
+  ];
+  return champs.flatMap(([libelle, valeur]) => {
+    if (valeur === null || valeur.trim() === '') return [];
+    const ligneLot = libelle === 'Fusionné dans' ? lotDesigne(vue, valeur, lot.ligne) : undefined;
+    return [ligneLot === undefined ? { libelle, valeur } : { libelle, valeur, ligneLot }];
+  });
+}
+
+/** Lignes des tests retenus par les calculs, une par type au plus (D-16). */
+function lignesRetenues(lc: LotCalcule): ReadonlySet<number> {
+  // Le calcul travaille dans l'ordre du classeur, l'affichage du plus récent au plus ancien.
+  const classeur = [...lc.tests].sort((a, b) => a.ligne - b.ligne);
+  const lignes = new Set<number>();
+  for (const type of ['comptage', 'germination'] as const) {
+    const rang = rangDernierTest(
+      classeur.map((t) => ({
+        identifiant: t.identifiant,
+        date: t.date,
+        type: t.type,
+        valeur: type === 'comptage' ? t.grainesParGramme : t.tauxGermination,
+      })),
+      type,
+    );
+    if (rang !== null) lignes.add(classeur[rang]!.ligne);
+  }
+  return lignes;
+}
+
 export function construireFicheLot(
   vue: VueBase,
   listes: ListesV2,
@@ -149,7 +210,7 @@ export function construireFicheLot(
     };
   });
 
-  const vus = new Set<string>();
+  const retenues = lignesRetenues(lc);
   const tests: LigneTestFiche[] = lc.tests.map((t) => {
     const type = (t.type ?? '').toLowerCase();
     const valeur = type === 'germination' ? t.tauxGermination : t.grainesParGramme;
@@ -159,14 +220,12 @@ export function construireFicheLot(
         : type === 'germination'
           ? `${fmtTaux.format(valeur * 100)} %`
           : `${fmt.format(valeur)} gr/g`;
-    const dernier = !vus.has(type);
-    vus.add(type);
     return {
       ligne: t.ligne,
       typeLibelle: majuscule(type === 'germination' ? 'germination' : (t.type ?? '')),
       date: formaterDate(t.date),
       valeurTexte,
-      dernier,
+      dernier: retenues.has(t.ligne),
     };
   });
 
@@ -189,7 +248,7 @@ export function construireFicheLot(
     masseBruteTexte: gramme(lot.masseBruteG),
     masseTrieeTexte: gramme(lot.masseTrieeG),
     grainesTexte:
-      lc.grainesDisponibles === null
+      lc.grainesDisponibles === null || lc.famille === 'epuise' || lc.famille === 'cloture'
         ? null
         : `≈ ${fmtGraines.format(lc.grainesDisponibles)} graines`,
     sortiBrutTexte: lc.sortiBrutG !== 0 ? `sorti du brut : ${fmt.format(lc.sortiBrutG)} g` : null,
@@ -200,5 +259,6 @@ export function construireFicheLot(
     mouvements,
     tests,
     controles: controlesLot(lc, listes),
+    renseignements: renseignementsDuLot(vue, lot),
   };
 }

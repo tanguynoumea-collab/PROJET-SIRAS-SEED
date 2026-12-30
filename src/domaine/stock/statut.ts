@@ -59,24 +59,35 @@ export interface TestPourDernier {
 }
 
 /**
- * Dernier test d'un type : date maximale parmi les lignes datées à valeur non vide, première
- * ligne en cas d'ex æquo ; sinon première ligne non datée à valeur.
+ * Rang (dans le tableau reçu, ordre du classeur) du dernier test d'un type : date maximale parmi
+ * les lignes datées à valeur non vide, première ligne en cas d'ex æquo ; sinon première ligne non
+ * datée à valeur. Partagé par le calcul et la mention « dernier » de la fiche (D-16).
  */
+export function rangDernierTest(
+  testsDuLot: readonly TestPourDernier[],
+  type: 'comptage' | 'germination',
+): number | null {
+  let rang: number | null = null;
+  let max: number | null = null;
+  testsDuLot.forEach((t, i) => {
+    if (t.type?.toLowerCase() !== type || t.valeur === null) return;
+    if (rang === null || (t.date !== null && (max === null || t.date > max))) {
+      rang = i;
+      max = t.date;
+    }
+  });
+  return rang;
+}
+
+/** Date et valeur du dernier test d'un type (choix de rangDernierTest). */
 export function dernierTest(
   testsDuLot: readonly TestPourDernier[],
   type: 'comptage' | 'germination',
 ): { date: number | null; valeur: number } | null {
-  const candidats: { date: number | null; valeur: number }[] = [];
-  for (const t of testsDuLot) {
-    if (t.type?.toLowerCase() === type && t.valeur !== null) {
-      candidats.push({ date: t.date, valeur: t.valeur });
-    }
-  }
-  if (candidats.length === 0) return null;
-  const dates = candidats.map((c) => c.date).filter((d): d is number => d !== null);
-  if (dates.length === 0) return { date: null, valeur: candidats[0]!.valeur };
-  const max = Math.max(...dates);
-  return { date: max, valeur: candidats.find((c) => c.date === max)!.valeur };
+  const rang = rangDernierTest(testsDuLot, type);
+  if (rang === null) return null;
+  const t = testsDuLot[rang]!;
+  return { date: t.date, valeur: t.valeur! };
 }
 
 /** Graines disponibles : restant (au moins 0) fois graines par gramme, arrondi à l'entier. */
