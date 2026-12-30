@@ -132,7 +132,12 @@ describe("garde d'anonymat (D-11)", () => {
     const e = new Set([sha256('exemple')]);
     expect(
       dossiersDeCheminsFautifs(
-        ['dossier/Fiche-Exemple.xlsx', 'dossier/Fiche-propre.xlsx', 'a/exemple/b.png', 'exemple.md'],
+        [
+          'dossier/Fiche-Exemple.xlsx',
+          'dossier/Fiche-propre.xlsx',
+          'a/exemple/b.png',
+          'exemple.md',
+        ],
         e,
       ),
     ).toEqual(['dossier', 'a', '.']);
