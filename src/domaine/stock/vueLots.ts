@@ -134,7 +134,7 @@ export function calculerVue(c: ClasseurV2): VueBase {
       if (m.masseG !== null && m.porteSur?.toLowerCase() === 'brut') sortiBrut += m.masseG;
     }
     const cleEspece = lot.espece === null ? '' : normaliserTexte(lot.espece);
-    const code = cleEspece === '' ? null : (codes.get(cleEspece) ?? null);
+    const code = codes.get(cleEspece) ?? null;
     const annees = new Set<number>();
     if (lot.dateReception !== null)
       annees.add(serieVersDateUtc(lot.dateReception).getUTCFullYear());
