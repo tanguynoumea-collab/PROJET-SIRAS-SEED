@@ -33,9 +33,9 @@ Exigences du milestone v1.2 « Visualisation du stock ».
 
 ### Finitions (FIN, backlog 999.5)
 
-- [ ] **FIN-01**: La fiche du lot montre les champs enregistrés : nombre de sacs, second client, ancien numéro, motif et date de clôture, lot de fusion, remarques.
-- [ ] **FIN-02**: Les libellés relevés en design review 2 sont unifiés (DR2-M1 à DR2-M18, dont « afficher davantage », paires de confirmation, « Saisir un test ») et le vocabulaire §15.9 du plan de design est complété.
-- [ ] **FIN-03**: Les états non nominaux sans test en ont un (aucun résultat de la recherche du Stock, chargement et erreur de l'écran Sorties, chargement et absence de base de la photo d'un lot : DR2-M19 à DR2-M21).
+- [x] **FIN-01**: La fiche du lot montre les champs enregistrés : nombre de sacs, second client, ancien numéro, motif et date de clôture, lot de fusion, remarques.
+- [x] **FIN-02**: Les libellés relevés en design review 2 sont unifiés (DR2-M1 à DR2-M18, dont « afficher davantage », paires de confirmation, « Saisir un test ») et le vocabulaire §15.9 du plan de design est complété.
+- [x] **FIN-03**: Les états non nominaux sans test en ont un (aucun résultat de la recherche du Stock, chargement et erreur de l'écran Sorties, chargement et absence de base de la photo d'un lot : DR2-M19 à DR2-M21).
 
 ### Socle
 
@@ -45,9 +45,9 @@ Exigences du milestone v1.2 « Visualisation du stock ».
 
 ### Design
 
-- [ ] **UX-01**: Le plan de design est validé : `checkpoints.plan_design` daté, commit cité, mode CREATION / EVOLUTION / REFONTE inscrit dans `cycle.mode_design` [tous profils, si impact UI]
-- [ ] **UX-02**: La DESIGN_REVIEW ne laisse aucun écart bloquant ; rapport et captures dans `.arthemis/reports/` et `docs/ui-baseline/` [tous profils, si impact UI]
-- [ ] **UX-03**: Aucune valeur visuelle en dur hors tokens ; chaînes visibles au vocabulaire du plan de design ; états non nominaux implémentés sur tout nouvel écran porteur de données [tous profils, si impact UI]
+- [x] **UX-01**: Le plan de design est validé : `checkpoints.plan_design` daté, commit cité, mode CREATION / EVOLUTION / REFONTE inscrit dans `cycle.mode_design` [tous profils, si impact UI]
+- [x] **UX-02**: La DESIGN_REVIEW ne laisse aucun écart bloquant ; rapport et captures dans `.arthemis/reports/` et `docs/ui-baseline/` [tous profils, si impact UI]
+- [x] **UX-03**: Aucune valeur visuelle en dur hors tokens ; chaînes visibles au vocabulaire du plan de design ; états non nominaux implémentés sur tout nouvel écran porteur de données [tous profils, si impact UI]
 
 ### Audit
 
@@ -97,15 +97,15 @@ Reportés, suivis mais hors de cette feuille de route.
 | ESP-01 | Phase 9 | Complete |
 | ESP-02 | Phase 9 | Complete |
 | ESP-03 | Phase 9 | Complete |
-| FIN-01 | Phase 10 | Pending |
-| FIN-02 | Phase 10 | Pending |
-| FIN-03 | Phase 10 | Pending |
+| FIN-01 | Phase 10 | Complete |
+| FIN-02 | Phase 10 | Complete |
+| FIN-03 | Phase 10 | Complete |
 | SOC-01 | Phase 10 | Pending |
 | SOC-02 | Phase 10 | Pending |
 | SOC-03 | Phase 10 | Pending |
-| UX-01 | Phase 10 | Pending |
-| UX-02 | Phase 10 | Pending |
-| UX-03 | Phase 10 | Pending |
+| UX-01 | Phase 10 | Complete |
+| UX-02 | Phase 10 | Complete |
+| UX-03 | Phase 10 | Complete |
 | AUD-01 | Phase 10 | Pending |
 | AUD-02 | Phase 10 | Pending |
 | AUD-03 | Phase 10 | Pending |

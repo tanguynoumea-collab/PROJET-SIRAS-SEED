@@ -118,7 +118,7 @@ Plans:
   3. Une recherche du Stock sans résultat, le chargement et l'erreur de l'écran Sorties, le chargement et l'absence de base de la photo d'un lot affichent chacun un état propre.
   4. Le gate passe vert, tous les tests sont verts, la revue de design et les audits ne laissent aucun bloquant ni critique ouvert.
   5. La version 0.3.0 est publiée chez l'utilisatrice : tag posé, vérification en production passée, plan de retour arrière écrit avant le go.
-**Plans:** 7/8 plans executed (code des finitions ; gate, revue, audits et publication sont menés ensuite par ARTHEMIS)
+**Plans:** 8/8 plans executed (code des finitions ; gate, revue, audits et publication sont menés ensuite par ARTHEMIS)
 
 Plans:
 - [x] 10-01-PLAN.md — Domaine : renseignements du lot, mention « dernier » juste, avertissement de même date, export signé figé (vague 1)
@@ -128,7 +128,7 @@ Plans:
 - [x] 10-05-PLAN.md — Défilement entre les écrans, réglé en un seul endroit (vague 2)
 - [x] 10-06-PLAN.md — Fiche du lot : bloc Renseignements, geste sous l'étiquette, contour de focus (vague 3)
 - [x] 10-07-PLAN.md — Mémoire des écrans, « Afficher plus », recherche sans résultat (vague 3)
-- [ ] 10-08-PLAN.md — Aide, vocabulaire et contrôle final du code (vague 4)
+- [x] 10-08-PLAN.md — Aide, vocabulaire et contrôle final du code (vague 4)
 
 **UI hint**: yes
 
@@ -138,7 +138,7 @@ Plans:
 |-------|----------------|--------|-----------|
 | 8. Calculs, tableau de bord et alertes | 12/12 | Complete   | 2026-12-30 |
 | 9. Fiche espèce éditable | 15/15 | Complete   | 2026-12-30 |
-| 10. Finitions, design, audits et publication | 7/8 | In progress | - |
+| 10. Finitions, design, audits et publication | 8/8 | In progress | - |
 
 ## Backlog
 
