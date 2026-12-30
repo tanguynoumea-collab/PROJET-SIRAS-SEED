@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v1.2
 milestone_name: Visualisation du stock
 status: executing
-stopped_at: Phase 9 planifiée (13 plans), contrôle des plans en cours
+stopped_at: Phase 9, vague 1 sur 7 terminée (3 plans sur 15)
 last_updated: "2026-12-29T23:57:02.073Z"
 last_activity: 2026-12-30 -- Phase 8 exécutée et vérifiée, phase 9 planifiée
 progress:
   total_phases: 3
   completed_phases: 1
-  total_plans: 25
-  completed_plans: 12
-  percent: 48
+  total_plans: 27
+  completed_plans: 15
+  percent: 56
 ---
 
 # État du projet
@@ -25,12 +25,12 @@ See: .planning/PROJECT.md (updated 2026-12-15)
 
 ## Current Position
 
-Phase: 9 of 10 (Fiche espèce éditable) — PLANNED
-Plan: 0 of 13
+Phase: 9 of 10 (Fiche espèce éditable) — EXECUTING
+Plan: 3 of 15
 Status: Phase 8 vérifiée sans écart bloquant (4 critères sur 5) ; TDB-04 (critère 3) se termine en phase 9 (D-28)
 Last activity: 2026-12-30 -- Phase 8 exécutée et vérifiée, phase 9 planifiée
 
-Progress: [█████░░░░░] 48%
+Progress: [██████░░░░] 56%
 
 ## Performance Metrics
 

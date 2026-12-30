@@ -87,12 +87,12 @@ Plans:
   4. Renseigner une durée de conservation ou un seuil fait apparaître l'espèce dans le tableau de bord et les alertes avec ces nouvelles valeurs.
   5. Les lots, mouvements et tests restent intacts après toute modification d'espèce (un test le prouve).
   6. Les espèces en stock sans durée de conservation se retrouvent une par une depuis le tableau de bord, marquées « non renseigné ».
-**Plans:** 15 plans
+**Plans:** 3/15 plans executed
 
 Plans:
-- [ ] 09-01-PLAN.md — Lecture de TabEspeces cellule par cellule et contrat de modification (vague 1)
-- [ ] 09-02-PLAN.md — Colonnes modifiables et fin d’écriture partagée (vague 1)
-- [ ] 09-03-PLAN.md — Calculs d’une espèce partagés, vue de la fiche, espèces sans durée (vague 1)
+- [x] 09-01-PLAN.md — Lecture de TabEspeces cellule par cellule et contrat de modification (vague 1)
+- [x] 09-02-PLAN.md — Colonnes modifiables et fin d’écriture partagée (vague 1)
+- [x] 09-03-PLAN.md — Calculs d’une espèce partagés, vue de la fiche, espèces sans durée (vague 1)
 - [ ] 09-04-PLAN.md — Opération `modifierEspece` : renseigner, corriger, vider, refus et propriétés (vague 2)
 - [ ] 09-05-PLAN.md — Contrôle de la saisie, récapitulatif et textes des attributs (vague 2)
 - [ ] 09-06-PLAN.md — Écarts du tableau de bord : illisibles, durée dépassée, reprise des cartes (vague 2)
@@ -126,7 +126,7 @@ Plans:
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 8. Calculs, tableau de bord et alertes | 12/12 | Complete   | 2026-12-30 |
-| 9. Fiche espèce éditable | 0/? | Not started | - |
+| 9. Fiche espèce éditable | 3/15 | In Progress|  |
 | 10. Finitions, design, audits et publication | 0/? | Not started | - |
 
 ## Backlog
