@@ -3,6 +3,7 @@
 import { analyserPoids } from '../mouvements/masse';
 import type { ValeurCellule } from '../modele/types';
 import type { AttributsEspece } from '../modele/typesV2';
+import { normaliserTexte } from '../recherche/normaliser';
 import { nettoyerTexte } from '../xlsx/cellules';
 import { ORDRE_ATTRIBUTS, libelleAttribut, texteAttribut } from './affichage';
 import type { CleAttribut } from './attributs';
@@ -146,4 +147,38 @@ export function controlerSaisie(origine: AttributsEspece, s: SaisieEspece): Cont
     changements,
     modification: refuse ? null : { ligne, code, espece, champs },
   };
+}
+
+/** Nouvelle origine : garde ce que l'utilisatrice a changé, met à jour le reste (D-10). */
+export function rebaserSaisie(
+  ancienne: AttributsEspece,
+  nouvelle: AttributsEspece,
+  s: SaisieEspece,
+): SaisieEspece {
+  const relue = { ...saisieInitiale(nouvelle) };
+  for (const cle of ORDRE_ATTRIBUTS) {
+    // Sans ce tri, un champ intact réécrirait l'ancienne valeur par-dessus la nouvelle.
+    if (controlerChamp(cle, ancienne[cle], s[cle]) !== undefined) relue[cle] = s[cle];
+  }
+  return relue;
+}
+
+/** Valeurs déjà saisies ailleurs, pour éviter deux orthographes (16.6). */
+export function propositions(attributs: readonly AttributsEspece[], cle: CleAttribut): string[] {
+  const groupes = new Map<string, Map<string, number>>();
+  for (const a of attributs) {
+    const attribut: AttributEspece = a[cle];
+    if (attribut.etat !== 'renseigne' || typeof attribut.valeur !== 'string') continue;
+    const valeur = attribut.valeur.trim();
+    const forme = normaliserTexte(valeur);
+    if (forme === '') continue;
+    const orthographes = groupes.get(forme) ?? new Map<string, number>();
+    orthographes.set(valeur, (orthographes.get(valeur) ?? 0) + 1);
+    groupes.set(forme, orthographes);
+  }
+  // Tri stable : à égalité, la première orthographe lue l'emporte.
+  return [...groupes.values()]
+    .flatMap((o) => [...o].sort((a, b) => b[1] - a[1]).slice(0, 1))
+    .map(([valeur]) => valeur)
+    .sort((a, b) => a.localeCompare(b, 'fr'));
 }
