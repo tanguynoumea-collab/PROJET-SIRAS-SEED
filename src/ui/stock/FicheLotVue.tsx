@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AlertTriangle, ArrowLeft } from 'lucide-react';
+import { ligneEspeceDuLot } from '../../domaine/especes/ficheEspece';
 import { construireFicheLot } from '../../domaine/fiche/ficheLot';
 import type { ActionFiche } from '../../domaine/fiche/ficheLot';
 import { baseStore, useEtatBase } from '../../store/baseStore';
@@ -7,6 +8,7 @@ import { gesteStore, useGeste } from '../../store/gesteStore';
 import { sortiesStore } from '../../store/sortiesStore';
 import { useUiStore } from '../../store/uiStore';
 import { BoutonRelire } from '../reglages/BoutonRelire';
+import '../tableau/cartesDroite.css';
 import { BlocMouvements, BlocTests } from './BlocsFicheLot';
 import { EtiquetteLot } from './EtiquetteLot';
 import { MenuAutresActions } from './MenuAutresActions';
@@ -33,6 +35,7 @@ export function FicheLotVue({ ligne }: { ligne: number }) {
   const baseARelire = baseStore((s) => s.baseARelire);
   const fermerLot = useUiStore((s) => s.fermerLot);
   const ouvrirSortie = useUiStore((s) => s.ouvrirSortie);
+  const ouvrirEspece = useUiStore((s) => s.ouvrirEspece);
   const vue = etat.statut === 'pret' ? etat.vue : null;
   const classeurV2 = etat.statut === 'pret' ? etat.base.classeurV2 : null;
   const fiche = useMemo(
@@ -129,6 +132,9 @@ export function FicheLotVue({ ligne }: { ligne: number }) {
     );
   }
 
+  const ligneEspece = classeurV2
+    ? ligneEspeceDuLot(classeurV2.attributsEspeces, fiche.lot.cleEspece)
+    : null;
   const panneauOuvert = geste !== null && geste.ligne === fiche.ligne;
   const rendreFocus = () => {
     const ref = { principal: refPrincipal, menu: refMenu, tests: refTests }[origine.current];
@@ -179,6 +185,11 @@ export function FicheLotVue({ ligne }: { ligne: number }) {
         tamponSortant={tamponSortant}
         tamponTombe={tamponQuiTombe !== null}
       />
+      {ligneEspece !== null ? (
+        <button type="button" className="lien-carte" onClick={() => ouvrirEspece(ligneEspece)}>
+          Voir l'espèce
+        </button>
+      ) : null}
       {succes && dernierResultat !== null ? (
         <p role="status" className="doux" ref={refSucces} tabIndex={-1}>
           {dernierResultat.message}
