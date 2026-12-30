@@ -3,11 +3,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { act } from '@testing-library/react';
 import { baseStore } from '../../store/baseStore';
+import { especeStore } from '../../store/especeStore';
 import { gesteStore } from '../../store/gesteStore';
+import { MESSAGE_ATTENDRE_ECRITURE, MESSAGE_REFUS_EN_ATTENTE } from '../../store/messages';
 import { useUiStore } from '../../store/uiStore';
 import { sortiesStore } from '../../store/sortiesStore';
 import { enregistrerGeste, type IssueGeste } from '../../base/enregistrerGeste';
 import { lirePhotoLot } from '../../base/photos';
+import { construireFicheLot } from '../../domaine/fiche/ficheLot';
 import type { BaseChargee } from '../../base/types';
 import {
   classeurV2,
@@ -24,6 +27,11 @@ vi.mock('../../base/enregistrerGeste', async (original) => ({
   ...(await original<typeof import('../../base/enregistrerGeste')>()),
   enregistrerGeste: vi.fn(),
 }));
+// Vraie construction, sauf dans le seul test qui demande une fiche sans aucun geste.
+vi.mock('../../domaine/fiche/ficheLot', async (original) => {
+  const reel = await original<typeof import('../../domaine/fiche/ficheLot')>();
+  return { ...reel, construireFicheLot: vi.fn(reel.construireFicheLot) };
+});
 const photo = vi.mocked(lirePhotoLot);
 const gesteInitial = gesteStore.getState();
 
@@ -39,7 +47,9 @@ afterEach(() => {
   vi.useRealTimers();
   vi.resetAllMocks();
   gesteStore.setState(gesteInitial, true);
+  especeStore.setState(especeStore.getInitialState(), true);
   baseStore.setState({ etat: { statut: 'chargement' }, depot: null, db: null, baseARelire: false });
+  baseStore.setState({ ecritureEnCours: null });
   useUiStore.getState().aller('stock');
 });
 
@@ -208,6 +218,24 @@ describe('FicheLotVue (format 2)', () => {
     const message = await screen.findByRole('status');
     await waitFor(() => expect(document.activeElement).toBe(message));
     expect(message.tabIndex).toBe(-1);
+  });
+
+  it('tri réussi pendant une recherche dans le Stock : le focus reste dans la recherche', async () => {
+    baseStore.setState({ etat: base() });
+    useUiStore.getState().ouvrirLot(3);
+    render(<EcranStock />);
+    fireEvent.click(screen.getByRole('button', { name: 'Enregistrer le tri' }));
+    const recherche = screen.getByRole('searchbox');
+    recherche.focus();
+    act(() => {
+      const l3 = lotV2(3, { masseBruteG: 800, masseTrieeG: 500 });
+      baseStore.setState({ etat: etatPretV2(classeurV2([l3], [], [])) });
+      succes(3);
+    });
+    await screen.findByRole('button', { name: 'Enregistrer une sortie' });
+    await act(() => new Promise((r) => setTimeout(r, 10)));
+    expect(document.activeElement).toBe(recherche);
+    expect(screen.getByText('Tri enregistré.')).toBeTruthy();
   });
 
   it('un succès déjà présent au montage ne vole pas le focus', async () => {
@@ -505,5 +533,152 @@ describe('FicheLotVue : geste gardé après un refus (10.1 D-03)', () => {
     });
     expect(panneau()).toBeNull();
     expect(gesteStore.getState().geste).toBeNull();
+  });
+});
+
+describe('FicheLotVue : les gestes d’un autre lot attendent (10.1 D-04)', () => {
+  const bouton = (name: string) => screen.getByRole<HTMLButtonElement>('button', { name });
+  const raisons = (texte: string) => screen.queryAllByText(texte);
+  /** Ce que le lecteur d'écran lit en plus du nom. */
+  const description = (e: HTMLElement): string | undefined =>
+    document.getElementById(e.getAttribute('aria-describedby') ?? '')?.textContent ?? undefined;
+
+  /** Le geste du lot A (ligne 3), refusé ou en cours d'écriture. */
+  function gesteDeA(attente: 'refus' | 'ecriture'): void {
+    gesteStore.getState().ouvrir('tri', 3);
+    gesteStore.getState().modifier({ masseTexte: '500' });
+    gesteStore.setState(
+      attente === 'refus'
+        ? { dernierResultat: { type: 'refus', message: 'Base occupée.', ligne: 3 } }
+        : { enregistrementEnCours: true },
+    );
+  }
+
+  /** A en ligne 3, B en ligne 6 (ou l'inverse) ; 7 sans masse, 8 épuisé, 9 clôturé, 2 disponible. */
+  function lots(inverses = false, seq = 1): BaseChargee {
+    const a = { identifiant: 'EXA-250003', masseTrieeG: null };
+    const b = { identifiant: 'EXA-250006', masseTrieeG: null };
+    const e = etatPretV2(
+      classeurV2(
+        [
+          lotV2(2),
+          lotV2(3, inverses ? b : a),
+          lotV2(6, inverses ? a : b),
+          lotV2(7, { masseBruteG: null, masseTrieeG: null }),
+          lotV2(8, { masseTrieeG: 100 }),
+          lotV2(9, { cloture: 'Éliminé' }),
+        ],
+        [mouvementV2(2, { identifiant: 'EXA-250008', masseG: 100 })],
+      ),
+    );
+    if (e.statut !== 'pret') throw new Error('état prêt attendu');
+    return { ...e.base, seq, seqPointeur: seq };
+  }
+
+  beforeEach(() => {
+    baseStore.getState().remplacer(lots());
+  });
+
+  it.each([
+    ['refus', MESSAGE_REFUS_EN_ATTENTE],
+    ['ecriture', MESSAGE_ATTENDRE_ECRITURE],
+  ] as const)('%s sur A : les gestes de B sont désactivés, raison écrite', (attente, raison) => {
+    gesteDeA(attente);
+    render(<FicheLotVue ligne={6} />);
+    for (const nom of ['Enregistrer le tri', 'Saisir un test']) {
+      expect(bouton(nom).disabled).toBe(true);
+      expect(description(bouton(nom))).toBe(raison);
+    }
+    // Une fois à côté des actions, une fois à côté de « Saisir un test ».
+    expect(raisons(raison)).toHaveLength(2);
+    fireEvent.click(bouton('Autres actions'));
+    const cloturer = screen.getByRole('menuitem', { name: 'Clôturer le lot…' });
+    expect(cloturer.getAttribute('aria-disabled')).toBe('true');
+    expect(description(cloturer)).toBe(raison);
+    expect(gesteStore.getState().geste).toEqual({ type: 'tri', ligne: 3 });
+  });
+
+  it('lot sans masse : « Enregistrer la masse triée » désactivé aussi', () => {
+    gesteDeA('refus');
+    render(<FicheLotVue ligne={7} />);
+    expect(bouton('Enregistrer la masse triée').disabled).toBe(true);
+  });
+
+  it('« Enregistrer une sortie » n’est pas un geste : il reste actif', () => {
+    gesteDeA('refus');
+    render(<FicheLotVue ligne={2} />);
+    expect(bouton('Enregistrer une sortie').disabled).toBe(false);
+    expect(description(bouton('Enregistrer une sortie'))).toBeUndefined();
+    expect(raisons(MESSAGE_REFUS_EN_ATTENTE)).toHaveLength(2);
+  });
+
+  it('lot épuisé ou clôturé : la raison là où un geste existe', () => {
+    gesteDeA('refus');
+    const { rerender } = render(<FicheLotVue ligne={8} />);
+    expect(raisons(MESSAGE_REFUS_EN_ATTENTE)).toHaveLength(2);
+    // Clôturé : « Annuler la clôture… » dans le menu, pas de « Saisir un test ».
+    rerender(<FicheLotVue ligne={9} />);
+    expect(raisons(MESSAGE_REFUS_EN_ATTENTE)).toHaveLength(1);
+  });
+
+  it('aucun geste possible : aucune raison', () => {
+    const etat = baseStore.getState().etat;
+    if (etat.statut !== 'pret') throw new Error('état prêt attendu');
+    const fiche = construireFicheLot(etat.vue, etat.base.classeurV2.listes, 9)!;
+    vi.mocked(construireFicheLot).mockReturnValue({ ...fiche, autresActions: [] });
+    gesteDeA('refus');
+    render(<FicheLotVue ligne={9} />);
+    expect(raisons(MESSAGE_REFUS_EN_ATTENTE)).toHaveLength(0);
+  });
+
+  it('la permission reste la première raison affichée', () => {
+    permettre(false, 'Base indisponible.');
+    gesteDeA('refus');
+    render(<FicheLotVue ligne={6} />);
+    expect(description(bouton('Enregistrer le tri'))).toBe('Base indisponible.');
+  });
+
+  it('base réordonnée : B prend la ligne de A, sans le panneau ; « Abandonner » rend ses gestes', () => {
+    gesteDeA('refus');
+    render(<FicheLotVue ligne={3} />);
+    expect(screen.getByLabelText<HTMLInputElement>('Masse triée (g)').value).toBe('500');
+    act(() => {
+      baseStore.getState().remplacer(lots(true, 2));
+    });
+    expect(screen.queryByRole('form')).toBeNull();
+    expect(screen.queryByLabelText('Masse triée (g)')).toBeNull();
+    expect(bouton('Enregistrer le tri').disabled).toBe(true);
+    expect(bouton('Saisir un test').disabled).toBe(true);
+    expect(raisons(MESSAGE_REFUS_EN_ATTENTE)).toHaveLength(2);
+    act(() => gesteStore.getState().abandonner());
+    expect(bouton('Enregistrer le tri').disabled).toBe(false);
+    expect(bouton('Saisir un test').disabled).toBe(false);
+    expect(raisons(MESSAGE_REFUS_EN_ATTENTE)).toHaveLength(0);
+  });
+
+  it('une espèce refusée a le même effet, jusqu’à l’abandon', () => {
+    especeStore.setState({ permission: () => ({ permis: true, raison: null }) } as never);
+    especeStore.getState().ouvrir(2);
+    especeStore.setState({ dernierResultat: { type: 'refus', message: 'Occupée.', ligne: 2 } });
+    render(<FicheLotVue ligne={6} />);
+    expect(bouton('Enregistrer le tri').disabled).toBe(true);
+    act(() => especeStore.getState().abandonner());
+    expect(bouton('Enregistrer le tri').disabled).toBe(false);
+  });
+
+  it('écriture finie : les gestes redeviennent actifs', () => {
+    gesteDeA('ecriture');
+    render(<FicheLotVue ligne={6} />);
+    expect(bouton('Enregistrer le tri').disabled).toBe(true);
+    act(() =>
+      gesteStore.setState({
+        enregistrementEnCours: false,
+        geste: null,
+        lotGeste: null,
+        dernierResultat: { type: 'succes', message: 'Tri enregistré.', ligne: 3 },
+      }),
+    );
+    expect(bouton('Enregistrer le tri').disabled).toBe(false);
+    expect(raisons(MESSAGE_ATTENDRE_ECRITURE)).toHaveLength(0);
   });
 });

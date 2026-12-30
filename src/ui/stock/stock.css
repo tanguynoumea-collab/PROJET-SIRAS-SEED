@@ -490,6 +490,12 @@
   background: var(--surface);
 }
 
+/* Entrée désactivée mais atteignable au clavier : mêmes valeurs que .btn:disabled. */
+.menu-actions-entree[aria-disabled='true'] {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
 /* Panneau de geste de la fiche du lot (§15.5) */
 .panneau-geste {
   padding: var(--esp-4);

@@ -89,6 +89,25 @@ describe('BlocTests', () => {
   });
 });
 
+describe('BlocTests : saisie qui attend (10.1 D-04)', () => {
+  const RAISON = 'Une écriture est en cours.';
+
+  it('« Saisir un test » désactivé, raison écrite et reliée', () => {
+    const saisir = vi.fn();
+    render(<BlocTests lignes={[]} onSaisirTest={saisir} raisonTest={RAISON} />);
+    const bouton = screen.getByRole<HTMLButtonElement>('button', { name: 'Saisir un test' });
+    expect(bouton.disabled).toBe(true);
+    expect(screen.getByText(RAISON).id).toBe(bouton.getAttribute('aria-describedby'));
+    fireEvent.click(bouton);
+    expect(saisir).not.toHaveBeenCalled();
+  });
+
+  it('sans bouton de saisie, pas de raison', () => {
+    render(<BlocTests lignes={[]} raisonTest={RAISON} />);
+    expect(screen.queryByText(RAISON)).toBeNull();
+  });
+});
+
 describe('BlocRenseignements (D-01, D-03)', () => {
   it('titre de niveau 3, termes et valeurs dans l’ordre du modèle', () => {
     const { container } = render(

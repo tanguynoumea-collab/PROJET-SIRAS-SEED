@@ -89,6 +89,40 @@ describe('MenuAutresActions', () => {
     expect(onChoix).toHaveBeenLastCalledWith('sortie_brut');
   });
 
+  it('gestes désactivés : ils n’ouvrent rien, le menu reste ouvert ; les sorties marchent', () => {
+    const ouvrirSortie = vi.fn();
+    useUiStore.setState({ ouvrirSortie });
+    const onChoix = vi.fn();
+    render(
+      <MenuAutresActions
+        ligne={5}
+        onChoix={onChoix}
+        raisonGestes="Une écriture est en cours."
+        actions={['saisir_test', 'sortie_brut', 'corriger_masse', 'cloturer', 'annuler_cloture']}
+      />,
+    );
+    const ouvrirMenu = () =>
+      fireEvent.click(screen.getByRole('button', { name: 'Autres actions' }));
+    ouvrirMenu();
+    for (const name of ['Saisir un test', 'Clôturer le lot…', 'Annuler la clôture…']) {
+      const entree = screen.getByRole<HTMLButtonElement>('menuitem', { name });
+      expect(entree.getAttribute('aria-disabled')).toBe('true');
+      // Pas `disabled` : le focus itinérant s'y perdrait.
+      expect(entree.disabled).toBe(false);
+      fireEvent.click(entree);
+      expect(screen.getByRole('menu')).toBeTruthy();
+    }
+    expect(gesteStore.getState().geste).toBeNull();
+    expect(onChoix).not.toHaveBeenCalled();
+    for (const name of ['Sortie de brut…', 'Corriger la masse (ajustement)']) {
+      const entree = screen.getByRole('menuitem', { name });
+      expect(entree.hasAttribute('aria-disabled')).toBe(false);
+      fireEvent.click(entree);
+      ouvrirMenu();
+    }
+    expect(ouvrirSortie).toHaveBeenCalledTimes(2);
+  });
+
   // DR2-B3 : navigation au clavier du motif ARIA menu.
   describe('navigation au clavier', () => {
     const TOUTES = [
@@ -98,8 +132,8 @@ describe('MenuAutresActions', () => {
       'cloturer',
       'annuler_cloture',
     ] as const;
-    const ouvrirAuClavier = async () => {
-      render(<MenuAutresActions ligne={2} actions={TOUTES} />);
+    const ouvrirAuClavier = async (raisonGestes: string | null = null) => {
+      render(<MenuAutresActions ligne={2} actions={TOUTES} raisonGestes={raisonGestes} />);
       const bouton = screen.getByRole('button', { name: 'Autres actions' });
       bouton.focus();
       fireEvent.keyDown(bouton, { key: 'ArrowDown' });
@@ -145,6 +179,19 @@ describe('MenuAutresActions', () => {
       fireEvent.keyDown(bouton, { key: 'ArrowUp' });
       const entrees = await screen.findAllByRole('menuitem');
       await waitFor(() => expect(document.activeElement).toBe(entrees[4]));
+    });
+
+    it('gestes désactivés : les flèches les atteignent, Entrée n’ouvre rien', async () => {
+      const { entrees } = await ouvrirAuClavier('Une écriture est en cours.');
+      const cloturer = entrees[3];
+      entrees[2].focus();
+      fireEvent.keyDown(entrees[2], { key: 'ArrowDown' });
+      expect(document.activeElement).toBe(cloturer);
+      // Entrée sur un bouton : le navigateur ajoute un clic si la touche n'est pas arrêtée.
+      if (fireEvent.keyDown(cloturer, { key: 'Enter' })) fireEvent.click(cloturer, { detail: 0 });
+      expect(gesteStore.getState().geste).toBeNull();
+      expect(screen.getByRole('menu')).toBeTruthy();
+      expect(document.activeElement).toBe(cloturer);
     });
 
     it('Tab referme le menu sans empêcher le défaut', async () => {

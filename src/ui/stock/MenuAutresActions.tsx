@@ -15,16 +15,29 @@ const LIBELLES: Record<AutreAction, string> = {
   annuler_cloture: 'Annuler la clôture…',
 };
 
+/** Les entrées qui ouvrent un geste ; les autres mènent à l'écran Sorties. */
+export const GESTES_DU_MENU: ReadonlySet<AutreAction> = new Set([
+  'saisir_test',
+  'cloturer',
+  'annuler_cloture',
+]);
+
+/** Id de la raison écrite par la fiche à côté du menu : une liste `menu` ne contient que des entrées. */
+export const ID_RAISON_ACTIONS = 'fiche-raison-actions';
+
 export function MenuAutresActions({
   ligne,
   actions,
   onChoix,
   boutonRef,
+  raisonGestes = null,
 }: {
   ligne: number;
   actions: readonly AutreAction[];
   onChoix?: (a: AutreAction) => void;
   boutonRef?: RefObject<HTMLButtonElement | null>;
+  /** Pourquoi aucun geste ne peut s'ouvrir (10.1 D-04) ; `null` : ils le peuvent. */
+  raisonGestes?: string | null;
 }) {
   const [ouvert, setOuvert] = useState(false);
   const racine = useRef<HTMLDivElement>(null);
@@ -59,7 +72,9 @@ export function MenuAutresActions({
     setOuvert(false);
     if (rendreFocus) bouton.current?.focus();
   };
+  const desactivee = (a: AutreAction): boolean => raisonGestes !== null && GESTES_DU_MENU.has(a);
   const choisir = (a: AutreAction) => {
+    if (desactivee(a)) return;
     setOuvert(false);
     onChoix?.(a);
     switch (a) {
@@ -138,6 +153,9 @@ export function MenuAutresActions({
               role="menuitem"
               tabIndex={-1}
               className="menu-actions-entree"
+              // Pas `disabled` : le focus itinérant se perdrait sur l'entrée.
+              aria-disabled={desactivee(a) ? true : undefined}
+              aria-describedby={desactivee(a) ? ID_RAISON_ACTIONS : undefined}
               ref={(el) => {
                 entrees.current[i] = el;
               }}

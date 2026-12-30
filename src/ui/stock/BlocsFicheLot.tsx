@@ -77,26 +77,38 @@ export function BlocTests({
   lignes,
   onSaisirTest,
   boutonRef,
+  raisonTest = null,
 }: {
   lignes: readonly LigneTestFiche[];
   /** Absent (lot clôturé) : aucun bouton de saisie. */
   onSaisirTest?: () => void;
   boutonRef?: RefObject<HTMLButtonElement | null>;
+  /** Pourquoi la saisie d'un test attend (10.1 D-04) ; `null` : elle peut s'ouvrir. */
+  raisonTest?: string | null;
 }) {
   return (
     <section className="fiche-bloc" aria-labelledby="fiche-tests">
       <h3 id="fiche-tests">Tests ({lignes.length})</h3>
       {onSaisirTest !== undefined ? (
-        <p>
-          <button
-            type="button"
-            ref={boutonRef}
-            className="btn btn-secondaire"
-            onClick={onSaisirTest}
-          >
-            Saisir un test
-          </button>
-        </p>
+        <>
+          <p>
+            <button
+              type="button"
+              ref={boutonRef}
+              className="btn btn-secondaire"
+              disabled={raisonTest !== null}
+              aria-describedby={raisonTest !== null ? 'fiche-raison-test' : undefined}
+              onClick={onSaisirTest}
+            >
+              Saisir un test
+            </button>
+          </p>
+          {raisonTest !== null ? (
+            <p id="fiche-raison-test" className="doux">
+              {raisonTest}
+            </p>
+          ) : null}
+        </>
       ) : null}
       {lignes.length === 0 ? (
         <p className="doux">Aucun test</p>

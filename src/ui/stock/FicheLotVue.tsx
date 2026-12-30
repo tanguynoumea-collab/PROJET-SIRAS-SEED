@@ -4,16 +4,18 @@ import { ligneEspeceDuLot } from '../../domaine/especes/ficheEspece';
 import { construireFicheLot } from '../../domaine/fiche/ficheLot';
 import type { ActionFiche } from '../../domaine/fiche/ficheLot';
 import { analyserPoids } from '../../domaine/mouvements/masse';
+import { useRaisonVerrou } from '../../store/attente';
 import { baseStore, useEtatBase } from '../../store/baseStore';
 import { gesteStore, useGeste } from '../../store/gesteStore';
 import { sortiesStore } from '../../store/sortiesStore';
 import { useUiStore } from '../../store/uiStore';
+import { focaliserMessage } from '../focusMessage';
 import { formaterGrammes } from '../formats';
 import { BoutonRelire } from '../reglages/BoutonRelire';
 import '../tableau/cartesDroite.css';
 import { BlocMouvements, BlocRenseignements, BlocTests } from './BlocsFicheLot';
 import { EtiquetteLot } from './EtiquetteLot';
-import { MenuAutresActions } from './MenuAutresActions';
+import { GESTES_DU_MENU, ID_RAISON_ACTIONS, MenuAutresActions } from './MenuAutresActions';
 import { PanneauGeste } from './PanneauGeste';
 import { PastilleStatut } from './PastilleStatut';
 import { PhotoLot } from './PhotoLot';
@@ -57,6 +59,7 @@ export function FicheLotVue({ ligne }: { ligne: number }) {
   // Abonné au formulaire : l'aperçu du tampon suit la saisie.
   const formulaire = useGeste((g) => g.formulaire);
   const dernierResultat = useGeste((g) => g.dernierResultat);
+  const raisonVerrou = useRaisonVerrou();
   const refPrincipal = useRef<HTMLButtonElement>(null);
   const refMenu = useRef<HTMLButtonElement>(null);
   const refTests = useRef<HTMLButtonElement>(null);
@@ -104,7 +107,8 @@ export function FicheLotVue({ ligne }: { ligne: number }) {
   }, [tamponFiche, succes, ligne]);
 
   // DR2-B2 : le bouton d'origine disparaît avec le changement de statut ; le focus va à la nouvelle
-  // action principale, sinon au message de succès. Un succès déjà présent au montage ne déclenche rien.
+  // action principale, sinon au message de succès, jamais au détriment d'un champ en cours de saisie
+  // (10.1 D-06). Un succès déjà présent au montage ne déclenche rien.
   useEffect(() => {
     if (dernierResultat === resultatVu.current) return;
     resultatVu.current = dernierResultat;
@@ -112,8 +116,7 @@ export function FicheLotVue({ ligne }: { ligne: number }) {
     if (minuteurFocus.current !== null) clearTimeout(minuteurFocus.current);
     minuteurFocus.current = setTimeout(() => {
       const p = refPrincipal.current;
-      if (p && !p.disabled) p.focus();
-      else refSucces.current?.focus();
+      focaliserMessage(p && !p.disabled ? p : refSucces.current);
     }, 0);
   }, [dernierResultat, ligne]);
 
@@ -189,6 +192,19 @@ export function FicheLotVue({ ligne }: { ligne: number }) {
       !['À trier', 'Masse inconnue'].includes(c.statutApres ?? '');
   }
   const permission = sortiesStore.getState().permission();
+  // Un geste attend sur un autre lot, ou une écriture est en cours : aucun autre geste ne s'ouvre
+  // (10.1 D-04). « Enregistrer une sortie » n'en est pas un.
+  const principaleEstGeste =
+    fiche.actionPrincipale !== null && fiche.actionPrincipale !== 'enregistrer_sortie';
+  const raisonGestes =
+    principaleEstGeste || fiche.autresActions.some((a) => GESTES_DU_MENU.has(a))
+      ? raisonVerrou
+      : null;
+  const principaleBloquee = !permission.permis || (principaleEstGeste && raisonGestes !== null);
+  // Une seule raison à la fois : celle de la base d'abord.
+  const raisonActions =
+    (fiche.actionPrincipale !== null && !permission.permis ? permission.raison : null) ??
+    raisonGestes;
   const negatif = fiche.controles.find((c) => c.code === 'restant_negatif');
   const aTrier = fiche.statut === 'À trier';
   const secondaire = [
@@ -256,24 +272,31 @@ export function FicheLotVue({ ligne }: { ligne: number }) {
       {panneauOuvert ? null : (
         <div className="fiche-bloc fiche-actions">
           {fiche.actionPrincipale !== null ? (
-            <>
-              <button
-                type="button"
-                ref={refPrincipal}
-                className="btn"
-                disabled={!permission.permis}
-                title={permission.raison ?? undefined}
-                onClick={actionPrincipale}
-              >
-                {LIBELLES_PRINCIPALE[fiche.actionPrincipale]}
-              </button>
-              {!permission.permis ? <p className="doux">{permission.raison}</p> : null}
-            </>
+            <button
+              type="button"
+              ref={refPrincipal}
+              className="btn"
+              disabled={principaleBloquee}
+              title={permission.raison ?? undefined}
+              aria-describedby={
+                principaleBloquee && raisonActions !== null ? ID_RAISON_ACTIONS : undefined
+              }
+              onClick={actionPrincipale}
+            >
+              {LIBELLES_PRINCIPALE[fiche.actionPrincipale]}
+            </button>
+          ) : null}
+          {/* Avant le menu : ouvert, il recouvre ce qui le suit. */}
+          {raisonActions !== null ? (
+            <p id={ID_RAISON_ACTIONS} className="doux">
+              {raisonActions}
+            </p>
           ) : null}
           <MenuAutresActions
             ligne={fiche.ligne}
             actions={fiche.autresActions}
             boutonRef={refMenu}
+            raisonGestes={raisonGestes}
             onChoix={() => {
               origine.current = 'menu';
             }}
@@ -287,6 +310,7 @@ export function FicheLotVue({ ligne }: { ligne: number }) {
       <BlocTests
         lignes={fiche.tests}
         boutonRef={refTests}
+        raisonTest={raisonVerrou}
         onSaisirTest={
           !panneauOuvert && fiche.autresActions.includes('saisir_test')
             ? () => ouvrirGeste('test', 'tests')
