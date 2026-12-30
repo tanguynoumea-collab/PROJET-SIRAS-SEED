@@ -97,17 +97,11 @@ export function EcranValidation({ ficheId }: { ficheId: string }) {
   const suivante = aValider.find((f) => f.id !== ficheId);
 
   if (fiche.statut === 'enregistree' || fiche.statut === 'rejetee') {
-    const ligne = baseARelire ? undefined : ajout?.ligne;
     return (
       <section className="validation" aria-label="Validation de la fiche">
         {bandeauAjout}
         <p>{fiche.statut === 'rejetee' ? 'Fiche rejetée.' : 'Fiche enregistrée.'}</p>
         <div className="validation-actions">
-          {ligne !== undefined ? (
-            <button type="button" className="btn-secondaire" onClick={() => ouvrirLot(ligne)}>
-              Voir la fiche du lot
-            </button>
-          ) : null}
           <button type="button" className="btn-secondaire" onClick={fermerFiche}>
             Retour à la file
           </button>

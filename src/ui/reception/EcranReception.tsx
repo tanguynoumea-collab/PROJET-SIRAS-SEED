@@ -27,7 +27,10 @@ export function EcranReception() {
   if (statut === 'inactif' || statut === 'chargement') {
     return (
       <section className="reception" aria-label="Réception">
-        {etatBase.statut === 'erreur' ? (
+        {etatBase.statut === 'erreur' && etatBase.code === 'format_ancien' ? (
+          // La raison est déjà dans le bandeau d'alerte du Shell : une seule fois (D-13).
+          <p className="doux">Vos fiches s'afficheront ici une fois la base ouverte.</p>
+        ) : etatBase.statut === 'erreur' ? (
           <p role="alert" className="reception-erreur">
             {etatBase.message}
           </p>
