@@ -98,6 +98,11 @@
   background: var(--surface);
 }
 
+/* La liste coupe ce qui dépasse : le contour de focus passe à l'intérieur de la ligne. */
+.lot-ligne:focus-visible {
+  outline-offset: -2px;
+}
+
 .lot-numero {
   font-weight: 600;
   white-space: nowrap;

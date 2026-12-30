@@ -48,3 +48,20 @@ describe('boutons et messages à icône', () => {
     expect(css).toMatch(/[.]fiche > [.]btn\s*[{]\s*gap: var[(]--esp-2[)];\s*[}]/);
   });
 });
+
+describe('contour de focus des lignes (D-25)', () => {
+  it('passe à l’intérieur de la ligne : la liste coupe ce qui dépasse', () => {
+    expect(regle('.lot-ligne:focus-visible')).toContain('outline-offset: -2px');
+  });
+});
+
+describe('bloc Renseignements à 375 px (D-02, D-30)', () => {
+  it('la colonne des valeurs peut rétrécir', () => {
+    expect(regle('.fiche-qualite')).toContain('grid-template-columns: max-content minmax(0, 1fr)');
+  });
+
+  it('un mot très long se coupe et les retours à la ligne restent', () => {
+    expect(regle('.fiche-qualite dd')).toContain('overflow-wrap: anywhere');
+    expect(regle('.fiche-qualite dd')).toContain('white-space: pre-line');
+  });
+});

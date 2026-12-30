@@ -105,11 +105,6 @@
   margin-bottom: 0;
 }
 
-/* La liste coupe ce qui dépasse : le contour de focus passe à l'intérieur de la ligne. */
-.espece-bloc .lot-ligne:focus-visible {
-  outline-offset: -2px;
-}
-
 /* Flèche et texte : même écart que les autres boutons à icône. */
 .fiche-espece > .btn {
   gap: var(--esp-2);
