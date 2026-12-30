@@ -87,11 +87,6 @@
   gap: var(--esp-3);
 }
 
-.espece-sachets svg {
-  max-width: 100%;
-  height: auto;
-}
-
 .espece-seuil {
   display: flex;
   flex-direction: column;
