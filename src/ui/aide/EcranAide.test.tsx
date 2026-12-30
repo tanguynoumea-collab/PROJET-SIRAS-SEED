@@ -18,7 +18,12 @@ describe('EcranAide', () => {
     const { container } = render(<EcranAide />);
     const titres = [...container.querySelectorAll('h3')].map((h) => h.textContent);
     expect(titres).toEqual(SECTIONS_AIDE.map((s) => s.titre));
-    expect(SECTIONS_AIDE).toHaveLength(15);
+    expect(SECTIONS_AIDE).toHaveLength(17);
+    const apres = titres.indexOf('Retrouver un lot') + 1;
+    expect(titres.slice(apres, apres + 2)).toEqual([
+      "Voir l'état du stock",
+      'Renseigner une espèce',
+    ]);
   });
 
   it('numérote ou met en puces, une ligne par élément', () => {
@@ -34,6 +39,11 @@ describe('EcranAide', () => {
   it('donne la phrase de mise à jour mot pour mot', () => {
     render(<EcranAide />);
     expect(screen.getByText(new RegExp(PHRASE_MISE_A_JOUR))).toBeTruthy();
+  });
+
+  it('ne cite plus « Annuler cette sortie », qui n’existe plus', () => {
+    const { container } = render(<EcranAide />);
+    expect(container.textContent).not.toContain('Annuler cette sortie');
   });
 
   it('ne contient ni jargon ni motif factice', () => {
