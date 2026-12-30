@@ -48,12 +48,45 @@ function pret(options: { repli?: boolean; bandeauFormat2?: boolean } = {}): Etat
 }
 
 describe('Shell', () => {
-  it('rend les 5 entrées du rail', () => {
+  it('rend les 6 entrées principales du rail, « Tableau de bord » après « Stock »', () => {
     render(<Shell />);
     const rail = screen.getByRole('navigation', { name: 'Navigation principale' });
-    for (const nom of ['Réception', 'Sorties', 'Stock', "Exporter l'Excel", 'Réglages']) {
-      expect(within(rail).getByRole('button', { name: nom })).toBeTruthy();
+    const noms = within(rail)
+      .getAllByRole('button')
+      .map((b) => b.getAttribute('aria-label'));
+    for (const nom of [
+      'Réception',
+      'Sorties',
+      'Stock',
+      'Tableau de bord',
+      "Exporter l'Excel",
+      'Réglages',
+    ]) {
+      expect(noms).toContain(nom);
     }
+    expect(noms.indexOf('Tableau de bord')).toBe(noms.indexOf('Stock') + 1);
+  });
+
+  it('les cinq onglets du téléphone, dans l’ordre', () => {
+    render(<Shell />);
+    const onglets = screen.getByRole('navigation', { name: 'Navigation mobile' });
+    expect(
+      within(onglets)
+        .getAllByRole('button')
+        .map((b) => b.textContent),
+    ).toEqual(['Réception', 'Sorties', 'Stock', 'Tableau', 'Plus']);
+  });
+
+  it('« Tableau de bord » ouvre l’écran, avec son titre et l’entrée active', () => {
+    baseStore.setState({ etat: etatPretV2(classeurV2([lotV2(2)])) });
+    render(<Shell />);
+    const rail = screen.getByRole('navigation', { name: 'Navigation principale' });
+    const entree = within(rail).getByRole('button', { name: 'Tableau de bord' });
+    fireEvent.click(entree);
+    expect(location.hash).toBe('#tableau');
+    expect(entree.getAttribute('aria-current')).toBe('page');
+    expect(screen.getByRole('heading', { level: 2, name: 'Tableau de bord' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Stock par espèce' })).toBeTruthy();
   });
 
   it('rend l’écran Aide avec son titre et son contenu', () => {
