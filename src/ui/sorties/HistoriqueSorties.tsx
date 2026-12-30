@@ -51,26 +51,43 @@ export function HistoriqueSorties({ onNouvelleSortie }: { onNouvelleSortie: () =
         </>
       ) : (
         <>
-          <div className="fiche-defile">
-            <table className="table-diag">
-              <thead>
-                <tr>
-                  <th scope="col">Date</th>
-                  <th scope="col">Lot</th>
-                  <th scope="col">Mouvement</th>
-                  <th scope="col">Masse</th>
-                  <th scope="col">Destination</th>
-                  <th scope="col">Remarque</th>
-                  <th scope="col">Action</th>
+          <div className="fiche-defile mouvements">
+            {/* Rôles écrits : en cartes, la mise en page retire au tableau ses rôles d'origine. */}
+            <table className="table-diag" role="table">
+              <thead role="rowgroup">
+                <tr role="row">
+                  <th scope="col" role="columnheader">
+                    Date
+                  </th>
+                  <th scope="col" role="columnheader">
+                    Lot
+                  </th>
+                  <th scope="col" role="columnheader">
+                    Mouvement
+                  </th>
+                  <th scope="col" role="columnheader">
+                    Masse
+                  </th>
+                  <th scope="col" role="columnheader">
+                    Destination
+                  </th>
+                  <th scope="col" role="columnheader">
+                    Remarque
+                  </th>
+                  <th scope="col" role="columnheader">
+                    Action
+                  </th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody role="rowgroup">
                 {tries.slice(0, visibles).map(({ mouvement: m, lot }) => {
                   const e = etats.get(m.ligne);
                   return (
-                    <tr key={m.ligne}>
-                      <td>{formaterDate(m.date) ?? ''}</td>
-                      <td className="donnees">
+                    <tr key={m.ligne} role="row">
+                      <td role="cell" className="mvt-date">
+                        {formaterDate(m.date) ?? ''}
+                      </td>
+                      <td role="cell" className="mvt-lot donnees">
                         {lot === null ? (
                           <span className="sortie-non-rattache">
                             <TriangleAlert size={16} strokeWidth={1.75} aria-hidden="true" />
@@ -86,19 +103,23 @@ export function HistoriqueSorties({ onNouvelleSortie }: { onNouvelleSortie: () =
                           </button>
                         )}
                       </td>
-                      <td>
+                      <td role="cell" className="mvt-type">
                         <span className="sortie-type-mouvement">
                           <Icone m={m} />
                           {majuscule(m.typeMouvement ?? '')}
                         </span>
                       </td>
-                      <td className="donnees">
+                      <td role="cell" className="mvt-masse donnees">
                         {m.masseG === null ? '' : masseSignee(m.masseG)}
                         {(m.porteSur ?? 'trié').toLowerCase() === 'brut' ? ' (brut)' : ''}
                       </td>
-                      <td>{m.destination ?? ''}</td>
-                      <td>{m.remarques ?? ''}</td>
-                      <td>
+                      <td role="cell" className="mvt-destination" data-libelle="Destination">
+                        {m.destination ?? ''}
+                      </td>
+                      <td role="cell" className="mvt-remarque" data-libelle="Remarque">
+                        {m.remarques ?? ''}
+                      </td>
+                      <td role="cell" className="mvt-action">
                         {e === 'annulable' && lot !== null ? (
                           <BoutonAnnulerSortie ligneMouvement={m.ligne} />
                         ) : e === 'annulee' ? (

@@ -291,6 +291,13 @@ button {
   cursor: not-allowed;
 }
 
+.carte-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--esp-3);
+  margin-bottom: var(--esp-6);
+}
+
 .table-diag {
   width: 100%;
   margin-top: var(--esp-4);

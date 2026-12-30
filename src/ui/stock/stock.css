@@ -139,7 +139,7 @@
 }
 
 .puce-statut {
-  min-height: 40px;
+  min-height: 44px;
   margin-top: var(--esp-3);
   padding: 0 var(--esp-3);
   border: 1px solid var(--bordure);

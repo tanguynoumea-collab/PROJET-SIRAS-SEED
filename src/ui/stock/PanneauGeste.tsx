@@ -94,6 +94,14 @@ export function PanneauGeste({ ligne, onFerme }: Props) {
     }
   }, [confirmation]);
 
+  // Le bouton pressé est désactivé pendant l'écriture : après un refus, le focus va au message.
+  const message = useRef<HTMLElement>(null);
+  const ecrivait = useRef(false);
+  useEffect(() => {
+    if (ecrivait.current && !enCours) message.current?.focus();
+    ecrivait.current = enCours;
+  }, [enCours]);
+
   if (!visible || type === null) return null;
 
   const permission = gesteStore.getState().permission();
@@ -196,7 +204,14 @@ export function PanneauGeste({ ligne, onFerme }: Props) {
         </div>
       ) : null}
       {bloque ? (
-        <div role="alert" className="geste-bandeau">
+        <div
+          ref={(e) => {
+            message.current = e;
+          }}
+          tabIndex={-1}
+          role="alert"
+          className="geste-bandeau"
+        >
           <p className="geste-erreur">
             <AlertTriangle size={18} strokeWidth={1.75} aria-hidden="true" />
             <span>{messageIncertain}</span>
@@ -211,7 +226,14 @@ export function PanneauGeste({ ligne, onFerme }: Props) {
         </div>
       ) : null}
       {refusIci ? (
-        <p role="alert" className="geste-erreur">
+        <p
+          ref={(e) => {
+            message.current = e;
+          }}
+          tabIndex={-1}
+          role="alert"
+          className="geste-erreur"
+        >
           <AlertTriangle size={18} strokeWidth={1.75} aria-hidden="true" />
           <span>{resultat.message}</span>
         </p>
@@ -260,7 +282,10 @@ export function PanneauGeste({ ligne, onFerme }: Props) {
               type="button"
               className="btn btn-secondaire"
               disabled={enCours}
-              onClick={fermer}
+              onClick={(e) => {
+                // Deux clics sur le « Revenir » de la confirmation ne ferment pas le panneau.
+                if (!suiteDeDoubleClic(e)) fermer();
+              }}
             >
               {type === 'annulation_cloture' ? 'Revenir' : 'Annuler'}
             </button>

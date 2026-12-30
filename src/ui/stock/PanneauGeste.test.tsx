@@ -364,3 +364,26 @@ describe('ChampLot paramétrable', () => {
     expect(screen.getByLabelText('Lot').getAttribute('id')).toBe('sortie-lot');
   });
 });
+
+describe('PanneauGeste : focus après un refus, double clic sur « Revenir » (DR3-B2)', () => {
+  it('le focus va au message de refus', () => {
+    ouvrir('tri', 2);
+    act(() => gesteStore.setState({ enregistrementEnCours: true } as never));
+    act(() =>
+      gesteStore.setState({
+        enregistrementEnCours: false,
+        dernierResultat: { type: 'refus', ligne: 2, message: 'Le lot a changé.' },
+      } as never),
+    );
+    expect(document.activeElement).toBe(screen.getByRole('alert'));
+    expect(document.activeElement?.textContent).toContain('Le lot a changé.');
+  });
+
+  it('le second clic d’un double clic sur « Revenir » ne ferme pas le panneau', () => {
+    const { onFerme } = ouvrir('annulation_cloture', 4);
+    fireEvent.click(screen.getByRole('button', { name: 'Revenir' }), { detail: 2 });
+    expect(onFerme).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Revenir' }), { detail: 1 });
+    expect(onFerme).toHaveBeenCalledTimes(1);
+  });
+});

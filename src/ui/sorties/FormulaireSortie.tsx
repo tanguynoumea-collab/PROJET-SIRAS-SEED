@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import type { ReactNode } from 'react';
 import { AlertTriangle, CheckCircle2, Info } from 'lucide-react';
 import { TYPES_SAISIS } from '../../domaine/mouvements/controlerMouvement';
@@ -137,6 +137,15 @@ export function FormulaireSortie() {
     else raisonBouton = 'Complétez les champs signalés ci-dessus.';
   }
 
+  // Une annulation se demande tout en bas de l'écran : son issue s'affiche ici, le focus y mène.
+  const zoneResultat = useRef<HTMLDivElement>(null);
+  const resultatVu = useRef(resultat);
+  useEffect(() => {
+    if (resultat === resultatVu.current) return;
+    resultatVu.current = resultat;
+    if (resultat !== null) zoneResultat.current?.focus();
+  }, [resultat]);
+
   let succes: ReactNode = null;
   let bandeau: ReactNode = null;
   if (resultat?.type === 'succes') {
@@ -156,7 +165,11 @@ export function FormulaireSortie() {
           <button
             type="button"
             className="btn"
-            onClick={() => sortiesStore.getState().reinitialiser()}
+            onClick={() => {
+              sortiesStore.getState().reinitialiser();
+              // Le bouton pressé disparaît avec le message.
+              document.getElementById('sortie-lot')?.focus();
+            }}
           >
             Nouveau mouvement
           </button>
@@ -178,28 +191,30 @@ export function FormulaireSortie() {
       {desactive ? (
         <p className="sortie-etat">{permission.raison ?? "Votre base n'est pas encore ouverte."}</p>
       ) : null}
-      <div role="status" className="sortie-annonce">
-        {succes}
-      </div>
-      {bandeau}
-      {bloque ? (
-        <div className="sortie-bandeau" role="alert">
-          <p className="sortie-erreur">
-            <AlertTriangle size={18} strokeWidth={1.75} aria-hidden="true" />
-            <span>{messageIncertain}</span>
-          </p>
-          <div className="sortie-actions">
-            <button
-              type="button"
-              className="btn"
-              disabled={ecritureEnCours !== null}
-              onClick={() => void sortiesStore.getState().relireBase()}
-            >
-              Relire la base
-            </button>
-          </div>
+      <div ref={zoneResultat} tabIndex={-1}>
+        <div role="status" className="sortie-annonce">
+          {succes}
         </div>
-      ) : null}
+        {bandeau}
+        {bloque ? (
+          <div className="sortie-bandeau" role="alert">
+            <p className="sortie-erreur">
+              <AlertTriangle size={18} strokeWidth={1.75} aria-hidden="true" />
+              <span>{messageIncertain}</span>
+            </p>
+            <div className="sortie-actions">
+              <button
+                type="button"
+                className="btn"
+                disabled={ecritureEnCours !== null}
+                onClick={() => void sortiesStore.getState().relireBase()}
+              >
+                Relire la base
+              </button>
+            </div>
+          </div>
+        ) : null}
+      </div>
       <div className="sortie-champs">
         <div className="sortie-champ-large">
           <ChampLot

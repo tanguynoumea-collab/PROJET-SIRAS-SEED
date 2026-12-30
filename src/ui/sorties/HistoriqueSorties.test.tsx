@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import type { MouvementV2 } from '../../domaine/modele/typesV2';
@@ -175,5 +176,39 @@ describe('HistoriqueSorties : Derniers mouvements', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Nouveau mouvement' }));
     expect(onNouvelle).toHaveBeenCalledTimes(1);
     attendreClassesBouton(container);
+  });
+});
+
+describe('mouvements en cartes quand la place manque (DR3-B1)', () => {
+  const css = readFileSync('src/ui/sorties/sorties.css', 'utf8').replaceAll('\r\n', '\n');
+
+  it('garde les rôles du tableau, que la mise en cartes retirerait', () => {
+    poser([mvt(2)]);
+    const { container } = render(<HistoriqueSorties onNouvelleSortie={() => undefined} />);
+    expect(container.querySelector('.mouvements > table')?.getAttribute('role')).toBe('table');
+    for (const [balise, role] of [
+      ['tr', 'row'],
+      ['th', 'columnheader'],
+      ['td', 'cell'],
+    ] as const) {
+      const elements = Array.from(container.querySelectorAll(balise));
+      expect(elements.length).toBeGreaterThan(0);
+      expect(elements.every((e) => e.getAttribute('role') === role)).toBe(true);
+    }
+  });
+
+  it('chaque colonne a sa place dans la carte', () => {
+    poser([mvt(2)]);
+    const { container } = render(<HistoriqueSorties onNouvelleSortie={() => undefined} />);
+    const bloc = css.slice(css.indexOf('@container (max-width: 899px)'));
+    for (const td of Array.from(container.querySelectorAll('td'))) {
+      const classe = Array.from(td.classList).find((c) => c.startsWith('mvt-')) ?? 'aucune';
+      expect(bloc).toContain(`.${classe} {\n    grid-area: ${classe.replace('mvt-', '')};`);
+    }
+  });
+
+  it('la confirmation garde sa marge au-dessus de la barre d’onglets', () => {
+    const debut = css.indexOf('\n.sortie-confirmation {');
+    expect(css.slice(debut, css.indexOf('}', debut))).toContain('scroll-margin-bottom: 80px');
   });
 });

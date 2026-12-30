@@ -449,3 +449,33 @@ describe('EcranSorties : base indisponible (D-13, D-22, D-23)', () => {
     expect((champ('sortie-masse') as HTMLInputElement).value).toBe('10');
   });
 });
+
+describe('focus après une écriture (DR3-B2)', () => {
+  const succes = {
+    type: 'succes' as const,
+    message: 'Mouvement annulé : 5 g remis au lot.',
+    identifiant: DISPONIBLE,
+    ligneMouvement: 3,
+  };
+
+  it('va au message après une annulation enregistrée, puis au lot avec « Nouveau mouvement »', () => {
+    render(<EcranSorties />);
+    act(() => sortiesStore.setState({ dernierResultat: succes }));
+    expect(document.activeElement?.textContent).toContain(succes.message);
+    const zone = document.activeElement as HTMLElement;
+    fireEvent.click(within(zone).getByRole('button', { name: 'Nouveau mouvement' }));
+    expect(document.activeElement).toBe(champ('sortie-lot'));
+  });
+
+  it('va au message après un refus', () => {
+    render(<EcranSorties />);
+    act(() => sortiesStore.setState({ dernierResultat: { type: 'refus', message: 'Refusé.' } }));
+    expect(document.activeElement?.textContent).toContain('Refusé.');
+  });
+
+  it('ne prend pas le focus à l’ouverture de l’écran avec un ancien message', () => {
+    sortiesStore.setState({ dernierResultat: succes });
+    render(<EcranSorties />);
+    expect(document.activeElement).toBe(document.body);
+  });
+});

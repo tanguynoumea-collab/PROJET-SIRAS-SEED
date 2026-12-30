@@ -29,6 +29,7 @@
 .sortie-champ input:not([type]),
 .sortie-champ input[type='date'],
 .sortie-champ select {
+  min-height: 44px;
   padding: var(--esp-2) var(--esp-3);
   border: 1px solid var(--bordure);
   border-radius: var(--rayon-champ);
@@ -101,12 +102,112 @@
   gap: var(--esp-2);
   align-items: center;
   min-width: 220px;
+  /* Sur téléphone, la phrase ne passe pas sous la barre d'onglets. */
+  scroll-margin-bottom: 80px;
 }
 
 /* Le tableau défile dans sa carte : un numéro de lot ou un bouton ne se coupe pas en deux. */
 .table-diag .lien-bouton,
 .sortie-confirmation .btn {
   white-space: nowrap;
+}
+
+/* Quand les sept colonnes ne tiennent pas, chaque mouvement devient une carte : « Annuler » reste à l'écran. */
+.mouvements {
+  container-type: inline-size;
+}
+
+@container (max-width: 899px) {
+  .mouvements .table-diag,
+  .mouvements tbody {
+    display: block;
+  }
+
+  .mouvements thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .mouvements tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) max-content;
+    grid-template-areas:
+      'type masse'
+      'lot action'
+      'date action'
+      'destination destination'
+      'remarque remarque';
+    align-items: center;
+    gap: var(--esp-1) var(--esp-3);
+    padding-block: var(--esp-3);
+    border-bottom: 1px solid var(--bordure);
+  }
+
+  .mouvements tbody tr:has(.sortie-confirmation) {
+    grid-template-areas:
+      'type masse'
+      'lot date'
+      'destination destination'
+      'remarque remarque'
+      'action action';
+  }
+
+  .mouvements tr:has(.sortie-confirmation) .mvt-action {
+    justify-self: stretch;
+  }
+
+  .mouvements tbody td {
+    padding: 0;
+    border: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .mouvements td:empty {
+    display: none;
+  }
+
+  .mouvements td[data-libelle]::before {
+    content: attr(data-libelle) ' : ';
+    color: var(--texte-doux);
+  }
+
+  .mvt-type {
+    grid-area: type;
+  }
+
+  .mvt-masse {
+    grid-area: masse;
+    justify-self: end;
+  }
+
+  .mvt-lot {
+    grid-area: lot;
+  }
+
+  .mouvements .mvt-lot .lien-bouton {
+    padding-inline: 0;
+  }
+
+  .mvt-date {
+    grid-area: date;
+  }
+
+  .mvt-action {
+    grid-area: action;
+    justify-self: end;
+  }
+
+  .mvt-destination {
+    grid-area: destination;
+  }
+
+  .mvt-remarque {
+    grid-area: remarque;
+  }
 }
 
 .sortie-champ-large {
