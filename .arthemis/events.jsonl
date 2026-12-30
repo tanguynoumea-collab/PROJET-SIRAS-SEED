@@ -182,3 +182,4 @@
 {"ts":"2026-12-30T04:00:01Z","type":"gate","ref":".arthemis/reports/gate-3-10.log","commit":"6b00c8c","note":"gate cycle 3 : portes 1 a 5 vertes, porte 6 E2E non couverte"}
 {"ts":"2026-12-30T04:00:01Z","type":"transition","ref":"AUDIT_COUNCIL","commit":"6b00c8c","note":"GATE et DESIGN_REVIEW passes -> AUDIT_COUNCIL"}
 {"ts":"2026-12-30T04:44:15Z","type":"rapport","ref":"audits/saas-council-2026-12-30.md","commit":"38dac7a","note":"AUDIT_COUNCIL cycle 3 : 0 bloquant, 1 majeur (FIAB-201) ; DR3-B2 rouvert ; triage differe, non valide ; corrections en phase 10.1"}
+{"ts":"2026-12-30T06:22:44.176Z","type":"rapport","ref":"design-review-3-2","commit":"e434d8b","note":"DESIGN_REVIEW iteration 2 : conforme, DR3-B2 ferme, B4 a B6 corriges"}
