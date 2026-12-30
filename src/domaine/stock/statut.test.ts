@@ -6,6 +6,7 @@ import {
   calculerRestantV2,
   calculerStatutV2,
   dernierTest,
+  rangDernierTest,
   grainesDisponibles,
   type TestPourDernier,
 } from './statut';
@@ -75,6 +76,25 @@ describe('calculerStatutV2', () => {
     expect(calculerStatutV2({ ...base, masseTrieeG: 5, restantG: -10 })).toBe('Épuisé');
     expect(calculerStatutV2({ ...base, masseTrieeG: 5, restantG: 0 })).toBe('Épuisé');
     expect(calculerStatutV2({ ...base, masseTrieeG: 5, restantG: 60 })).toBe('Disponible');
+  });
+});
+
+describe('rangDernierTest', () => {
+  const t = (date: number | null, valeur: number | null, type = 'comptage') => ({
+    identifiant: 'EXA-1',
+    date,
+    type,
+    valeur,
+  });
+
+  it('indice de la ligne retenue : date maximale, première ligne à date égale', () => {
+    expect(rangDernierTest([t(1, 10), t(3, 12), t(3, 11)], 'comptage')).toBe(1);
+    expect(rangDernierTest([t(null, 7), t(2, 8)], 'comptage')).toBe(1);
+    expect(rangDernierTest([t(null, 7), t(null, 8)], 'comptage')).toBe(0);
+  });
+
+  it('null sans valeur lisible du type demandé', () => {
+    expect(rangDernierTest([t(1, null), t(2, 0.5, 'germination')], 'comptage')).toBeNull();
   });
 });
 

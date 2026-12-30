@@ -117,3 +117,112 @@ describe('construireFicheLot', () => {
     expect(f.tests[1]!.typeLibelle).toBe('Germination');
   });
 });
+
+describe('construireFicheLot : renseignements (D-01 à D-03)', () => {
+  const complet: Partial<LotV2> = {
+    ...base,
+    client: 'Client fictif',
+    secondClient: 'Second client fictif',
+    collecteur: 'Équipe fictive',
+    nombreSacs: 3,
+    lieuStockage: 'Local 1',
+    dateTri: 46000,
+    ancienNumero: '240012',
+    cloture: 'Fusionné',
+    motifCloture: 'Motif fictif',
+    fusionneDans: 'EXA-2',
+    dateCloture: 46010,
+    clotureAnnulee: 46020,
+    remarques: 'Première ligne\nSeconde ligne',
+  };
+  const fichePlusieurs = (lots: LotV2[]) =>
+    construireFicheLot(calculerVue(classeurV2(lots, [], [], listes)), listes, lots[0]!.ligne)!;
+  const fusion = (fiche: ReturnType<typeof fichePlusieurs>) =>
+    fiche.renseignements.find((r) => r.libelle === 'Fusionné dans');
+
+  it('lot complet : treize libellés dans l’ordre', () => {
+    const f = fiche(lotV2(2, complet));
+    expect(f.renseignements.map((r) => r.libelle)).toEqual([
+      'Client',
+      'Second client',
+      'Collecteur',
+      'Nombre de sacs',
+      'Lieu de stockage',
+      'Date de tri',
+      'Ancien numéro',
+      'Clôture',
+      'Motif',
+      'Date de clôture',
+      'Fusionné dans',
+      'Clôture annulée le',
+      'Remarques',
+    ]);
+    const valeurs = new Map(f.renseignements.map((r) => [r.libelle, r.valeur]));
+    expect(valeurs.get('Nombre de sacs')).toBe('3');
+    expect(valeurs.get('Date de tri')).toBe('09/12/2025');
+    expect(valeurs.get('Fusionné dans')).toBe('EXA-2');
+    expect(valeurs.get('Remarques')).toBe('Première ligne\nSeconde ligne');
+  });
+
+  it('lot sans aucun de ces champs : liste vide', () => {
+    expect(fiche(lotV2(2, base)).renseignements).toEqual([]);
+  });
+
+  it('zéro sac montré, texte d’espaces caché', () => {
+    const f = fiche(lotV2(2, { ...base, nombreSacs: 0, client: '   ' }));
+    expect(f.renseignements).toEqual([{ libelle: 'Nombre de sacs', valeur: '0' }]);
+  });
+
+  it('« Fusionné dans » désigne la ligne du seul lot portant l’identifiant', () => {
+    const source = lotV2(2, { ...base, fusionneDans: '  exa-2 ' });
+    expect(fusion(fichePlusieurs([source, lotV2(3, { identifiant: 'EXA-2' })]))?.ligneLot).toBe(3);
+  });
+
+  it('pas de ligne : aucun lot, deux lots, ou le lot affiché', () => {
+    const source = lotV2(2, { ...base, fusionneDans: 'EXA-2' });
+    const aucun = fusion(fichePlusieurs([source]));
+    expect(aucun).toEqual({ libelle: 'Fusionné dans', valeur: 'EXA-2' });
+    const deux = [source, lotV2(3, { identifiant: 'EXA-2' }), lotV2(4, { identifiant: 'exa-2' })];
+    expect(fusion(fichePlusieurs(deux))?.ligneLot).toBeUndefined();
+    const lui = lotV2(2, { ...base, fusionneDans: 'EXA-1' });
+    expect(fusion(fichePlusieurs([lui]))?.ligneLot).toBeUndefined();
+  });
+});
+
+describe('construireFicheLot : graines (D-04)', () => {
+  const comptage = [testV2(2, { identifiant: 'EXA-1', grainesParGramme: 40 })];
+
+  it('Disponible : texte inchangé', () => {
+    expect(fiche(lotV2(2, base), [], comptage).grainesTexte).toMatch(/^≈ .* graines$/);
+  });
+
+  it('Épuisé ou clôturé avec un comptage : pas de nombre de graines', () => {
+    expect(fiche(lotV2(2, { ...base, masseTrieeG: 0 }), [], comptage).grainesTexte).toBeNull();
+    expect(fiche(lotV2(2, { ...base, cloture: 'Éliminé' }), [], comptage).grainesTexte).toBeNull();
+  });
+});
+
+describe('construireFicheLot : mention « dernier » (D-16)', () => {
+  const t = (ligne: number, extra: Partial<TestV2> = {}) =>
+    testV2(ligne, { identifiant: 'EXA-1', date: 46000, grainesParGramme: 40, ...extra });
+  const derniers = (tests: TestV2[]) =>
+    fiche(lotV2(2, base), [], tests)
+      .tests.filter((x) => x.dernier)
+      .map((x) => x.ligne);
+
+  it('à date égale, la mention est sur la ligne que le calcul retient', () => {
+    const f = fiche(lotV2(2, base), [], [t(5), t(6, { grainesParGramme: 50 })]);
+    expect(f.lot.dernierComptage?.valeur).toBe(40);
+    expect(f.tests.map((x) => x.ligne)).toEqual([6, 5]);
+    expect(f.tests.map((x) => x.dernier)).toEqual([false, true]);
+  });
+
+  it('un test sans valeur ne porte pas la mention', () => {
+    expect(derniers([t(2), t(3, { date: 46100, grainesParGramme: null })])).toEqual([2]);
+    expect(derniers([t(2, { grainesParGramme: null })])).toEqual([]);
+  });
+
+  it('type inconnu ou vide : jamais de mention', () => {
+    expect(derniers([t(2, { type: 'autre' }), t(3, { type: null })])).toEqual([]);
+  });
+});
