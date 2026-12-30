@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { CLES_ATTRIBUTS } from '../especes/attributs';
 import { ENTETES_V2, LIGNES_MIN, SPEC_V2, colonnesSaisie, tableV2 } from './colonnesV2';
 import { instructionsV2 } from './instructionsV2';
 
@@ -28,6 +29,48 @@ describe('ENTETES_V2', () => {
       'Date de clôture',
       'Clôture annulée',
     ]);
+  });
+});
+
+describe('colonnes modifiables', () => {
+  const modifiables = toutesColonnes.filter(({ c }) => c.modifiable);
+
+  it('sont les sept attributs de TabEspeces, et eux seuls dans tout le classeur', () => {
+    expect(modifiables.map(({ c }) => c.entete)).toEqual([
+      'Famille',
+      'Port',
+      'Endémisme',
+      'Milieu',
+      'Type de graine',
+      'Durée de conservation (mois)',
+      'Seuil minimal (g)',
+    ]);
+    expect(new Set(modifiables.map(({ t }) => t.nom))).toEqual(new Set(['TabEspeces']));
+    expect(modifiables.map(({ c }) => c.cle)).toEqual([...CLES_ATTRIBUTS]);
+  });
+
+  it('excluent Code et Espèce, et ne recoupent pas les colonnes complétables', () => {
+    for (const cle of ['code', 'espece']) {
+      const c = tableV2('TabEspeces').colonnes.find((x) => x.cle === cle);
+      expect(c).toBeDefined();
+      expect(c?.modifiable).toBeUndefined();
+    }
+    expect(toutesColonnes.filter(({ c }) => c.completable && c.modifiable)).toEqual([]);
+  });
+
+  it("ne changent pas le texte de l'onglet Instructions", () => {
+    const sansMarqueur = {
+      ...SPEC_V2,
+      tables: SPEC_V2.tables.map((t) => ({
+        ...t,
+        colonnes: t.colonnes.map((c) => {
+          const copie = { ...c };
+          delete copie.modifiable;
+          return copie;
+        }),
+      })),
+    };
+    expect(instructionsV2(SPEC_V2)).toEqual(instructionsV2(sansMarqueur));
   });
 });
 
