@@ -32,7 +32,8 @@ import { lireTables, type LigneLue } from './tables';
 import { lireTexte, ouvrirClasseur, type ZipClasseur } from './zip';
 
 export const MESSAGE_CASE_FORMULE = 'Cette case contient une formule : corrigez-la dans Excel';
-export const MESSAGE_VALEUR_CHANGEE = "Cette valeur a changé depuis l'ouverture. Relisez la base";
+export const MESSAGE_VALEUR_CHANGEE =
+  "Cette valeur a changé depuis l'ouverture : vérifiez-la, puis enregistrez de nouveau";
 
 const TABLE = 'TabEspeces';
 
