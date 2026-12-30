@@ -1,15 +1,22 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { MESSAGES_DEPOT } from '../../base/erreurs';
+import type { IssueGeste } from '../../base/enregistrerGeste';
+import type { BaseChargee } from '../../base/types';
 import { baseStore } from '../../store/baseStore';
 import { gesteStore } from '../../store/gesteStore';
 import type { TypeGesteOuvert } from '../../store/gesteStore';
+import { useUiStore } from '../../store/uiStore';
 import { ChampLot } from '../sorties/ChampLot';
 import { classeurV2, etatPretV2, lotV2, mouvementV2 } from '../../../tests/fabriques/baseDeTestV2';
+import { EcranStock } from './EcranStock';
 import { PanneauGeste } from './PanneauGeste';
 
 // Seule l'écriture elle-même est remplacée : elle reste en attente, pour compter les demandes.
-const ecriture = vi.hoisted(() => vi.fn(() => new Promise<never>(() => undefined)));
+const ecriture = vi.hoisted(() =>
+  vi.fn((): Promise<IssueGeste> => new Promise<never>(() => undefined)),
+);
 vi.mock('../../base/enregistrerGeste', async (original) => ({
   ...(await original<typeof import('../../base/enregistrerGeste')>()),
   enregistrerGeste: ecriture,
@@ -365,20 +372,176 @@ describe('ChampLot paramétrable', () => {
   });
 });
 
-describe('PanneauGeste : focus après un refus, double clic sur « Revenir » (DR3-B2)', () => {
-  it('le focus va au message de refus', () => {
-    ouvrir('tri', 2);
-    act(() => gesteStore.setState({ enregistrementEnCours: true } as never));
-    act(() =>
-      gesteStore.setState({
-        enregistrementEnCours: false,
-        dernierResultat: { type: 'refus', ligne: 2, message: 'Le lot a changé.' },
-      } as never),
-    );
-    expect(document.activeElement).toBe(screen.getByRole('alert'));
-    expect(document.activeElement?.textContent).toContain('Le lot a changé.');
+describe('PanneauGeste : focus après un refus réel (DR3-B2, FIAB-202)', () => {
+  const REFUS: IssueGeste = { type: 'refusee', code: 'verrou_occupe', message: 'Base occupée.' };
+  const INCERTAINE = { type: 'incertaine', message: 'Issue inconnue.' } as IssueGeste;
+  const masse = () => screen.getByLabelText<HTMLInputElement>('Masse triée (g)');
+  const formulaire = () => screen.getByRole('form', { name: 'Enregistrer le tri' });
+
+  /** La prochaine écriture attend ; la fonction rendue la termine. */
+  function ecritureEnAttente(): (issue: IssueGeste) => Promise<void> {
+    let finir!: (issue: IssueGeste) => void;
+    ecriture.mockImplementationOnce(() => new Promise((resoudre) => (finir = resoudre)));
+    return (issue) => act(async () => finir(issue));
+  }
+
+  /** Ouvre le tri, saisit une masse et l'envoie ; le vrai store et le vrai exécuteur prennent la suite. */
+  async function envoyer(comment: 'clic' | 'entree'): Promise<void> {
+    fireEvent.change(masse(), { target: { value: '500' } });
+    const bouton = screen.getByRole('button', { name: 'Enregistrer le tri' });
+    (comment === 'clic' ? bouton : masse()).focus();
+    await act(async () => {
+      if (comment === 'clic') fireEvent.click(bouton);
+      else fireEvent.submit(formulaire());
+    });
+    expect(screen.getByRole('button', { name: 'Enregistrement…' })).toBeTruthy();
+  }
+
+  const attendreFocusSur = (message: string): void => {
+    const alerte = screen.getByRole('alert');
+    expect(alerte.textContent).toBe(message);
+    expect(document.activeElement).toBe(alerte);
+  };
+
+  beforeEach(() => {
+    baseStore.setState({ depot: {} as never });
   });
 
+  it.each([
+    ['clic', 'refus', REFUS, 'Base occupée.'],
+    ['clic', 'issue incertaine', INCERTAINE, 'Issue inconnue.'],
+    ['entree', 'refus', REFUS, 'Base occupée.'],
+    ['entree', 'issue incertaine', INCERTAINE, 'Issue inconnue.'],
+  ] as const)(
+    'envoi par %s, %s : le focus va au message',
+    async (comment, _nom, issue, message) => {
+      const finir = ecritureEnAttente();
+      ouvrir('tri', 2);
+      await envoyer(comment);
+      expect(screen.queryByRole('alert')).toBeNull();
+      await finir(issue);
+      attendreFocusSur(message);
+      expect(masse().value).toBe('500');
+    },
+  );
+
+  it('pendant l’écriture, le focus quitte le champ désactivé', async () => {
+    ecritureEnAttente();
+    ouvrir('tri', 2);
+    await envoyer('entree');
+    expect(document.activeElement).toBe(document.body);
+  });
+
+  it('second refus au même message : l’alerte part pendant l’écriture, puis reprend le focus', async () => {
+    const premier = ecritureEnAttente();
+    ouvrir('tri', 2);
+    await envoyer('clic');
+    await premier(REFUS);
+    const second = ecritureEnAttente();
+    await envoyer('entree');
+    expect(screen.queryByRole('alert')).toBeNull();
+    await second({ ...REFUS });
+    attendreFocusSur('Base occupée.');
+  });
+
+  it('une recherche en cours dans le Stock garde le focus ; l’alerte est affichée', async () => {
+    const finir = ecritureEnAttente();
+    gesteStore.getState().ouvrir('tri', 2);
+    useUiStore.getState().ouvrirLot(2);
+    render(<EcranStock />);
+    await envoyer('clic');
+    const recherche = screen.getByRole('searchbox');
+    recherche.focus();
+    await finir(REFUS);
+    expect(document.activeElement).toBe(recherche);
+    expect(screen.getByRole('alert').textContent).toBe('Base occupée.');
+    act(() => useUiStore.getState().aller('stock'));
+  });
+
+  it('retour sur la fiche avec un refus en attente : focus sur le message', async () => {
+    const finir = ecritureEnAttente();
+    const { unmount } = ouvrir('tri', 2);
+    await envoyer('clic');
+    await finir(REFUS);
+    unmount();
+    render(<PanneauGeste ligne={2} onFerme={() => undefined} />);
+    attendreFocusSur('Base occupée.');
+  });
+
+  it('retour sur une annulation de clôture refusée : le message, pas « Revenir »', async () => {
+    const finir = ecritureEnAttente();
+    const { unmount } = ouvrir('annulation_cloture', 4);
+    fireEvent.submit(screen.getByRole('form', { name: 'Annuler la clôture' }));
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: "Confirmer l'annulation" }));
+    });
+    await finir(REFUS);
+    attendreFocusSur('Base occupée.');
+    unmount();
+    render(<PanneauGeste ligne={4} onFerme={() => undefined} />);
+    expect(screen.getByRole('button', { name: "Confirmer l'annulation" })).toBeTruthy();
+    attendreFocusSur('Base occupée.');
+  });
+
+  describe('« Relire la base » (10.1 D-07)', () => {
+    const relire = () =>
+      screen.queryByRole<HTMLButtonElement>('button', { name: 'Relire la base' });
+    const action = () =>
+      screen.getByRole<HTMLButtonElement>('button', { name: 'Enregistrer le tri' });
+
+    /** Une issue incertaine, puis « Relire la base » ; la relecture du dépôt attend son issue. */
+    async function relireApresIncertitude() {
+      let rendre!: (b: BaseChargee) => void;
+      let echouer!: (e: Error) => void;
+      const charger = () =>
+        new Promise<BaseChargee>((resoudre, rejeter) => {
+          rendre = resoudre;
+          echouer = rejeter;
+        });
+      baseStore.setState({ depot: { charger } as never });
+      gesteStore.getState().demarrer({ plateforme: {} as never, horloge: () => new Date() });
+      const finir = ecritureEnAttente();
+      ouvrir('tri', 2);
+      await envoyer('clic');
+      await finir(INCERTAINE);
+      await act(async () => {
+        fireEvent.click(relire()!);
+      });
+      return {
+        reussir: () =>
+          act(async () =>
+            rendre((base() as Extract<ReturnType<typeof base>, { statut: 'pret' }>).base),
+          ),
+        rater: () => act(async () => echouer(new Error('réseau'))),
+      };
+    }
+
+    it('dit qu’elle est en cours, puis son échec ; le panneau reste bloqué', async () => {
+      const { rater } = await relireApresIncertitude();
+      expect(screen.getByRole('status').textContent).toBe('Relecture de votre base…');
+      expect(relire()?.disabled).toBe(true);
+      await rater();
+      expect(screen.getAllByRole('alert').map((a) => a.textContent)).toEqual([
+        'Issue inconnue.',
+        MESSAGES_DEPOT.injoignable,
+      ]);
+      expect(relire()?.disabled).toBe(false);
+      expect(action().disabled).toBe(true);
+    });
+
+    it('réussie : l’incertitude part, la saisie reste, aucun autre message', async () => {
+      const { reussir } = await relireApresIncertitude();
+      await reussir();
+      expect(screen.queryByRole('alert')).toBeNull();
+      expect(screen.queryByRole('status')).toBeNull();
+      expect(relire()).toBeNull();
+      expect(masse().value).toBe('500');
+      expect(action().disabled).toBe(false);
+    });
+  });
+});
+
+describe('PanneauGeste : double clic sur « Revenir » (DR3-B2)', () => {
   it('le second clic d’un double clic sur « Revenir » ne ferme pas le panneau', () => {
     const { onFerme } = ouvrir('annulation_cloture', 4);
     fireEvent.click(screen.getByRole('button', { name: 'Revenir' }), { detail: 2 });

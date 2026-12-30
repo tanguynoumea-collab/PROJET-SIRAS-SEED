@@ -6,10 +6,12 @@ import type { FormEvent, KeyboardEvent, MouseEvent } from 'react';
 import { AlertTriangle } from 'lucide-react';
 import type { ProblemeGeste } from '../../domaine/gestes/types';
 import { useEtatBase } from '../../store/baseStore';
-import { gesteStore, useGeste } from '../../store/gesteStore';
+import { gesteEnAttente, gesteStore, useGeste } from '../../store/gesteStore';
 import type { TypeGesteOuvert } from '../../store/gesteStore';
 import { RAISON_BASE } from '../../store/messages';
 import { suiteDeDoubleClic } from '../doubleClic';
+import { focaliserMessage } from '../focusMessage';
+import { BoutonRelire } from '../reglages/BoutonRelire';
 import { GesteAnnulerCloture } from './GesteAnnulerCloture';
 import { GesteCloture } from './GesteCloture';
 import { GesteTest } from './GesteTest';
@@ -76,9 +78,10 @@ export function PanneauGeste({ ligne, onFerme }: Props) {
     [visible, formulaire, etat, type],
   );
 
-  // Focus sur le premier champ à l'ouverture (et quand on change de geste).
+  // Focus sur le premier champ à l'ouverture (et quand on change de geste). Un refus déjà là le prend
+  // à sa place : voir le dernier effet.
   useEffect(() => {
-    if (type === null) return;
+    if (type === null || gesteEnAttente(gesteStore.getState())) return;
     panneau.current
       ?.querySelector<HTMLElement>('input:not([disabled]), select:not([disabled])')
       ?.focus();
@@ -94,13 +97,12 @@ export function PanneauGeste({ ligne, onFerme }: Props) {
     }
   }, [confirmation]);
 
-  // Le bouton pressé est désactivé pendant l'écriture : après un refus, le focus va au message.
-  const message = useRef<HTMLElement>(null);
-  const ecrivait = useRef(false);
+  // Un refus prend le focus, à son arrivée comme au retour sur la fiche, sauf si l'utilisatrice écrit
+  // ailleurs (10.1 D-06). Dernier effet : au retour, il passe après la confirmation.
+  const message = useRef<HTMLParagraphElement>(null);
   useEffect(() => {
-    if (ecrivait.current && !enCours) message.current?.focus();
-    ecrivait.current = enCours;
-  }, [enCours]);
+    if (resultat?.type === 'refus' && resultat.ligne === ligne) focaliserMessage(message.current);
+  }, [resultat, ligne]);
 
   if (!visible || type === null) return null;
 
@@ -155,6 +157,15 @@ export function PanneauGeste({ ligne, onFerme }: Props) {
     }
   };
 
+  // L'écriture désactive tout le panneau, mais tous les navigateurs ne retirent pas le focus d'un champ
+  // désactivé : après un envoi par Entrée, il le garderait au retour du refus. Retiré avant l'envoi,
+  // car un élément désactivé peut refuser `blur`.
+  const envoyer = (): void => {
+    const actif = document.activeElement;
+    if (actif instanceof HTMLElement && panneau.current?.contains(actif)) actif.blur();
+    void gesteStore.getState().valider();
+  };
+
   const agir = (e: FormEvent<HTMLFormElement>): void => {
     e.preventDefault();
     // À la confirmation, Entrée envoie encore un formulaire à un seul champ : rien ne part.
@@ -165,7 +176,7 @@ export function PanneauGeste({ ligne, onFerme }: Props) {
       gesteStore.getState().modifier({ confirmation: true });
       return;
     }
-    void gesteStore.getState().valider();
+    envoyer();
   };
 
   const revenir = (): void => {
@@ -175,7 +186,7 @@ export function PanneauGeste({ ligne, onFerme }: Props) {
 
   const confirmerAnnulation = (e: MouseEvent): void => {
     if (suiteDeDoubleClic(e) || !envoiPossible()) return;
-    void gesteStore.getState().valider();
+    envoyer();
   };
 
   const refusIci = resultat?.type === 'refus' && resultat.ligne === ligne && !bloque;
@@ -204,36 +215,16 @@ export function PanneauGeste({ ligne, onFerme }: Props) {
         </div>
       ) : null}
       {bloque ? (
-        <div
-          ref={(e) => {
-            message.current = e;
-          }}
-          tabIndex={-1}
-          role="alert"
-          className="geste-bandeau"
-        >
-          <p className="geste-erreur">
+        <div className="geste-bandeau">
+          <p ref={message} tabIndex={-1} role="alert" className="geste-erreur">
             <AlertTriangle size={18} strokeWidth={1.75} aria-hidden="true" />
             <span>{messageIncertain}</span>
           </p>
-          <button
-            type="button"
-            className="btn"
-            onClick={() => void gesteStore.getState().relireBase()}
-          >
-            Relire la base
-          </button>
+          <BoutonRelire relire={() => gesteStore.getState().relireBase()} />
         </div>
       ) : null}
       {refusIci ? (
-        <p
-          ref={(e) => {
-            message.current = e;
-          }}
-          tabIndex={-1}
-          role="alert"
-          className="geste-erreur"
-        >
+        <p ref={message} tabIndex={-1} role="alert" className="geste-erreur">
           <AlertTriangle size={18} strokeWidth={1.75} aria-hidden="true" />
           <span>{resultat.message}</span>
         </p>
