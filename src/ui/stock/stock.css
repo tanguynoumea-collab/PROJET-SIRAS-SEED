@@ -144,6 +144,43 @@
   font: inherit;
 }
 
+/* Choix de statut et puces du filtre, sur une même ligne tant que la place le permet. */
+.stock-filtres {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--esp-2);
+  margin-top: var(--esp-3);
+}
+
+.stock-filtres .puce-statut {
+  margin-top: 0;
+}
+
+.puces-filtre {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--esp-2);
+}
+
+.puce-filtre {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--esp-2);
+  min-height: 44px;
+  padding: 0 var(--esp-3);
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  background: var(--carte);
+  color: var(--texte);
+  font: inherit;
+}
+
+.puce-filtre em {
+  font-family: var(--police-titre);
+}
+
 @media (max-width: 639px) {
   .lot-site {
     display: none;

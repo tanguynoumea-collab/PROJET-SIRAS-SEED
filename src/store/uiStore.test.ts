@@ -49,7 +49,7 @@ describe('analyserHash', () => {
         () => ui.fermerLot(),
         () => ui.ouvrirFiche('abc'),
         () => ui.fermerFiche(),
-        () => ui.filtrerStock(null),
+        () => ui.filtrerStock({}),
       ]) {
         ui.ouvrirSortie(12, undefined, true);
         sortir();
@@ -99,17 +99,17 @@ describe('uiStore : filtre et type demandé', () => {
   it('filtrerStock pose et efface le filtre ; ouvrirSortie porte le type', () => {
     vi.stubGlobal('location', { hash: '' });
     try {
-      useUiStore.getState().filtrerStock('À trier');
+      useUiStore.getState().filtrerStock({ statut: 'À trier' });
       expect(location.hash).toBe('stock');
       expect(useUiStore.getState()).toMatchObject({
         ecran: 'stock',
         ligneLot: null,
-        filtreStatut: 'À trier',
+        filtre: { statut: 'À trier' },
       });
       useUiStore.getState().aller('sorties');
-      expect(useUiStore.getState().filtreStatut).toBe('À trier');
-      useUiStore.getState().filtrerStock(null);
-      expect(useUiStore.getState().filtreStatut).toBeNull();
+      expect(useUiStore.getState().filtre.statut).toBe('À trier');
+      useUiStore.getState().filtrerStock({});
+      expect(useUiStore.getState().filtre.statut).toBeUndefined();
       useUiStore.getState().ouvrirSortie(12, "ajustement d'inventaire");
       expect(useUiStore.getState()).toMatchObject({
         ecran: 'sorties',
@@ -121,6 +121,44 @@ describe('uiStore : filtre et type demandé', () => {
       useUiStore.getState().ouvrirSortie(12, "ajustement d'inventaire");
       useUiStore.getState().aller('sorties');
       expect(useUiStore.getState().typeMouvementDemande).toBeNull();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+});
+
+describe('uiStore : arrivée et retouche du filtre (D-16, D-18)', () => {
+  it('filtrerStock ouvre le Stock, pose le filtre et compte une arrivée', () => {
+    vi.stubGlobal('location', { hash: '' });
+    try {
+      useUiStore.getState().aller('aide');
+      const avant = useUiStore.getState().arrivee;
+      useUiStore.getState().filtrerStock({ espece: 'Silva specimen', enStock: true });
+      expect(location.hash).toBe('stock');
+      expect(useUiStore.getState()).toMatchObject({
+        ecran: 'stock',
+        filtre: { espece: 'Silva specimen', enStock: true },
+        arrivee: avant + 1,
+      });
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('changerFiltre ne compte pas d’arrivée et ne navigue pas ; le filtre survit ailleurs', () => {
+    vi.stubGlobal('location', { hash: '' });
+    try {
+      useUiStore.getState().aller('aide');
+      const avant = useUiStore.getState().arrivee;
+      useUiStore.getState().changerFiltre({ enStock: true });
+      expect(location.hash).toBe('aide');
+      expect(useUiStore.getState()).toMatchObject({
+        ecran: 'aide',
+        filtre: { enStock: true },
+        arrivee: avant,
+      });
+      useUiStore.getState().aller('sorties');
+      expect(useUiStore.getState().filtre).toEqual({ enStock: true });
     } finally {
       vi.unstubAllGlobals();
     }

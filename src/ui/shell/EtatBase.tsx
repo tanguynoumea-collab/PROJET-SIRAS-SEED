@@ -104,7 +104,7 @@ function libelleLots(n: number, apres: string): string {
 function BandeauFormat2({ vue }: { vue: VueBase }) {
   const aTrier = vue.compteurs['À trier'] ?? 0;
   const inconnue = vue.compteurs['Masse inconnue'] ?? 0;
-  const filtrer = (statut: string) => useUiStore.getState().filtrerStock(statut);
+  const filtrer = (statut: string) => useUiStore.getState().filtrerStock({ statut });
   return (
     <div className="bandeau-base bandeau-base-repli" role="status">
       <Info size={18} strokeWidth={1.75} aria-hidden="true" />

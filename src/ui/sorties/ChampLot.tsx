@@ -39,7 +39,7 @@ export function ChampLot({
     const v = valeur.trim();
     if (v.length < 3) return [];
     if (vue.parCle.has(cleIdentifiant(v))) return [];
-    return rechercherLots(vue, v, null).slice(0, 6);
+    return rechercherLots(vue.lots, v).slice(0, 6);
   }, [vue, valeur]);
 
   return (

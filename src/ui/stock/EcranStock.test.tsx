@@ -1,17 +1,26 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { baseStore } from '../../store/baseStore';
 import { useUiStore } from '../../store/uiStore';
-import { classeurV2, etatPretV2, lotV2, mouvementV2 } from '../../../tests/fabriques/baseDeTestV2';
+import {
+  classeurV2,
+  etatPretV2,
+  listesV2,
+  lotV2,
+  mouvementV2,
+} from '../../../tests/fabriques/baseDeTestV2';
+import { attributsV2 } from '../../../tests/fabriques/classeurV2';
 import { MESSAGE_FORMAT_ANCIEN } from '../../domaine/xlsx/erreurs';
+import type { FiltreStock } from '../../domaine/stock/filtreStock';
 import { EcranStock } from './EcranStock';
+import { libellesFiltre } from './PucesFiltre';
 
 afterEach(() => {
   cleanup();
   baseStore.setState({ etat: { statut: 'chargement' }, depot: null, db: null });
   useUiStore.getState().aller('stock');
-  useUiStore.getState().filtrerStock(null);
+  useUiStore.getState().filtrerStock({});
 });
 
 // Trois lots : Disponible (ligne 2), À trier (3), Éliminé (4).
@@ -62,7 +71,7 @@ describe('EcranStock (format 2)', () => {
 
   it('filtre déjà posé par le store : la liste arrive filtrée', () => {
     baseStore.setState({ etat: troisLots() });
-    useUiStore.getState().filtrerStock('Éliminé');
+    useUiStore.getState().filtrerStock({ statut: 'Éliminé' });
     render(<EcranStock />);
     expect(screen.getAllByRole('listitem')).toHaveLength(1);
   });
@@ -122,5 +131,155 @@ describe('EcranStock : erreur de base (04.5 C6)', () => {
     expect(container.querySelector('[aria-busy="true"]')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Réessayer' }));
     expect(reessayer).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('EcranStock : filtre à plusieurs conditions (D-16, D-18, D-19)', () => {
+  const silva = (ligne: number, extra: Parameters<typeof lotV2>[1] = {}) =>
+    lotV2(ligne, { espece: 'Silva specimen', ...extra });
+
+  // Cinq lots : deux Silva en stock (2, 3), un Silva éliminé (4), deux d'une autre espèce (5, 6).
+  function cinqLots() {
+    return etatPretV2(
+      classeurV2([silva(2), silva(3), silva(4, { cloture: 'Éliminé' }), lotV2(5), lotV2(6)]),
+    );
+  }
+
+  const arriver = (filtre: Parameters<ReturnType<typeof useUiStore.getState>['filtrerStock']>[0]) =>
+    act(() => useUiStore.getState().filtrerStock(filtre));
+  const bouton = (name: string) => screen.queryByRole('button', { name });
+  const champ = () => screen.getByRole('searchbox') as HTMLInputElement;
+  const choix = () =>
+    screen.getByRole('combobox', { name: 'Filtrer par statut' }) as HTMLSelectElement;
+  const compte = () => screen.getByRole('status').textContent?.replace(/\s/g, ' ');
+
+  it('espèce et « Encore en stock » : deux puces, « Effacer les filtres », « 2 lots sur 5 »', () => {
+    baseStore.setState({ etat: cinqLots() });
+    arriver({ espece: 'Silva specimen', enStock: true });
+    render(<EcranStock />);
+    expect(bouton('Retirer le filtre Espèce : Silva specimen')?.textContent).toBe(
+      'Espèce : Silva specimen',
+    );
+    expect(bouton('Retirer le filtre Encore en stock')).toBeTruthy();
+    expect(bouton('Effacer les filtres')).toBeTruthy();
+    expect(compte()).toBe('2 lots sur 5');
+    expect(screen.getAllByRole('listitem')).toHaveLength(2);
+  });
+
+  it('retirer la puce de l’espèce garde l’autre, le focus va au choix de statut', () => {
+    baseStore.setState({ etat: cinqLots() });
+    arriver({ espece: 'Silva specimen', enStock: true });
+    render(<EcranStock />);
+    fireEvent.click(bouton('Retirer le filtre Espèce : Silva specimen')!);
+    expect(useUiStore.getState().filtre).toEqual({ enStock: true });
+    expect(bouton('Retirer le filtre Encore en stock')).toBeTruthy();
+    expect(bouton('Effacer les filtres')).toBeNull();
+    expect(compte()).toBe('4 lots sur 5');
+    expect(document.activeElement).toBe(choix());
+  });
+
+  it('statut et critère : le choix affiche Disponible, une puce « Jamais testés »', () => {
+    baseStore.setState({ etat: troisLots() });
+    arriver({ statut: 'Disponible', critere: { type: 'jamais_teste' } });
+    render(<EcranStock />);
+    expect(choix().value).toBe('Disponible');
+    expect(bouton('Retirer le filtre Jamais testés')).toBeTruthy();
+    expect(screen.getAllByRole('listitem')).toHaveLength(1);
+    fireEvent.click(bouton('Effacer les filtres')!);
+    expect(useUiStore.getState().filtre).toEqual({});
+    expect(screen.getAllByRole('listitem')).toHaveLength(3);
+    expect(document.activeElement).toBe(choix());
+  });
+
+  it('« Statut : tous » retire la seule condition de statut', () => {
+    baseStore.setState({ etat: cinqLots() });
+    arriver({ statut: 'Éliminé', enStock: true });
+    render(<EcranStock />);
+    fireEvent.change(choix(), { target: { value: '' } });
+    expect(useUiStore.getState().filtre).toStrictEqual({ enStock: true });
+  });
+
+  it('durée dépassée : du plus dépassé au moins dépassé, même après une recherche', async () => {
+    const listes = listesV2({ especes: [{ code: 'SIL', espece: 'Silva specimen' }] });
+    const lots = [
+      silva(2, { dateReception: 45000, site: 'Site 02' }),
+      silva(3, { dateReception: 44000, site: 'Site 03' }),
+      silva(4, { dateReception: 44500, site: 'Site 04' }),
+    ];
+    const attributs = [
+      attributsV2(2, 'Silva specimen', {
+        dureeConservation: { etat: 'renseigne', valeur: 1 },
+      }),
+    ];
+    baseStore.setState({ etat: etatPretV2(classeurV2(lots, [], [], listes, attributs)) });
+    arriver({ critere: { type: 'duree_depassee' } });
+    render(<EcranStock />);
+    const numeros = () =>
+      screen.getAllByRole('listitem').map((li) => /Site (0[0-9])/.exec(li.textContent ?? '')?.[1]);
+    expect(numeros()).toEqual(['03', '04', '02']);
+    fireEvent.change(champ(), { target: { value: 'silva' } });
+    expect(await screen.findByText('3 lots sur 3')).toBeTruthy();
+    expect(numeros()).toEqual(['03', '04', '02']);
+  });
+
+  it('une arrivée efface la recherche et la pagination ; une puce retirée les garde', () => {
+    const lots = Array.from({ length: 250 }, (_, i) => lotV2(i + 2));
+    baseStore.setState({ etat: etatPretV2(classeurV2(lots)) });
+    render(<EcranStock />);
+    fireEvent.click(screen.getByRole('button', { name: 'Afficher 100 de plus' }));
+    fireEvent.change(champ(), { target: { value: 'site' } });
+    arriver({ enStock: true, espece: 'Exemplum montanum' });
+    expect(champ().value).toBe('');
+    expect(screen.getAllByRole('listitem')).toHaveLength(100);
+    fireEvent.change(champ(), { target: { value: 'site' } });
+    fireEvent.click(bouton('Retirer le filtre Encore en stock')!);
+    expect(champ().value).toBe('site');
+  });
+
+  it('2801 lots : le compte écrit « sur 2 801 »', () => {
+    const lots = Array.from({ length: 2801 }, (_, i) => lotV2(i + 2));
+    baseStore.setState({ etat: etatPretV2(classeurV2(lots)) });
+    arriver({ enStock: true });
+    render(<EcranStock />);
+    expect(compte()).toBe('2 801 lots sur 2 801');
+  });
+
+  it('deux conditions sans résultat : un message et un seul « Effacer les filtres »', () => {
+    baseStore.setState({ etat: cinqLots() });
+    arriver({ espece: 'Silva specimen', statut: 'Masse inconnue' });
+    render(<EcranStock />);
+    expect(screen.getByText('Aucun lot ne correspond à ces filtres')).toBeTruthy();
+    expect(screen.getAllByRole('button', { name: 'Effacer les filtres' })).toHaveLength(1);
+    fireEvent.click(bouton('Effacer les filtres')!);
+    expect(screen.getAllByRole('listitem')).toHaveLength(5);
+  });
+
+  it('libellés des critères', () => {
+    const libelle = (f: FiltreStock) => libellesFiltre(f).map((x) => x.texte);
+    expect(libelle({})).toEqual([]);
+    expect(libelle({ statut: 'Disponible' })).toEqual([]);
+    expect(
+      (
+        [
+          { type: 'jamais_compte' },
+          { type: 'jamais_teste' },
+          { type: 'test_ancien' },
+          { type: 'test_sans_date' },
+          { type: 'duree_depassee' },
+          { type: 'annee', annee: 2023 },
+          { type: 'annee', annee: null },
+          { type: 'hors_liste' },
+        ] as const
+      ).flatMap((critere) => libelle({ critere })),
+    ).toEqual([
+      'Jamais comptés',
+      'Jamais testés',
+      'Testés il y a plus de 12 mois',
+      'Test sans date',
+      'Durée de conservation dépassée',
+      'Reçus en 2023',
+      'Sans date de réception',
+      'Espèce hors liste',
+    ]);
   });
 });

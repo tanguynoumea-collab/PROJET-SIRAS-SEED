@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { FILTRE_VIDE, type FiltreStock } from '../domaine/stock/filtreStock';
 import type { TypeMouvement } from '../domaine/stock/valeursV2';
 
 export type Ecran =
@@ -40,13 +41,18 @@ interface UiEtat {
   ecran: Ecran;
   ligneLot: number | null;
   ficheOuverte: string | null;
-  /** Filtre de statut du Stock ; survit à la navigation, effacé par filtrerStock(null). */
-  filtreStatut: string | null;
+  /** Filtre du Stock, hors de l'adresse ; survit à la navigation. */
+  filtre: FiltreStock;
+  /** Compte des arrivées par un visuel ou un lien : le Stock vide alors sa recherche. */
+  arrivee: number;
   /** Type de mouvement demandé à l'ouverture de l'écran Sorties. */
   typeMouvementDemande: TypeMouvement | null;
   /** Sortie de brut demandée depuis la fiche (lot À trier seulement). */
   brutDemande: boolean;
-  filtrerStock: (statut: string | null) => void;
+  /** Arrivée par un visuel ou un lien : pose le filtre et ouvre le Stock. */
+  filtrerStock: (filtre: FiltreStock) => void;
+  /** Retouche du filtre sur place : ni navigation ni nouvelle arrivée. */
+  changerFiltre: (filtre: FiltreStock) => void;
   aller: (ecran: Ecran) => void;
   ouvrirLot: (ligne: number) => void;
   ouvrirSortie: (ligne: number, type?: TypeMouvement, brut?: boolean) => void;
@@ -57,19 +63,22 @@ interface UiEtat {
 
 export const useUiStore = create<UiEtat>((set) => ({
   ...adresseCourante(),
-  filtreStatut: null,
+  filtre: FILTRE_VIDE,
+  arrivee: 0,
   typeMouvementDemande: null,
   brutDemande: false,
-  filtrerStock: (statut) => {
+  filtrerStock: (filtre) => {
     if (typeof location !== 'undefined') location.hash = 'stock';
-    set({
+    set((s) => ({
       ecran: 'stock',
       ligneLot: null,
       ficheOuverte: null,
-      filtreStatut: statut,
+      filtre,
+      arrivee: s.arrivee + 1,
       brutDemande: false,
-    });
+    }));
   },
+  changerFiltre: (filtre) => set({ filtre }),
   aller: (ecran) => {
     if (typeof location !== 'undefined') location.hash = ecran;
     set({

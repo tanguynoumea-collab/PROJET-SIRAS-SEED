@@ -15,7 +15,7 @@ afterEach(() => {
     ecritureEnCours: null,
     baseARelire: false,
   });
-  useUiStore.getState().filtrerStock(null);
+  useUiStore.getState().filtrerStock({});
 });
 
 // Lot sans masse triée : « À trier » ; sans aucune masse : « Masse inconnue ».
@@ -29,9 +29,9 @@ describe('EtatBase : première ouverture en format 2 (D-16)', () => {
     render(<EtatBase />);
     expect(screen.getByText('Votre base est au format 2 : 3 lots')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: '1 lot à trier' }));
-    expect(useUiStore.getState().filtreStatut).toBe('À trier');
+    expect(useUiStore.getState().filtre.statut).toBe('À trier');
     fireEvent.click(screen.getByRole('button', { name: '2 lots à masse inconnue' }));
-    expect(useUiStore.getState().filtreStatut).toBe('Masse inconnue');
+    expect(useUiStore.getState().filtre.statut).toBe('Masse inconnue');
     // Les liens ne masquent pas le bandeau.
     expect(screen.getByText(/Votre base est au format 2/)).toBeTruthy();
   });
