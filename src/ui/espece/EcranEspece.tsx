@@ -60,24 +60,24 @@ export function EcranEspece() {
     edition.ligne === fiche.attributs.ligne &&
     edition.origine.espece === fiche.attributs.espece &&
     edition.origine.code === fiche.attributs.code;
-  // Le refus ou le succès porte sur la ligne affichée ; il ne s'écrit ici que panneau fermé.
+  // Un refus se lit dans le panneau ouvert, sinon dans le bandeau du Shell, avec le nom de l'espèce.
   const ligneAffichee = fiche?.attributs.ligne ?? ligne;
-  const ici = !ouvert && resultat?.ligne === ligneAffichee ? resultat : null;
+  const succes =
+    !ouvert && resultat?.type === 'succes' && resultat.ligne === ligneAffichee
+      ? resultat.message
+      : null;
   // Le sort d'une modification incertaine. « À vérifier » n'est dit que par le bandeau du Shell.
   const sort = ouvert ? undefined : sortSurFiche(sorts, fiche?.attributs);
   const ecrite = sort?.issue === 'ecrite';
-  const messageSucces = ecrite ? MESSAGE_RETROUVEE : ici?.type === 'succes' ? ici.message : null;
-  const messageRefus =
-    sort && !ecrite ? MESSAGE_NON_RETROUVEE : ici?.type === 'refus' ? ici.message : null;
+  const messageSucces = ecrite ? MESSAGE_RETROUVEE : succes;
+  const nonEcrite = sort !== undefined && !ecrite;
 
-  // Une autre fiche : la saisie est fermée, sauf si un refus attend (10.1 D-03). La même ligne avec
-  // un autre nom ou un autre code : toujours fermée, jamais la saisie d'une espèce sous le nom d'une
-  // autre. Pendant un enregistrement, rien ne ferme : l'effet repasse quand il se termine.
+  // Une autre fiche, ou la même ligne avec un autre nom ou un autre code : la saisie est fermée, sauf
+  // si un refus attend (10.1 D-03) ; `ouvert` empêche de la montrer sous le nom d'une autre. Pendant
+  // un enregistrement, rien ne ferme : l'effet repasse quand il se termine.
   useEffect(() => {
-    if (vue === null || edition === null || ouvert) return;
-    if (edition.ligne === ligneAffichee) especeStore.getState().fermer();
-    else especeStore.getState().quitter();
-  }, [vue, edition, ouvert, ligneAffichee, enCours, resultat]);
+    if (vue !== null && edition !== null && !ouvert) especeStore.getState().quitter();
+  }, [vue, edition, ouvert, enCours, resultat]);
 
   useEffect(() => {
     if (!ouvert && rendreFocus.current) {
@@ -119,18 +119,16 @@ export function EcranEspece() {
     </button>
   );
 
-  const refus =
-    messageRefus !== null ? (
-      <p role="alert" className="geste-erreur">
-        <AlertTriangle size={18} strokeWidth={1.75} aria-hidden="true" />
-        <span>{messageRefus}</span>
-      </p>
-    ) : null;
+  const refus = nonEcrite ? (
+    <p role="alert" className="geste-erreur">
+      <AlertTriangle size={18} strokeWidth={1.75} aria-hidden="true" />
+      <span>{MESSAGE_NON_RETROUVEE}</span>
+    </p>
+  ) : null;
 
   if (fiche === null) {
     return (
       <article className="carte fiche-espece">
-        {refus}
         <p>Cette espèce n&apos;apparaît pas dans la base affichée. Relisez la base.</p>
         <BoutonRelire />
         {retour}

@@ -213,7 +213,7 @@ describe('EcranEspece : modification', () => {
     expect(especeStore.getState().saisie).toBeNull();
   });
 
-  it('espèce renommée pendant l’enregistrement : panneau fermé, le refus reste', async () => {
+  it('espèce renommée pendant l’enregistrement : la saisie refusée attend, rien ici sous l’autre nom', async () => {
     const autre = attributsV2(2, 'Nova ficta', { code: 'NOV' });
     vi.mocked(enregistrerEspece).mockResolvedValue({
       type: 'refusee',
@@ -224,10 +224,12 @@ describe('EcranEspece : modification', () => {
     ouvrirFiche();
     ouvrirEtSaisir();
     await enregistrer();
-    expect(panneau()).toBeNull();
-    expect(especeStore.getState().edition).toBeNull();
-    expect(screen.getByRole('alert').textContent).toBe(MESSAGE_ESPECE_DEPLACEE);
     expect(screen.getByRole('heading', { level: 3, name: 'Nova ficta' })).toBeTruthy();
+    expect(panneau()).toBeNull();
+    // Le bandeau du Shell le dit, avec le nom de l'espèce refusée (BandeauRefus.test.tsx).
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(especeStore.getState().edition?.origine.espece).toBe(ALPHA);
+    expect(especeStore.getState().saisie?.seuilMinimal.texte).toBe('600');
   });
 });
 

@@ -3,11 +3,10 @@
 // factice et vraie écriture du classeur, aucun double de l'enregistrement.
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { MESSAGE_ESPECE_DEPLACEE } from '../../base/enregistrerEspece';
 import { ORDRE_ATTRIBUTS } from '../../domaine/especes/affichage';
 import type { Plateforme } from '../../plateforme/types';
 import { baseStore } from '../../store/baseStore';
-import { especeStore } from '../../store/especeStore';
+import { especeStore, MESSAGE_A_VERIFIER } from '../../store/especeStore';
 import { useUiStore } from '../../store/uiStore';
 import { creerBancEspece, type BancEspece } from '../../../tests/fabriques/bancEspece';
 import { avecEspeces } from '../../../tests/fixtures/attributsV2';
@@ -181,7 +180,9 @@ describe('parcours de la fiche espèce, jusqu’au classeur', () => {
       b.etat.temps += 10_000;
 
       fireEvent.click(bouton('Enregistrer les attributs'));
-      const alerte = await screen.findByText(MESSAGE_ESPECE_DEPLACEE, {}, ATTENTE);
+      // Dans le bandeau, avec le nom refusé : la fiche porte déjà l'autre espèce.
+      const refus = `La modification de ${ALPHA} n'a pas été enregistrée. ${MESSAGE_A_VERIFIER}`;
+      const alerte = await screen.findByText(refus, {}, ATTENTE);
       expect(alerte.closest('[role="alert"]')).toBeTruthy();
       expect(panneau()).toBeNull();
       expect(titreFiche()).toBe('Nova fictiva');

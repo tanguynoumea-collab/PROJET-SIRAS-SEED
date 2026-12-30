@@ -250,6 +250,32 @@ describe('BandeauRefus : une espèce refusée', () => {
   });
 });
 
+describe('BandeauRefus : la ligne de l’espèce refusée porte autre chose', () => {
+  it.each([
+    ['une autre espèce', [beta(2), alpha(3)]],
+    ['un autre code', [{ ...alpha(), code: 'ZZZ' }, beta()]],
+    ['plus rien', [beta(3)]],
+  ])('%s : le refus reste, nommé, sur sa fiche comme ailleurs', async (_, especes) => {
+    render(<Shell />);
+    await ecrireEspece();
+    await refuserEspece();
+    const attendu = `${REFUS_ESPECE} ${MESSAGE_A_VERIFIER}`;
+    // D'abord avec la fiche ouverte, puis en y revenant.
+    act(() => baseStore.getState().remplacer(base(2, especes)));
+    for (const partir of [() => ui().aller('tableau'), () => ui().ouvrirEspece(2)]) {
+      expect(textes()).toEqual([attendu]);
+      expect(lu(VERROU)).toBe(0);
+      expect(especeStore.getState().saisie?.seuilMinimal.texte).toBe('600');
+      act(partir);
+    }
+    expect(textes()).toEqual([attendu]);
+    expect(bouton('Revenir à la fiche')).toBeNull();
+    fireEvent.click(bouton('Abandonner la saisie')!);
+    expect(bandeaux()).toHaveLength(0);
+    expect(especeStore.getState().edition).toBeNull();
+  });
+});
+
 describe('BandeauRefus : une espèce à l’issue incertaine', () => {
   async function douterAilleurs() {
     render(<Shell />);
