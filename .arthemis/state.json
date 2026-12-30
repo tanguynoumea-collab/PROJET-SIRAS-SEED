@@ -17,8 +17,8 @@
     "roadmap_projet": "docs/roadmap/ROADMAP_V2.md"
   },
   "route": "full",
-  "phase": "AUDIT_COUNCIL",
-  "phase_status": "retour_gsd",
+  "phase": "AUDIT_SENIOR",
+  "phase_status": "en_cours",
   "cycle": {
     "numero": 3,
     "demarre_le": "2026-12-16T08:15:00Z",
@@ -193,18 +193,6 @@
       "source": "AUDIT_COUNCIL cycle 3",
       "ref": "audits/saas-council-2026-12-30.md",
       "condition_levee": "reponse de Tanguy, au plus tard au go de publication"
-    },
-    {
-      "id": "FIAB-201",
-      "type": "finding",
-      "titre": "Refus d ecriture d une espece jamais affiche si une autre fiche est ouverte, saisie perdue",
-      "gravite": "majeur",
-      "statut": "ouvert",
-      "proprietaire": "ia",
-      "ouvert_le": "2026-12-30T04:44:15Z",
-      "source": "AUDIT_COUNCIL cycle 3",
-      "ref": "audits/saas-council-2026-12-30.md",
-      "condition_levee": "corrige en phase 10.1 et reverifie"
     }
   ],
   "livraisons": [
@@ -313,7 +301,7 @@
     }
   },
   "maj": {
-    "le": "2026-12-30T06:22:44.175Z",
-    "commit": "e434d8b"
+    "le": "2026-12-30T06:49:25Z",
+    "commit": "cadd9f3"
   }
 }
