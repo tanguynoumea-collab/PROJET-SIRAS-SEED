@@ -7,6 +7,7 @@ import { CompteurLots, EtatBase } from './EtatBase';
 import { FrontiereErreur } from './FrontiereErreur';
 import { Rail } from './Rail';
 import { ID_TITRE_ECRAN } from './titreEcran';
+import { useDefilement } from '../navigation/defilement';
 import { Diagnostic } from '../diagnostic/Diagnostic';
 import { PageReglages } from '../reglages/PageReglages';
 import { EcranExport } from '../export/EcranExport';
@@ -46,6 +47,7 @@ function Pastille() {
 }
 
 export function Shell() {
+  useDefilement();
   const ecran = useEcran();
   return (
     <div className="shell">

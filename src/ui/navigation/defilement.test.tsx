@@ -26,6 +26,7 @@ const classeur = classeurV2(
   attributs,
 );
 const pret = () => etatPretV2(classeur);
+const permissionDorigine = especeStore.getState().permission;
 
 /** La hauteur de page, et le journal de ce que l'app y écrit. */
 let hauteur = 0;
@@ -59,7 +60,12 @@ afterEach(async () => {
   vi.unstubAllGlobals();
   Reflect.deleteProperty(document.documentElement, 'scrollTop');
   Reflect.deleteProperty(history, 'scrollRestoration');
-  especeStore.setState({ edition: null, saisie: null, dernierResultat: null });
+  especeStore.setState({
+    edition: null,
+    saisie: null,
+    dernierResultat: null,
+    permission: permissionDorigine,
+  });
   baseStore.setState({ etat: { statut: 'chargement' } });
   useUiStore.getState().changerFiltre({});
   useUiStore.getState().aller('reception');
@@ -261,7 +267,9 @@ describe('la fiche espèce et le retour au tableau de bord (D-19)', () => {
     });
     agir(() => {
       const origine = attributs[0]!;
+      // Sans écriture permise, les champs sont désactivés et aucun ne prend le focus.
       especeStore.setState({
+        permission: () => ({ permis: true, raison: null }),
         edition: { ligne: origine.ligne, origine },
         saisie: saisieInitiale(origine),
       });
