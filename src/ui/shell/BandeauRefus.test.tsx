@@ -381,6 +381,16 @@ describe('BandeauRefus : un geste de lot', () => {
     expect(bandeaux()).toHaveLength(0);
   });
 
+  it('à l’adresse du lot : rien, sauf si la base n’est pas prête', async () => {
+    render(<Shell />);
+    await ecrireGeste();
+    await refuserGeste();
+    expect(bandeaux()).toHaveLength(0);
+    expect(lu(VERROU)).toBe(1);
+    act(() => baseStore.setState({ etat: { statut: 'chargement' } }));
+    expect(textes()).toEqual([`${REFUS_GESTE} ${VERROU}`]);
+  });
+
   it('avec une espèce refusée : deux alertes', async () => {
     render(<Shell />);
     await ecrireEspece();
