@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // Tout ce qui se lit sur le tableau de bord s'ouvre dans le Stock avec le même nombre (D-17, D-18).
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { serieDuJourLocal } from '../../domaine/dates/serie';
 import type { AttributsEspece, Attribut } from '../../domaine/modele/typesV2';
@@ -336,5 +336,70 @@ describe('retour au tableau de bord : on retrouve ce qu’on a laissé (D-20)', 
     plus('Stock par espèce');
     fireEvent.change(trouver(), { target: { value: '' } });
     expect(rangees('Stock par espèce')).toBe(10);
+  });
+});
+
+describe('retour au Stock : recherche et lignes montrées (D-20)', () => {
+  beforeEach(() => {
+    const beaucoup = Array.from({ length: 250 }, (_, i) => lotV2(i + 2));
+    baseStore.setState({ etat: etatPretV2(classeurV2(beaucoup)) });
+  });
+  afterEach(() => {
+    Reflect.deleteProperty(document.documentElement, 'scrollTop');
+  });
+
+  /** Stock, « site » cherché, 200 lignes, puis l'Aide. */
+  function chercherPuisPartir(): void {
+    useUiStore.getState().aller('stock');
+    render(<Shell />);
+    fireEvent.change(recherche(), { target: { value: 'site' } });
+    fireEvent.click(bouton('Afficher plus'));
+    expect(lignes()).toHaveLength(200);
+    act(() => useUiStore.getState().aller('aide'));
+  }
+
+  async function revenir(ecran: string, sens: 'back' | 'forward' = 'back'): Promise<void> {
+    history[sens]();
+    await waitFor(() => expect(useUiStore.getState().ecran).toBe(ecran));
+  }
+
+  it('Précédent rend « site » et 200 lignes, avant que la hauteur soit écrite', async () => {
+    useUiStore.getState().aller('stock');
+    let hauteur = 0;
+    const journal: [number, number][] = [];
+    Object.defineProperty(document.documentElement, 'scrollTop', {
+      configurable: true,
+      get: () => hauteur,
+      set: (v: number) => {
+        hauteur = v;
+        journal.push([v, lignes().length]);
+      },
+    });
+    render(<Shell />);
+    fireEvent.change(recherche(), { target: { value: 'site' } });
+    fireEvent.click(bouton('Afficher plus'));
+    hauteur = 700;
+    act(() => useUiStore.getState().aller('aide'));
+
+    await revenir('stock');
+    expect(recherche().value).toBe('site');
+    expect(lignes()).toHaveLength(200);
+    await waitFor(() => expect(journal.at(-1)).toEqual([700, 200]));
+  });
+
+  it('après une arrivée par un visuel, Précédent puis Suivant ne ressuscitent rien', async () => {
+    chercherPuisPartir();
+    act(() => useUiStore.getState().filtrerStock({ enStock: true }));
+    expect(recherche().value).toBe('');
+    expect(lignes()).toHaveLength(100);
+
+    await revenir('aide');
+    await revenir('stock');
+    expect(recherche().value).toBe('');
+    expect(lignes()).toHaveLength(100);
+    await revenir('aide', 'forward');
+    await revenir('stock', 'forward');
+    expect(recherche().value).toBe('');
+    expect(lignes()).toHaveLength(100);
   });
 });

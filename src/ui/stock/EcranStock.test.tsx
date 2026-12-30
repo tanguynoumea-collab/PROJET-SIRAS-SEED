@@ -88,8 +88,32 @@ describe('EcranStock (format 2)', () => {
     baseStore.setState({ etat: etatPretV2(classeurV2(lots)) });
     render(<EcranStock />);
     expect(screen.getAllByRole('listitem')).toHaveLength(100);
-    fireEvent.click(screen.getByRole('button', { name: 'Afficher 100 de plus' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Afficher plus' }));
     expect(screen.getAllByRole('listitem')).toHaveLength(200);
+  });
+
+  it('grammes de la liste : milliers séparés et trois décimales', () => {
+    baseStore.setState({ etat: etatPretV2(classeurV2([lotV2(2, { masseTrieeG: 1470.125 })])) });
+    render(<EcranStock />);
+    const restant = document.querySelector('.lot-restant')!.textContent!;
+    expect(restant.replace(/\s/g, ' ')).toBe('1 470,125 g');
+  });
+
+  it('recherche sans résultat : la raison, puis « Effacer les filtres » remet tout à zéro', async () => {
+    baseStore.setState({ etat: troisLots() });
+    render(<EcranStock />);
+    const champ = screen.getByRole<HTMLInputElement>('searchbox');
+    fireEvent.change(screen.getByRole('combobox', { name: 'Filtrer par statut' }), {
+      target: { value: 'À trier' },
+    });
+    fireEvent.change(champ, { target: { value: 'zzz' } });
+    expect(await screen.findByText('Aucun lot pour "zzz"')).toBeTruthy();
+    expect(screen.getAllByRole('button', { name: 'Effacer les filtres' })).toHaveLength(1);
+    fireEvent.click(screen.getByRole('button', { name: 'Effacer les filtres' }));
+    expect(champ.value).toBe('');
+    expect(useUiStore.getState().filtre).toEqual({});
+    expect(screen.getAllByRole('listitem')).toHaveLength(3);
+    expect(document.activeElement).toBe(champ);
   });
 
   it('clic sur un lot : ouvre la fiche', () => {
@@ -226,7 +250,7 @@ describe('EcranStock : filtre à plusieurs conditions (D-16, D-18, D-19)', () =>
     const lots = Array.from({ length: 250 }, (_, i) => lotV2(i + 2));
     baseStore.setState({ etat: etatPretV2(classeurV2(lots)) });
     render(<EcranStock />);
-    fireEvent.click(screen.getByRole('button', { name: 'Afficher 100 de plus' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Afficher plus' }));
     fireEvent.change(champ(), { target: { value: 'site' } });
     arriver({ enStock: true, espece: 'Exemplum montanum' });
     expect(champ().value).toBe('');
