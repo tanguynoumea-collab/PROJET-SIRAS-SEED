@@ -59,11 +59,11 @@ Détail complet : [milestones/v1.1-ROADMAP.md](milestones/v1.1-ROADMAP.md).
   3. Elle voit les lots qui vieillissent, du plus urgent au moins urgent, rapportés à la durée de conservation de l'espèce ; sans durée renseignée, l'espèce affiche « non renseigné » et n'est pas classée.
   4. Elle voit trois listes d'alertes : espèces sous leur seuil minimal, lots disponibles jamais comptés ou jamais testés, lots dont le dernier test a plus de 12 mois.
   5. Un stock inconnu et un attribut non renseigné ont chacun leur rendu, jamais un zéro ni un trou ; les chiffres affichés sont ceux du calcul de référence sur la base de recette.
-**Plans:** 11 plans
+**Plans:** 2/11 plans executed
 
 Plans:
-- [ ] 08-01-PLAN.md — Export signé par la v0.2.0 figé en fixture, empreinte principale gelée (vague 1)
-- [ ] 08-02-PLAN.md — Lecture des sept attributs d'espèce, trois états (vague 1)
+- [x] 08-01-PLAN.md — Export signé par la v0.2.0 figé en fixture, empreinte principale gelée (vague 1)
+- [x] 08-02-PLAN.md — Lecture des sept attributs d'espèce, trois états (vague 1)
 - [ ] 08-03-PLAN.md — Empreinte séparée des espèces, perte annoncée au Secours et aux versions (vague 2)
 - [ ] 08-04-PLAN.md — Prédicat unique du Stock filtré, mois calendaires, briques partagées (vague 2)
 - [ ] 08-05-PLAN.md — Synthèse pure du stock, nombre du visuel égal à la liste (vague 3)
@@ -106,7 +106,7 @@ Plans:
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 8. Calculs, tableau de bord et alertes | 0/11 | Planned | - |
+| 8. Calculs, tableau de bord et alertes | 2/11 | In Progress|  |
 | 9. Fiche espèce éditable | 0/? | Not started | - |
 | 10. Finitions, design, audits et publication | 0/? | Not started | - |
 
