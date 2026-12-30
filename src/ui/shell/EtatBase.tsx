@@ -6,6 +6,7 @@ import { baseStore, useEtatBase } from '../../store/baseStore';
 import { useUiStore } from '../../store/uiStore';
 import { BoutonRelire } from '../reglages/BoutonRelire';
 import { quand } from '../base/formaterVersion';
+import { focaliserTitreEcran } from './titreEcran';
 
 const nombre = (n: number): string => new Intl.NumberFormat('fr-FR').format(n);
 
@@ -124,7 +125,10 @@ function BandeauFormat2({ vue }: { vue: VueBase }) {
       <button
         type="button"
         className="btn"
-        onClick={() => void baseStore.getState().masquerBandeauFormat2()}
+        onClick={() => {
+          void baseStore.getState().masquerBandeauFormat2();
+          focaliserTitreEcran();
+        }}
       >
         Compris
       </button>

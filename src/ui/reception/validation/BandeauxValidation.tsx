@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { MESSAGE_LOT_ABSENT_APRES_RETOUR } from '../../../base/enregistrerFiche';
+import { focaliserTitreEcran } from '../../shell/titreEcran';
 
 const CLE_BULLE = 'siras.bulle-ocre-vue';
 let bulleVueEnMemoire = false;
@@ -135,6 +136,7 @@ export function BandeauxValidation(p: Props) {
             onClick={() => {
               marquerBulleVue();
               setBulle(false);
+              focaliserTitreEcran();
             }}
           >
             Compris
