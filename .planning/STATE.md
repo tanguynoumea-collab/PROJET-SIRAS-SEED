@@ -3,15 +3,15 @@ gsd_state_version: 1.0
 milestone: v1.2
 milestone_name: Visualisation du stock
 status: executing
-stopped_at: Phase 8 planifiée (11 plans), exécution commencée
+stopped_at: Phase 9 planifiée (13 plans), contrôle des plans en cours
 last_updated: "2026-12-29T23:57:02.073Z"
-last_activity: 2026-12-29 -- Phase 8 execution started
+last_activity: 2026-12-30 -- Phase 8 exécutée et vérifiée, phase 9 planifiée
 progress:
   total_phases: 3
-  completed_phases: 0
-  total_plans: 11
-  completed_plans: 0
-  percent: 0
+  completed_phases: 1
+  total_plans: 25
+  completed_plans: 12
+  percent: 48
 ---
 
 # État du projet
@@ -21,16 +21,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-12-15)
 
 **Core value:** Une fiche papier photographiée devient un lot juste dans la base Excel, sans ressaisie et sans quitter Claude.
-**Current focus:** Phase 8 — Calculs, tableau de bord et alertes
+**Current focus:** Phase 9 — Fiche espèce éditable
 
 ## Current Position
 
-Phase: 8 of 10 (Calculs, tableau de bord et alertes) — EXECUTING
-Plan: 1 of 11
-Status: Executing Phase 8
-Last activity: 2026-12-29 -- Phase 8 execution started
+Phase: 9 of 10 (Fiche espèce éditable) — PLANNED
+Plan: 0 of 13
+Status: Phase 8 vérifiée sans écart bloquant (4 critères sur 5) ; TDB-04 (critère 3) se termine en phase 9 (D-28)
+Last activity: 2026-12-30 -- Phase 8 exécutée et vérifiée, phase 9 planifiée
 
-Progress: [░░░░░░░░░░] 0%
+Progress: [█████░░░░░] 48%
 
 ## Performance Metrics
 

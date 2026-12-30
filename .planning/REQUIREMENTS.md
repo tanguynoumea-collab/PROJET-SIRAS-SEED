@@ -10,16 +10,16 @@ Exigences du milestone v1.2 « Visualisation du stock ».
 
 ### Tableau de bord (TDB)
 
-- [ ] **TDB-01**: L'utilisatrice ouvre un écran « Tableau de bord » depuis le menu ; chaque visuel ouvre le Stock filtré sur les lots concernés.
-- [ ] **TDB-02**: Pour chaque espèce, elle voit le stock trié et brut restant, le nombre de lots et le nombre de plants possibles quand graines par gramme et taux de germination sont connus.
-- [ ] **TDB-03**: Elle voit les lots qui vieillissent : âge depuis la réception rapporté à la durée de conservation de l'espèce, du plus urgent au moins urgent.
+- [x] **TDB-01**: L'utilisatrice ouvre un écran « Tableau de bord » depuis le menu ; chaque visuel ouvre le Stock filtré sur les lots concernés.
+- [x] **TDB-02**: Pour chaque espèce, elle voit le stock trié et brut restant, le nombre de lots et le nombre de plants possibles quand graines par gramme et taux de germination sont connus.
+- [x] **TDB-03**: Elle voit les lots qui vieillissent : âge depuis la réception rapporté à la durée de conservation de l'espèce, du plus urgent au moins urgent.
 - [ ] **TDB-04**: Un stock inconnu et un attribut d'espèce non renseigné ont chacun leur rendu propre, jamais un zéro ni un trou.
 
 ### Alertes (ALR)
 
-- [ ] **ALR-01**: Elle voit la liste des espèces dont le stock trié restant est sous leur seuil minimal.
-- [ ] **ALR-02**: Elle voit la liste des lots disponibles jamais comptés ou jamais testés.
-- [ ] **ALR-03**: Elle voit la liste des lots dont le dernier test de germination a plus de 12 mois.
+- [x] **ALR-01**: Elle voit la liste des espèces dont le stock trié restant est sous leur seuil minimal.
+- [x] **ALR-02**: Elle voit la liste des lots disponibles jamais comptés ou jamais testés.
+- [x] **ALR-03**: Elle voit la liste des lots dont le dernier test de germination a plus de 12 mois.
 
 ### Espèces (ESP)
 
@@ -29,7 +29,7 @@ Exigences du milestone v1.2 « Visualisation du stock ».
 
 ### Calculs (CALC)
 
-- [ ] **CALC-01**: Stock par espèce, plants possibles, âge relatif et alertes sont calculés dans un module pur du domaine, testé, en parité avec un calcul de référence sur la base de recette.
+- [x] **CALC-01**: Stock par espèce, plants possibles, âge relatif et alertes sont calculés dans un module pur du domaine, testé, en parité avec un calcul de référence sur la base de recette.
 
 ### Finitions (FIN, backlog 999.5)
 
@@ -86,14 +86,14 @@ Reportés, suivis mais hors de cette feuille de route.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| TDB-01 | Phase 8 | Pending |
-| TDB-02 | Phase 8 | Pending |
-| TDB-03 | Phase 8 | Pending |
-| TDB-04 | Phase 8 | Pending |
-| ALR-01 | Phase 8 | Pending |
-| ALR-02 | Phase 8 | Pending |
-| ALR-03 | Phase 8 | Pending |
-| CALC-01 | Phase 8 | Pending |
+| TDB-01 | Phase 8 | Complete |
+| TDB-02 | Phase 8 | Complete |
+| TDB-03 | Phase 8 | Complete |
+| TDB-04 | Phase 9 | Pending |
+| ALR-01 | Phase 8 | Complete |
+| ALR-02 | Phase 8 | Complete |
+| ALR-03 | Phase 8 | Complete |
+| CALC-01 | Phase 8 | Complete |
 | ESP-01 | Phase 9 | Pending |
 | ESP-02 | Phase 9 | Pending |
 | ESP-03 | Phase 9 | Pending |

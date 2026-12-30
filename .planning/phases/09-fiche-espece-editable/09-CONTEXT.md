@@ -36,7 +36,8 @@ plants (ESP-04) ; finitions DR2 et champs FIN-01 (phase 10).
 - **D-06:** Un seul enregistrement par fiche, tous champs groupés. Aucun changement : rien n'est écrit, « Aucun changement à
   enregistrer ». Un texte égal après retrait des espaces de bord n'est pas un changement.
 - **D-07:** Valeurs admises : durée entière strictement positive (mois) ; seuil strictement positif (g), virgule ou point décimal
-  comme les autres saisies de masse ; textes sans espaces de bord, nettoyés, 200 caractères au plus. Toute autre saisie est une erreur
+  et deux décimales au plus (jamais d'arrondi en silence, contrairement à `analyserPoids`) ; « 1 000 » est admis quand l'espace sépare
+  des groupes de trois chiffres, car l'app affiche les nombres ainsi ; textes sans espaces de bord, nettoyés, 200 caractères au plus. Toute autre saisie est une erreur
   affichée sous le champ, jamais corrigée en silence.
 - **D-08:** Une colonne d'attribut dont une cellule porte une formule est aujourd'hui classée « calculée » par le lecteur (`schema.ts`,
   `avecFormule`), et toute la colonne est lue « non renseigné ». Pour `TabEspeces`, la valeur de chaque cellule est lue quand même ;
@@ -61,7 +62,8 @@ plants (ESP-04) ; finitions DR2 et champs FIN-01 (phase 10).
 - **D-15:** Colonnes, ordre des attributs, champs « Avant : », « Vider » / « Rétablir », récapitulatif, propositions des valeurs déjà
   saisies, focus et vocabulaire : plan de design 16.6, 16.8, 16.9 et 16.11, à la lettre. Un attribut vide s'écrit « non renseigné ».
 - **D-16:** Lots de la fiche : lots encore en stock, dix lignes, puis « Voir les n lots dans le Stock » avec le filtre espèce +
-  « Encore en stock ». Une ligne ouvre la fiche du lot. Sans lot : « Aucun lot de cette espèce ».
+  « Encore en stock ». Une ligne ouvre la fiche du lot. Sans lot : « Aucun lot de cette espèce » ; si elle
+  n'a que des lots épuisés ou clôturés : « Plus aucun lot en stock ».
 - **D-17:** Quitter la fiche ou changer d'espèce avec une saisie en cours suit le comportement actuel du panneau de geste. Pas de
   nouveau mécanisme.
 - **D-18:** « Espèce suivante à renseigner », après un enregistrement réussi : la suivante, dans l'ordre de « Stock par espèce », qui a
@@ -84,10 +86,11 @@ plants (ESP-04) ; finitions DR2 et champs FIN-01 (phase 10).
 ### Écarts de la vérification de la phase 8 (08-VERIFICATION.md)
 - **D-28 (E1, TDB-04, critère 3 de la phase 8) :** les espèces qui ont des lots encore en stock et pas de durée valide se retrouvent
   une par une depuis « Ce qui vieillit » : le nombre « Durée de conservation non renseignée pour n espèces » déplie leur liste (dix
-  lignes puis « Afficher plus »), chaque ligne porte « non renseigné » et ouvre la fiche. Replié par défaut. Idem au premier jour, sous
+  lignes puis « Afficher plus »), chaque ligne porte « non renseigné », ou « illisible » si la
+  durée l'est, et ouvre la fiche. Replié par défaut. Idem au premier jour, sous
   l'invitation. TDB-04 reste ouverte jusque-là et s'ajoute aux exigences de la phase 9.
-- **D-29 (E3) :** un lot dépassé de quelques jours s'affiche « 36 / 36 mois ». La ligne dit alors « durée atteinte ce mois-ci » ou une
-  formulation équivalente ; un lot classé dépassé n'affiche jamais deux nombres égaux sans explication. Le classement ne change pas.
+- **D-29 (E3) :** un lot dépassé de quelques jours s'affiche « 36 / 36 mois ». La ligne dit alors « 36 mois dépassés depuis
+  moins d'un mois » ; un lot classé dépassé n'affiche jamais deux nombres égaux sans explication. Le classement ne change pas.
 - **D-30 (E2) :** colonnes de l'histogramme de 24 px au moins. 12 et 13 colonnes tiennent sans défilement à 1280 et 375 px (13 dès
   janvier 2027 sur la vraie base) ; sur téléphone, le graphique peut empiéter sur le retrait de sa carte. Au-delà, il défile.
 - **D-31 (E4) :** le comparateur de parité couvre aussi l'âge et la durée en mois, les espèces suivies, les espèces sans durée et
