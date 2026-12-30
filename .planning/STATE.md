@@ -2,16 +2,15 @@
 gsd_state_version: 1.0
 milestone: v1.2
 milestone_name: Visualisation du stock
-status: executing
-stopped_at: Phase 10, code et revue de design terminés ; gate puis audits
-last_updated: "2026-12-29T23:57:02.073Z"
+status: Code terminé et vérifié ; restent le gate, les audits et la publication
+stopped_at: Phase 10.1 terminée et vérifiée ; gate et audit senior en cours, puis go de publication
+last_updated: "2026-12-30T06:45:28.616Z"
 last_activity: 2026-12-30 -- Phase 10 planifiée et contrôlée
 progress:
-  total_phases: 3
-  completed_phases: 2
-  total_plans: 35
-  completed_plans: 35
-  percent: 100
+  total_phases: 9
+  completed_phases: 4
+  total_plans: 40
+  completed_plans: 40
 ---
 
 # État du projet
@@ -222,6 +221,7 @@ Recent decisions affecting current work:
 - [Phase 07.5]: 07.5 D-01 : photo d'une autre fiche départagée par la ligne (ligneRelueConforme, mode 'ajout') dans preuveParLaPhoto
 - [Phase 07]: B1 résolu sans inventaire à jour (Tanguy 15/12) : base livrée = base du 15 octobre rejouée
 - [Phase 9]: Fiche espèce : vider un attribut déjà renseigné est permis, par un bouton explicite qui montre l'ancienne valeur (Tanguy, 28/12/2026, extension de la décision 6 du cadrage 3)
+- [Phase 10.1]: Refus d'espèce gardé et nommé par le bandeau quand sa ligne porte autre chose (cadd9f3) ; restent à trancher : geste incertain relu d'un autre écran, sortie refusée hors de Sorties, second de deux mouvements identiques
 
 ### Pending Todos
 
@@ -254,6 +254,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-12-28T22:35:39.646Z
-Stopped at: Conseil d'approche du cycle 3 rendu, plan de design en cours
+Last session: 2026-12-30T06:45:28.611Z
+Stopped at: Phase 10.1 terminée et vérifiée ; gate et audit senior en cours, puis go de publication
 Resume file: None
