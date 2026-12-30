@@ -14,7 +14,12 @@ import { ajouterLignes } from '../domaine/xlsx/ajouterLignes';
 import { creerClaudeFactice } from '../plateforme/factice/creerClaudeFactice';
 import type { EtatCapacite, NomCapacite, Plateforme } from '../plateforme/types';
 import { baseStore, MESSAGE_ECRITURE_EN_COURS } from './baseStore';
-import { creerSortiesStore, MESSAGE_BASE_A_RELIRE, MESSAGE_DEJA_EN_COURS } from './sortiesStore';
+import {
+  creerSortiesStore,
+  lotSortieEnAttente,
+  MESSAGE_BASE_A_RELIRE,
+  MESSAGE_DEJA_EN_COURS,
+} from './sortiesStore';
 
 const MAINTENANT = new Date(2026, 11, 7, 9, 0);
 
@@ -194,6 +199,80 @@ describe('sortiesStore : état et permission', () => {
     expect(b.store.getState().formulaire.brut).toBe(false);
   });
 
+  it('preremplirLot sur un autre lot : tout repart de zéro, sauf la destination (10.1.1 D-02)', async () => {
+    const b = await creerBanc();
+    const [un, deux] = [b.lotDe('disponible'), b.lotDe('a_trier')];
+    const store = b.store.getState();
+    store.modifier({ masseTexte: '40' });
+    store.preremplirLot(un.ligne);
+    // Rien n'était choisi : la masse tapée avant de choisir le lot reste.
+    expect(b.store.getState().formulaire).toMatchObject({
+      lot: un.lot.identifiant,
+      masseTexte: '40',
+    });
+    store.modifier({
+      destination: 'Ailleurs',
+      destinationHorsListeConfirmee: true,
+      remarque: 'x',
+      type: 'vente',
+      doublonConfirme: true,
+    });
+    store.preremplirLot(un.ligne);
+    expect(b.store.getState().formulaire).toMatchObject({ masseTexte: '40', remarque: 'x' });
+    store.preremplirLot(deux.ligne);
+    expect(b.store.getState().formulaire).toMatchObject({
+      lot: deux.lot.identifiant,
+      type: 'sortie chantier',
+      masseTexte: '',
+      destination: 'Ailleurs',
+      destinationHorsListeConfirmee: false,
+      remarque: '',
+      doublonConfirme: false,
+    });
+  });
+
+  it.each([
+    ['une sortie en cours', { enregistrementEnCours: 'sortie' as const }, false],
+    ['une annulation en cours', { enregistrementEnCours: 4 }, true],
+    [
+      'une sortie refusée',
+      { dernierResultat: { type: 'refus' as const, message: 'x', lot: 'A' } },
+      false,
+    ],
+    ['une annulation refusée', { dernierResultat: { type: 'refus' as const, message: 'x' } }, true],
+  ])('preremplirLot avec %s (10.1.1 D-01)', async (_, etat, change) => {
+    const b = await creerBanc();
+    b.store.getState().modifier({ lot: 'A', masseTexte: '40' });
+    b.store.setState(etat);
+    b.store.getState().preremplirLot(b.lotDe('disponible').ligne);
+    const { lot, masseTexte } = b.store.getState().formulaire;
+    expect([lot, masseTexte]).toEqual(
+      change ? [b.lotDe('disponible').lot.identifiant, ''] : ['A', '40'],
+    );
+  });
+
+  it('abandonner vide la saisie et son refus, sauf pendant l’écriture ou dans le doute', async () => {
+    const b = await creerBanc();
+    const refus = { type: 'refus' as const, message: 'x', lot: 'A' };
+    b.store.getState().modifier({ lot: 'A', masseTexte: '40' });
+    for (const etat of [
+      { enregistrementEnCours: 'sortie' as const },
+      { bloqueJusquaRelecture: true },
+    ]) {
+      b.store.setState({ enregistrementEnCours: null, dernierResultat: refus, ...etat });
+      b.store.getState().abandonner();
+      expect(b.store.getState()).toMatchObject({
+        dernierResultat: refus,
+        formulaire: { lot: 'A', masseTexte: '40' },
+      });
+    }
+    b.store.setState({ bloqueJusquaRelecture: false });
+    expect(lotSortieEnAttente(b.store.getState())).toBe('A');
+    b.store.getState().abandonner();
+    expect(lotSortieEnAttente(b.store.getState())).toBeNull();
+    expect(b.store.getState().formulaire).toMatchObject({ lot: '', masseTexte: '' });
+  });
+
   it('modifier la destination remet la confirmation hors liste à false', async () => {
     const b = await creerBanc();
     b.store.getState().modifier({ destination: 'Ailleurs' });
@@ -294,6 +373,7 @@ describe('sortiesStore : valider', () => {
     expect(b.store.getState().dernierResultat).toEqual({
       type: 'refus',
       message: MESSAGE_ECRITURE_EN_COURS,
+      lot: b.store.getState().formulaire.lot,
     });
     expect(b.seq()).toBe(avant);
     expect(baseStore.getState().ecritureEnCours).toBe('reception');
@@ -308,6 +388,7 @@ describe('sortiesStore : valider', () => {
     expect(b.store.getState().dernierResultat).toEqual({
       type: 'refus',
       message: MESSAGE_DEJA_EN_COURS,
+      lot: b.store.getState().formulaire.lot,
     });
     expect((await premier)?.type).toBe('enregistree');
   });
@@ -390,6 +471,7 @@ describe('sortiesStore : annuler et incertitude', () => {
     expect(b.store.getState().dernierResultat).toEqual({
       type: 'refus',
       message: MESSAGE_BASE_A_RELIRE,
+      lot: b.store.getState().formulaire.lot,
     });
     expect(await b.store.getState().annuler(mouvementV2(2))).toBeNull();
     await b.store.getState().relireBase();
@@ -551,6 +633,7 @@ describe('sortiesStore : base à jour avant d’écrire et relecture ratée (04.
     expect(b.store.getState().dernierResultat).toEqual({
       type: 'refus',
       message: MESSAGE_BASE_EN_REPLI,
+      lot: b.store.getState().formulaire.lot,
     });
     expect(spy).not.toHaveBeenCalled();
   });
@@ -592,6 +675,7 @@ describe('sortiesStore : base à jour avant d’écrire et relecture ratée (04.
     expect(b.store.getState().dernierResultat).toEqual({
       type: 'refus',
       message: MESSAGES_DEPOT.injoignable,
+      lot: b.store.getState().formulaire.lot,
     });
     expect(baseStore.getState().ecritureEnCours).toBeNull();
     expect(b.store.getState().enregistrementEnCours).toBeNull();
@@ -609,6 +693,7 @@ describe('sortiesStore : base à jour avant d’écrire et relecture ratée (04.
     expect(b.store.getState().dernierResultat).toEqual({
       type: 'refus',
       message: MESSAGE_BASE_EN_REPLI,
+      lot: b.store.getState().formulaire.lot,
     });
     expect(spy).not.toHaveBeenCalled();
   });

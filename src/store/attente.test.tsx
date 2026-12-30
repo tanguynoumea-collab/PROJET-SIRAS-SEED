@@ -6,7 +6,7 @@ import type { AttributsEspece, LotV2 } from '../domaine/modele/typesV2';
 import type { Plateforme } from '../plateforme/types';
 import { classeurV2, etatPretV2, listesV2, lotV2 } from '../../tests/fabriques/baseDeTestV2';
 import { attributsV2 } from '../../tests/fabriques/classeurV2';
-import { useRaisonVerrou, useRefusEnAttente } from './attente';
+import { useRaisonSortie, useRaisonVerrou, useRefusEnAttente } from './attente';
 import { baseStore } from './baseStore';
 import { especeStore, MESSAGE_A_VERIFIER } from './especeStore';
 import { gesteStore, MESSAGE_LOT_DEPLACE } from './gesteStore';
@@ -15,6 +15,7 @@ import {
   MESSAGE_BASE_A_RELIRE,
   MESSAGE_REFUS_EN_ATTENTE,
 } from './messages';
+import { sortiesStore } from './sortiesStore';
 
 const ALPHA = 'Exemplum montanum';
 const BETA = 'Alia fictiva';
@@ -52,6 +53,7 @@ afterEach(() => {
   cleanup();
   especeStore.setState(especeStore.getInitialState(), true);
   gesteStore.setState(gesteStore.getInitialState(), true);
+  sortiesStore.setState(sortiesStore.getInitialState(), true);
   baseStore.setState({ etat: { statut: 'chargement' }, ecritureEnCours: null });
 });
 
@@ -185,5 +187,67 @@ describe('useRaisonVerrou', () => {
     expect(result.current.raison).toBe(MESSAGE_BASE_A_RELIRE);
     act(() => baseStore.setState({ ecritureEnCours: 'reception' }));
     expect(result.current.raison).toBe(MESSAGE_ATTENDRE_ECRITURE);
+  });
+});
+
+describe('une sortie refusée (10.1.1)', () => {
+  const lireSortie = () =>
+    renderHook(() => ({
+      refus: useRefusEnAttente(),
+      gestes: useRaisonVerrou(),
+      sorties: useRaisonSortie(),
+    }));
+  const refuserSortie = (message = VERROU) =>
+    sortiesStore.setState({ dernierResultat: { type: 'refus', message, lot: LOT } });
+
+  it('attend avec son lot, et ne bloque que les sorties', () => {
+    const { result } = lireSortie();
+    expect(result.current).toEqual({ refus: [], gestes: null, sorties: null });
+    act(() => refuserSortie());
+    expect(result.current).toEqual({
+      refus: [
+        {
+          genre: 'sortie',
+          ligne: null,
+          nom: LOT,
+          message: VERROU,
+          incertaine: false,
+          ficheDisparue: false,
+        },
+      ],
+      gestes: null,
+      sorties: MESSAGE_REFUS_EN_ATTENTE,
+    });
+  });
+
+  it('une annulation refusée n’attend rien, et une espèce refusée ne bloque pas les sorties', () => {
+    const { result } = lireSortie();
+    act(() => sortiesStore.setState({ dernierResultat: { type: 'refus', message: VERROU } }));
+    act(() => refuserEspece());
+    expect(result.current.refus.map((r) => r.genre)).toEqual(['espece']);
+    expect(result.current.sorties).toBeNull();
+  });
+
+  it('issue incertaine : relire d’abord ; le doute d’une annulation n’est pas le sien', () => {
+    const { result } = lireSortie();
+    const doute = { bloqueJusquaRelecture: true, messageIncertain: COUPURE };
+    act(() => {
+      refuserSortie(COUPURE);
+      sortiesStore.setState(doute);
+    });
+    expect(result.current.refus).toMatchObject([{ genre: 'sortie', incertaine: true }]);
+    expect(result.current.sorties).toBe(MESSAGE_BASE_A_RELIRE);
+    act(() => refuserSortie(MESSAGE_BASE_A_RELIRE));
+    expect(result.current.refus).toMatchObject([{ genre: 'sortie', incertaine: false }]);
+  });
+
+  it('pendant son écriture : rien n’attend, les sorties patientent', () => {
+    const { result } = lireSortie();
+    act(() => refuserSortie());
+    act(() => sortiesStore.setState({ enregistrementEnCours: 'sortie' }));
+    expect(result.current.refus).toEqual([]);
+    expect(result.current.sorties).toBe(MESSAGE_ATTENDRE_ECRITURE);
+    act(() => sortiesStore.setState({ enregistrementEnCours: 4, dernierResultat: null }));
+    expect(result.current.sorties).toBeNull();
   });
 });

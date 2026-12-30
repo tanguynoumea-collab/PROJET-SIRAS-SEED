@@ -1,4 +1,4 @@
-// Un refus d'espèce ou de geste dont la fiche n'est pas à l'écran (10.1 D-01, D-02), et le sort d'une
+// Un refus d'espèce, de geste ou de sortie qui n'est pas à l'écran (10.1 D-01, D-02), et le sort d'une
 // modification d'espèce connu après relecture (10.1 D-08). Jamais en double avec la fiche.
 import type { ReactNode } from 'react';
 import { AlertTriangle, Info } from 'lucide-react';
@@ -16,6 +16,7 @@ import {
   type SortModification,
 } from '../../store/especeStore';
 import { gesteStore } from '../../store/gesteStore';
+import { sortiesStore } from '../../store/sortiesStore';
 import { useUiStore } from '../../store/uiStore';
 import { focaliserTitreEcran } from './titreEcran';
 
@@ -48,7 +49,8 @@ function premierePhrase({ genre, nom, incertaine }: RefusEnAttente): string {
     const sujet = nom === null ? "La modification de l'espèce" : `La modification de ${nom}`;
     return `${sujet} ${incertaine ? "n'est peut-être pas enregistrée" : "n'a pas été enregistrée"}.`;
   }
-  const sujet = nom === null ? 'Le geste sur le lot' : `Le geste sur le lot ${nom}`;
+  const acte = genre === 'geste' ? 'Le geste' : 'Le mouvement';
+  const sujet = nom === null ? `${acte} sur le lot` : `${acte} sur le lot ${nom}`;
   return `${sujet} ${incertaine ? "n'est peut-être pas enregistré" : "n'a pas été enregistré"}.`;
 }
 
@@ -56,20 +58,21 @@ function Refus({ refus }: { refus: RefusEnAttente }) {
   const { genre, ligne, message, incertaine, ficheDisparue } = refus;
   const suite = message === MESSAGE_NON_RETROUVEE ? SUITE_NON_RETROUVEE : message;
   const revenir = (): void => {
-    const { ouvrirEspece, ouvrirLot } = useUiStore.getState();
-    if (genre === 'espece') ouvrirEspece(ligne);
+    const { aller, ouvrirEspece, ouvrirLot } = useUiStore.getState();
+    if (ligne === null) aller('sorties');
+    else if (genre === 'espece') ouvrirEspece(ligne);
     else ouvrirLot(ligne);
   };
   const abandonner = (): void => {
-    if (genre === 'espece') especeStore.getState().abandonner();
-    else gesteStore.getState().abandonner();
+    const stores = { espece: especeStore, geste: gesteStore, sortie: sortiesStore };
+    stores[genre].getState().abandonner();
     focaliserTitreEcran();
   };
   return (
     <Bandeau ton={incertaine ? 'attention' : 'erreur'} texte={`${premierePhrase(refus)} ${suite}`}>
       {ficheDisparue ? null : (
         <button type="button" className="btn" onClick={revenir}>
-          Revenir à la fiche
+          {genre === 'sortie' ? 'Revenir au mouvement' : 'Revenir à la fiche'}
         </button>
       )}
       {incertaine ? null : (
@@ -139,10 +142,12 @@ export function BandeauRefus() {
   const especeAffichee = useEspeceAffichee();
   const basePrete = useEtatBase().statut === 'pret';
   // L'écran Sorties se sert aussi de `ligneLot`, sans montrer la fiche du lot.
+  const surSorties = useUiStore((s) => s.ecran === 'sorties');
   const lotAffiche = useUiStore((s) => (s.ecran === 'stock' ? s.ligneLot : null));
 
   const surSaFiche = ({ genre, ligne, ficheDisparue }: RefusEnAttente): boolean => {
     if (!basePrete || ficheDisparue) return false;
+    if (genre === 'sortie') return surSorties;
     return genre === 'espece' ? especeAffichee?.ligne === ligne : lotAffiche === ligne;
   };
 

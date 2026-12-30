@@ -4,7 +4,7 @@ import { ligneEspeceDuLot } from '../../domaine/especes/ficheEspece';
 import { construireFicheLot } from '../../domaine/fiche/ficheLot';
 import type { ActionFiche } from '../../domaine/fiche/ficheLot';
 import { analyserPoids } from '../../domaine/mouvements/masse';
-import { useRaisonVerrou } from '../../store/attente';
+import { useRaisonSortie, useRaisonVerrou } from '../../store/attente';
 import { baseStore, useEtatBase } from '../../store/baseStore';
 import { gesteStore, useGeste } from '../../store/gesteStore';
 import { sortiesStore } from '../../store/sortiesStore';
@@ -60,6 +60,7 @@ export function FicheLotVue({ ligne }: { ligne: number }) {
   const formulaire = useGeste((g) => g.formulaire);
   const dernierResultat = useGeste((g) => g.dernierResultat);
   const raisonVerrou = useRaisonVerrou();
+  const verrouSortie = useRaisonSortie();
   const refPrincipal = useRef<HTMLButtonElement>(null);
   const refMenu = useRef<HTMLButtonElement>(null);
   const refTests = useRef<HTMLButtonElement>(null);
@@ -193,18 +194,27 @@ export function FicheLotVue({ ligne }: { ligne: number }) {
   }
   const permission = sortiesStore.getState().permission();
   // Un geste attend sur un autre lot, ou une écriture est en cours : aucun autre geste ne s'ouvre
-  // (10.1 D-04). « Enregistrer une sortie » n'en est pas un.
+  // (10.1 D-04). « Enregistrer une sortie » n'en est pas un : elle a sa propre raison (10.1.1 D-04).
   const principaleEstGeste =
     fiche.actionPrincipale !== null && fiche.actionPrincipale !== 'enregistrer_sortie';
   const raisonGestes =
     principaleEstGeste || fiche.autresActions.some((a) => GESTES_DU_MENU.has(a))
       ? raisonVerrou
       : null;
-  const principaleBloquee = !permission.permis || (principaleEstGeste && raisonGestes !== null);
+  const principaleEstSortie = fiche.actionPrincipale === 'enregistrer_sortie';
+  const raisonSortie =
+    principaleEstSortie || fiche.autresActions.some((a) => !GESTES_DU_MENU.has(a))
+      ? verrouSortie
+      : null;
+  const principaleBloquee =
+    !permission.permis ||
+    (principaleEstGeste && raisonGestes !== null) ||
+    (principaleEstSortie && raisonSortie !== null);
   // Une seule raison à la fois : celle de la base d'abord.
   const raisonActions =
     (fiche.actionPrincipale !== null && !permission.permis ? permission.raison : null) ??
-    raisonGestes;
+    raisonGestes ??
+    raisonSortie;
   const negatif = fiche.controles.find((c) => c.code === 'restant_negatif');
   const aTrier = fiche.statut === 'À trier';
   const secondaire = [
@@ -297,6 +307,7 @@ export function FicheLotVue({ ligne }: { ligne: number }) {
             actions={fiche.autresActions}
             boutonRef={refMenu}
             raisonGestes={raisonGestes}
+            raisonSortie={raisonSortie}
             onChoix={() => {
               origine.current = 'menu';
             }}

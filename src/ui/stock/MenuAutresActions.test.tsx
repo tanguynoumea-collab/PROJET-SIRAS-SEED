@@ -89,6 +89,27 @@ describe('MenuAutresActions', () => {
     expect(onChoix).toHaveBeenLastCalledWith('sortie_brut');
   });
 
+  it('sorties désactivées : elles n’ouvrent rien ; les gestes marchent (10.1.1 D-04)', () => {
+    const ouvrirSortie = vi.fn();
+    useUiStore.setState({ ouvrirSortie });
+    render(
+      <MenuAutresActions
+        ligne={5}
+        raisonSortie="Une sortie attend."
+        actions={['saisir_test', 'sortie_brut', 'corriger_masse']}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Autres actions' }));
+    for (const name of ['Sortie de brut…', 'Corriger la masse (ajustement)']) {
+      const entree = screen.getByRole('menuitem', { name });
+      expect(entree.getAttribute('aria-disabled')).toBe('true');
+      fireEvent.click(entree);
+    }
+    expect(ouvrirSortie).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Saisir un test' }));
+    expect(gesteStore.getState().geste).toEqual({ type: 'test', ligne: 5 });
+  });
+
   it('gestes désactivés : ils n’ouvrent rien, le menu reste ouvert ; les sorties marchent', () => {
     const ouvrirSortie = vi.fn();
     useUiStore.setState({ ouvrirSortie });

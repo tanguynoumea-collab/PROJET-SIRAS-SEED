@@ -44,7 +44,8 @@ export interface FormulaireMouvement {
 
 export type ResultatMouvement =
   | { type: 'succes'; message: string; identifiant: string; ligneMouvement: number }
-  | { type: 'refus'; message: string }
+  /** `lot` : le lot de la sortie refusée ; absent pour une annulation (10.1.1 D-01). */
+  | { type: 'refus'; message: string; lot?: string }
   | null;
 
 export interface DependancesSorties {
@@ -64,11 +65,21 @@ export interface SortiesEtat {
   modifier(champs: Partial<FormulaireMouvement>): void;
   preremplirLot(ligne: number, type?: TypeSaisi, brut?: boolean): void;
   reinitialiser(): void;
+  /** Geste explicite : vide la saisie et son refus, sauf écriture en cours ou issue incertaine. */
+  abandonner(): void;
   controler(): ResultatControleMouvement | null;
   valider(): Promise<IssueMouvement | null>;
   /** Annule ce mouvement s'il est toujours à sa ligne dans la base relue (10.1 D-14). */
   annuler(mouvement: MouvementAffiche): Promise<IssueMouvement | null>;
   relireBase(): Promise<ResultatRelecture>;
+}
+
+/** Le lot d'une sortie refusée, ou à l'issue incertaine, qui attend une décision ; `null` : aucune. */
+export function lotSortieEnAttente(
+  s: Pick<SortiesEtat, 'enregistrementEnCours' | 'dernierResultat'>,
+): string | null {
+  if (s.enregistrementEnCours === 'sortie' || s.dernierResultat?.type !== 'refus') return null;
+  return s.dernierResultat.lot ?? null;
 }
 
 const nombre = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 2 });
@@ -120,15 +131,18 @@ export function creerSortiesStore(): UseBoundStore<StoreApi<SortiesEtat>> {
   const horloge = (): Date => (deps === null ? new Date() : deps.horloge());
 
   return create<SortiesEtat>((set, get) => {
-    const refusLocal = (message: string): null => {
-      set({ dernierResultat: { type: 'refus', message } });
-      return null;
-    };
-
     async function executer(
       demande: DemandeMouvement,
       cle: 'sortie' | number,
     ): Promise<IssueMouvement | null> {
+      const refuser = (message: string): void =>
+        set({
+          dernierResultat: {
+            type: 'refus',
+            message,
+            ...(demande.type === 'mouvement' ? { lot: demande.saisie.lot } : {}),
+          },
+        });
       const r = await executerEcriture<IssueMouvement>({
         cle: 'sortie',
         permission: () => get().permission(),
@@ -138,14 +152,15 @@ export function creerSortiesStore(): UseBoundStore<StoreApi<SortiesEtat>> {
         ecrire: (base, depot) => enregistrerMouvement(demande, { depot, base, horloge }),
         messageErreurInattendue: (detail) =>
           `La sortie n'a pas pu être préparée : ${detail}. Réessayez.`,
-        surIncertaine: (issue) =>
-          set({
-            bloqueJusquaRelecture: true,
-            messageIncertain: issue.message,
-            dernierResultat: { type: 'refus', message: issue.message },
-          }),
+        surIncertaine: (issue) => {
+          set({ bloqueJusquaRelecture: true, messageIncertain: issue.message });
+          refuser(issue.message);
+        },
       });
-      if (r.type === 'refus_local') return refusLocal(r.message);
+      if (r.type === 'refus_local') {
+        refuser(r.message);
+        return null;
+      }
       const { issue } = r;
       if (issue.type === 'enregistree') {
         const suffixe =
@@ -164,7 +179,7 @@ export function creerSortiesStore(): UseBoundStore<StoreApi<SortiesEtat>> {
           },
         });
       } else if (issue.type === 'refusee') {
-        set({ dernierResultat: { type: 'refus', message: issue.message } });
+        refuser(issue.message);
       }
       return issue;
     }
@@ -246,12 +261,17 @@ export function creerSortiesStore(): UseBoundStore<StoreApi<SortiesEtat>> {
       },
 
       preremplirLot(ligne, type, brut) {
+        // 10.1.1 D-01 : la masse d'une sortie en cours ou refusée ne passe jamais sur un autre lot.
+        if (get().enregistrementEnCours === 'sortie' || lotSortieEnAttente(get()) !== null) return;
         const etat = baseStore.getState().etat;
         if (etat.statut !== 'pret') return;
         const calcule = etat.vue?.parLigne.get(ligne);
         if (calcule === undefined) return;
+        const avant = get().formulaire;
+        const autreLot =
+          avant.lot !== '' && cleIdentifiant(avant.lot) !== cleIdentifiant(calcule.lot.identifiant);
         const formulaire: FormulaireMouvement = {
-          ...get().formulaire,
+          ...(autreLot ? formulaireVide(horloge, avant.destination) : avant),
           lot: calcule.lot.identifiant,
           brut: brut === true && calcule.famille === 'a_trier',
         };
@@ -265,6 +285,13 @@ export function creerSortiesStore(): UseBoundStore<StoreApi<SortiesEtat>> {
 
       reinitialiser() {
         set({ formulaire: formulaireVide(horloge, get().formulaire.destination) });
+      },
+
+      abandonner() {
+        const s = get();
+        if (s.enregistrementEnCours === 'sortie' || s.bloqueJusquaRelecture) return;
+        s.reinitialiser();
+        set({ dernierResultat: null });
       },
 
       controler() {

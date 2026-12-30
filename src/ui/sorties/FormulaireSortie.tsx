@@ -5,7 +5,7 @@ import { TYPES_SAISIS } from '../../domaine/mouvements/controlerMouvement';
 import type { ProblemeMouvement, TypeSaisi } from '../../domaine/mouvements/controlerMouvement';
 import { cleIdentifiant } from '../../domaine/stock/identifiant';
 import { useEtatBase } from '../../store/baseStore';
-import { sortiesStore, useSorties } from '../../store/sortiesStore';
+import { lotSortieEnAttente, sortiesStore, useSorties } from '../../store/sortiesStore';
 import { useUiStore } from '../../store/uiStore';
 import { focaliserMessage } from '../focusMessage';
 import { BoutonRelire } from '../reglages/BoutonRelire';
@@ -86,6 +86,7 @@ export function FormulaireSortie() {
   const bloque = useSorties((s) => s.bloqueJusquaRelecture);
   const messageIncertain = useSorties((s) => s.messageIncertain);
   const resultat = useSorties((s) => s.dernierResultat);
+  const enAttente = useSorties((s) => lotSortieEnAttente(s) !== null);
   const ouvrirLot = useUiStore((s) => s.ouvrirLot);
   const controle = useMemo(
     () => sortiesStore.getState().controler(),
@@ -94,7 +95,9 @@ export function FormulaireSortie() {
   );
   const permission = sortiesStore.getState().permission();
   const modifier = sortiesStore.getState().modifier;
-  const desactive = !permission.permis || etat.statut !== 'pret';
+  const indisponible = !permission.permis || etat.statut !== 'pret';
+  // Le succès vide le formulaire : ce qui serait tapé pendant l'écriture serait perdu (10.1.1 D-06).
+  const desactive = indisponible || enCours === 'sortie';
 
   const problemes = controle?.problemes ?? [];
   const de = (...champs: ProblemeMouvement['champ'][]): ProblemeMouvement[] =>
@@ -180,17 +183,33 @@ export function FormulaireSortie() {
     );
   } else if (resultat?.type === 'refus' && !bloque) {
     bandeau = (
-      <p className="sortie-erreur" role="alert">
-        <AlertTriangle size={18} strokeWidth={1.75} aria-hidden="true" />
-        <span>{resultat.message}</span>
-      </p>
+      <div className="sortie-bandeau">
+        <p className="sortie-erreur" role="alert">
+          <AlertTriangle size={18} strokeWidth={1.75} aria-hidden="true" />
+          <span>{resultat.message}</span>
+        </p>
+        {enAttente ? (
+          <div className="sortie-actions">
+            <button
+              type="button"
+              className="btn btn-secondaire"
+              onClick={() => {
+                sortiesStore.getState().abandonner();
+                document.getElementById('sortie-lot')?.focus();
+              }}
+            >
+              Abandonner la saisie
+            </button>
+          </div>
+        ) : null}
+      </div>
     );
   }
 
   return (
     <section className="carte" aria-labelledby="titre-nouveau-mouvement">
       <h3 id="titre-nouveau-mouvement">Nouveau mouvement</h3>
-      {desactive ? (
+      {indisponible ? (
         <p className="sortie-etat">{permission.raison ?? "Votre base n'est pas encore ouverte."}</p>
       ) : null}
       <div ref={zoneResultat} tabIndex={-1}>
@@ -388,6 +407,7 @@ export function FormulaireSortie() {
                     key={c}
                     type="button"
                     className="btn btn-secondaire"
+                    disabled={desactive}
                     onClick={() => modifier({ destination: c })}
                   >
                     {c}
@@ -400,6 +420,7 @@ export function FormulaireSortie() {
                 <input
                   type="checkbox"
                   checked={formulaire.destinationHorsListeConfirmee}
+                  disabled={desactive}
                   onChange={(e) => modifier({ destinationHorsListeConfirmee: e.target.checked })}
                 />{' '}
                 Écrire « {texteDestination} » telle quelle, hors liste

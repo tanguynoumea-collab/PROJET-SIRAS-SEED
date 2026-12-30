@@ -31,6 +31,7 @@ export function MenuAutresActions({
   onChoix,
   boutonRef,
   raisonGestes = null,
+  raisonSortie = null,
 }: {
   ligne: number;
   actions: readonly AutreAction[];
@@ -38,6 +39,8 @@ export function MenuAutresActions({
   boutonRef?: RefObject<HTMLButtonElement | null>;
   /** Pourquoi aucun geste ne peut s'ouvrir (10.1 D-04) ; `null` : ils le peuvent. */
   raisonGestes?: string | null;
+  /** Pourquoi aucune sortie ne peut s'ouvrir (10.1.1 D-04). */
+  raisonSortie?: string | null;
 }) {
   const [ouvert, setOuvert] = useState(false);
   const racine = useRef<HTMLDivElement>(null);
@@ -72,7 +75,8 @@ export function MenuAutresActions({
     setOuvert(false);
     if (rendreFocus) bouton.current?.focus();
   };
-  const desactivee = (a: AutreAction): boolean => raisonGestes !== null && GESTES_DU_MENU.has(a);
+  const desactivee = (a: AutreAction): boolean =>
+    (GESTES_DU_MENU.has(a) ? raisonGestes : raisonSortie) !== null;
   const choisir = (a: AutreAction) => {
     if (desactivee(a)) return;
     setOuvert(false);

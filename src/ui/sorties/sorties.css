@@ -47,6 +47,13 @@
   margin: 0;
 }
 
+/* L'icône garde sa taille quand le message passe sur plusieurs lignes. */
+.sortie-erreur > svg,
+.sortie-avertissement > svg,
+.sortie-succes > svg {
+  flex-shrink: 0;
+}
+
 .sortie-erreur {
   color: var(--erreur);
 }

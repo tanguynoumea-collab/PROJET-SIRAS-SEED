@@ -35,7 +35,7 @@ export function EcranSorties() {
       <FormulaireSortie />
       <HistoriqueSorties
         onNouvelleSortie={() => {
-          sortiesStore.getState().reinitialiser();
+          sortiesStore.getState().abandonner();
           document.getElementById('sortie-lot')?.focus();
         }}
       />
