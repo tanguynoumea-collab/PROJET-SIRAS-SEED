@@ -17,7 +17,12 @@ describe('analyserHash', () => {
       ficheOuverte: null,
       ligneEspece: null,
     });
-    expect(analyserHash('#aide')).toEqual({ ecran: 'aide', ligneLot: null, ficheOuverte: null, ligneEspece: null });
+    expect(analyserHash('#aide')).toEqual({
+      ecran: 'aide',
+      ligneLot: null,
+      ficheOuverte: null,
+      ligneEspece: null,
+    });
     expect(analyserHash('#sorties')).toEqual({
       ecran: 'sorties',
       ligneLot: null,
@@ -63,7 +68,12 @@ describe('analyserHash', () => {
     }
   });
   it('#stock sans lot', () => {
-    expect(analyserHash('#stock')).toEqual({ ecran: 'stock', ligneLot: null, ficheOuverte: null, ligneEspece: null });
+    expect(analyserHash('#stock')).toEqual({
+      ecran: 'stock',
+      ligneLot: null,
+      ficheOuverte: null,
+      ligneEspece: null,
+    });
   });
   it('adresse inconnue ou lot mal formé : retour à la réception', () => {
     expect(analyserHash('#stock/lx')).toEqual({
@@ -72,7 +82,12 @@ describe('analyserHash', () => {
       ficheOuverte: null,
       ligneEspece: null,
     });
-    expect(analyserHash('')).toEqual({ ecran: 'reception', ligneLot: null, ficheOuverte: null, ligneEspece: null });
+    expect(analyserHash('')).toEqual({
+      ecran: 'reception',
+      ligneLot: null,
+      ficheOuverte: null,
+      ligneEspece: null,
+    });
   });
   it('les autres écrans restent reconnus', () => {
     expect(analyserHash('#reglages').ecran).toBe('reglages');

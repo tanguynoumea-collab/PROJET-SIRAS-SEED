@@ -49,6 +49,10 @@ const ONGLETS: readonly Entree[] = [
   { ecran: 'reglages', libelle: 'Plus', Icone: MoreHorizontal },
 ];
 
+/** La fiche espèce n'a pas d'entrée : elle appartient au tableau de bord. */
+const estActif = (ecran: Ecran, cible: Ecran): boolean =>
+  ecran === cible || (ecran === 'espece' && cible === 'tableau');
+
 export function Rail() {
   const ecran = useEcran();
   const aller = useUiStore((s) => s.aller);
@@ -69,7 +73,7 @@ export function Rail() {
             className="nav"
             title={libelle}
             aria-label={libelle}
-            aria-current={ecran === cible ? 'page' : undefined}
+            aria-current={estActif(ecran, cible) ? 'page' : undefined}
             onClick={() => aller(cible)}
           >
             <Icone size={20} strokeWidth={1.75} aria-hidden="true" />
@@ -84,7 +88,7 @@ export function Rail() {
             key={libelle}
             type="button"
             className="nav"
-            aria-current={ecran === cible ? 'page' : undefined}
+            aria-current={estActif(ecran, cible) ? 'page' : undefined}
             onClick={() => aller(cible)}
           >
             <Icone size={20} strokeWidth={1.75} aria-hidden="true" />
