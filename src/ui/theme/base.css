@@ -333,6 +333,10 @@ button {
 }
 
 @media (max-width: 639px) {
+  /* Un message qui reçoit le focus ne s'arrête pas sous la barre d'onglets fixe. */
+  html {
+    scroll-padding-bottom: 72px;
+  }
   .shell {
     flex-direction: column;
   }
@@ -426,6 +430,36 @@ button {
   border-color: var(--erreur);
   background: var(--fond-erreur);
   color: var(--erreur);
+}
+
+/* Un refus hors de sa fiche reste à l'écran quand la page défile (10.1 D-01). */
+.bandeaux-refus {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-2);
+  max-height: 50vh;
+  margin-bottom: var(--esp-4);
+  overflow-y: auto;
+  background: var(--surface);
+}
+
+.bandeaux-refus .bandeau-base {
+  flex-shrink: 0;
+  margin-bottom: 0;
+}
+
+/* Au clavier, l'élément visé ne s'arrête pas sous le bandeau. */
+html:has(.bandeaux-refus) {
+  scroll-padding-top: min(50vh, 280px);
+}
+
+/* Les volets collants (fiche du lot, photo de la fiche) se rangent sous lui, sans être coupés. */
+html:has(.bandeaux-refus) .stock-avec-fiche .stock-fiche,
+html:has(.bandeaux-refus) .validation-photo {
+  top: 150px;
 }
 
 .compteur-lots {

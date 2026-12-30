@@ -151,6 +151,7 @@ describe('BandeauRefus : une espèce refusée', () => {
   it('sans refus, rien', () => {
     render(<Shell />);
     expect(document.querySelectorAll('.bandeau-base')).toHaveLength(0);
+    expect(document.querySelectorAll('.bandeaux-refus')).toHaveLength(0);
   });
 
   it('se lit une fois sur chaque écran, avec ses deux boutons', async () => {
@@ -488,5 +489,8 @@ describe('BandeauRefus : un geste de lot', () => {
     aller('tableau');
     expect(textes()).toEqual([`${REFUS_ESPECE} ${VERROU}`, `${REFUS_GESTE} ${VERROU}`]);
     expect(bandeaux().map((b) => b.getAttribute('role'))).toEqual(['alert', 'alert']);
+    // Un seul bloc collant (base.css) : deux blocs se recouvriraient en haut de l'écran.
+    expect(document.querySelectorAll('.bandeaux-refus')).toHaveLength(1);
+    expect(bandeaux().every((b) => b.parentElement?.className === 'bandeaux-refus')).toBe(true);
   });
 });

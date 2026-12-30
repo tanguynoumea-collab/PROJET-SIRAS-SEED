@@ -147,19 +147,19 @@ export function BandeauRefus() {
   };
 
   const surFiche = sortSurFiche(sorts, especeAffichee);
+  const refus = enAttente.filter((r) => !surSaFiche(r));
+  const aLire = sorts.filter((s) => !s.lu && s !== surFiche);
+  if (refus.length === 0 && aLire.length === 0) return null;
 
+  // Un seul bloc collant : visible même page défilée, et deux refus ne se recouvrent pas.
   return (
-    <>
-      {enAttente
-        .filter((r) => !surSaFiche(r))
-        .map((r) => (
-          <Refus key={r.genre} refus={r} />
-        ))}
-      {sorts
-        .filter((s) => !s.lu && s !== surFiche)
-        .map((s) => (
-          <Sort key={s.espece} sort={s} />
-        ))}
-    </>
+    <div className="bandeaux-refus">
+      {refus.map((r) => (
+        <Refus key={r.genre} refus={r} />
+      ))}
+      {aLire.map((s) => (
+        <Sort key={s.espece} sort={s} />
+      ))}
+    </div>
   );
 }
