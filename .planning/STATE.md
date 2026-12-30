@@ -3,14 +3,14 @@ gsd_state_version: 1.0
 milestone: v1.2
 milestone_name: Visualisation du stock
 status: Code terminé, gate et audits passés ; reste le go de publication
-stopped_at: Phase 10.1.1 close, clôture du milestone v1.2 en cours, go de publication à demander
-last_updated: "2026-12-30T07:33:35.810Z"
+stopped_at: Milestone v1.2 audité, gate vert sur 0af67ac, go de publication 0.3.0 attendu
+last_updated: "2026-12-30T07:47:46.847Z"
 last_activity: 2026-12-30 -- Phase 10.1.1 vérifiée et close
 progress:
   total_phases: 10
   completed_phases: 5
-  total_plans: 41
-  completed_plans: 41
+  total_plans: 42
+  completed_plans: 42
 ---
 
 # État du projet
@@ -25,7 +25,7 @@ See: .planning/PROJECT.md (updated 2026-12-15)
 ## Current Position
 
 Phase: 10.1.1 (Une sortie refusée ne change plus de lot) — CLOSE
-Plan: 1 of 1
+Plan: 2 of 2
 Status: Code terminé, gate et audits passés ; reste le go de publication
 Last activity: 2026-12-30 -- Phase 10.1.1 vérifiée et close
 
@@ -255,6 +255,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-12-30T07:33:35.804Z
-Stopped at: Phase 10.1.1 close, clôture du milestone v1.2 en cours, go de publication à demander
+Last session: 2026-12-30T07:47:46.842Z
+Stopped at: Milestone v1.2 audité, gate vert sur 0af67ac, go de publication 0.3.0 attendu
 Resume file: None
