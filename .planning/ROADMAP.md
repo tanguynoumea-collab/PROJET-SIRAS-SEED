@@ -143,7 +143,13 @@ Plans:
   3. La fin d'une annulation ne déplace jamais le focus d'un champ en cours de frappe.
   4. Le contenu du fichier exporté depuis l'écran est vérifié par un test de bout en bout.
   5. `donnees/` est ignoré en entier, et aucun nom de fichier suivi ne porte le prénom de l'utilisatrice.
-**Plans:** 0 plans
+**Plans:** 4 plans
+
+Plans:
+- [ ] 10.1-01-PLAN.md — stores : refus et saisie gardés, garde d'ouverture, relecture qui dit le sort de la modification, pièces communes (vague 1)
+- [ ] 10.1-02-PLAN.md — dépôt public (données ignorées, fichier renommé) et tests des mutants survivants, export de bout en bout (vague 1)
+- [ ] 10.1-03-PLAN.md — bandeau des refus dans le Shell, écran espèce et tableau de bord (vague 2)
+- [ ] 10.1-04-PLAN.md — fiche du lot, panneau de geste et formulaire de sortie : focus, gestes désactivés, relecture (vague 2)
 
 ## Progress
 
@@ -152,7 +158,7 @@ Plans:
 | 8. Calculs, tableau de bord et alertes | 12/12 | Complete   | 2026-12-30 |
 | 9. Fiche espèce éditable | 15/15 | Complete   | 2026-12-30 |
 | 10. Finitions, design, audits et publication | 8/8 | In progress | - |
-| 10.1. Corrections de l'audit du cycle 3 | 0/0 | Planning | - |
+| 10.1. Corrections de l'audit du cycle 3 | 0/4 | Planned | - |
 
 ## Backlog
 
