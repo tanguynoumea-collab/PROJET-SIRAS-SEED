@@ -152,6 +152,20 @@ Plans:
 - [x] 10.1-04-PLAN.md — fiche du lot, panneau de geste et formulaire de sortie : focus, gestes désactivés, relecture (vague 2)
 - [x] 10.1-05-PLAN.md — annulation d'un mouvement : contrôle du mouvement affiché avant d'écrire (vague 3)
 
+### Phase 10.1.1: Une sortie refusée ne change plus de lot (INSERTED)
+**Goal**: Une masse saisie pour un lot ne part jamais sur un autre, et une sortie refusée reste visible jusqu'à une décision.
+**Depends on**: Phase 10.1
+**Requirements:** AUD-01, AUD-02
+**Note**: phase insérée après l'audit senior du 30/12 (`.arthemis/reports/dev-senior-3-1.md`, DS3-01 majeur et DS3-06).
+**Success Criteria** (what must be TRUE):
+  1. Après le refus d'une sortie du lot A, aucun parcours ne présente la masse de A dans le formulaire du lot B.
+  2. Une sortie refusée pendant qu'elle est sur un autre écran se voit partout, nomme son lot, et la saisie est là au retour.
+  3. Rien de ce qu'elle tape pendant l'enregistrement d'une sortie n'est effacé au succès : les champs attendent.
+**Plans:** 1 plan
+
+Plans:
+- [ ] 10.1.1-01-PLAN.md — sortie refusée en attente, préremplissage gardé, bandeau, champs figés pendant l'écriture (vague 1)
+
 ## Progress
 
 | Phase | Plans Complete | Status | Completed |
@@ -160,6 +174,7 @@ Plans:
 | 9. Fiche espèce éditable | 15/15 | Complete   | 2026-12-30 |
 | 10. Finitions, design, audits et publication | 8/8 | In progress | - |
 | 10.1. Corrections de l'audit du cycle 3 | 5/5 | Complete   | 2026-12-30 |
+| 10.1.1. Une sortie refusée ne change plus de lot | 0/1 | In progress | - |
 
 ## Backlog
 
