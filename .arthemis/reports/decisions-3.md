@@ -25,7 +25,7 @@ Rien de faux n'est écrit dans les deux premiers cas.
 
 - Écran : DR3-M1 à M8 (`design-review-3-1.md`, `design-review-3-2.md`).
 - Code : ARCH-203 = MAINT-202 (trois copies de la même mécanique d'écriture, à réunir en premier), MAINT-201 à 208, DS3-05.
-- Reports des phases 9 et 10 (`deferred-items.md`), infos de l'audit du 30/12.
+- Reports des phases 9 et 10 (`deferred-items.md`), infos de l'audit du 30/12, dette de `.planning/v1.2-MILESTONE-AUDIT.md`.
 
 ## À savoir
 

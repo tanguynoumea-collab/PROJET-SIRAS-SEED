@@ -192,3 +192,6 @@
 {"ts":"2026-12-30T07:33:35.262Z","type":"rapport","ref":"dev-senior-3-2","commit":"038e111","note":"DS3-01 et DS3-06 fermes ; DS3-07 mineur trouve et corrige par 038e111"}
 {"ts":"2026-12-30T07:33:35.262Z","type":"transition","ref":"CLOTURE_MILESTONE","commit":"038e111","note":"AUDIT_SENIOR passe, 0 bloquant 0 majeur ouvert -> CLOTURE_MILESTONE"}
 {"ts":"2026-12-30T07:33:51.695Z","type":"fermeture","ref":"phase-10.1.1","commit":"038e111","note":"phase 10.1.1 passed ; rattachee a 10.1 dans gsd.phases, le schema refuse un numero a trois niveaux"}
+{"ts":"2026-12-30T07:47:46Z","type":"gate","ref":".arthemis/reports/gate-3-10.1.1.log","commit":"0af67ac","note":"gate cycle 3 : portes 1 a 5 vertes, porte 6 E2E non couverte"}
+{"ts":"2026-12-30T07:47:46Z","type":"transition","ref":"CLOTURE_MILESTONE","commit":"0af67ac","note":"plan 10.1.1-02 (audit d integration) execute, gate repasse"}
+{"ts":"2026-12-30T07:47:46.541Z","type":"rapport","ref":".planning/v1.2-MILESTONE-AUDIT.md","commit":"0af67ac","note":"audit de milestone v1.2 : tech_debt, 0 bloquant 0 majeur, deux mineurs corriges ; attente du go"}

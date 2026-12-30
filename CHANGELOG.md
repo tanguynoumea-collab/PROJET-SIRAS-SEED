@@ -26,6 +26,7 @@ Voir son stock d'un coup d'œil, et tenir la fiche de chaque espèce. Votre base
 - Un enregistrement refusé se voit depuis tous les écrans, avec le nom du lot ou de l'espèce, et la saisie vous attend.
 - Annuler un mouvement ne peut plus en annuler un autre si la liste a changé entre-temps.
 - Les champs d'une sortie attendent la fin de l'enregistrement : rien de ce que vous tapez n'est perdu.
+- Avant de restaurer un fichier ou de revenir à une version, l'app annonce les fiches espèce qui reprendraient leur ancien contenu.
 
 ### Données
 

@@ -18,7 +18,7 @@
   },
   "route": "full",
   "phase": "CLOTURE_MILESTONE",
-  "phase_status": "en_cours",
+  "phase_status": "attente_humaine",
   "cycle": {
     "numero": 3,
     "demarre_le": "2026-12-16T08:15:00Z",
@@ -301,7 +301,7 @@
     }
   },
   "maj": {
-    "le": "2026-12-30T07:33:35Z",
-    "commit": "038e111"
+    "le": "2026-12-30T07:47:46Z",
+    "commit": "0af67ac"
   }
 }
