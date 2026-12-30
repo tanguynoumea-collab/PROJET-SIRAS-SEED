@@ -1,8 +1,13 @@
-// Blocs Mouvements et Tests de la fiche d'un lot (DESIGN_PLAN §15.4, §15.6) : trois lignes puis « Voir tout ».
-import { useState } from 'react';
+// Blocs de la fiche d'un lot (DESIGN_PLAN §15.4, §15.6) : Mouvements et Tests (trois lignes puis
+// « Voir tout »), puis Renseignements (§16.4).
+import { Fragment, useState } from 'react';
 import type { RefObject } from 'react';
 import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight } from 'lucide-react';
-import type { LigneMouvementFiche, LigneTestFiche } from '../../domaine/fiche/ficheLot';
+import type {
+  LigneMouvementFiche,
+  LigneTestFiche,
+  Renseignement,
+} from '../../domaine/fiche/ficheLot';
 
 const VISIBLES = 3;
 
@@ -110,6 +115,43 @@ export function BlocTests({
           )}
         />
       )}
+    </section>
+  );
+}
+
+/** Ce qui est enregistré sur le lot (D-01) ; rien à montrer, pas de bloc. */
+export function BlocRenseignements({
+  lignes,
+  onOuvrirLot,
+}: {
+  lignes: readonly Renseignement[];
+  onOuvrirLot: (ligne: number) => void;
+}) {
+  if (lignes.length === 0) return null;
+  return (
+    <section className="fiche-bloc" aria-labelledby="fiche-renseignements">
+      <h3 id="fiche-renseignements">Renseignements</h3>
+      <dl className="fiche-qualite">
+        {lignes.map(({ libelle, valeur, ligneLot }) => (
+          <Fragment key={libelle}>
+            <dt>{libelle}</dt>
+            <dd>
+              {ligneLot === undefined ? (
+                valeur
+              ) : (
+                <button
+                  type="button"
+                  className="lien-carte"
+                  aria-label={`Ouvrir le lot ${valeur}`}
+                  onClick={() => onOuvrirLot(ligneLot)}
+                >
+                  {valeur}
+                </button>
+              )}
+            </dd>
+          </Fragment>
+        ))}
+      </dl>
     </section>
   );
 }

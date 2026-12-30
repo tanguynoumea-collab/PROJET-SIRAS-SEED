@@ -295,7 +295,7 @@
 
 .fiche-qualite {
   display: grid;
-  grid-template-columns: max-content 1fr;
+  grid-template-columns: max-content minmax(0, 1fr);
   gap: var(--esp-1) var(--esp-4);
   margin: 0;
 }
@@ -304,8 +304,11 @@
   color: var(--texte-doux);
 }
 
+/* Remarques : les retours à la ligne restent, un mot très long se coupe. */
 .fiche-qualite dd {
   margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
 }
 
 .fiche-controles {

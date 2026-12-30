@@ -9,7 +9,7 @@ import { sortiesStore } from '../../store/sortiesStore';
 import { useUiStore } from '../../store/uiStore';
 import { BoutonRelire } from '../reglages/BoutonRelire';
 import '../tableau/cartesDroite.css';
-import { BlocMouvements, BlocTests } from './BlocsFicheLot';
+import { BlocMouvements, BlocRenseignements, BlocTests } from './BlocsFicheLot';
 import { EtiquetteLot } from './EtiquetteLot';
 import { MenuAutresActions } from './MenuAutresActions';
 import { PanneauGeste } from './PanneauGeste';
@@ -36,6 +36,7 @@ export function FicheLotVue({ ligne }: { ligne: number }) {
   const fermerLot = useUiStore((s) => s.fermerLot);
   const ouvrirSortie = useUiStore((s) => s.ouvrirSortie);
   const ouvrirEspece = useUiStore((s) => s.ouvrirEspece);
+  const ouvrirLot = useUiStore((s) => s.ouvrirLot);
   const vue = etat.statut === 'pret' ? etat.vue : null;
   const classeurV2 = etat.statut === 'pret' ? etat.base.classeurV2 : null;
   const fiche = useMemo(
@@ -166,7 +167,7 @@ export function FicheLotVue({ ligne }: { ligne: number }) {
   const aTrier = fiche.statut === 'À trier';
   const secondaire = [
     fiche.masseBruteTexte !== null ? `Masse brute ${fiche.masseBruteTexte}` : null,
-    !aTrier && fiche.masseTrieeTexte !== null ? `masse triée ${fiche.masseTrieeTexte}` : null,
+    !aTrier && fiche.masseTrieeTexte !== null ? `Masse triée ${fiche.masseTrieeTexte}` : null,
     fiche.grainesTexte,
   ].filter((x): x is string => x !== null);
 
@@ -262,6 +263,8 @@ export function FicheLotVue({ ligne }: { ligne: number }) {
             : undefined
         }
       />
+
+      <BlocRenseignements lignes={fiche.renseignements} onOuvrirLot={ouvrirLot} />
 
       <details className="fiche-bloc" open={fiche.controles.length > 0}>
         <summary>Contrôles ({fiche.controles.length})</summary>
