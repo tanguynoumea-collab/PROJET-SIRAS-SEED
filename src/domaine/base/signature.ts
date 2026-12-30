@@ -1,9 +1,14 @@
 // Signature des exports SIRAS Seed : propriété personnalisée docProps/custom.xml portant
 // une empreinte des seules valeurs saisies (lots, mouvements, listes).
 //
+// Deux empreintes : SIRAS_EMPREINTE est gelée (exports de la v0.2.0, qui doit aussi accepter les
+// nôtres) ; les attributs des espèces sont signés à part, dans SIRAS_EMPREINTE_ESPECES, que la
+// v0.2.0 ignore et dont l'absence est acceptée.
+//
 // Modèle de menace : dépôt public, aucune signature secrète. On écarte l'accident
 // (mauvais fichier, fichier retouché, classeur d'un collègue), pas un attaquant.
-import type { ClasseurV2 } from '../modele/typesV2';
+import { compterEspecesRenseignees } from '../especes/attributs';
+import type { Attribut, ClasseurV2 } from '../modele/typesV2';
 import { aFullCalcOnLoad, poserFullCalc } from '../xlsx/fullCalc';
 import { detecterFormat } from '../xlsx/format';
 import { comparerParties } from '../xlsx/integrite';
@@ -22,12 +27,15 @@ export interface Signature {
   format: string;
   exporteLe: string;
   empreinte: string;
+  /** `null` si la propriété est absente (export de la v0.2.0). */
+  empreinteEspeces: string | null;
 }
 export interface ResumeExport {
   lots: number;
   mouvements: number;
   exporteLe: string;
   empreinte: string;
+  especesRenseignees: number;
 }
 export type CodeRefus = 'pas_un_classeur' | 'non_signe' | 'format_inconnu' | 'modifie';
 export type ResultatValidation =
@@ -114,6 +122,29 @@ export async function empreinteContenuV2(classeur: ClasseurV2): Promise<string> 
   return sha256Hex(new TextEncoder().encode(serialiserContenuV2(classeur)));
 }
 
+function valeurSignee<T>(a: Attribut<T>): T | null | { illisible: string } {
+  if (a.etat === 'renseigne') return a.valeur;
+  return a.etat === 'illisible' ? { illisible: a.texte } : null;
+}
+
+export async function empreinteEspeces(c: ClasseurV2): Promise<string> {
+  const nombre = (a: Attribut<number>) =>
+    valeurSignee(a.etat === 'renseigne' ? { ...a, valeur: arrondi(a.valeur) } : a);
+  const especes = c.attributsEspeces.map((e) => ({
+    ligne: e.ligne,
+    code: e.code,
+    espece: e.espece,
+    famille: valeurSignee(e.famille),
+    port: valeurSignee(e.port),
+    endemisme: valeurSignee(e.endemisme),
+    milieu: valeurSignee(e.milieu),
+    typeGraine: valeurSignee(e.typeGraine),
+    dureeConservation: nombre(e.dureeConservation),
+    seuilMinimal: nombre(e.seuilMinimal),
+  }));
+  return sha256Hex(new TextEncoder().encode(JSON.stringify(especes)));
+}
+
 const echapper = (s: string): string =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const desechapper = (s: string): string =>
@@ -141,6 +172,7 @@ export function lireSignature(zip: ZipClasseur): Signature | null {
     format: valeurs.get('SIRAS_FORMAT') ?? '',
     exporteLe: valeurs.get('SIRAS_EXPORTE_LE') ?? '',
     empreinte: valeurs.get('SIRAS_EMPREINTE') ?? '',
+    empreinteEspeces: valeurs.get('SIRAS_EMPREINTE_ESPECES') ?? null,
   };
 }
 
@@ -166,13 +198,14 @@ export async function signerClasseur(octets: Uint8Array, exporteLe: string): Pro
   const zip = await ouvrirClasseur(octets);
   const format = detecterFormat(zip);
   if (format !== 'v2') throw new Error('Signature : seul le format 2 est signé.');
-  const empreinte = empreinteContenuV2(await lireClasseurV2(octets));
+  const classeur = await lireClasseurV2(octets);
   const existant = zip.parties.has(CHEMIN_CUSTOM) ? lireTexte(zip, CHEMIN_CUSTOM) : null;
   const custom = construireCustom(existant, [
     ['SIRAS_APP', APP_SIGNATURE],
     ['SIRAS_FORMAT', FORMAT_SIGNATURE],
     ['SIRAS_EXPORTE_LE', exporteLe],
-    ['SIRAS_EMPREINTE', await empreinte],
+    ['SIRAS_EMPREINTE', await empreinteContenuV2(classeur)],
+    ['SIRAS_EMPREINTE_ESPECES', await empreinteEspeces(classeur)],
   ]);
 
   let types = lireTexte(zip, CHEMIN_TYPES);
@@ -254,6 +287,12 @@ export async function validerExportSiras(octets: Uint8Array): Promise<ResultatVa
   if (signature.format !== FORMAT_SIGNATURE) return refus('format_inconnu');
   const empreinte = await empreinteContenuV2(classeurV2);
   if (empreinte !== signature.empreinte) return refus('modifie');
+  if (
+    signature.empreinteEspeces !== null &&
+    signature.empreinteEspeces !== (await empreinteEspeces(classeurV2))
+  ) {
+    return refus('modifie');
+  }
   return {
     ok: true,
     octets: await assurerFullCalc(octets),
@@ -264,6 +303,7 @@ export async function validerExportSiras(octets: Uint8Array): Promise<ResultatVa
       mouvements: classeurV2.mouvements.length,
       exporteLe: signature.exporteLe,
       empreinte,
+      especesRenseignees: compterEspecesRenseignees(classeurV2.attributsEspeces),
     },
   };
 }
