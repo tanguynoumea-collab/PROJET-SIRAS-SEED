@@ -87,7 +87,7 @@ Plans:
   4. Renseigner une durée de conservation ou un seuil fait apparaître l'espèce dans le tableau de bord et les alertes avec ces nouvelles valeurs.
   5. Les lots, mouvements et tests restent intacts après toute modification d'espèce (un test le prouve).
   6. Les espèces en stock sans durée de conservation se retrouvent une par une depuis le tableau de bord, marquées « non renseigné ».
-**Plans:** 7/15 plans executed
+**Plans:** 10/15 plans executed
 
 Plans:
 - [x] 09-01-PLAN.md — Lecture de TabEspeces cellule par cellule et contrat de modification (vague 1)
@@ -96,9 +96,9 @@ Plans:
 - [x] 09-04-PLAN.md — Opération `modifierEspece` : renseigner, corriger, vider, refus et propriétés (vague 2)
 - [x] 09-05-PLAN.md — Contrôle de la saisie, récapitulatif et textes des attributs (vague 2)
 - [x] 09-06-PLAN.md — Écarts du tableau de bord : illisibles, durée dépassée, reprise des cartes (vague 2)
-- [ ] 09-07-PLAN.md — Enregistrement par le dépôt, conflits et accusé perdu (vague 3)
-- [ ] 09-08-PLAN.md — Export, classeur fictif pour Excel et parité étendue (vague 3)
-- [ ] 09-09-PLAN.md — Adresse et fiche espèce en lecture (vague 3)
+- [x] 09-07-PLAN.md — Enregistrement par le dépôt, conflits et accusé perdu (vague 3)
+- [x] 09-08-PLAN.md — Export, classeur fictif pour Excel et parité étendue (vague 3)
+- [x] 09-09-PLAN.md — Adresse et fiche espèce en lecture (vague 3)
 - [ ] 09-10-PLAN.md — Store de la fiche espèce, permission et verrou (vague 4)
 - [ ] 09-11-PLAN.md — Panneau de modification et espèce suivante (vague 5)
 - [ ] 09-12-PLAN.md — Liens du tableau de bord vers la fiche et espèces sans durée une par une (vague 6)
@@ -126,7 +126,7 @@ Plans:
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 8. Calculs, tableau de bord et alertes | 12/12 | Complete   | 2026-12-30 |
-| 9. Fiche espèce éditable | 7/15 | In Progress|  |
+| 9. Fiche espèce éditable | 10/15 | In Progress|  |
 | 10. Finitions, design, audits et publication | 0/? | Not started | - |
 
 ## Backlog
