@@ -1,7 +1,8 @@
 // Panneau de geste de la fiche du lot (§15.5, §15.7) : un titre, deux à quatre champs, « Annuler »
 // et un bouton qui dit ce qu'il fait. Aucun affichage optimiste : le store n'écrit qu'après relecture.
+// Vrai formulaire : Entrée enregistre, mais ne confirme jamais l'annulation d'une clôture.
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { KeyboardEvent } from 'react';
+import type { FormEvent, KeyboardEvent } from 'react';
 import { AlertTriangle } from 'lucide-react';
 import type { ProblemeGeste } from '../../domaine/gestes/types';
 import { useEtatBase } from '../../store/baseStore';
@@ -22,6 +23,12 @@ export const TITRES_GESTE: Record<TypeGesteOuvert, string> = {
   annulation_cloture: 'Annuler la clôture',
   test: 'Saisir un test',
 };
+
+/** Lu dans le store et non dans le rendu : un second appui peut précéder le rendu suivant. */
+function envoiPossible(): boolean {
+  const s = gesteStore.getState();
+  return !s.enregistrementEnCours && !s.bloqueJusquaRelecture && s.permission().permis;
+}
 
 /** Texte du bouton d'action : il dit exactement ce qu'il fait. */
 function texteAction(type: TypeGesteOuvert, fusion: boolean): string {
@@ -48,7 +55,10 @@ export function PanneauGeste({ ligne, onFerme }: Props) {
   const [tente, setTente] = useState(false);
   // Un autre geste ou un autre lot repart de zéro (réglage d'état pendant le rendu).
   const [cle, setCle] = useState<string | null>(null);
-  const section = useRef<HTMLElement | null>(null);
+  const panneau = useRef<HTMLFormElement>(null);
+  const boutonRevenir = useRef<HTMLButtonElement>(null);
+  const boutonAction = useRef<HTMLButtonElement>(null);
+  const retourDemande = useRef(false);
 
   const visible = geste !== null && geste.ligne === ligne;
   const type = visible ? geste.type : null;
@@ -68,10 +78,20 @@ export function PanneauGeste({ ligne, onFerme }: Props) {
   // Focus sur le premier champ à l'ouverture (et quand on change de geste).
   useEffect(() => {
     if (type === null) return;
-    section.current
+    panneau.current
       ?.querySelector<HTMLElement>('input:not([disabled]), select:not([disabled])')
       ?.focus();
   }, [type, ligne]);
+
+  // La confirmation prend le focus sur « Revenir » ; seul un clic sur ce bouton le rend à l'action
+  // (modifier la date annule aussi la confirmation, sans déplacer le focus).
+  useEffect(() => {
+    if (confirmation) boutonRevenir.current?.focus();
+    else if (retourDemande.current) {
+      retourDemande.current = false;
+      boutonAction.current?.focus();
+    }
+  }, [confirmation]);
 
   if (!visible || type === null) return null;
 
@@ -117,14 +137,19 @@ export function PanneauGeste({ ligne, onFerme }: Props) {
     onFerme();
   };
 
-  const surTouche = (e: KeyboardEvent<HTMLElement>): void => {
+  const surTouche = (e: KeyboardEvent<HTMLFormElement>): void => {
+    // Une Entrée maintenue ne doit pas traverser les étapes.
+    if (e.key === 'Enter' && e.repeat) e.preventDefault();
     if (e.key === 'Escape') {
       e.stopPropagation();
       fermer();
     }
   };
 
-  const agir = (): void => {
+  const agir = (e: FormEvent<HTMLFormElement>): void => {
+    e.preventDefault();
+    // À la confirmation, Entrée envoie encore un formulaire à un seul champ : rien ne part.
+    if (!envoiPossible() || gesteStore.getState().formulaire.confirmation) return;
     setTente(true);
     if (controle?.pret !== true) return;
     if (type === 'annulation_cloture') {
@@ -134,7 +159,13 @@ export function PanneauGeste({ ligne, onFerme }: Props) {
     void gesteStore.getState().valider();
   };
 
+  const revenir = (): void => {
+    retourDemande.current = true;
+    gesteStore.getState().modifier({ confirmation: false });
+  };
+
   const confirmerAnnulation = (): void => {
+    if (!envoiPossible()) return;
     void gesteStore.getState().valider();
   };
 
@@ -148,11 +179,13 @@ export function PanneauGeste({ ligne, onFerme }: Props) {
   const fusion = type === 'cloture' && formulaire.cloture === 'Fusionné';
 
   return (
-    <section
-      ref={section}
+    <form
+      ref={panneau}
       className="fiche-bloc panneau-geste"
-      role="region"
       aria-labelledby="panneau-geste-titre"
+      aria-busy={enCours}
+      noValidate
+      onSubmit={agir}
       onKeyDown={surTouche}
     >
       <h3 id="panneau-geste-titre">{TITRES_GESTE[type]}</h3>
@@ -199,14 +232,17 @@ export function PanneauGeste({ ligne, onFerme }: Props) {
         {enConfirmation ? (
           <>
             <button
+              key="revenir"
+              ref={boutonRevenir}
               type="button"
               className="btn btn-secondaire"
               disabled={enCours}
-              onClick={() => gesteStore.getState().modifier({ confirmation: false })}
+              onClick={revenir}
             >
               Revenir
             </button>
             <button
+              key="confirmer"
               type="button"
               className="btn"
               disabled={desactive || bloque}
@@ -219,20 +255,22 @@ export function PanneauGeste({ ligne, onFerme }: Props) {
         ) : (
           <>
             <button
+              key="fermer"
               type="button"
               className="btn btn-secondaire"
               disabled={enCours}
               onClick={fermer}
             >
-              Annuler
+              {type === 'annulation_cloture' ? 'Revenir' : 'Annuler'}
             </button>
             <button
-              type="button"
+              key="agir"
+              ref={boutonAction}
+              type="submit"
               className="btn"
               disabled={desactive || bloque}
               aria-busy={enCours}
               aria-describedby={raison !== null ? 'geste-raison' : undefined}
-              onClick={agir}
             >
               {enCours ? 'Enregistrement…' : texteAction(type, fusion)}
             </button>
@@ -249,6 +287,6 @@ export function PanneauGeste({ ligne, onFerme }: Props) {
           Relisez la base avant de continuer.
         </p>
       ) : null}
-    </section>
+    </form>
   );
 }
