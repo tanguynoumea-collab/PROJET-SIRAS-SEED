@@ -21,6 +21,7 @@ interface Cas {
   durees?: number;
   depasses?: number;
   plusDeLots?: StockParEspece['plusDeLots'];
+  raisonRenseigner?: string | null;
   seuilEnEchec?: boolean;
   dureeEnEchec?: boolean;
   seuilsIllisibles?: string[];
@@ -68,7 +69,12 @@ function afficher(cas: Cas = {}) {
   const versCarte = vi.fn();
   const onRenseigner = vi.fn();
   const rendu = render(
-    <BandeauAlertes synthese={synthese(cas)} versCarte={versCarte} onRenseigner={onRenseigner} />,
+    <BandeauAlertes
+      synthese={synthese(cas)}
+      versCarte={versCarte}
+      onRenseigner={onRenseigner}
+      raisonRenseigner={cas.raisonRenseigner}
+    />,
   );
   const bandeau = screen.getByRole('region', { name: 'Alertes' });
   return { ...rendu, bandeau, versCarte, onRenseigner };
@@ -92,6 +98,19 @@ describe('BandeauAlertes : premier jour, ni seuil ni durée (D-23)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Renseigner Exemplum montanum' }));
     expect(onRenseigner).toHaveBeenCalledExactlyOnceWith(2);
     expect(bandeau.className).not.toContain('bandeau-alertes-actif');
+  });
+
+  it('raison donnée : bouton désactivé, raison juste après et reliée', () => {
+    const { onRenseigner } = afficher({
+      plusDeLots: { ligne: 2, espece: 'Exemplum montanum', lots: 117 },
+      raisonRenseigner: 'Raison test.',
+    });
+    const bouton = screen.getByRole<HTMLButtonElement>('button', { name: /Renseigner/ });
+    expect(bouton.disabled).toBe(true);
+    expect(bouton.nextElementSibling?.textContent).toBe('Raison test.');
+    expect(bouton.getAttribute('aria-describedby')).toBe(bouton.nextElementSibling?.id);
+    fireEvent.click(bouton);
+    expect(onRenseigner).not.toHaveBeenCalled();
   });
 
   it('aucun lot : la raison seule, sans nom d’espèce ni bouton', () => {

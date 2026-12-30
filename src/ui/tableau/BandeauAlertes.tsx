@@ -10,6 +10,8 @@ interface Props {
   synthese: Synthese;
   versCarte: (id: string) => void;
   onRenseigner: (ligne: number) => void;
+  /** Pourquoi une modification ne peut pas s'ouvrir ; absente : elle le peut (10.1 D-04). */
+  raisonRenseigner?: string | null;
 }
 
 /** Une des deux alertes : calculée en échec, impossible faute de donnée, ou comptée. */
@@ -29,10 +31,11 @@ interface InvitationProps {
   seuilsIllisibles: boolean;
   dureesIllisibles: boolean;
   onRenseigner: (ligne: number) => void;
+  raisonRenseigner: string | null;
 }
 
 function Invitation(props: InvitationProps) {
-  const { plusDeLots, seuilsIllisibles, dureesIllisibles, onRenseigner } = props;
+  const { plusDeLots, seuilsIllisibles, dureesIllisibles, onRenseigner, raisonRenseigner } = props;
   return (
     <section className="bandeau-alertes bandeau-alertes-invitation" aria-label="Alertes">
       <p className="bandeau-alertes-titre">Pas encore d'alerte possible</p>
@@ -43,12 +46,23 @@ function Invitation(props: InvitationProps) {
       {dureesIllisibles && <p className="doux">Durées illisibles dans le classeur</p>}
       {plusDeLots && (
         <>
-          <button type="button" className="btn" onClick={() => onRenseigner(plusDeLots.ligne)}>
+          <button
+            type="button"
+            className="btn"
+            disabled={raisonRenseigner !== null}
+            aria-describedby={raisonRenseigner !== null ? 'renseigner-raison' : undefined}
+            onClick={() => onRenseigner(plusDeLots.ligne)}
+          >
             {/* Un seul élément : sinon le bouton, en flex, perdrait l'espace avant le nom. */}
             <span>
               Renseigner <em>{plusDeLots.espece}</em>
             </span>
           </button>
+          {raisonRenseigner !== null && (
+            <p id="renseigner-raison" className="doux">
+              {raisonRenseigner}
+            </p>
+          )}
           <p className="doux">{pluriel(plusDeLots.lots, 'lot')} : l'espèce qui en a le plus.</p>
         </>
       )}
@@ -92,7 +106,12 @@ function Manques({ seuil, duree }: { seuil: Alerte; duree: Alerte }) {
   );
 }
 
-export function BandeauAlertes({ synthese, versCarte, onRenseigner }: Props) {
+export function BandeauAlertes({
+  synthese,
+  versCarte,
+  onRenseigner,
+  raisonRenseigner = null,
+}: Props) {
   const { stock, sousSeuil, vieillissement } = synthese;
   const seuil: Alerte = sousSeuil.ok
     ? alerte(sousSeuil.valeur.suivies, sousSeuil.valeur.sous.length, sousSeuil.valeur.illisibles)
@@ -112,6 +131,7 @@ export function BandeauAlertes({ synthese, versCarte, onRenseigner }: Props) {
         seuilsIllisibles={seuil.illisible}
         dureesIllisibles={duree.illisible}
         onRenseigner={onRenseigner}
+        raisonRenseigner={raisonRenseigner}
       />
     );
   }

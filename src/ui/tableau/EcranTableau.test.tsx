@@ -5,6 +5,8 @@ import type { Synthese } from '../../domaine/stock/syntheseTypes';
 import type { Plateforme } from '../../plateforme/types';
 import { baseStore } from '../../store/baseStore';
 import { especeStore } from '../../store/especeStore';
+import { gesteStore } from '../../store/gesteStore';
+import { MESSAGE_ATTENDRE_ECRITURE, MESSAGE_REFUS_EN_ATTENTE } from '../../store/messages';
 import { useUiStore } from '../../store/uiStore';
 import { attributsV2, classeurV2, listesV2, lotV2 } from '../../../tests/fabriques/classeurV2';
 import { etatPretV2 } from '../../../tests/fabriques/baseDeTestV2';
@@ -32,7 +34,8 @@ afterEach(() => {
   vi.restoreAllMocks();
   truquage.retouche = null;
   especeStore.setState(especeStore.getInitialState(), true);
-  baseStore.setState({ etat: { statut: 'chargement' } });
+  gesteStore.setState(gesteStore.getInitialState(), true);
+  baseStore.setState({ etat: { statut: 'chargement' }, ecritureEnCours: null });
   useUiStore.getState().aller('reception');
 });
 
@@ -152,6 +155,40 @@ describe('EcranTableau : premier jour (aucun attribut, lots présents)', () => {
     expect(location.hash).toBe('#espece/l7');
     expect(especeStore.getState().edition).toBeNull();
   });
+
+  const refuserGeste = () => {
+    gesteStore.getState().ouvrir('test', 2);
+    gesteStore.setState({ dernierResultat: { type: 'refus', message: 'Refus.', ligne: 2 } });
+  };
+  it.each([
+    [
+      'une écriture',
+      MESSAGE_ATTENDRE_ECRITURE,
+      () => baseStore.setState({ ecritureEnCours: 'geste' }),
+    ],
+    ['un refus', MESSAGE_REFUS_EN_ATTENTE, refuserGeste],
+  ])(
+    '%s attend : « Renseigner » désactivé, raison reliée, les fiches se lisent',
+    (_, raison, poser) => {
+      demarrer('disponible');
+      useUiStore.getState().aller('tableau');
+      render(<EcranTableau />);
+      act(() => {
+        poser();
+      });
+      const bouton = renseigner() as HTMLButtonElement;
+      expect(bouton.disabled).toBe(true);
+      const id = bouton.getAttribute('aria-describedby') ?? '';
+      expect(document.getElementById(id)?.textContent).toBe(raison);
+      fireEvent.click(bouton);
+      expect(location.hash).toBe('#tableau');
+      expect(especeStore.getState().edition).toBeNull();
+      const autres = screen.getAllByRole<HTMLButtonElement>('button').filter((b) => b !== bouton);
+      expect(autres.filter((b) => b.disabled)).toEqual([]);
+      fireEvent.click(screen.getByRole('button', { name: 'Ouvrir la fiche de Exemplum fictum' }));
+      expect(location.hash).toMatch(/^#espece[/]l/);
+    },
+  );
 
   it('aucun « 0 g »', () => {
     const { container } = render(<EcranTableau />);

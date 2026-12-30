@@ -1,6 +1,7 @@
 // Écran Tableau de bord : le bandeau, puis une carte par question (DESIGN_PLAN 16.5, 16.8).
 import type { ReactNode } from 'react';
 import type { Carte, Synthese } from '../../domaine/stock/syntheseTypes';
+import { useRaisonVerrou } from '../../store/attente';
 import { useEtatBase } from '../../store/baseStore';
 import { especeStore } from '../../store/especeStore';
 import { useSynthese } from '../../store/synthese';
@@ -56,6 +57,7 @@ function Cartes({ synthese }: { synthese: Synthese }) {
   const filtrerStock = useUiStore((s) => s.filtrerStock);
   const ouvrirLot = useUiStore((s) => s.ouvrirLot);
   const ouvrirEspece = useUiStore((s) => s.ouvrirEspece);
+  const raisonRenseigner = useRaisonVerrou();
   // Dans cet ordre : la fiche trouve la modification déjà ouverte. En lecture seule, `ouvrir` ne
   // fait rien et la fiche dit pourquoi.
   const renseigner = (ligne: number): void => {
@@ -65,7 +67,12 @@ function Cartes({ synthese }: { synthese: Synthese }) {
   return (
     <div className="tableau">
       <FrontiereErreur repli={<CarteEchec titre="Alertes" />} reprise={synthese}>
-        <BandeauAlertes synthese={synthese} versCarte={versCarte} onRenseigner={renseigner} />
+        <BandeauAlertes
+          synthese={synthese}
+          versCarte={versCarte}
+          onRenseigner={renseigner}
+          raisonRenseigner={raisonRenseigner}
+        />
       </FrontiereErreur>
       <div className="tableau-grille">
         <Emplacement
