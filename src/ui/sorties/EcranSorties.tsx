@@ -4,6 +4,7 @@ import type { TypeSaisi } from '../../domaine/mouvements/controlerMouvement';
 import { useEtatBase } from '../../store/baseStore';
 import { sortiesStore } from '../../store/sortiesStore';
 import { useUiStore } from '../../store/uiStore';
+import { BaseIndisponible } from '../base/BaseIndisponible';
 import { FormulaireSortie } from './FormulaireSortie';
 import { HistoriqueSorties } from './HistoriqueSorties';
 import './sorties.css';
@@ -24,6 +25,7 @@ export function EcranSorties() {
     }
   }, [ligneLot, typeDemande, brutDemande, etat.statut]);
 
+  if (etat.statut === 'erreur') return <BaseIndisponible etat={etat} libelle="Sorties" />;
   if (etat.statut === 'chargement') {
     return <p className="doux">Ouverture de votre base…</p>;
   }
