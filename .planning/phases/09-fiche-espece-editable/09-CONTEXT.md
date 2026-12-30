@@ -11,7 +11,7 @@ effacement d'un attribut autorisé par Tanguy le 28/12/2026 ; reports de la phas
 L'utilisatrice ouvre la fiche d'une espèce, lit ses sept attributs, son stock et ses lots, et renseigne, corrige ou vide un
 attribut dans `TabEspeces`, avec relecture. Aucune autre table n'est jamais réécrite.
 
-Exigences : ESP-01, ESP-02, ESP-03.
+Exigences : ESP-01, ESP-02, ESP-03, et TDB-04 (reste de la phase 8, D-28).
 
 **Hors phase :** ajouter, renommer ou supprimer une espèce ; écrire dans Code ou Espèce ; saisie en masse ; seuil en nombre de
 plants (ESP-04) ; finitions DR2 et champs FIN-01 (phase 10).
@@ -80,6 +80,18 @@ plants (ESP-04) ; finitions DR2 et champs FIN-01 (phase 10).
 - **D-23:** Une carte du tableau de bord en échec se recalcule quand la base est relue ; aujourd'hui son repli peut rester affiché.
 - **D-24:** Les styles des sachets, dans `stockParEspece.css`, doivent s'appliquer aussi sur la fiche espèce : les sortir dans une
   feuille propre à la planche plutôt que d'importer la carte.
+
+### Écarts de la vérification de la phase 8 (08-VERIFICATION.md)
+- **D-28 (E1, TDB-04, critère 3 de la phase 8) :** les espèces qui ont des lots encore en stock et pas de durée valide se retrouvent
+  une par une depuis « Ce qui vieillit » : le nombre « Durée de conservation non renseignée pour n espèces » déplie leur liste (dix
+  lignes puis « Afficher plus »), chaque ligne porte « non renseigné » et ouvre la fiche. Replié par défaut. Idem au premier jour, sous
+  l'invitation. TDB-04 reste ouverte jusque-là et s'ajoute aux exigences de la phase 9.
+- **D-29 (E3) :** un lot dépassé de quelques jours s'affiche « 36 / 36 mois ». La ligne dit alors « durée atteinte ce mois-ci » ou une
+  formulation équivalente ; un lot classé dépassé n'affiche jamais deux nombres égaux sans explication. Le classement ne change pas.
+- **D-30 (E2) :** colonnes de l'histogramme de 24 px au moins. 12 et 13 colonnes tiennent sans défilement à 1280 et 375 px (13 dès
+  janvier 2027 sur la vraie base) ; sur téléphone, le graphique peut empiéter sur le retrait de sa carte. Au-delà, il défile.
+- **D-31 (E4) :** le comparateur de parité couvre aussi l'âge et la durée en mois, les espèces suivies, les espèces sans durée et
+  l'espèce qui a le plus de lots. E5 est D-23.
 
 ### Tests
 - **D-25:** Tests décisifs : renseigner, corriger, vider ; ancienne valeur changée ailleurs ; accusé perdu retrouvé et non retrouvé ;
