@@ -1,4 +1,4 @@
-// Exécuteur d'écriture commun aux stores de gestes et de sorties (07.1 D-26).
+// Exécuteur d'écriture commun aux stores de gestes, de sorties et d'espèces (07.1 D-26).
 // L'invariant n'est écrit qu'ici : jamais d'écriture sans base relue, ni depuis une base en repli,
 // jamais deux écritures à la fois (état du store puis verrou d'onglet), blocage après issue incertaine.
 // Aucun affichage optimiste : la base affichée n'est remplacée que par la base relue par le dépôt.
@@ -8,7 +8,7 @@ import { baseStore, MESSAGE_ECRITURE_EN_COURS } from './baseStore';
 import type { DetenteurEcriture } from './baseStore';
 import { MESSAGE_BASE_A_RELIRE, MESSAGE_DEJA_EN_COURS, RAISON_BASE } from './messages';
 
-/** Forme commune des issues d'écriture des gestes et des mouvements. */
+/** Forme commune des issues d'écriture des gestes, des mouvements et des espèces. */
 export type IssueEcriture =
   | { type: 'enregistree'; base: BaseChargee | null }
   | { type: 'refusee'; baseRelue?: BaseChargee }

@@ -2,12 +2,19 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 import { miniV2Signee } from '../../tests/fixtures/baseV2';
 import { creerDepot } from '../base/depot';
 import { ErreurDepot, MESSAGE_BASE_EN_REPLI } from '../base/erreurs';
-import type { AnnexeLue, Depot } from '../base/types';
+import type { AnnexeLue, BaseChargee, Depot } from '../base/types';
 import { isoDepuisSerie, serieDuJourLocal } from '../domaine/dates/serie';
 import { creerClaudeFactice } from '../plateforme/factice/creerClaudeFactice';
 import type { EtatCapacite, NomCapacite, Plateforme } from '../plateforme/types';
 import { baseStore, MESSAGE_ECRITURE_EN_COURS } from './baseStore';
-import { creerGesteStore, MESSAGE_CONFIRMER_ANNULATION } from './gesteStore';
+import {
+  creerGesteStore,
+  gesteEnAttente,
+  MESSAGE_CONFIRMER_ANNULATION,
+  MESSAGE_LOT_DEPLACE,
+} from './gesteStore';
+import type { GesteEtat } from './gesteStore';
+import { RAISON_BASE } from './messages';
 import { MESSAGE_BASE_A_RELIRE } from './sortiesStore';
 
 const MAINTENANT = new Date(2026, 11, 7, 9, 0);
@@ -344,5 +351,288 @@ describe('gesteStore : préparation en échec et relecture périmée (07.1 D-05,
     vi.spyOn(b.depot, 'charger').mockResolvedValueOnce({ ...reel, seq: reel.seq - 1 });
     await b.store.getState().relireBase();
     expect(b.store.getState().bloqueJusquaRelecture).toBe(true);
+  });
+});
+
+/** Écriture retenue jusqu'à `finir` ; elle échoue alors avec ce code, ou réussit sans code. */
+function retenirEcriture(b: Banc, code?: 'verrou_occupe' | 'issue_inconnue') {
+  const reel = b.depot.enregistrer.bind(b.depot);
+  let finir!: () => void;
+  const porte = new Promise<void>((resoudre) => (finir = resoudre));
+  const envoi = vi.spyOn(b.depot, 'enregistrer').mockImplementationOnce(async (...args) => {
+    await porte;
+    if (code !== undefined) throw new ErreurDepot(code);
+    return reel(...args);
+  });
+  return { finir, envoi };
+}
+
+/** Les états où un écran verrait une saisie ouverte, plus d'écriture, et aucun résultat. */
+function guetterTrou(b: Banc): () => GesteEtat[] {
+  const trous: GesteEtat[] = [];
+  b.store.subscribe((s) => {
+    if (!s.enregistrementEnCours && s.geste !== null && s.dernierResultat === null) trous.push(s);
+  });
+  return () => trous;
+}
+
+/** La même base, les lots de ces deux lignes échangés. */
+function lotsEchanges(base: BaseChargee, l1: number, l2: number): BaseChargee {
+  const lots = base.classeurV2.lots;
+  const contenu = (ligne: number) => lots.find((l) => l.ligne === ligne)!;
+  return {
+    ...base,
+    classeurV2: {
+      ...base.classeurV2,
+      lots: lots.map((l) =>
+        l.ligne === l1
+          ? { ...contenu(l2), ligne: l1 }
+          : l.ligne === l2
+            ? { ...contenu(l1), ligne: l2 }
+            : l,
+      ),
+    },
+  };
+}
+
+function sansLigne(base: BaseChargee, ligne: number): BaseChargee {
+  return {
+    ...base,
+    classeurV2: {
+      ...base.classeurV2,
+      lots: base.classeurV2.lots.filter((l) => l.ligne !== ligne),
+    },
+  };
+}
+
+/** Un test de comptage refusé une première fois (verrou occupé) sur le lot À trier. */
+async function refuserTest(b: Banc) {
+  b.store.getState().ouvrir('test', LIGNE_A_TRIER);
+  b.store.getState().modifier({ valeurTexte: '70' });
+  const envoi = vi
+    .spyOn(b.depot, 'enregistrer')
+    .mockRejectedValueOnce(new ErreurDepot('verrou_occupe'));
+  expect((await b.store.getState().valider())?.type).toBe('refusee');
+  envoi.mockClear();
+  return envoi;
+}
+
+describe('gesteStore : fin d’écriture et résultat ensemble (10.1 D-03)', () => {
+  it('refus : jamais un état sans écriture ni résultat, geste ouvert', async () => {
+    const b = await creerBanc();
+    ouvrirTri(b);
+    const trous = guetterTrou(b);
+    const { finir } = retenirEcriture(b, 'verrou_occupe');
+    const promesse = b.store.getState().valider();
+    finir();
+    expect((await promesse)?.type).toBe('refusee');
+    expect(trous()).toEqual([]);
+    expect(b.store.getState().enregistrementEnCours).toBe(false);
+    expect(gesteEnAttente(b.store.getState())).toBe(true);
+    expect(b.store.getState().formulaire.masseTexte).toBe('150');
+  });
+
+  it('issue incertaine et échec de préparation : pareil', async () => {
+    const b = await creerBanc();
+    ouvrirTri(b);
+    const trous = guetterTrou(b);
+    const { finir } = retenirEcriture(b, 'issue_inconnue');
+    vi.spyOn(b.depot, 'charger').mockRejectedValueOnce(new Error('réseau'));
+    const promesse = b.store.getState().valider();
+    finir();
+    expect((await promesse)?.type).toBe('incertaine');
+    expect(trous()).toEqual([]);
+    expect(b.store.getState().enregistrementEnCours).toBe(false);
+    expect(gesteEnAttente(b.store.getState())).toBe(true);
+
+    const c = await creerBanc();
+    ouvrirTri(c);
+    const trousC = guetterTrou(c);
+    const e = baseStore.getState().etat;
+    if (e.statut !== 'pret') throw new Error('base prête attendue');
+    baseStore.setState({
+      etat: { ...e, base: { ...e.base, octets: new Uint8Array([1, 2, 3]) } },
+    });
+    expect(await c.store.getState().valider()).toBeNull();
+    expect(trousC()).toEqual([]);
+    expect(c.store.getState().enregistrementEnCours).toBe(false);
+    expect(gesteEnAttente(c.store.getState())).toBe(true);
+  });
+
+  it('exception de l’exécuteur : relancée, l’écriture n’est plus en cours', async () => {
+    const b = await creerBanc();
+    ouvrirTri(b);
+    const { remplacer } = baseStore.getState();
+    baseStore.setState({
+      remplacer: () => {
+        throw new Error('panne');
+      },
+    });
+    try {
+      await expect(b.store.getState().valider()).rejects.toThrow('panne');
+    } finally {
+      baseStore.setState({ remplacer });
+    }
+    expect(b.store.getState().enregistrementEnCours).toBe(false);
+  });
+
+  it('second envoi pendant une écriture : refusé, l’écriture reste en cours', async () => {
+    const b = await creerBanc();
+    ouvrirTri(b);
+    const { finir } = retenirEcriture(b);
+    const premier = b.store.getState().valider();
+    expect(await b.store.getState().valider()).toBeNull();
+    expect(b.store.getState().enregistrementEnCours).toBe(true);
+    finir();
+    expect((await premier)?.type).toBe('enregistree');
+    expect(b.store.getState().enregistrementEnCours).toBe(false);
+  });
+
+  it('nouvel essai : l’ancien refus part avec le début de l’écriture', async () => {
+    const b = await creerBanc();
+    await refuserTest(b);
+    const resultats: unknown[] = [];
+    b.store.subscribe((s) => {
+      if (s.enregistrementEnCours) resultats.push(s.dernierResultat);
+    });
+    expect((await b.store.getState().valider())?.type).toBe('enregistree');
+    expect(resultats.length).toBeGreaterThan(0);
+    expect(resultats.every((r) => r === null)).toBe(true);
+  });
+});
+
+describe('gesteStore : un geste gardé ne s’écrit jamais sur un autre lot (10.1)', () => {
+  it('base réordonnée par la relecture d’avant écriture : refus, rien d’écrit, saisie gardée', async () => {
+    const b = await creerBanc();
+    const envoi = await refuserTest(b);
+    baseStore.getState().marquerARelire();
+    vi.spyOn(b.depot, 'charger').mockResolvedValueOnce(lotsEchanges(b.base, LIGNE_A_TRIER, 2));
+    expect(await b.store.getState().valider()).toMatchObject({
+      type: 'refusee',
+      code: 'ligne_introuvable',
+    });
+    expect(envoi).not.toHaveBeenCalled();
+    const s = b.store.getState();
+    expect(s.dernierResultat).toEqual({
+      type: 'refus',
+      message: MESSAGE_LOT_DEPLACE,
+      ligne: LIGNE_A_TRIER,
+    });
+    expect(s.geste).toEqual({ type: 'test', ligne: LIGNE_A_TRIER });
+    expect(s.lotGeste).toBe(ID_A_TRIER);
+    expect(s.formulaire.valeurTexte).toBe('70');
+  });
+
+  it.each([
+    ['réordonnée', (base: BaseChargee) => lotsEchanges(base, LIGNE_A_TRIER, 2)],
+    ['sans cette ligne', (base: BaseChargee) => sansLigne(base, LIGNE_A_TRIER)],
+  ])('base affichée %s : refus, rien d’écrit, saisie gardée', async (_, changer) => {
+    const b = await creerBanc();
+    const envoi = await refuserTest(b);
+    baseStore.getState().remplacer(changer(b.base));
+    expect(b.store.getState().controler()).toBeNull();
+    expect(await b.store.getState().valider()).toBeNull();
+    expect(envoi).not.toHaveBeenCalled();
+    const s = b.store.getState();
+    expect(s.dernierResultat?.message).toBe(MESSAGE_LOT_DEPLACE);
+    expect(gesteEnAttente(s)).toBe(true);
+    expect(s.formulaire.valeurTexte).toBe('70');
+  });
+
+  it('base relue dans le même ordre : le nouvel essai s’enregistre sur le même lot', async () => {
+    const b = await creerBanc();
+    const envoi = await refuserTest(b);
+    baseStore.getState().marquerARelire();
+    expect(await b.store.getState().valider()).toMatchObject({
+      type: 'enregistree',
+      identifiant: ID_A_TRIER,
+    });
+    expect(envoi).toHaveBeenCalledTimes(1);
+    expect(b.store.getState().lotGeste).toBeNull();
+  });
+
+  it('geste ouvert sans base prête : jamais d’écriture, même la base revenue', async () => {
+    const b = await creerBanc();
+    baseStore.setState({ etat: { statut: 'chargement' } });
+    b.store.getState().ouvrir('test', LIGNE_A_TRIER);
+    b.store.getState().modifier({ valeurTexte: '70' });
+    expect(b.store.getState().lotGeste).toBeNull();
+    expect(await b.store.getState().valider()).toBeNull();
+    expect(b.store.getState().dernierResultat?.message).toBe(RAISON_BASE);
+    baseStore.getState().remplacer(b.base);
+    const envoi = vi.spyOn(b.depot, 'enregistrer');
+    expect(await b.store.getState().valider()).toBeNull();
+    expect(b.store.getState().dernierResultat?.message).toBe(MESSAGE_LOT_DEPLACE);
+    expect(envoi).not.toHaveBeenCalled();
+  });
+});
+
+describe('gesteStore : ouvrir, quitter, abandonner (10.1 D-03, D-04)', () => {
+  it('lot A en écriture, ouvrir sur le lot B : sans effet ; A réussit, aucun geste ouvert', async () => {
+    const b = await creerBanc();
+    ouvrirTri(b);
+    const { finir } = retenirEcriture(b);
+    const promesse = b.store.getState().valider();
+    b.store.getState().ouvrir('test', 2);
+    expect(b.store.getState().geste).toEqual({ type: 'tri', ligne: LIGNE_A_TRIER });
+    expect(b.store.getState().formulaire.masseTexte).toBe('150');
+    finir();
+    await promesse;
+    expect(b.store.getState().geste).toBeNull();
+    expect(b.store.getState().dernierResultat).toMatchObject({
+      type: 'succes',
+      ligne: LIGNE_A_TRIER,
+    });
+  });
+
+  it('ouvrir sans effet : écriture d’un autre écran, ou refus en attente', async () => {
+    const b = await creerBanc();
+    baseStore.setState({ ecritureEnCours: 'sortie' });
+    b.store.getState().ouvrir('test', 2);
+    expect(b.store.getState().geste).toBeNull();
+    baseStore.setState({ ecritureEnCours: null });
+
+    await refuserTest(b);
+    const avant = b.store.getState();
+    b.store.getState().ouvrir('tri', 2);
+    expect(b.store.getState()).toBe(avant);
+  });
+
+  it('quitter ferme une saisie ordinaire ; garde tout pendant une écriture et après un refus', async () => {
+    const b = await creerBanc();
+    ouvrirTri(b);
+    b.store.getState().quitter();
+    expect(b.store.getState().geste).toBeNull();
+    expect(b.store.getState().lotGeste).toBeNull();
+
+    ouvrirTri(b);
+    const { finir } = retenirEcriture(b, 'verrou_occupe');
+    const promesse = b.store.getState().valider();
+    b.store.getState().quitter();
+    expect(b.store.getState().geste).not.toBeNull();
+    finir();
+    await promesse;
+    const avant = b.store.getState();
+    b.store.getState().quitter();
+    expect(b.store.getState()).toBe(avant);
+    expect(gesteEnAttente(avant)).toBe(true);
+  });
+
+  it('abandonner : ferme et efface ; sans effet en écriture ou tant que l’issue est incertaine', async () => {
+    const b = await creerBanc();
+    await refuserTest(b);
+    b.store.setState({ enregistrementEnCours: true });
+    b.store.getState().abandonner();
+    expect(b.store.getState().geste).not.toBeNull();
+    b.store.setState({ enregistrementEnCours: false, bloqueJusquaRelecture: true });
+    b.store.getState().abandonner();
+    expect(gesteEnAttente(b.store.getState())).toBe(true);
+    b.store.setState({ bloqueJusquaRelecture: false });
+    b.store.getState().abandonner();
+    expect(b.store.getState()).toMatchObject({
+      geste: null,
+      lotGeste: null,
+      dernierResultat: null,
+    });
   });
 });

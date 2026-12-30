@@ -223,3 +223,63 @@ describe('EcranEspece : modification', () => {
     expect(screen.getByRole('heading', { level: 3, name: 'Nova ficta' })).toBeTruthy();
   });
 });
+
+describe('EcranEspece : refus reçu pendant qu’une autre fiche est ouverte (10.1 D-03)', () => {
+  async function refuserAilleurs(baseRelue?: BaseChargee) {
+    let finir!: (issue: IssueEspece) => void;
+    vi.mocked(enregistrerEspece).mockReturnValue(
+      new Promise<IssueEspece>((resoudre) => (finir = resoudre)),
+    );
+    ouvrirFiche();
+    ouvrirEtSaisir();
+    await enregistrer();
+    act(() => useUiStore.getState().ouvrirEspece(3));
+    await act(async () => {
+      finir({
+        type: 'refusee',
+        code: 'base_modifiee',
+        message: MESSAGE_VALEUR_CHANGEE,
+        ...(baseRelue === undefined ? {} : { baseRelue }),
+      });
+    });
+  }
+
+  it.each([
+    ['sans base relue', undefined],
+    ['avec une base relue', () => etat([alpha(seuil(550)), beta()], 2).base],
+  ])('%s : saisie et refus gardés, fiche affichée sans panneau', async (_, relue) => {
+    await refuserAilleurs(relue?.());
+    const s = especeStore.getState();
+    expect(s.edition?.ligne).toBe(2);
+    expect(s.edition?.origine.espece).toBe(ALPHA);
+    expect(s.saisie?.seuilMinimal.texte).toBe('600');
+    expect(s.enregistrementEnCours).toBe(false);
+    expect(s.dernierResultat).toMatchObject({ type: 'refus', ligne: 2 });
+    expect(screen.getByRole('heading', { level: 3, name: BETA })).toBeTruthy();
+    expect(panneau()).toBeNull();
+
+    act(() => useUiStore.getState().ouvrirEspece(2));
+    expect(champ('Seuil minimal (g)').value).toBe('600');
+  });
+
+  it('refus affiché puis autre fiche : saisie gardée ; après abandonner, plus rien', async () => {
+    vi.mocked(enregistrerEspece).mockResolvedValue({
+      type: 'refusee',
+      code: 'verrou_occupe',
+      message: 'Un autre onglet enregistre : réessayez dans un instant.',
+    });
+    ouvrirFiche();
+    ouvrirEtSaisir();
+    await enregistrer();
+    act(() => useUiStore.getState().ouvrirEspece(3));
+    expect(especeStore.getState().saisie?.seuilMinimal.texte).toBe('600');
+    act(() => especeStore.getState().abandonner());
+    act(() => useUiStore.getState().ouvrirEspece(2));
+    expect(panneau()).toBeNull();
+
+    ouvrirEtSaisir('700');
+    act(() => useUiStore.getState().ouvrirEspece(3));
+    expect(especeStore.getState().edition).toBeNull();
+    expect(especeStore.getState().dernierResultat).toBeNull();
+  });
+});

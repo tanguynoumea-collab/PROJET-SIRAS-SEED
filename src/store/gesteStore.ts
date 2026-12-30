@@ -18,6 +18,8 @@ import { abonnerLeveeBlocage, executerEcriture } from './executerEcriture';
 import { MESSAGE_BASE_A_RELIRE, RAISON_BASE } from './messages';
 
 export const MESSAGE_CONFIRMER_ANNULATION = "Confirmez l'annulation de la clôture.";
+export const MESSAGE_LOT_DEPLACE =
+  "Ce lot n'est plus à la même place dans la base. Abandonnez la saisie, puis rouvrez sa fiche.";
 
 export type TypeGesteOuvert = 'tri' | 'masse_triee' | 'cloture' | 'annulation_cloture' | 'test';
 
@@ -45,6 +47,8 @@ export interface DependancesGesteStore {
 
 export interface GesteEtat {
   geste: { type: TypeGesteOuvert; ligne: number } | null;
+  /** Identifiant du lot à l'ouverture : la ligne peut porter un autre lot après une relecture. */
+  lotGeste: string | null;
   formulaire: FormulaireGeste;
   enregistrementEnCours: boolean;
   bloqueJusquaRelecture: boolean;
@@ -53,11 +57,25 @@ export interface GesteEtat {
   demarrer(deps: DependancesGesteStore): void;
   permission(): Permission;
   ouvrir(type: TypeGesteOuvert, ligne: number): void;
+  /** « Annuler » : ferme le geste, sauf pendant une écriture. */
   fermer(): void;
+  /** Changement de fiche : ferme, sauf écriture en cours ou refus en attente. */
+  quitter(): void;
+  /** Geste explicite : ferme et efface le résultat, sauf écriture en cours ou issue incertaine. */
+  abandonner(): void;
   modifier(champs: Partial<FormulaireGeste>): void;
   controler(): ResultatGeste | null;
   valider(): Promise<IssueGeste | null>;
   relireBase(): Promise<void>;
+}
+
+/** Un geste refusé, ou à l'issue incertaine, que l'utilisatrice n'a pas encore repris. */
+export function gesteEnAttente(s: Pick<GesteEtat, 'geste' | 'dernierResultat'>): boolean {
+  return (
+    s.geste !== null &&
+    s.dernierResultat?.type === 'refus' &&
+    s.dernierResultat.ligne === s.geste.ligne
+  );
 }
 
 function formulaireVide(horloge: () => Date): FormulaireGeste {
@@ -79,19 +97,19 @@ export function creerGesteStore(): UseBoundStore<StoreApi<GesteEtat>> {
   const horloge = (): Date => (deps === null ? new Date() : deps.horloge());
 
   return create<GesteEtat>((set, get) => {
-    const refusLocal = (message: string): null => {
+    const refusLocal = (message: string, fin: Partial<GesteEtat> = {}): null => {
       const ligne = get().geste?.ligne ?? -1;
-      set({ dernierResultat: { type: 'refus', message, ligne } });
+      set({ ...fin, dernierResultat: { type: 'refus', message, ligne } });
       return null;
     };
 
-    /** Identifiant exact du lot du geste ouvert, ou null (pas de base prête, lot disparu). */
+    /** Le lot du geste ouvert, ou null : base non prête, ou ligne qui ne porte plus ce lot. */
     function contexte(): { lot: string; ctx: ContexteGeste } | null {
-      const { geste } = get();
+      const { geste, lotGeste } = get();
       const etat = baseStore.getState().etat;
       if (geste === null || etat.statut !== 'pret' || !etat.vue) return null;
       const calcule = etat.vue.parLigne.get(geste.ligne);
-      if (calcule === undefined) return null;
+      if (calcule === undefined || calcule.lot.identifiant !== lotGeste) return null;
       return {
         lot: calcule.lot.identifiant,
         ctx: {
@@ -131,39 +149,71 @@ export function creerGesteStore(): UseBoundStore<StoreApi<GesteEtat>> {
       }
     }
 
-    async function executer(demande: DemandeGeste, ligne: number): Promise<IssueGeste | null> {
+    async function executer(
+      demande: DemandeGeste,
+      ligne: number,
+      lot: string,
+    ): Promise<IssueGeste | null> {
+      let prise = false;
       const r = await executerEcriture<IssueGeste>({
         cle: 'geste',
         permission: () => get().permission(),
         bloque: () => get().bloqueJusquaRelecture,
         enCours: () => get().enregistrementEnCours,
-        poserEnCours: (enCours) => set({ enregistrementEnCours: enCours }),
-        ecrire: (base, depot) => enregistrerGeste(demande, { depot, base, horloge }),
+        poserEnCours: (enCours) => {
+          // La fin est posée avec le résultat, d'un seul coup : un écran rendu entre les deux ne
+          // verrait pas le refus et jetterait la saisie (10.1 D-03).
+          if (!enCours) return;
+          prise = true;
+          // L'ancien refus ne vaut plus : sans cela, il s'afficherait encore pendant le nouvel essai.
+          set({ enregistrementEnCours: true, dernierResultat: null });
+        },
+        ecrire: async (base, depot) => {
+          // La base vient d'être relue : la ligne doit porter encore le lot du geste.
+          const present = base.classeurV2.lots.find((l) => l.ligne === ligne);
+          if (present?.identifiant !== lot) {
+            return { type: 'refusee', code: 'ligne_introuvable', message: MESSAGE_LOT_DEPLACE };
+          }
+          return enregistrerGeste(demande, { depot, base, horloge });
+        },
         messageErreurInattendue: (detail) =>
           `Le geste n'a pas pu être préparé : ${detail}. Réessayez.`,
         surIncertaine: (issue) =>
           set({
+            enregistrementEnCours: false,
             bloqueJusquaRelecture: true,
             messageIncertain: issue.message,
             dernierResultat: { type: 'refus', message: issue.message, ligne },
           }),
+      }).catch((e: unknown) => {
+        if (prise) set({ enregistrementEnCours: false });
+        throw e;
       });
-      if (r.type === 'refus_local') return refusLocal(r.message);
+      // Un refus parce qu'une écriture est déjà en cours ne la termine pas : seul l'appel qui l'a
+      // prise la rend.
+      const fin = prise ? { enregistrementEnCours: false } : {};
+      if (r.type === 'refus_local') return refusLocal(r.message, fin);
       const { issue } = r;
       if (issue.type === 'enregistree') {
         const message =
           issue.message +
           (issue.retrouveeApresCoupure ? ' (retrouvé après une coupure)' : '') +
           (issue.base === null ? ' La base affichée sera relue avant le prochain geste.' : '');
-        set({ geste: null, dernierResultat: { type: 'succes', message, ligne } });
+        set({
+          ...fin,
+          geste: null,
+          lotGeste: null,
+          dernierResultat: { type: 'succes', message, ligne },
+        });
       } else if (issue.type === 'refusee') {
-        set({ dernierResultat: { type: 'refus', message: issue.message, ligne } });
+        set({ ...fin, dernierResultat: { type: 'refus', message: issue.message, ligne } });
       }
       return issue;
     }
 
     return {
       geste: null,
+      lotGeste: null,
       formulaire: formulaireVide(horloge),
       enregistrementEnCours: false,
       bloqueJusquaRelecture: false,
@@ -204,8 +254,15 @@ export function creerGesteStore(): UseBoundStore<StoreApi<GesteEtat>> {
       },
 
       ouvrir(type, ligne) {
+        const s = get();
+        if (s.enregistrementEnCours || baseStore.getState().ecritureEnCours !== null) return;
+        // Un geste refusé attend : en ouvrir un autre le jetterait (10.1 D-04).
+        if (gesteEnAttente(s)) return;
+        const etat = baseStore.getState().etat;
+        const lot = etat.statut === 'pret' ? etat.vue?.parLigne.get(ligne)?.lot : undefined;
         set({
           geste: { type, ligne },
+          lotGeste: lot?.identifiant ?? null,
           formulaire: formulaireVide(horloge),
           dernierResultat: null,
         });
@@ -213,7 +270,18 @@ export function creerGesteStore(): UseBoundStore<StoreApi<GesteEtat>> {
 
       fermer() {
         if (get().enregistrementEnCours) return;
-        set({ geste: null });
+        set({ geste: null, lotGeste: null });
+      },
+
+      quitter() {
+        if (gesteEnAttente(get())) return;
+        get().fermer();
+      },
+
+      abandonner() {
+        const s = get();
+        if (s.enregistrementEnCours || s.bloqueJusquaRelecture) return;
+        set({ geste: null, lotGeste: null, dernierResultat: null });
       },
 
       modifier(champs) {
@@ -236,14 +304,17 @@ export function creerGesteStore(): UseBoundStore<StoreApi<GesteEtat>> {
 
       valider() {
         const { geste, formulaire } = get();
+        if (geste === null || baseStore.getState().etat.statut !== 'pret') {
+          return Promise.resolve(refusLocal(RAISON_BASE));
+        }
         const c = contexte();
-        if (geste === null || c === null) return Promise.resolve(refusLocal(RAISON_BASE));
+        if (c === null) return Promise.resolve(refusLocal(MESSAGE_LOT_DEPLACE));
         if (geste.type === 'annulation_cloture' && !formulaire.confirmation) {
           return Promise.resolve(refusLocal(MESSAGE_CONFIRMER_ANNULATION));
         }
         const demande = demandeDepuis(c.lot);
         if (demande === null) return Promise.resolve(refusLocal(RAISON_BASE));
-        return executer(demande, geste.ligne);
+        return executer(demande, geste.ligne, c.lot);
       },
 
       async relireBase() {

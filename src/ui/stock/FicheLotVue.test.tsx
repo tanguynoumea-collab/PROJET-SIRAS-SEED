@@ -6,7 +6,9 @@ import { baseStore } from '../../store/baseStore';
 import { gesteStore } from '../../store/gesteStore';
 import { useUiStore } from '../../store/uiStore';
 import { sortiesStore } from '../../store/sortiesStore';
+import { enregistrerGeste, type IssueGeste } from '../../base/enregistrerGeste';
 import { lirePhotoLot } from '../../base/photos';
+import type { BaseChargee } from '../../base/types';
 import {
   classeurV2,
   etatPretV2,
@@ -18,6 +20,10 @@ import { EcranStock } from './EcranStock';
 import { FicheLotVue } from './FicheLotVue';
 
 vi.mock('../../base/photos');
+vi.mock('../../base/enregistrerGeste', async (original) => ({
+  ...(await original<typeof import('../../base/enregistrerGeste')>()),
+  enregistrerGeste: vi.fn(),
+}));
 const photo = vi.mocked(lirePhotoLot);
 const gesteInitial = gesteStore.getState();
 
@@ -413,5 +419,91 @@ describe('FicheLotVue (format 2)', () => {
     render(<EcranStock />);
     expect(screen.getByRole('article')).toBeTruthy();
     expect(location.hash).toBe('#stock/l2');
+  });
+});
+
+describe('FicheLotVue : geste gardé après un refus (10.1 D-03)', () => {
+  const VERROU = 'Un autre onglet enregistre : réessayez dans un instant.';
+  const panneau = () => screen.queryByRole('form', { name: 'Enregistrer le tri' });
+
+  /** Les lots des lignes 3 et 6, tous deux À trier, dans l'un ou l'autre ordre. */
+  function deuxLots(inverses = false, seq = 1): BaseChargee {
+    const a = { identifiant: 'EXA-250003', masseTrieeG: null };
+    const b = { identifiant: 'EXA-250006', masseTrieeG: null };
+    const e = etatPretV2(
+      classeurV2([lotV2(3, inverses ? b : a), lotV2(6, inverses ? a : b)], [], []),
+    );
+    if (e.statut !== 'pret') throw new Error('état prêt attendu');
+    return { ...e.base, seq, seqPointeur: seq };
+  }
+
+  function ouvrirEtSaisir(): void {
+    baseStore.setState({ depot: {} as never, ecritureEnCours: null });
+    baseStore.getState().remplacer(deuxLots());
+    useUiStore.getState().ouvrirLot(3);
+    render(<EcranStock />);
+    fireEvent.click(screen.getByRole('button', { name: 'Enregistrer le tri' }));
+    fireEvent.change(screen.getByLabelText('Masse triée (g)'), { target: { value: '500' } });
+  }
+
+  const attendreGesteDeA = (): void => {
+    const s = gesteStore.getState();
+    expect(s.geste).toEqual({ type: 'tri', ligne: 3 });
+    expect(s.lotGeste).toBe('EXA-250003');
+    expect(s.formulaire.masseTexte).toBe('500');
+    expect(s.dernierResultat).toMatchObject({ type: 'refus', ligne: 3 });
+  };
+
+  it('refus reçu pendant qu’un autre lot est ouvert : geste et formulaire gardés', async () => {
+    let finir!: (issue: IssueGeste) => void;
+    vi.mocked(enregistrerGeste).mockReturnValue(
+      new Promise<IssueGeste>((resoudre) => (finir = resoudre)),
+    );
+    ouvrirEtSaisir();
+    let envoi!: Promise<IssueGeste | null>;
+    await act(async () => {
+      envoi = gesteStore.getState().valider();
+    });
+    act(() => useUiStore.getState().ouvrirLot(6));
+    await act(async () => {
+      finir({
+        type: 'refusee',
+        code: 'base_modifiee',
+        message: 'Votre base a changé.',
+        baseRelue: deuxLots(false, 2),
+      });
+      await envoi;
+    });
+    attendreGesteDeA();
+    expect(panneau()).toBeNull();
+    act(() => useUiStore.getState().ouvrirLot(3));
+    expect(screen.getByLabelText<HTMLInputElement>('Masse triée (g)').value).toBe('500');
+  });
+
+  it('base réordonnée après un refus : l’autre lot sans le panneau, saisie gardée', async () => {
+    vi.mocked(enregistrerGeste).mockResolvedValue({
+      type: 'refusee',
+      code: 'verrou_occupe',
+      message: VERROU,
+    });
+    ouvrirEtSaisir();
+    await act(async () => {
+      await gesteStore.getState().valider();
+    });
+    expect(panneau()).toBeTruthy();
+    act(() => {
+      baseStore.getState().remplacer(deuxLots(true, 2));
+    });
+    expect(panneau()).toBeNull();
+    attendreGesteDeA();
+  });
+
+  it('base réordonnée sans refus en attente : le geste est fermé', () => {
+    ouvrirEtSaisir();
+    act(() => {
+      baseStore.getState().remplacer(deuxLots(true, 2));
+    });
+    expect(panneau()).toBeNull();
+    expect(gesteStore.getState().geste).toBeNull();
   });
 });

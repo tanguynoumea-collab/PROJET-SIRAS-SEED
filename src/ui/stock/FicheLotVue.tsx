@@ -53,6 +53,7 @@ export function FicheLotVue({ ligne }: { ligne: number }) {
   );
 
   const geste = useGeste((g) => g.geste);
+  const lotGeste = useGeste((g) => g.lotGeste);
   // Abonné au formulaire : l'aperçu du tampon suit la saisie.
   const formulaire = useGeste((g) => g.formulaire);
   const dernierResultat = useGeste((g) => g.dernierResultat);
@@ -74,10 +75,18 @@ export function FicheLotVue({ ligne }: { ligne: number }) {
     dernierResultat.type === 'succes' &&
     dernierResultat.ligne === ligne;
 
-  // Le geste ouvert vise une autre ligne, ou le lot a disparu : le panneau se ferme.
+  // La ligne ne suffit pas à identifier le lot : la base relue peut avoir été réordonnée.
+  const gesteIci =
+    geste !== null &&
+    fiche !== null &&
+    geste.ligne === fiche.ligne &&
+    lotGeste === fiche.lot.lot.identifiant;
+
+  // Le geste ouvert vise un autre lot, ou le lot a disparu : il est fermé, sauf pendant une écriture
+  // ou tant qu'un refus attend (10.1 D-03).
   useEffect(() => {
-    if (geste !== null && (fiche === null || geste.ligne !== ligne)) gesteStore.getState().fermer();
-  }, [geste, fiche, ligne]);
+    if (geste !== null && !gesteIci) gesteStore.getState().quitter();
+  }, [geste, gesteIci, dernierResultat]);
 
   // Le tampon qui tombe : seulement après un enregistrement réussi qui l'a retiré.
   useEffect(() => {
@@ -151,7 +160,7 @@ export function FicheLotVue({ ligne }: { ligne: number }) {
   const ligneEspece = classeurV2
     ? ligneEspeceDuLot(classeurV2.attributsEspeces, fiche.lot.cleEspece)
     : null;
-  const panneauOuvert = geste !== null && geste.ligne === fiche.ligne;
+  const panneauOuvert = gesteIci;
   const rendreFocus = () => {
     const ref = { principal: refPrincipal, menu: refMenu, tests: refTests }[origine.current];
     setTimeout(() => (ref.current ?? refPrincipal.current ?? refMenu.current)?.focus(), 0);

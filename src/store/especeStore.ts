@@ -1,7 +1,8 @@
 // État de la modification d'une fiche espèce : ouverture, saisie, enregistrement sous le verrou
 // 'espece'. Même machine que gesteStore.
 // Aucun affichage optimiste : la base affichée n'est remplacée que par la base relue par le dépôt.
-// Le store garde la saisie quand on change d'écran : c'est l'écran qui ferme (D-17).
+// Changer d'écran ne ferme rien. Passer à une autre fiche ferme la saisie (D-17), sauf pendant une
+// écriture ou tant qu'un refus attend : elle est alors gardée jusqu'à « Abandonner » (10.1 D-03).
 import { create } from 'zustand';
 import type { UseBoundStore, StoreApi } from 'zustand';
 import { enregistrerEspece } from '../base/enregistrerEspece';
@@ -42,13 +43,27 @@ export interface EspeceEtat {
   demarrer(deps: DependancesEspeceStore): void;
   permission(): Permission;
   ouvrir(ligne: number): void;
+  /** « Annuler » : ferme la saisie, sauf pendant une écriture. */
   fermer(): void;
+  /** Changement de fiche : ferme, sauf écriture en cours ou refus en attente. */
+  quitter(): void;
+  /** Geste explicite : ferme et efface le résultat, sauf écriture en cours ou issue incertaine. */
+  abandonner(): void;
   changer(cle: CleAttribut, texte: string): void;
   vider(cle: CleAttribut): void;
   retablir(cle: CleAttribut): void;
   controler(): ControleSaisie | null;
   valider(): Promise<IssueEspece | null>;
   relireBase(): Promise<void>;
+}
+
+/** Une saisie refusée, ou à l'issue incertaine, que l'utilisatrice n'a pas encore reprise. */
+export function especeEnAttente(s: Pick<EspeceEtat, 'edition' | 'dernierResultat'>): boolean {
+  return (
+    s.edition !== null &&
+    s.dernierResultat?.type === 'refus' &&
+    s.dernierResultat.ligne === s.edition.ligne
+  );
 }
 
 /** L'espèce de la base affichée à cette ligne. */
@@ -63,9 +78,11 @@ export function creerEspeceStore(): UseBoundStore<StoreApi<EspeceEtat>> {
   let desabonner: (() => void) | null = null;
 
   return create<EspeceEtat>((set, get) => {
-    const refusLocal = (message: string): null => {
+    const FERMEE = { edition: null, saisie: null, tentative: false };
+
+    const refusLocal = (message: string, fin: Partial<EspeceEtat> = {}): null => {
       const ligne = get().edition?.ligne ?? -1;
-      set({ dernierResultat: { type: 'refus', message, ligne } });
+      set({ ...fin, dernierResultat: { type: 'refus', message, ligne } });
       return null;
     };
 
@@ -100,23 +117,38 @@ export function creerEspeceStore(): UseBoundStore<StoreApi<EspeceEtat>> {
 
     async function executer(m: ModificationEspece): Promise<IssueEspece | null> {
       const { ligne } = m;
+      let prise = false;
       const r = await executerEcriture<IssueEspece>({
         cle: 'espece',
         permission: () => get().permission(),
         bloque: () => get().bloqueJusquaRelecture,
         enCours: () => get().enregistrementEnCours,
-        poserEnCours: (enCours) => set({ enregistrementEnCours: enCours }),
+        poserEnCours: (enCours) => {
+          // La fin est posée avec le résultat, d'un seul coup : un écran rendu entre les deux ne
+          // verrait pas le refus et jetterait la saisie (10.1 D-03).
+          if (!enCours) return;
+          prise = true;
+          // L'ancien refus ne vaut plus : sans cela, il s'afficherait encore pendant le nouvel essai.
+          set({ enregistrementEnCours: true, dernierResultat: null });
+        },
         ecrire: (base, depot) => enregistrerEspece(m, { depot, base }),
         messageErreurInattendue: (detail) =>
           `La modification n'a pas pu être préparée : ${detail}. Réessayez.`,
         surIncertaine: (issue) =>
           set({
+            enregistrementEnCours: false,
             bloqueJusquaRelecture: true,
             messageIncertain: issue.message,
             dernierResultat: { type: 'refus', message: issue.message, ligne },
           }),
+      }).catch((e: unknown) => {
+        if (prise) set({ enregistrementEnCours: false });
+        throw e;
       });
-      if (r.type === 'refus_local') return refusLocal(r.message);
+      // Un refus parce qu'une écriture est déjà en cours ne la termine pas : seul l'appel qui l'a
+      // prise la rend.
+      const fin = prise ? { enregistrementEnCours: false } : {};
+      if (r.type === 'refus_local') return refusLocal(r.message, fin);
       const { issue } = r;
       if (issue.type === 'enregistree') {
         const message =
@@ -125,15 +157,10 @@ export function creerEspeceStore(): UseBoundStore<StoreApi<EspeceEtat>> {
           (issue.base === null
             ? ' La base affichée sera relue avant la prochaine modification.'
             : '');
-        set({
-          edition: null,
-          saisie: null,
-          tentative: false,
-          dernierResultat: { type: 'succes', message, ligne },
-        });
+        set({ ...fin, ...FERMEE, dernierResultat: { type: 'succes', message, ligne } });
       } else if (issue.type === 'refusee') {
         rebaser();
-        set({ dernierResultat: { type: 'refus', message: issue.message, ligne } });
+        set({ ...fin, dernierResultat: { type: 'refus', message: issue.message, ligne } });
       }
       return issue;
     }
@@ -181,7 +208,10 @@ export function creerEspeceStore(): UseBoundStore<StoreApi<EspeceEtat>> {
       },
 
       ouvrir(ligne) {
-        if (get().enregistrementEnCours || !get().permission().permis) return;
+        const s = get();
+        if (s.enregistrementEnCours || baseStore.getState().ecritureEnCours !== null) return;
+        // Une saisie refusée attend : l'ouvrir ailleurs la jetterait (10.1 D-04).
+        if (especeEnAttente(s) || !s.permission().permis) return;
         const origine = especeAffichee(ligne);
         if (origine === undefined) return;
         set({
@@ -194,7 +224,18 @@ export function creerEspeceStore(): UseBoundStore<StoreApi<EspeceEtat>> {
 
       fermer() {
         if (get().enregistrementEnCours) return;
-        set({ edition: null, saisie: null, tentative: false });
+        set(FERMEE);
+      },
+
+      quitter() {
+        if (especeEnAttente(get())) return;
+        get().fermer();
+      },
+
+      abandonner() {
+        const s = get();
+        if (s.enregistrementEnCours || s.bloqueJusquaRelecture) return;
+        set({ ...FERMEE, dernierResultat: null });
       },
 
       changer(cle, texte) {

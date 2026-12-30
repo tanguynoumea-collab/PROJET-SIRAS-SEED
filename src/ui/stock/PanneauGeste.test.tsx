@@ -92,8 +92,8 @@ describe('PanneauGeste : tri et masse triée', () => {
   });
 
   it('pendant l’enregistrement, le bouton est occupé et rien n’est affiché d’avance', () => {
-    gesteStore.setState({ enregistrementEnCours: true });
     ouvrir('tri', 2);
+    act(() => gesteStore.setState({ enregistrementEnCours: true }));
     const bouton = screen.getByRole('button', { name: 'Enregistrement…' });
     expect((bouton as HTMLButtonElement).disabled).toBe(true);
     expect(bouton.getAttribute('aria-busy')).toBe('true');

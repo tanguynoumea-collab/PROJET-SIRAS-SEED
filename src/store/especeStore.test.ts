@@ -1,8 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { creerBancEspece } from '../../tests/fabriques/bancEspece';
+import { ErreurDepot } from '../base/erreurs';
 import type { EtatCapacite, NomCapacite, Plateforme } from '../plateforme/types';
 import { baseStore, MESSAGE_ECRITURE_EN_COURS } from './baseStore';
-import { creerEspeceStore, MESSAGE_AUCUN_CHANGEMENT } from './especeStore';
+import { creerEspeceStore, especeEnAttente, MESSAGE_AUCUN_CHANGEMENT } from './especeStore';
+import type { EspeceEtat } from './especeStore';
 
 const ALPHA = 'Genre-test alpha';
 
@@ -231,5 +233,154 @@ describe('especeStore : valider', () => {
     expect(message.startsWith("La modification n'a pas pu être préparée : ")).toBe(true);
     expect(message.endsWith('Réessayez.')).toBe(true);
     expect(baseStore.getState().ecritureEnCours).toBeNull();
+  });
+});
+
+describe('especeStore : refus gardé (10.1 D-03, D-04)', () => {
+  type Banc = Awaited<ReturnType<typeof creerBanc>>;
+
+  function saisirFamille(b: Banc): void {
+    b.store.getState().ouvrir(b.ligne);
+    b.store.getState().changer('famille', 'Autre famille');
+  }
+
+  /** Écriture retenue jusqu'à `finir` ; elle échoue alors avec ce code, ou réussit sans code. */
+  function retenirEcriture(b: Banc, code?: 'verrou_occupe' | 'issue_inconnue') {
+    const reel = b.depot.enregistrer.bind(b.depot);
+    let finir!: () => void;
+    const porte = new Promise<void>((resoudre) => (finir = resoudre));
+    vi.spyOn(b.depot, 'enregistrer').mockImplementationOnce(async (...args) => {
+      await porte;
+      if (code !== undefined) throw new ErreurDepot(code);
+      return reel(...args);
+    });
+    return finir;
+  }
+
+  async function refuser(b: Banc): Promise<void> {
+    saisirFamille(b);
+    retenirEcriture(b, 'verrou_occupe')();
+    expect((await b.store.getState().valider())?.type).toBe('refusee');
+  }
+
+  /** Les états où un écran verrait une saisie ouverte, plus d'écriture, et aucun résultat. */
+  function guetterTrou(b: Banc): () => EspeceEtat[] {
+    const trous: EspeceEtat[] = [];
+    b.store.subscribe((s) => {
+      if (!s.enregistrementEnCours && s.edition !== null && s.dernierResultat === null)
+        trous.push(s);
+    });
+    return () => trous;
+  }
+
+  it.each(['verrou_occupe', 'issue_inconnue'] as const)(
+    'fin d’écriture (%s) : le résultat arrive avec elle, la saisie reste',
+    async (code) => {
+      const b = await creerBanc();
+      saisirFamille(b);
+      const finir = retenirEcriture(b, code);
+      if (code === 'issue_inconnue') {
+        vi.spyOn(b.depot, 'charger').mockRejectedValueOnce(new Error('réseau'));
+      }
+      const promesse = b.store.getState().valider();
+      const trous = guetterTrou(b);
+      finir();
+      expect((await promesse)?.type).toBe(code === 'issue_inconnue' ? 'incertaine' : 'refusee');
+      expect(trous()).toEqual([]);
+      const s = b.store.getState();
+      expect(s.enregistrementEnCours).toBe(false);
+      expect(especeEnAttente(s)).toBe(true);
+      expect(s.saisie?.famille.texte).toBe('Autre famille');
+    },
+  );
+
+  it('échec de préparation : pareil', async () => {
+    const b = await creerBanc();
+    saisirFamille(b);
+    const etat = baseStore.getState().etat;
+    if (etat.statut !== 'pret') throw new Error('base prête attendue');
+    baseStore.setState({
+      etat: { ...etat, base: { ...etat.base, octets: new Uint8Array([1, 2, 3]) } },
+    });
+    const promesse = b.store.getState().valider();
+    const trous = guetterTrou(b);
+    expect(await promesse).toBeNull();
+    expect(trous()).toEqual([]);
+    expect(b.store.getState().enregistrementEnCours).toBe(false);
+    expect(especeEnAttente(b.store.getState())).toBe(true);
+  });
+
+  it('second envoi pendant une écriture : refusé, l’écriture reste en cours', async () => {
+    const b = await creerBanc();
+    saisirFamille(b);
+    const finir = retenirEcriture(b);
+    const premier = b.store.getState().valider();
+    expect(await b.store.getState().valider()).toBeNull();
+    expect(b.store.getState().enregistrementEnCours).toBe(true);
+    finir();
+    expect((await premier)?.type).toBe('enregistree');
+    expect(b.store.getState().enregistrementEnCours).toBe(false);
+  });
+
+  it('nouvel essai : l’ancien refus part avec le début de l’écriture', async () => {
+    const b = await creerBanc();
+    await refuser(b);
+    const resultats: unknown[] = [];
+    b.store.subscribe((s) => {
+      if (s.enregistrementEnCours) resultats.push(s.dernierResultat);
+    });
+    expect((await b.store.getState().valider())?.type).toBe('enregistree');
+    expect(resultats.length).toBeGreaterThan(0);
+    expect(resultats.every((r) => r === null)).toBe(true);
+  });
+
+  it('ouvrir sans effet : écriture d’un autre écran, ou refus en attente', async () => {
+    const b = await creerBanc();
+    baseStore.setState({ ecritureEnCours: 'sortie' });
+    b.store.getState().ouvrir(b.ligne);
+    expect(b.store.getState().edition).toBeNull();
+    baseStore.setState({ ecritureEnCours: null });
+
+    await refuser(b);
+    const avant = b.store.getState();
+    b.store.getState().ouvrir(b.ligne + 1);
+    expect(b.store.getState()).toBe(avant);
+  });
+
+  it('quitter ferme une saisie ordinaire ; garde tout pendant une écriture et après un refus', async () => {
+    const b = await creerBanc();
+    saisirFamille(b);
+    b.store.getState().quitter();
+    expect(b.store.getState()).toMatchObject({ edition: null, saisie: null, tentative: false });
+
+    saisirFamille(b);
+    const finir = retenirEcriture(b, 'verrou_occupe');
+    const promesse = b.store.getState().valider();
+    b.store.getState().quitter();
+    expect(b.store.getState().edition).not.toBeNull();
+    finir();
+    await promesse;
+    const avant = b.store.getState();
+    b.store.getState().quitter();
+    expect(b.store.getState()).toBe(avant);
+  });
+
+  it('abandonner : ferme et efface ; sans effet en écriture ou tant que l’issue est incertaine', async () => {
+    const b = await creerBanc();
+    await refuser(b);
+    b.store.setState({ enregistrementEnCours: true });
+    b.store.getState().abandonner();
+    expect(b.store.getState().edition).not.toBeNull();
+    b.store.setState({ enregistrementEnCours: false, bloqueJusquaRelecture: true });
+    b.store.getState().abandonner();
+    expect(especeEnAttente(b.store.getState())).toBe(true);
+    b.store.setState({ bloqueJusquaRelecture: false });
+    b.store.getState().abandonner();
+    expect(b.store.getState()).toMatchObject({
+      edition: null,
+      saisie: null,
+      tentative: false,
+      dernierResultat: null,
+    });
   });
 });

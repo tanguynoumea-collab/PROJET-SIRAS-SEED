@@ -53,11 +53,14 @@ export function EcranEspece() {
   const ligneAffichee = fiche?.attributs.ligne ?? ligne;
   const ici = !ouvert && resultat?.ligne === ligneAffichee ? resultat : null;
 
-  // Jamais la saisie d'une espèce sous le nom d'une autre. Pendant un enregistrement, `fermer` ne
-  // fait rien : l'effet repasse quand il se termine.
+  // Une autre fiche : la saisie est fermée, sauf si un refus attend (10.1 D-03). La même ligne avec
+  // un autre nom ou un autre code : toujours fermée, jamais la saisie d'une espèce sous le nom d'une
+  // autre. Pendant un enregistrement, rien ne ferme : l'effet repasse quand il se termine.
   useEffect(() => {
-    if (vue !== null && edition !== null && !ouvert) especeStore.getState().fermer();
-  }, [vue, edition, ouvert, enCours]);
+    if (vue === null || edition === null || ouvert) return;
+    if (edition.ligne === ligneAffichee) especeStore.getState().fermer();
+    else especeStore.getState().quitter();
+  }, [vue, edition, ouvert, ligneAffichee, enCours, resultat]);
 
   useEffect(() => {
     if (!ouvert && rendreFocus.current) {
