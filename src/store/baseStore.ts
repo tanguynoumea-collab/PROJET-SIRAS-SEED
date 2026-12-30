@@ -26,7 +26,7 @@ export type EtatBase =
 export const MESSAGE_ECRITURE_EN_COURS =
   'Un autre enregistrement est en cours dans cet onglet : réessayez dans un instant.';
 
-export type DetenteurEcriture = 'reception' | 'sortie' | 'restauration' | 'geste';
+export type DetenteurEcriture = 'reception' | 'sortie' | 'restauration' | 'geste' | 'espece';
 
 /** 'perimee' : la base relue est plus ancienne que celle affichée (relecture lente pendant une écriture) ; rien n'est remplacé. */
 export type ResultatRelecture = 'ok' | 'repli' | 'echec' | 'perimee';

@@ -10,6 +10,7 @@ import { baseStore } from './store/baseStore';
 import { capacitesStore } from './store/capacitesStore';
 import { receptionStore } from './store/receptionStore';
 import { gesteStore } from './store/gesteStore';
+import { especeStore } from './store/especeStore';
 import { sortiesStore } from './store/sortiesStore';
 import { Application } from './ui/Application';
 import { FrontiereErreur } from './ui/shell/FrontiereErreur';
@@ -60,5 +61,6 @@ if (plateforme.mode !== 'hors-claude') {
   // L'écran Sorties reçoit ses dépendances : simple injection, aucune lecture db ni appel réseau.
   sortiesStore.getState().demarrer({ plateforme, horloge: () => new Date() });
   gesteStore.getState().demarrer({ plateforme, horloge: () => new Date() });
+  especeStore.getState().demarrer({ plateforme });
   void baseStore.getState().demarrer(depot, plateforme.db);
 }
