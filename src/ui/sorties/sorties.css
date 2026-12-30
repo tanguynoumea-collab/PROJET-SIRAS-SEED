@@ -64,15 +64,23 @@
 
 .sortie-suggestions {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--esp-1);
   padding: var(--esp-1);
   border: 1px solid var(--bordure);
   border-radius: var(--rayon-champ);
 }
 
+/* Une proposition longue passe à la ligne au lieu de sortir de son cadre. */
 .sortie-suggestion {
+  flex-wrap: wrap;
+  gap: var(--esp-1) var(--esp-2);
   justify-content: flex-start;
   text-align: left;
+}
+
+.sortie-suggestion .donnees {
+  white-space: nowrap;
 }
 
 .sortie-bandeau {

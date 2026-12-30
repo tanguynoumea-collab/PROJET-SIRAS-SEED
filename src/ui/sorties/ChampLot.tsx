@@ -90,10 +90,8 @@ export function ChampLot({
               className="btn btn-discret sortie-suggestion"
               onClick={() => choisir(l.lot.identifiant)}
             >
-              <span className="donnees">{l.lot.identifiant}</span>
-              {' · '}
-              {l.lot.espece !== null ? <em>{l.lot.espece}</em> : null}
-              {' · '}
+              <span className="donnees">{l.lot.identifiant}</span>{' '}
+              {l.lot.espece !== null ? <em>{l.lot.espece}</em> : null}{' '}
               <PastilleStatut statut={l.statut} />
             </button>
           ))}

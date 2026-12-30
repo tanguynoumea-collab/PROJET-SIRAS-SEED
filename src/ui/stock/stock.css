@@ -301,6 +301,7 @@
 .fiche-qualite {
   display: grid;
   grid-template-columns: max-content minmax(0, 1fr);
+  align-items: baseline;
   gap: var(--esp-1) var(--esp-4);
   margin: 0;
 }
@@ -519,6 +520,18 @@
   background: var(--carte);
   color: inherit;
   font: inherit;
+}
+
+/* La largeur propre d'un champ ne pousse pas son voisin hors du panneau ; une liste garde la sienne. */
+.geste-champ input[type='text'],
+.geste-champ input[type='date'] {
+  width: 100%;
+  min-width: 0;
+}
+
+/* Les propositions de lots ont besoin de toute la largeur du panneau. */
+.geste-champ-large {
+  grid-column: 1 / -1;
 }
 
 .geste-champ input:focus-visible,

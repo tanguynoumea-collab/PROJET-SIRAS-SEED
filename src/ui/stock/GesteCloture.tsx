@@ -72,7 +72,7 @@ export function GesteCloture(props: PropsCorpsGeste & { famille: FamilleStatut |
         </div>
       ) : null}
       {formulaire.cloture === 'Fusionné' ? (
-        <div className="geste-champ">
+        <div className="geste-champ geste-champ-large">
           <ChampLot
             id="geste-destination"
             entreeChoisit

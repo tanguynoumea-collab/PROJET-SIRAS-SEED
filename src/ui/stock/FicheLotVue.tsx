@@ -60,6 +60,7 @@ export function FicheLotVue({ ligne }: { ligne: number }) {
   const refMenu = useRef<HTMLButtonElement>(null);
   const refTests = useRef<HTMLButtonElement>(null);
   const refSucces = useRef<HTMLParagraphElement>(null);
+  const refFiche = useRef<HTMLElement>(null);
   const resultatVu = useRef(dernierResultat);
   const minuteurFocus = useRef<ReturnType<typeof setTimeout> | null>(null);
   const origine = useRef<Origine>('principal');
@@ -114,6 +115,12 @@ export function FicheLotVue({ ligne }: { ligne: number }) {
     },
     [],
   );
+
+  // Le lien pressé disparaît avec le lot quitté : le focus va à la fiche ouverte, sans défiler.
+  const ouvrirLotLie = (suivant: number): void => {
+    ouvrirLot(suivant);
+    refFiche.current?.focus({ preventScroll: true });
+  };
 
   const retour = (
     <button type="button" className="btn btn-discret" onClick={fermerLot}>
@@ -182,7 +189,12 @@ export function FicheLotVue({ ligne }: { ligne: number }) {
   ].filter((x): x is string => x !== null);
 
   return (
-    <article className="carte fiche" aria-label={`Fiche du lot ${fiche.etiquette.numeroGroupe}`}>
+    <article
+      ref={refFiche}
+      tabIndex={-1}
+      className="carte fiche"
+      aria-label={`Fiche du lot ${fiche.etiquette.numeroGroupe}`}
+    >
       {retour}
       <EtiquetteLot
         code={fiche.etiquette.code}
@@ -273,7 +285,7 @@ export function FicheLotVue({ ligne }: { ligne: number }) {
         }
       />
 
-      <BlocRenseignements lignes={fiche.renseignements} onOuvrirLot={ouvrirLot} />
+      <BlocRenseignements lignes={fiche.renseignements} onOuvrirLot={ouvrirLotLie} />
 
       <details className="fiche-bloc" open={fiche.controles.length > 0}>
         <summary>Contrôles ({fiche.controles.length})</summary>

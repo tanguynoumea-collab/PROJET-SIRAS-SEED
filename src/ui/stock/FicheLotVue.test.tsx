@@ -335,6 +335,8 @@ describe('FicheLotVue (format 2)', () => {
     expect(container.querySelectorAll('details')).toHaveLength(2);
     fireEvent.click(screen.getByRole('button', { name: 'Ouvrir le lot EXA-250003' }));
     expect(location.hash).toBe('#stock/l3');
+    // Le lien pressé disparaît : le focus reste dans la fiche.
+    expect(document.activeElement).toBe(screen.getByRole('article'));
   });
 
   it('lot sans renseignement : pas de bloc ; lot épuisé : aucun nombre de graines', () => {
