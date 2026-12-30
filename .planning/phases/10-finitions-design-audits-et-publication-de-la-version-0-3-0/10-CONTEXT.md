@@ -48,7 +48,8 @@ base autre que ce qui existe déjà ; modifier une formule du classeur.
   (`EtatBase`, `Rail`, `BoutonRelire`, `VersionsBase`, `Secours`, `formaterVersion`, `ListeLots`, `HistoriqueSorties`,
   `FormulaireSortie`) y passent quand l'affichage reste identique au caractère près ; sinon ils restent, avec la raison dans le SUMMARY.
 - **D-11:** Entrée enregistre les panneaux de geste (vrai `<form>`), comme la fiche espèce. Règles : un seul envoi pour deux appuis ;
-  Entrée dans une liste de propositions ouverte (`ChampLot`) choisit la proposition et n'envoie rien ; pour « Annuler la clôture »,
+  Entrée dans une liste de propositions ouverte (`ChampLot`) choisit la proposition s'il n'en reste qu'une, met le focus sur la première
+  s'il y en a plusieurs, et n'envoie rien ; pour « Annuler la clôture »,
   Entrée passe à la confirmation mais ne confirme jamais. La validation d'une fiche papier et le formulaire Sorties ne changent pas.
 - **D-12:** Après « Compris », le focus va au titre de l'écran (`h2`, `tabIndex -1`), sans défiler.
 - **D-13:** Un seul « Voir la fiche du lot » en fin de fiche de réception (M10). Une seule fois aussi le message d'ancien format sur la
@@ -70,7 +71,8 @@ base autre que ce qui existe déjà ; modifier une formule du classeur.
 - **D-18:** Un seul endroit s'en charge, au niveau du Shell. Une nouvelle page s'ouvre en tête. Précédent et Suivant rendent la hauteur
   laissée, une fois le contenu affiché (`history.scrollRestoration = 'manual'`). L'effet propre à `EcranEspece` disparaît.
 - **D-19:** Ne font **pas** défiler : ouvrir ou fermer un lot à côté de la liste (≥ 1100 px), filtrer, « Afficher plus », enregistrer.
-  Sous 1100 px, ouvrir un lot amène sa fiche en tête, et « Retour à la liste » rend la hauteur laissée. Le bandeau des alertes garde son
+  Sous 1100 px, ouvrir un lot amène sa fiche en tête, et « Retour à la liste » rend la hauteur laissée ; « Retour au tableau de bord »
+  fait de même depuis la fiche espèce. À partir de 1100 px, Précédent entre un lot et la liste ne bouge rien. Le bandeau des alertes garde son
   défilement vers la carte. Un champ qui prend le focus à l'ouverture (« Renseigner ») reste visible.
 - **D-20:** Au retour, le tableau de bord et le Stock retrouvent l'état laissé : listes dépliées, nombre de lignes montrées, recherche
   tapée. Cet état vit en mémoire seulement. Arriver au Stock par un visuel repart d'un écran neuf (phase 8, D-18).
