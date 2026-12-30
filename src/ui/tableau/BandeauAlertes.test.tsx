@@ -23,18 +23,25 @@ interface Cas {
   plusDeLots?: StockParEspece['plusDeLots'];
   seuilEnEchec?: boolean;
   dureeEnEchec?: boolean;
+  seuilsIllisibles?: string[];
+  dureesIllisibles?: string[];
 }
 
 // Le bandeau ne lit que ces champs : le reste des cartes est laissé vide.
 function synthese(cas: Cas = {}): Synthese {
   const { seuils = 0, sous = 0, durees = 0, depasses = 0, plusDeLots = null } = cas;
+  const { seuilsIllisibles = [], dureesIllisibles = [] } = cas;
   return {
     stock: { ok: true, valeur: { plusDeLots } as StockParEspece },
     sousSeuil: cas.seuilEnEchec
       ? { ok: false }
       : {
           ok: true,
-          valeur: { suivies: seuils, sous: Array<LigneSeuil>(sous), illisibles: [] },
+          valeur: {
+            suivies: seuils,
+            sous: Array<LigneSeuil>(sous),
+            illisibles: seuilsIllisibles,
+          },
         },
     vieillissement: cas.dureeEnEchec
       ? { ok: false }
@@ -50,7 +57,7 @@ function synthese(cas: Cas = {}): Synthese {
               nombre: depasses,
             },
             rapports: new Map(),
-            illisibles: [],
+            illisibles: dureesIllisibles,
           },
         },
     aCompleter: { ok: false },
@@ -174,5 +181,39 @@ describe('BandeauAlertes : carte en échec (D-15)', () => {
     afficher({ seuilEnEchec: true, durees: 4 });
     expect(screen.getByText('Alerte de seuil non calculée')).toBeTruthy();
     expect(screen.queryByText('Aucune alerte')).toBeNull();
+  });
+});
+
+describe('BandeauAlertes : illisible n’est pas absent (D-21)', () => {
+  const SEUIL_ILLISIBLE = "Pas d'alerte de seuil : les seuils du classeur sont illisibles";
+  const DUREE_ILLISIBLE = "Pas d'alerte de durée : les durées du classeur sont illisibles";
+
+  it('aucun seuil valide, un seuil illisible, des durées valides', () => {
+    afficher({ durees: 4, seuilsIllisibles: ['Silva specimen'] });
+    expect(screen.getByText(SEUIL_ILLISIBLE)).toBeTruthy();
+    expect(screen.queryByText(SEUIL_MANQUE)).toBeNull();
+  });
+
+  it('aucune durée valide, une durée illisible, des seuils valides', () => {
+    afficher({ seuils: 5, dureesIllisibles: ['Silva specimen'] });
+    expect(screen.getByText(DUREE_ILLISIBLE)).toBeTruthy();
+    expect(screen.queryByText(DUREE_MANQUE)).toBeNull();
+  });
+
+  it('ni seuil ni durée valides : l’invitation dit ce qui est illisible', () => {
+    const { bandeau } = afficher({
+      seuilsIllisibles: ['Silva specimen'],
+      dureesIllisibles: ['Silva specimen'],
+    });
+    expect(screen.getByText("Pas encore d'alerte possible")).toBeTruthy();
+    expect(screen.getByText('Seuils illisibles dans le classeur')).toBeTruthy();
+    expect(screen.getByText('Durées illisibles dans le classeur')).toBeTruthy();
+    expect(bandeau.textContent).not.toContain('aucune espèce');
+  });
+
+  it('invitation : seul ce qui est illisible est signalé', () => {
+    afficher({ dureesIllisibles: ['Silva specimen'] });
+    expect(screen.getByText('Durées illisibles dans le classeur')).toBeTruthy();
+    expect(screen.queryByText('Seuils illisibles dans le classeur')).toBeNull();
   });
 });

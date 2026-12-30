@@ -93,3 +93,12 @@ describe('SousLeSeuilCarte', () => {
     expect(screen.getByText('Seuil illisible dans le classeur : A, B, C et 4 autres')).toBeTruthy();
   });
 });
+
+describe('SousLeSeuilCarte : aucun seuil lisible (D-21)', () => {
+  it('ne dit pas « aucune espèce » quand les seuils sont illisibles', () => {
+    afficher({ suivies: 0, illisibles: ['Silva specimen'] });
+    expect(screen.getByText('Aucun seuil minimal lisible')).toBeTruthy();
+    expect(screen.getByText('Seuil illisible dans le classeur : Silva specimen')).toBeTruthy();
+    expect(screen.queryByText("Aucune espèce n'a encore de seuil minimal")).toBeNull();
+  });
+});

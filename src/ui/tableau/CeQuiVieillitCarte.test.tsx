@@ -132,3 +132,24 @@ describe('CeQuiVieillitCarte', () => {
     expect(screen.queryByRole('button')).toBeNull();
   });
 });
+
+describe('CeQuiVieillitCarte : illisible et durée atteinte (D-21, D-29)', () => {
+  it('aucune durée lisible : le dit à la place de l’invitation', () => {
+    afficher({ illisibles: ['Silva specimen'] });
+    expect(screen.getByText('Aucune durée de conservation lisible')).toBeTruthy();
+    expect(screen.queryByText(INVITE)).toBeNull();
+    expect(screen.getByText('Durée illisible dans le classeur : Silva specimen')).toBeTruthy();
+  });
+
+  it.each([
+    [36, '36 mois dépassés depuis moins d’un mois'],
+    [1, '1 mois dépassé depuis moins d’un mois'],
+  ])('durée %i mois tout juste atteinte : jamais deux nombres égaux', (mois, texte) => {
+    const { container } = afficher({
+      especesSuivies: 1,
+      depasses: [{ ...depasse, ageMois: mois, dureeMois: mois, rapport: 1 }],
+    });
+    expect(screen.getByText(texte.replace('’', "'"))).toBeTruthy();
+    expect(container.textContent).not.toContain(`${mois} / ${mois}`);
+  });
+});
