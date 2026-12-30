@@ -32,6 +32,21 @@ function plateforme(assets: boolean): Plateforme {
   } as unknown as Plateforme;
 }
 
+// Espèces fictives : seules comptent celles qui ont un attribut renseigné.
+const especes = (n: number) =>
+  Array.from({ length: n }, () => {
+    const vide = { etat: 'non_renseigne' };
+    return {
+      famille: { etat: 'renseigne', valeur: 'Fictaceae' },
+      port: vide,
+      endemisme: vide,
+      milieu: vide,
+      typeGraine: vide,
+      dureeConservation: vide,
+      seuilMinimal: vide,
+    };
+  });
+
 function pret(): EtatBase {
   const v = (seq: number) => ({
     assetId: `a${seq}`,
@@ -43,7 +58,7 @@ function pret(): EtatBase {
     statut: 'pret',
     base: {
       octets: new Uint8Array([1]),
-      classeurV2: { lots: new Array(2801), mouvements: new Array(181) },
+      classeurV2: { lots: new Array(2801), mouvements: new Array(181), attributsEspeces: [] },
       seqPointeur: 4,
       version: v(4),
       precedentes: [v(3), v(2)],
@@ -60,7 +75,7 @@ function pretV2(): EtatBase {
     ...e,
     base: {
       ...e.base,
-      classeurV2: { lots: new Array(3), mouvements: new Array(2) },
+      classeurV2: { lots: new Array(3), mouvements: new Array(2), attributsEspeces: [] },
     },
     vue: { lots: new Array(3) },
   } as unknown as EtatBase;
@@ -82,7 +97,13 @@ const resumeOk = {
   ok: true as const,
   octets: new Uint8Array([9]),
   classeurV2: { lots: new Array(2801), mouvements: new Array(181) } as never,
-  resume: { lots: 2801, mouvements: 181, exporteLe: '2026-12-04T09:00:00.000Z', empreinte: 'e' },
+  resume: {
+    lots: 2801,
+    mouvements: 181,
+    exporteLe: '2026-12-04T09:00:00.000Z',
+    empreinte: 'e',
+    especesRenseignees: 0,
+  },
 };
 
 beforeEach(() => {
@@ -125,7 +146,7 @@ describe('Secours', () => {
     await choisir();
     expect(
       await screen.findByText(
-        /2 801 lots, 181 mouvements\. Votre base actuelle : 2 801 lots, 181 mouvements\./,
+        /2 801 lots, 181 mouvements, 0 espèce renseignée\. Votre base actuelle : 2 801 lots, 181 mouvements, 0 espèce renseignée\./,
       ),
     ).toBeTruthy();
     expect(restaurer).not.toHaveBeenCalled();
@@ -160,12 +181,55 @@ describe('Secours', () => {
     await choisir();
     expect(
       await screen.findByText(
-        /5 lots, 4 mouvements\. Votre base actuelle : 3 lots, 2 mouvements\./,
+        /5 lots, 4 mouvements, 0 espèce renseignée\. Votre base actuelle : 3 lots, 2 mouvements, 0 espèce renseignée\./,
       ),
     ).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Restaurer ce fichier…' }));
     fireEvent.click(screen.getByRole('button', { name: 'Oui, remplacer ma base par ce fichier' }));
     expect(await screen.findByText('Base restaurée : 5 lots.')).toBeTruthy();
+  });
+
+  async function choisirAvecEspeces(duFichier: number, deLaBase: number) {
+    poser();
+    const e = pret();
+    if (e.statut !== 'pret') throw new Error('état attendu : prêt');
+    baseStore.setState({
+      etat: {
+        ...e,
+        base: {
+          ...e.base,
+          classeurV2: { ...e.base.classeurV2, attributsEspeces: especes(deLaBase) },
+        },
+      } as unknown as EtatBase,
+    });
+    valider.mockResolvedValue({
+      ...resumeOk,
+      resume: { ...resumeOk.resume, especesRenseignees: duFichier },
+    });
+    render(<Secours lire={lire} />);
+    await choisir();
+    await screen.findByRole('button', { name: 'Restaurer ce fichier…' });
+  }
+
+  it('perte d’espèces renseignées : annoncée avant et pendant la confirmation', async () => {
+    await choisirAvecEspeces(14, 20);
+    expect(
+      screen.getByText(
+        /14 espèces renseignées\. Votre base actuelle : 2 801 lots, 181 mouvements, 20 espèces renseignées\./,
+      ),
+    ).toBeTruthy();
+    const perte = 'Attention : 6 espèces renseignées seront perdues.';
+    expect(screen.getByText(perte)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Restaurer ce fichier…' }));
+    expect(screen.getByText(perte)).toBeTruthy();
+    expect(restaurer).not.toHaveBeenCalled();
+  });
+
+  it('autant d’espèces renseignées : aucune phrase de perte', async () => {
+    await choisirAvecEspeces(20, 20);
+    expect(screen.queryByText(/perdue/)).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Restaurer ce fichier…' }));
+    expect(screen.queryByText(/perdue/)).toBeNull();
   });
 
   it('Annuler : restaurer jamais appelé', async () => {

@@ -33,12 +33,27 @@ const version = (seq: number) => ({
   origine: 'ecriture' as const,
 });
 
+// Espèces fictives : seules comptent celles qui ont un attribut renseigné.
+const especes = (n: number) =>
+  Array.from({ length: n }, () => {
+    const vide = { etat: 'non_renseigne' };
+    return {
+      famille: { etat: 'renseigne', valeur: 'Fictaceae' },
+      port: vide,
+      endemisme: vide,
+      milieu: vide,
+      typeGraine: vide,
+      dureeConservation: vide,
+      seuilMinimal: vide,
+    };
+  });
+
 function pret(): EtatBase {
   return {
     statut: 'pret',
     base: {
       octets: new Uint8Array([1]),
-      classeurV2: { lots: new Array(12), mouvements: new Array(2) },
+      classeurV2: { lots: new Array(12), mouvements: new Array(2), attributsEspeces: [] },
       seqPointeur: 4,
       version: version(4),
       precedentes: [version(3), version(2)],
@@ -54,7 +69,7 @@ function pretV2(): EtatBase {
     ...e,
     base: {
       ...e.base,
-      classeurV2: { lots: new Array(3), mouvements: new Array(2) },
+      classeurV2: { lots: new Array(3), mouvements: new Array(2), attributsEspeces: [] },
     },
     vue: { lots: new Array(3) },
   } as unknown as EtatBase;
@@ -88,7 +103,7 @@ describe('VersionsBase : retour à une version gardée', () => {
     const lireVersion = vi.fn(async (v) => ({
       version: v,
       octets: new Uint8Array(),
-      classeurV2: { lots: new Array(10), mouvements: new Array(2) },
+      classeurV2: { lots: new Array(10), mouvements: new Array(2), attributsEspeces: [] },
     }));
     const revenir = vi.fn(async () => ({
       ok: true as const,
@@ -100,8 +115,12 @@ describe('VersionsBase : retour à une version gardée', () => {
     render(<VersionsBase />);
     fireEvent.click(screen.getAllByRole('button', { name: 'Revenir à cette version…' })[0]!);
     const dialogue = await screen.findByRole('alertdialog');
-    expect(dialogue.textContent).toContain('Cette version : 10 lots, 2 mouvements.');
-    expect(dialogue.textContent).toContain('Votre base actuelle : 12 lots, 2 mouvements.');
+    expect(dialogue.textContent).toContain(
+      'Cette version : 10 lots, 2 mouvements, 0 espèce renseignée.',
+    );
+    expect(dialogue.textContent).toContain(
+      'Votre base actuelle : 12 lots, 2 mouvements, 0 espèce renseignée.',
+    );
     expect(dialogue.textContent).toContain('Revenir à cette version retirera 2 lots.');
     expect(dialogue.textContent).toContain('3 versions gardées');
     expect(revenir).not.toHaveBeenCalled();
@@ -117,7 +136,7 @@ describe('VersionsBase : retour à une version gardée', () => {
     const lireVersion = vi.fn(async (v) => ({
       version: v,
       octets: new Uint8Array(),
-      classeurV2: { lots: lotsV2, mouvements: new Array(1) },
+      classeurV2: { lots: lotsV2, mouvements: new Array(1), attributsEspeces: [] },
     }));
     const compter = vi.spyOn(receptionStore.getState(), 'compterARevalider');
     poser({ lireVersion } as never);
@@ -125,8 +144,12 @@ describe('VersionsBase : retour à une version gardée', () => {
     render(<VersionsBase />);
     fireEvent.click(screen.getAllByRole('button', { name: 'Revenir à cette version…' })[0]!);
     const dialogue = await screen.findByRole('alertdialog');
-    expect(dialogue.textContent).toContain('Cette version : 1 lot, 1 mouvement.');
-    expect(dialogue.textContent).toContain('Votre base actuelle : 3 lots, 2 mouvements.');
+    expect(dialogue.textContent).toContain(
+      'Cette version : 1 lot, 1 mouvement, 0 espèce renseignée.',
+    );
+    expect(dialogue.textContent).toContain(
+      'Votre base actuelle : 3 lots, 2 mouvements, 0 espèce renseignée.',
+    );
     expect(dialogue.textContent).toContain(
       'Revenir à cette version retirera 2 lots et 1 mouvement.',
     );
@@ -134,11 +157,49 @@ describe('VersionsBase : retour à une version gardée', () => {
     compter.mockRestore();
   });
 
+  async function dialogueAvecEspeces(deLaVersion: number, actuelles: number): Promise<string> {
+    const lireVersion = vi.fn(async (v) => ({
+      version: v,
+      octets: new Uint8Array(),
+      classeurV2: {
+        lots: new Array(10),
+        mouvements: new Array(2),
+        attributsEspeces: especes(deLaVersion),
+      },
+    }));
+    poser({ lireVersion } as never);
+    const e = pret();
+    if (e.statut !== 'pret') throw new Error('état attendu : prêt');
+    baseStore.setState({
+      etat: {
+        ...e,
+        base: {
+          ...e.base,
+          classeurV2: { ...e.base.classeurV2, attributsEspeces: especes(actuelles) },
+        },
+      } as unknown as EtatBase,
+    });
+    render(<VersionsBase />);
+    fireEvent.click(screen.getAllByRole('button', { name: 'Revenir à cette version…' })[0]!);
+    return (await screen.findByRole('alertdialog')).textContent ?? '';
+  }
+
+  it('perte d’espèces renseignées : annoncée dans le dialogue', async () => {
+    const texte = await dialogueAvecEspeces(14, 20);
+    expect(texte).toContain('Cette version : 10 lots, 2 mouvements, 14 espèces renseignées.');
+    expect(texte).toContain('Votre base actuelle : 12 lots, 2 mouvements, 20 espèces renseignées.');
+    expect(texte).toContain('Attention : 6 espèces renseignées seront perdues.');
+  });
+
+  it('autant d’espèces renseignées : aucune phrase de perte', async () => {
+    expect(await dialogueAvecEspeces(5, 5)).not.toMatch(/perdue/);
+  });
+
   it('échec du retour : message en alerte', async () => {
     const lireVersion = vi.fn(async (v) => ({
       version: v,
       octets: new Uint8Array(),
-      classeurV2: { lots: [], mouvements: [] },
+      classeurV2: { lots: [], mouvements: [], attributsEspeces: [] },
     }));
     poser({ lireVersion } as never);
     baseStore.setState({
@@ -154,7 +215,7 @@ describe('VersionsBase : retour à une version gardée', () => {
     const lireVersion = vi.fn(async (v) => ({
       version: v,
       octets: new Uint8Array(),
-      classeurV2: { lots: [], mouvements: [] },
+      classeurV2: { lots: [], mouvements: [], attributsEspeces: [] },
     }));
     poser({ lireVersion } as never);
     const relire = vi.fn(async () => 'ok' as const);
@@ -181,7 +242,7 @@ describe('VersionsBase : retour à une version gardée', () => {
     const lireVersion = vi.fn(async (v) => ({
       version: v,
       octets: new Uint8Array(),
-      classeurV2: { lots: [], mouvements: [] },
+      classeurV2: { lots: [], mouvements: [], attributsEspeces: [] },
     }));
     poser({ lireVersion } as never);
     baseStore.setState({
@@ -260,7 +321,7 @@ describe('VersionsBase : fiches à revalider (04.5 C2)', () => {
     const lireVersion = vi.fn(async (v) => ({
       version: v,
       octets: new Uint8Array(),
-      classeurV2: { lots: [lotPresent], mouvements: [] },
+      classeurV2: { lots: [lotPresent], mouvements: [], attributsEspeces: [] },
     }));
     poser({ lireVersion } as never);
     render(<VersionsBase />);

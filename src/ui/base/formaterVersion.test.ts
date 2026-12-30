@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { ligneVersion, phraseEcart, quand } from './formaterVersion';
+import {
+  compterEspeces,
+  ligneVersion,
+  phraseEcart,
+  phrasePerteEspeces,
+  quand,
+} from './formaterVersion';
 
 describe('formaterVersion', () => {
   it('quand : format français et date invalide', () => {
@@ -18,6 +24,19 @@ describe('formaterVersion', () => {
         origine: 'ecriture',
       }),
     ).toBe('n° 3, enregistrée le 04/12/2026 à 10:32 (enregistrement)');
+  });
+
+  it('compterEspeces : zéro, singulier, pluriel', () => {
+    expect(compterEspeces(0)).toBe('0 espèce renseignée');
+    expect(compterEspeces(1)).toBe('1 espèce renseignée');
+    expect(compterEspeces(14)).toBe('14 espèces renseignées');
+  });
+
+  it('phrasePerteEspeces : seulement quand des espèces seraient perdues', () => {
+    expect(phrasePerteEspeces(14, 20)).toBe('Attention : 6 espèces renseignées seront perdues.');
+    expect(phrasePerteEspeces(0, 1)).toBe('Attention : 1 espèce renseignée sera perdue.');
+    expect(phrasePerteEspeces(20, 20)).toBeNull();
+    expect(phrasePerteEspeces(21, 20)).toBeNull();
   });
 
   it('phraseEcart : retrait, ajout, mixte, égalité', () => {
