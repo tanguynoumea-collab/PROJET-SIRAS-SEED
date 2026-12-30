@@ -8,6 +8,7 @@ import { MESSAGE_VALEUR_CHANGEE, modifierEspece } from '../domaine/xlsx/modifier
 import {
   enregistrerEspece,
   MESSAGE_BASE_CHANGEE_ESPECE,
+  MESSAGE_ESPECE_DEPLACEE,
   MESSAGE_INTERROMPU_ESPECE,
   MESSAGE_NON_ENREGISTRE_ESPECE,
   type IssueEspece,
@@ -95,12 +96,15 @@ describe('enregistrerEspece : valeur changée ailleurs', () => {
     expect((await b.depot.charger()).seq).toBe(issue.baseRelue!.seq);
   });
 
-  it('espèce renommée par un autre onglet : valeur_changee', async () => {
+  it('espèce renommée par un autre onglet : ligne_introuvable, sans demander de relire', async () => {
     const b = await creerBancEspece();
     const renommee = await avecEspeces(b.base.octets, [{ code: 'ZZZ', espece: 'Nova fictiva' }]);
     await autreOngletEnregistre(b, renommee);
     const issue = refusee(await lancer(b, duree(b.base)));
-    expect(issue.code).toBe('valeur_changee');
+    expect(issue.code).toBe('ligne_introuvable');
+    expect(issue.message).toBe(MESSAGE_ESPECE_DEPLACEE);
+    expect(issue.message).toContain('plus à cette ligne du classeur');
+    expect(issue.message).not.toMatch(/reli/i);
     expect(issue.baseRelue!.seq).toBeGreaterThan(b.base.seq);
   });
 

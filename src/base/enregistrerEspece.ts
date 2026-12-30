@@ -9,6 +9,7 @@ import {
   type ChampModifie,
   type ModificationEspece,
 } from '../domaine/especes/modification';
+import type { AttributsEspece } from '../domaine/modele/typesV2';
 import { ErreurEcriture } from '../domaine/xlsx/cellules';
 import { MESSAGE_VALEUR_CHANGEE, modifierEspece } from '../domaine/xlsx/modifierEspece';
 import { confirmerEcriture } from './confirmerEcriture';
@@ -53,6 +54,8 @@ export const MESSAGE_BASE_CHANGEE_ESPECE =
   "Votre base a changé entre-temps : vérifiez la fiche de l'espèce puis réessayez.";
 export const MESSAGE_NON_ENREGISTRE_ESPECE =
   "La connexion a été interrompue : la modification n'a pas été enregistrée. Réessayez.";
+export const MESSAGE_ESPECE_DEPLACEE =
+  "L'espèce n'est plus à cette ligne du classeur : la modification n'a pas été enregistrée. Retrouvez-la depuis le tableau de bord.";
 export const MESSAGE_CASE_INTROUVABLE_ESPECE =
   'Une case attendue manque sur la ligne de cette espèce : le classeur a été modifié dans Excel, demandez à Tanguy.';
 
@@ -84,10 +87,14 @@ const refus = (code: CodeRefusEspece, message: string, baseRelue?: BaseChargee):
   ...(baseRelue === undefined ? {} : { baseRelue }),
 });
 
-/** La base relue porte-t-elle encore, pour chaque champ, la valeur lue à l'ouverture (D-10) ? */
-function valeursIntactes(relue: BaseChargee, m: ModificationEspece): boolean {
+/** L'espèce de la modification, si elle est toujours à sa ligne dans la base relue. */
+function especeRelue(relue: BaseChargee, m: ModificationEspece): AttributsEspece | undefined {
   const espece = relue.classeurV2.attributsEspeces.find((a) => a.ligne === m.ligne);
-  if (espece === undefined || espece.code !== m.code || espece.espece !== m.espece) return false;
+  return espece?.code === m.code && espece.espece === m.espece ? espece : undefined;
+}
+
+/** Chaque champ porte-t-il encore la valeur lue à l'ouverture (D-10) ? */
+function valeursIntactes(espece: AttributsEspece, m: ModificationEspece): boolean {
   return (Object.entries(m.champs) as [CleAttribut, ChampModifie][]).every(([cle, champ]) =>
     memeAttribut(champ.avant, espece[cle]),
   );
@@ -134,8 +141,14 @@ export async function enregistrerEspece(
   if (issue.type === 'refusee') {
     // Base changée ailleurs : le conflit porte sur la fiche elle-même, ou sur autre chose.
     const { code, baseRelue } = issue;
-    if (code === 'base_modifiee' && baseRelue !== undefined && !valeursIntactes(baseRelue, m)) {
-      return refus('valeur_changee', MESSAGE_VALEUR_CHANGEE, baseRelue);
+    if (code === 'base_modifiee' && baseRelue !== undefined) {
+      const espece = especeRelue(baseRelue, m);
+      if (espece === undefined) {
+        return refus('ligne_introuvable', MESSAGE_ESPECE_DEPLACEE, baseRelue);
+      }
+      if (!valeursIntactes(espece, m)) {
+        return refus('valeur_changee', MESSAGE_VALEUR_CHANGEE, baseRelue);
+      }
     }
     return refus(code, issue.message, baseRelue);
   }

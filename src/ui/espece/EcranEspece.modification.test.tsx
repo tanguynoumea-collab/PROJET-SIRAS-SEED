@@ -1,7 +1,11 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { enregistrerEspece, type IssueEspece } from '../../base/enregistrerEspece';
+import {
+  enregistrerEspece,
+  MESSAGE_ESPECE_DEPLACEE,
+  type IssueEspece,
+} from '../../base/enregistrerEspece';
 import type { BaseChargee, Depot } from '../../base/types';
 import type { AttributsEspece } from '../../domaine/modele/typesV2';
 import { MESSAGE_VALEUR_CHANGEE } from '../../domaine/xlsx/modifierEspece';
@@ -13,7 +17,10 @@ import { classeurV2, etatPretV2, listesV2, lotV2 } from '../../../tests/fabrique
 import { attributsV2 } from '../../../tests/fabriques/classeurV2';
 import { EcranEspece } from './EcranEspece';
 
-vi.mock('../../base/enregistrerEspece', () => ({ enregistrerEspece: vi.fn() }));
+vi.mock('../../base/enregistrerEspece', async (original) => ({
+  ...(await original<typeof import('../../base/enregistrerEspece')>()),
+  enregistrerEspece: vi.fn(),
+}));
 
 const capacite = (nom: string, statut = 'disponible') => ({ nom, statut });
 const plateforme = (assets = 'disponible') =>
@@ -203,8 +210,8 @@ describe('EcranEspece : modification', () => {
     const autre = attributsV2(2, 'Nova ficta', { code: 'NOV' });
     vi.mocked(enregistrerEspece).mockResolvedValue({
       type: 'refusee',
-      code: 'valeur_changee',
-      message: MESSAGE_VALEUR_CHANGEE,
+      code: 'ligne_introuvable',
+      message: MESSAGE_ESPECE_DEPLACEE,
       baseRelue: etat([autre, beta()], 2).base,
     });
     ouvrirFiche();
@@ -212,7 +219,7 @@ describe('EcranEspece : modification', () => {
     await enregistrer();
     expect(panneau()).toBeNull();
     expect(especeStore.getState().edition).toBeNull();
-    expect(screen.getByRole('alert').textContent).toBe(MESSAGE_VALEUR_CHANGEE);
+    expect(screen.getByRole('alert').textContent).toBe(MESSAGE_ESPECE_DEPLACEE);
     expect(screen.getByRole('heading', { level: 3, name: 'Nova ficta' })).toBeTruthy();
   });
 });
