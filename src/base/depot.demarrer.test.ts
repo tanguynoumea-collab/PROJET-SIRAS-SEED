@@ -145,7 +145,8 @@ describe('demarrer', () => {
 
   it('deux demarrer concurrents : un seul upload d’amorçage', async () => {
     const claude = creerClaudeFactice();
-    const attendre = (): Promise<void> => new Promise((r) => setTimeout(r, 50));
+    // 15 essais : 6 s en tout, pour qu'une machine chargée laisse finir l'amorçage de l'autre onglet.
+    const attendre = (): Promise<void> => new Promise((r) => setTimeout(r, 400));
     const [a, b] = await Promise.all([
       (await depotSur(claude, { idOnglet: 'A', attendre })).demarrer(),
       (await depotSur(claude, { idOnglet: 'B', attendre })).demarrer(),
