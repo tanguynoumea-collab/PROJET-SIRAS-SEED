@@ -3,6 +3,7 @@ import { useEtatBase } from '../../store/baseStore';
 import { useNombreManquantes } from '../../store/capacitesStore';
 import { useEcran } from '../../store/uiStore';
 import { EmplacementAVenir, TITRES } from './EmplacementAVenir';
+import { BandeauRefus } from './BandeauRefus';
 import { CompteurLots, EtatBase } from './EtatBase';
 import { FrontiereErreur } from './FrontiereErreur';
 import { Rail } from './Rail';
@@ -61,6 +62,7 @@ export function Shell() {
         </header>
         <main className="zone">
           <EtatBase />
+          <BandeauRefus />
           <h2 id={ID_TITRE_ECRAN} tabIndex={-1} style={{ marginBottom: 'var(--esp-4)' }}>
             {TITRES[ecran]}
           </h2>
