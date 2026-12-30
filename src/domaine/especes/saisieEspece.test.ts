@@ -38,7 +38,8 @@ function vider(a: AttributsEspece, cle: CleAttribut): SaisieEspece {
 
 const VIDER = 'Pour effacer cette valeur, utilisez Vider';
 const FORMAT_DUREE = 'Indiquez un nombre entier de mois, plus grand que 0.';
-const FORMAT_SEUIL = 'Indiquez une masse en grammes plus grande que 0, avec deux décimales au plus.';
+const FORMAT_SEUIL =
+  'Indiquez une masse en grammes plus grande que 0, avec deux décimales au plus.';
 const TROP_GRAND = 'Ce nombre est trop grand : 1 000 000 000 au plus.';
 
 describe('D-06 : ce qu’une saisie change', () => {
